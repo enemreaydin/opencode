@@ -23,3 +23,18 @@ I will take hunks in order until the next one would go past 20% of the lines. Th
 I'll also report the full recall curve and the result with each signal removed. If the results are weak, I'll report them as they are.
 
 ## Changes
+
+NOTE: The decisions below are my own. Claude updates this section, and I review each one before committing.
+
+- 2026-11-28: Changed how bugs are matched to hunks. Before: "I will check every label myself." Now: if the stack trace of a failing hidden test points to a line the agent changed, that hunk is labeled buggy automatically. Only when the stack trace points nowhere in the agent's diff, Claude Opus suggests a hunk and writes its evidence (the test, the line, the difference to the human solution); I read the evidence and accept or reject the suggestion. I will report how many labels came from each route. Reason: I can't reliably read TypeScript stack traces myself, so the old sentence would not have been true.
+- 2026-11-28: Ties are no longer broken with one fixed seed. For /triage and the confidence baseline, the result is the average over 1000 random tie-breaks, like the random baseline. Reason: with one seed, the result partly depends on luck.
+- 2026-11-28: The 20% is computed per task, and the results are summed over tasks (bugs found / all bugs). If a task's first hunk alone is over 20% of its lines, nothing is counted as found in that task, and I report how many such tasks there were.
+- 2026-11-28: The hold-out set is picked per repository: 5 tasks from each, at random with a fixed seed. Reason: a fully random pick could take most hold-out tasks from one repository.
+- 2026-11-28: Tests run with bun instead of npm. Both repositories install and pass their tests with bun.
+- 2026-11-28: The agent sees only the commit subject, the linked issue if there is one, and the signatures where needed. It never sees the commit body. Reason: most commit bodies describe the fix step by step, which would give the agent the solution.
+- 2026-11-28: Commits co-authored by an AI model are not used as tasks. Reason: their solution and hidden tests may be partly written by a model from the same family as the agent.
+- 2026-11-28: Commits whose subject does not describe the code change are not used (for example a "test: add test" commit that also fixes code). Reason: the agent sees only the subject, so the task would ask for something other than what the hidden tests check.
+- 2026-11-28: A failing hidden test counts as a bug even when the task text is vague and the agent's reading of it was reasonable. Reason: deciding afterwards which failures "don't count" would leave room to adjust the results.
+- 2026-11-28: When a signature in the task text has no written return type, I copy the type from the human solution.
+- 2026-11-28: A linked issue that is actually a pull request is not used as task text, because a PR description often contains the solution.
+- 2026-11-28: PR and issue numbers (like "(#2026)") are removed from the task text. The agent keeps its web tools, but it is not allowed to open the task repository's own pages (its GitHub pages and its package pages on npm, unpkg and jsdelivr). If the agent still opens one of them, the task counts as leaked: it is left out of the results and the number of leaked tasks is reported.
