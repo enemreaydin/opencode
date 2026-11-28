@@ -1,0 +1,1545 @@
+[
+  {
+    "repo": "es-toolkit",
+    "commit": "8f557cb34f8a8320702534186dce4fa7c9d7bee0",
+    "parent": "5f783dc27a5c7d00669a1a39573680b6f0db6f37",
+    "date": "2026-08-09",
+    "task_text": {
+      "text": "fix(compat/takeWhile, compat/takeRightWhile, compat/uniqBy): support string inputs",
+      "subject": "fix(compat/takeWhile, compat/takeRightWhile, compat/uniqBy): support string inputs (#2004)",
+      "pr": 2004,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "src/compat/array/takeRightWhile.spec.ts > takeRightWhile should treat strings as arrays of characters",
+      "src/compat/array/takeWhile.spec.ts > takeWhile should treat strings as arrays of characters",
+      "src/compat/array/uniqBy.spec.ts > uniqBy should treat strings as arrays of characters"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/takeRightWhile.spec.ts",
+      "src/compat/array/takeWhile.spec.ts",
+      "src/compat/array/uniqBy.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/takeRightWhile.spec.ts",
+      "src/compat/array/takeWhile.spec.ts",
+      "src/compat/array/uniqBy.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/takeRightWhile.ts",
+      "src/compat/array/takeWhile.ts",
+      "src/compat/array/uniqBy.ts"
+    ],
+    "changed_source_lines": 12,
+    "signatures": [],
+    "order": 1
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "5f0e6b2190ac820f02bbf11b1d02d840dc46bd51",
+    "parent": "5f7c64c344a5dc46e21d4f366c1a259a9bc7eb3f",
+    "date": "2026-10-10",
+    "task_text": {
+      "text": "feat[query-string]: add stringify to es-toolkit/query-string\n\nUse these exact function signatures:\nexport function stringify<T extends object & { [K in keyof T]: QueryValue | readonly QueryValue[] }>(query: T): string",
+      "subject": "feat[query-string]: add stringify to es-toolkit/query-string (#2121)",
+      "pr": 2121,
+      "issues": []
+    },
+    "commit_body": "* feat[stringifySearch]: add stringifySearch to es-toolkit/util\n\n* chore[stringifySearch]: remove the benchmark\n\n* refactor[stringifySearch]: simplify the implementation, tests, and docs\n\n* refactor[stringify]: move stringifySearch to es-toolkit/query-string as stringify\n\n- Add the es-toolkit/query-string entrypoint (exports, files, publishConfig, postbuild stub, check-dist list).\n- Rename stringifySearch to stringify and drop it from es-toolkit/util.\n- Move the four docs to reference/query-string and add the Query String Utilities sidebar section.\n\n* docs[stringify]: clarify query string documentation",
+    "fail_to_pass": [
+      "src/query-string/stringify.spec.ts > stringify should return an empty string when there is nothing to serialize",
+      "src/query-string/stringify.spec.ts > stringify should serialize key-value pairs in insertion order with a leading question mark",
+      "src/query-string/stringify.spec.ts > stringify should omit null and undefined values, including inside arrays",
+      "src/query-string/stringify.spec.ts > stringify should keep empty strings",
+      "src/query-string/stringify.spec.ts > stringify should convert numbers, booleans, and bigints with String()",
+      "src/query-string/stringify.spec.ts > stringify should serialize arrays as repeated keys",
+      "src/query-string/stringify.spec.ts > stringify should encode keys and values with encodeURIComponent",
+      "src/query-string/stringify.spec.ts > stringify should throw a URIError for unpaired surrogates",
+      "src/query-string/stringify.spec.ts > stringify should accept objects declared with an interface",
+      "src/query-string/stringify.spec.ts > stringify should reject unsupported values at the type level"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 10,
+    "test_files": [
+      "src/query-string/stringify.spec.ts"
+    ],
+    "test_support_files": [
+      "src/query-string/stringify.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/query-string/index.ts",
+      "src/query-string/stringify.ts"
+    ],
+    "changed_source_lines": 43,
+    "signatures": [
+      {
+        "file": "src/query-string/stringify.ts",
+        "name": "stringify",
+        "signatures": [
+          "export function stringify<T extends object & { [K in keyof T]: QueryValue | readonly QueryValue[] }>(query: T): string"
+        ],
+        "before": null,
+        "return_type_by_hand": false
+      }
+    ],
+    "order": 2
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "0a10a56dd9dfc4e636e180dc7e6eba6003c28e7a",
+    "parent": "301b0c914297324443e6332da6d35348adbd648b",
+    "date": "2026-09-16",
+    "task_text": {
+      "text": "fix(compat/words): keep combining marks attached to the letter they modify",
+      "subject": "fix(compat/words): keep combining marks attached to the letter they modify (#2102)",
+      "pr": 2102,
+      "issues": []
+    },
+    "commit_body": "* fix(compat/words): keep combining marks attached to the letter they modify\n\n* test: update camelCase bundle size snapshot for compat words fix\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/compat/string/words.spec.ts > words should keep a combining mark attached to the letter it modifies, returning the same words for NFC and NFD",
+      "src/compat/string/words.spec.ts > words should not split a decomposed word at the combining mark, returning the same words for NFC and NFD"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/string/words.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/string/words.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/string/words.ts"
+    ],
+    "changed_source_lines": 4,
+    "signatures": [],
+    "order": 3
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "ee2676d1f56b06dd846401e8af2afb4b7e5c6264",
+    "parent": "9c0cac2ee6c0f807099723d7b226f3b65e976d5c",
+    "date": "2026-10-26",
+    "task_text": {
+      "text": "fix(compat/findLast, compat/some): do not treat length as an element of array-likes",
+      "subject": "fix(compat/findLast, compat/some): do not treat length as an element of array-likes (#2168)",
+      "pr": 2168,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "src/compat/array/findLast.spec.ts > findLast should not treat the `length` property of a plain array-like object as an element",
+      "src/compat/array/some.spec.ts > some should not treat the `length` property of a plain array-like object as an element"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/findLast.spec.ts",
+      "src/compat/array/some.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/findLast.spec.ts",
+      "src/compat/array/some.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/findLast.ts",
+      "src/compat/array/some.ts"
+    ],
+    "changed_source_lines": 117,
+    "signatures": [],
+    "order": 4
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "b7cdf144b60eb4afca549c4476af0ed57f3322cc",
+    "parent": "2a37b36ca0deb2005c6e06a6af2af607a8b4a057",
+    "date": "2026-08-17",
+    "task_text": {
+      "text": "feat: implement {mapValues,mapKeys}Async functions\n\nUse these exact function signatures:\nexport async function mapKeysAsync<T extends Record<PropertyKey, any>, K extends PropertyKey>( object: T, getNewKey: (value: T[keyof T], key: keyof T, object: T) => Promise<K>, options?: MapKeysAsyncOptions ): Promise<Record<K, T[keyof T]>>\nexport async function mapValuesAsync<T extends object, K extends keyof T, V>( object: T, getNewValue: (value: T[K], key: K, object: T) => Promise<V>, options?: MapValuesAsyncOptions ): Promise<Record<K, V>>",
+      "subject": "feat: implement {mapValues,mapKeys}Async functions (#1544)",
+      "pr": 1544,
+      "issues": []
+    },
+    "commit_body": "* feat: implement {mapValues,mapKeys}Async functions\n\n* docs(mapKeysAsync, mapValuesAsync): use clearer wording for resolved values and align with docs conventions\n\n* refactor(mapKeysAsync, mapValuesAsync): import limitAsync from promise category\n\n* fix(docs): wrap single-statement if/else bodies in braces in FpLazySimulation.vue\n\nFixes 8 eslint curly errors that fail full-repo lint runs in CI.\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should iterate over and map the object using its own string keys asynchronously",
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should iterate over and map the object using its own number keys asynchronously",
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should pass the value corresponding to the current key into the iteratee",
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should propagate rejection if any iteratee throws",
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should respect concurrency limit",
+      "src/object/mapKeysAsync.spec.ts > mapKeysAsync should use full concurrency when not specified",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should iterate over and map the object using its own values asynchronously",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should pass the key corresponding to the current value into the iteratee",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should pass the cloned object into the iteratee",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should propagate rejection if any iteratee throws",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should respect concurrency limit",
+      "src/object/mapValuesAsync.spec.ts > mapValuesAsync should use full concurrency when not specified"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 12,
+    "test_files": [
+      "src/object/mapKeysAsync.spec.ts",
+      "src/object/mapValuesAsync.spec.ts"
+    ],
+    "test_support_files": [
+      "src/object/mapKeysAsync.spec.ts",
+      "src/object/mapValuesAsync.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/object/index.ts",
+      "src/object/mapKeysAsync.ts",
+      "src/object/mapValuesAsync.ts"
+    ],
+    "changed_source_lines": 92,
+    "signatures": [
+      {
+        "file": "src/object/mapKeysAsync.ts",
+        "name": "mapKeysAsync",
+        "signatures": [
+          "export async function mapKeysAsync<T extends Record<PropertyKey, any>, K extends PropertyKey>( object: T, getNewKey: (value: T[keyof T], key: keyof T, object: T) => Promise<K>, options?: MapKeysAsyncOptions ): Promise<Record<K, T[keyof T]>>"
+        ],
+        "before": null,
+        "return_type_by_hand": false
+      },
+      {
+        "file": "src/object/mapValuesAsync.ts",
+        "name": "mapValuesAsync",
+        "signatures": [
+          "export async function mapValuesAsync<T extends object, K extends keyof T, V>( object: T, getNewValue: (value: T[K], key: K, object: T) => Promise<V>, options?: MapValuesAsyncOptions ): Promise<Record<K, V>>"
+        ],
+        "before": null,
+        "return_type_by_hand": false
+      }
+    ],
+    "order": 5
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "301b0c914297324443e6332da6d35348adbd648b",
+    "parent": "8d70a08d09944ae4857e9b8b5f7bbdb836e50d72",
+    "date": "2026-09-15",
+    "task_text": {
+      "text": "fix(words): match titlecase letters, aligning with lodash",
+      "subject": "fix(words): match titlecase letters, aligning with lodash (#2103)",
+      "pr": 2103,
+      "issues": []
+    },
+    "commit_body": "The Unicode word pattern recognized uppercase (\\p{Lu}) and lowercase\n(\\p{Ll}) letters but not titlecase ones (\\p{Lt}), so titlecase letters\nsuch as the Latin digraphs ǅ ǈ ǋ ǲ and the Greek forms ᾈ..ᾯ were\nsilently dropped. lodash counts them as part of a word.\n\n  words('ǅ')       // es-toolkit [] vs lodash ['ǅ']\n  words('fooǅBar') // es-toolkit ['foo','Bar'] vs lodash ['fooǅ','Bar']\n\nAdd \\p{Lt} to the misc-letter class, mirroring lodash's rsMisc where a\ntitlecase letter is valid in both the upper and lower word positions.\nThis also fixes camelCase, kebabCase, snakeCase, lowerCase and\nupperCase for these characters, since they build on words().",
+    "fail_to_pass": [
+      "src/compat/string/words.spec.ts > words should match titlecase letters"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/string/words.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/string/words.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/string/words.ts"
+    ],
+    "changed_source_lines": 2,
+    "signatures": [],
+    "order": 6
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "4c94c3df1edcab9dfdacb4ce27d3ba16ce9e9985",
+    "parent": "b7cdf144b60eb4afca549c4476af0ed57f3322cc",
+    "date": "2026-08-17",
+    "task_text": {
+      "text": "fix(isMatch): handle primitive targets with object source patterns correctly\n\nIssue: `isMatch` from `es-toolkit/compat` does not behave like `lodash-es/isMatch`\n\nHello,\nWhile trying to migrate away from lodash to es-toolkit/compat (btw, thanks a lot for this amazing work!) we noticed a few React components not behaving as expected.\nI managed to narrow the issue to the `isMatch` function (found while using `find`).\n\nIf you run this code below, you'll notice that the same predicate doesn't output the same value whether we use Lodash or Es-Toolkit `find`or `isMatch`.\n\n```js\nimport lodashEs from \"https://esm.sh/lodash-es\";\nimport esToolkit from \"https://esm.sh/es-toolkit/compat\";\n\nconst list = [\n  {\n    label: \"Foo\",\n    value: \"foo\"\n  },\n  {\n    label: \"Bar\",\n    value: \"bar\"\n  }\n];\n\nconst condition = {\n  anyKeyOrMissingKey: undefined // Comment me, it doesn't change a thing\n};\n\nconst foundLodash = lodashEs.find(list, {\n  value: condition\n});\nconst foundEtk = esToolkit.find(list, {\n  value: condition\n});\n\nconst isAMatchLodash = lodashEs.isMatch({value: 'bar'}, {value: condition})\nconst isAMatchEtk = esToolkit.isMatch({value: 'bar'}, {value: condition})\n\nconsole.clear()\n// Lodash and ESToolkit/compat should output the same \"undefined\" value\nconsole.log(\"found lodash\", foundLodash);\nconsole.log(\"found estoolkit\", foundEtk);\n// Root problem is isMatch fn\nconsole.log('isAMatchLodash', isAMatchLodash)\nconsole.log('isAMatchEtk', isAMatchEtk)\n```\n[Codepen](https://codepen.io/Christophe-Rast/pen/PwPMvov)\n\nIt seems also related to this issue about `null`: #750 .\n\nThanks!",
+      "subject": "fix(isMatch): handle primitive targets with object source patterns correctly (#1432)",
+      "pr": 1432,
+      "issues": [
+        {
+          "number": 1399,
+          "title": "`isMatch` from `es-toolkit/compat` does not behave like `lodash-es/isMatch`"
+        }
+      ]
+    },
+    "commit_body": "* fix(isMatch, isMatchWith): match lodash for object patterns against primitive and non-plain-object targets\n\nAt nested levels, lodash rejects plain-object source patterns (including\nempty ones) when the target is not a plain object-like value, using a tag\ncomparison. At the top level, lodash wraps primitive targets with Object()\nso that patterns like { length: 3 } can match 'bar'.\n\nAlign isMatchWith with both behaviors:\n\n- isMatch({ value: 'bar' }, { value: {} }) now returns false (was true)\n- isMatch({ a: [] }, { a: {} }) now returns false (was true)\n- isMatch('bar', { length: 3 }) now returns true (was false)\n- isMatch('bar', { anyKey: undefined }) still returns false\n\nCo-authored-by: sen2y <pse6704@sookmyung.ac.kr>\n\n* test: update bundle size snapshots\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/compat/predicate/isMatch.spec.ts > isMatch should not match nested empty object patterns against non-object targets",
+      "src/compat/predicate/isMatch.spec.ts > isMatch should not match nested object patterns against non-plain-object targets",
+      "src/compat/predicate/isMatch.spec.ts > isMatch should match object patterns against primitive targets at the top level",
+      "src/compat/predicate/isMatchWith.spec.ts > isMatchWith should not match nested empty object patterns against non-object targets",
+      "src/compat/predicate/matches.spec.ts > matches should not match nested empty object patterns against non-object targets"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/predicate/isMatch.spec.ts",
+      "src/compat/predicate/isMatchWith.spec.ts",
+      "src/compat/predicate/matches.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/predicate/isMatch.spec.ts",
+      "src/compat/predicate/isMatchWith.spec.ts",
+      "src/compat/predicate/matches.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/predicate/isMatchWith.ts"
+    ],
+    "changed_source_lines": 29,
+    "signatures": [],
+    "order": 7
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "3274f5a75d070c49e6d9c8fe1b61680b42e0cc26",
+    "parent": "8ef64a3e09a33bffd08c892e652c88557568e310",
+    "date": "2026-07-28",
+    "task_text": {
+      "text": "fix(compat/find): convert fromIndex to an integer",
+      "subject": "fix(compat/find): convert fromIndex to an integer (#1961)",
+      "pr": 1961,
+      "issues": []
+    },
+    "commit_body": "* fix(compat/find): convert fromIndex to an integer\n\n* test: update bundle size snapshots",
+    "fail_to_pass": [
+      "src/compat/array/find.spec.ts > find find should coerce `fromIndex` to an integer"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/find.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/find.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/find.ts"
+    ],
+    "changed_source_lines": 3,
+    "signatures": [],
+    "order": 8
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "83d4334287551085778b6285ae348889479c160e",
+    "parent": "912e83244832967d3a5462b2551efc077a10b1d2",
+    "date": "2026-08-17",
+    "task_text": {
+      "text": "feat(defer, deferAsync): add defer and deferAsync to es-toolkit/util\n\nUse these exact function signatures:\nexport function defer(callback: () => void): Disposable\nexport function deferAsync(callback: () => void | PromiseLike<void>): AsyncDisposable",
+      "subject": "feat(defer, deferAsync): add defer and deferAsync to es-toolkit/util (#2032)",
+      "pr": 2032,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "src/util/defer.spec.ts > defer should not run the callback until disposed",
+      "src/util/defer.spec.ts > defer should run the callback when disposed",
+      "src/util/defer.spec.ts > defer should run the callback without arguments",
+      "src/util/defer.spec.ts > defer should propagate errors thrown by the callback",
+      "src/util/deferAsync.spec.ts > deferAsync should not run the callback until disposed",
+      "src/util/deferAsync.spec.ts > deferAsync should await the callback when disposed",
+      "src/util/deferAsync.spec.ts > deferAsync should accept a synchronous callback",
+      "src/util/deferAsync.spec.ts > deferAsync should return a promise from dispose",
+      "src/util/deferAsync.spec.ts > deferAsync should propagate errors thrown by the callback"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 9,
+    "test_files": [
+      "src/util/defer.spec.ts",
+      "src/util/deferAsync.spec.ts"
+    ],
+    "test_support_files": [
+      "src/util/defer.spec.ts",
+      "src/util/deferAsync.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/util/defer.ts",
+      "src/util/deferAsync.ts",
+      "src/util/index.ts"
+    ],
+    "changed_source_lines": 65,
+    "signatures": [
+      {
+        "file": "src/util/defer.ts",
+        "name": "defer",
+        "signatures": [
+          "export function defer(callback: () => void): Disposable"
+        ],
+        "before": null,
+        "return_type_by_hand": false
+      },
+      {
+        "file": "src/util/deferAsync.ts",
+        "name": "deferAsync",
+        "signatures": [
+          "export function deferAsync(callback: () => void | PromiseLike<void>): AsyncDisposable"
+        ],
+        "before": null,
+        "return_type_by_hand": false
+      }
+    ],
+    "order": 9
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "eabd029d3677a4797c4b8136509eba23abc4d0cf",
+    "parent": "85a33a6d5e16938237a2cde91c8e65c11f9c6cda",
+    "date": "2026-08-08",
+    "task_text": {
+      "text": "fix(compat/orderBy): read the criterion property from primitive values",
+      "subject": "fix(compat/orderBy): read the criterion property from primitive values (#1903)",
+      "pr": 1903,
+      "issues": []
+    },
+    "commit_body": "orderBy resolved a key/index criterion only when the element was an\nobject; for primitives it returned the element itself. So\nsortBy(['b', 'aa'], 'length') sorted alphabetically instead of by\nlength, and orderBy(['ba', 'ab', 'b'], 0) ignored the index.\n\nDrop the typeof check and read the property directly. Strings and\nnumbers box on property access, so 'aa'.length works and (3).b is\nundefined, which is what lodash's property iteratee does. compat's own\nmap(['b', 'aa'], 'length') already returned [1, 2].\n\nThis also corrects the `_.map` iteratee case: map passes the index as\nthe criterion, so lodash returns each collection unsorted. The existing\nexpectation only held because the criterion was being dropped.",
+    "fail_to_pass": [
+      "src/compat/array/orderBy.spec.ts > orderBy should work as an iteratee for methods like `_.map`",
+      "src/compat/array/orderBy.spec.ts > orderBy should read the property of primitive values",
+      "src/compat/array/orderBy.spec.ts > orderBy should keep the original order when primitive values lack the property",
+      "src/compat/array/sortBy.spec.ts > sortBy should read the property of primitive values",
+      "src/compat/array/sortBy.spec.ts > sortBy should keep the original order when primitive values lack the property"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/orderBy.spec.ts",
+      "src/compat/array/sortBy.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/orderBy.spec.ts",
+      "src/compat/array/sortBy.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/orderBy.ts"
+    ],
+    "changed_source_lines": 6,
+    "signatures": [],
+    "order": 10
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "f348be3ad50acb1eb7fd25f489384a7ab0ebcc30",
+    "parent": "0a10a56dd9dfc4e636e180dc7e6eba6003c28e7a",
+    "date": "2026-09-16",
+    "task_text": {
+      "text": "fix(dedent): throw a TypeError for a malformed template literal like String.dedent",
+      "subject": "fix(dedent): throw a TypeError for a malformed template literal like String.dedent (#2100)",
+      "pr": 2100,
+      "issues": []
+    },
+    "commit_body": "* fix(dedent): throw a TypeError for a malformed template literal like String.dedent\n\n* docs(dedent): drop the String.dedent proposal reference from the template shape paragraph\n\n* fix(dedent): shorten the TypeError messages",
+    "fail_to_pass": [
+      "src/string/dedent.spec.ts > dedent should throw a TypeError if the opening line has content",
+      "src/string/dedent.spec.ts > dedent should throw a TypeError if the template has no newline",
+      "src/string/dedent.spec.ts > dedent should throw a TypeError if the template starts with an interpolation",
+      "src/string/dedent.spec.ts > dedent should throw a TypeError if the closing line has content",
+      "src/string/dedent.spec.ts > dedent should throw a TypeError if the template ends with an interpolation",
+      "src/string/dedent.spec.ts > dedent should throw a TypeError from a composed tag function if the template shape is invalid"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/string/dedent.spec.ts"
+    ],
+    "test_support_files": [
+      "src/string/dedent.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/string/dedent.ts"
+    ],
+    "changed_source_lines": 33,
+    "signatures": [],
+    "order": 11
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "2950de59cd0c7126fef66d5ad0a228b7c6a7b7b2",
+    "parent": "d79f9bb6ce4f4014d9f2a06b5882ed8b93f65e46",
+    "date": "2026-10-26",
+    "task_text": {
+      "text": "fix[clone]: preserve DataView offset and length",
+      "subject": "fix[clone]: preserve DataView offset and length (#2166)",
+      "pr": 2166,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "src/object/clone.spec.ts > clone should clone Data views"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/object/clone.spec.ts"
+    ],
+    "test_support_files": [
+      "src/object/clone.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/object/clone.ts"
+    ],
+    "changed_source_lines": 2,
+    "signatures": [],
+    "order": 12
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "2a37b36ca0deb2005c6e06a6af2af607a8b4a057",
+    "parent": "87fc74fcd3488c4124db12ab223d444f4246041f",
+    "date": "2026-08-16",
+    "task_text": {
+      "text": "fix(retry): pass error to delay callback\n\nIssue: Suggestion: Retry's delay with error parameter like shouldRetry\n\nHi,\n\nWe already replaced all of lodash with es-toolkit and now came forward to replace other dependencies as well in order to have less dependencies.\nOne very reliable source that we use is https://github.com/vercel/async-retry.\nThe API is a little sluggish and out-dated.\n\nOne main feature of it is, that we can implemented our own waiting time after a response delivered a status code like 429.\nThe response has HTTP headers that tell how long to wait before trying again.\nWe are doing this in the main function itself, wait and rethrow. But it looks promising that we could do this within the `delay` option if the error would be available as parameter, just like it is in `shouldRetry`\nSo the delay depends on the thrown error from the original function.",
+      "subject": "fix(retry): pass error to delay callback (#1759)",
+      "pr": 1759,
+      "issues": [
+        {
+          "number": 1707,
+          "title": "Suggestion: Retry's delay with error parameter like shouldRetry"
+        }
+      ]
+    },
+    "commit_body": "* fix(retry): pass error to delay callback\n\nThe `delay` option now receives the error object as its second\nargument, matching the `shouldRetry` callback signature. This allows\nerror-aware retry intervals (e.g., respecting Retry-After headers).\n\nCloses #1707\n\n* fix: address copilot review — fix JSDoc examples and self-contained docs\n\n- Fix `attempt` → `attempts` in JSDoc `@example` blocks\n- Replace `ResponseError` with self-contained type narrowing in all doc examples\n\n* docs(retry): note delay/shouldRetry callback signature asymmetry\n\n* docs(retry): avoid type assertions in error-aware delay examples\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/function/retry.spec.ts > retry should pass error to delay function"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/function/retry.spec.ts"
+    ],
+    "test_support_files": [
+      "src/function/retry.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/function/retry.ts"
+    ],
+    "changed_source_lines": 19,
+    "signatures": [],
+    "order": 13
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "9b92739a1d13cf5e056c2ecab1f9543e0634bdef",
+    "parent": "278b4feade3f631c0c7b67d7fc4b1cd68507d180",
+    "date": "2026-07-24",
+    "task_text": {
+      "text": "fix(compat/every): treat falsy doesMatch as property shorthand, not identity",
+      "subject": "fix(compat/every): treat falsy doesMatch as property shorthand, not identity (#1940)",
+      "pr": 1940,
+      "issues": []
+    },
+    "commit_body": "* fix(compat/every): treat falsy doesMatch as property shorthand, not identify\n\n* test(compat/every): add coverage for falsy, non-nullish doesMatch values",
+    "fail_to_pass": [
+      "src/compat/array/every.spec.ts > every should treat falsy, non-nullish `doesMatch` values as `_.property` shorthands"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/every.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/every.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/every.ts"
+    ],
+    "changed_source_lines": 32,
+    "signatures": [],
+    "order": 14
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "4d5963eb2df129021efdba0de5a3a16bbb3c7bec",
+    "parent": "ff8b9c0aaa21ec7759b59dbd6cc33f7c3b1986c7",
+    "date": "2026-11-11",
+    "task_text": {
+      "text": "fix[compat/debounce]: match lodash timing for maxWait, flush and throttle\n\nIssue: Timing of calls from `throttle` not as expected.\n\nPart of the description of `throttle` states:\n> Unlike `debounce`, throttle ensures the function is executed at least once during the specified time period.\n\nThe actual implementation does *not* ensure this. (... it's useful as-is, but the actual behavior seems difficult to describe...)\n\nThe \"Lodash compatible\" variant does not make promises regarding timing beyond \"at most once per specified time interval\". This is similar to what Lodash itself promises. There is, however, a promise of 100% compatibility with Lodash for `es-toolkit/compat`, and they don't actually behave the same.\n\nI made a test-script to compare the behavior of es-toolkit to Lodash and Underscore.js:\n\n```typescript\n#!/usr/bin/env -S yarn tsx\n\nimport toolkitCompat from \"es-toolkit/compat\";\nimport * as toolkit from \"es-toolkit\";\nimport lodash from \"lodash\";\nimport underscore from \"underscore\";\n\nfunction delay(ms: number): Promise<void> {\n  return new Promise((resolve, _reject) => {\n    setTimeout(() => {\n      resolve();\n    }, ms);\n  });\n}\n\nfunction logTimes(start: number, invoked: number): void {\n  console.log({\n    throttled: invoked - start,\n    actual: Date.now() - start,\n  });\n}\n\nconst throttleMs = 50;\n\nasync function test(\n  label: string,\n  throttled: (throttledInvoked: number) => void,\n): Promise<void> {\n  console.log(\"\");\n  console.log(label);\n  throttled(Date.now());\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 20);\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 40);\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 60);\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 80);\n\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 300);\n  setTimeout(() => {\n    throttled(Date.now());\n  }, 320);\n\n  await delay(400);\n}\n\nasync function main() {\n  await test(\n    \"Underscore.js\",\n    underscore.throttle(logTimes.bind(null, Date.now()), throttleMs),\n  );\n  await test(\n    \"Lodash\",\n    lodash.throttle(logTimes.bind(null, Date.now()), throttleMs),\n  );\n  await test(\n    \"es-toolkit -- Lodash compatibility\",\n    toolkitCompat.throttle(logTimes.bind(null, Date.now()), throttleMs),\n  );\n  await test(\n    \"es-toolkit\",\n    toolkit.throttle(logTimes.bind(null, Date.now()), throttleMs),\n  );\n}\n\nmain();\n\n```\n\nI set up functions throttled to 50 ms, and log when the throttled function was called as well as when the underlying function was called. The throttled function is called first in a burst every 20 ms, at 0, 20, 40, 60 and 80 ms, then later at 300 and 320 ms.\n\nAll of the throttle variants are called with default options, meaning leading and trailing calls enabled.\n\nOn my computer, with es-toolkit 1.44.0, lodash 4.17.23, underscore 1.13.7, a sample run gives:\n\n```\nUnderscore.js\n{ throttled: 0, actual: 1 }\n{ throttled: 41, actual: 51 }\n{ throttled: 81, actual: 101 }\n{ throttled: 301, actual: 301 }\n{ throttled: 321, actual: 351 }\n\nLodash\n{ throttled: 0, actual: 0 }\n{ throttled: 40, actual: 50 }\n{ throttled: 80, actual: 110 }\n{ throttled: 300, actual: 300 }\n{ throttled: 320, actual: 351 }\n\nes-toolkit -- Lodash compatibility\n{ throttled: 0, actual: 1 }\n{ throttled: 81, actual: 81 }\n{ throttled: 301, actual: 301 }\n{ throttled: 321, actual: 371 }\n\nes-toolkit\n{ throttled: 1, actual: 1 }\n{ throttled: 62, actual: 62 }\n{ throttled: 81, actual: 132 }\n{ throttled: 301, actual: 301 }\n{ throttled: 321, actual: 371 }\n```\n\nI assume that the offsets of one or two milliseconds are from overhead from running the code in Node.js in general, and not relevant wrt. comparison of throttle implementations.\n\nThe behavior of Underscore.js is entirely straightforward, the underlying function is called at the specified rate.\n\nes-toolkit seems to have some preference for waiting a bit and performing a later call \"immediately\", which seems reasonable, though it is arguably in conflict with the documentation.\n\nLodash does something more complicated after the second call to the underlying function, and I'm not convinced that it's intentional.\n\nThe \"Lodash compatible\" throttle from es-toolkit does something else again. It doesn't behave like es-toolkit, which a naive implementation just translating the `options` parameter format might do, but it *also* doesn't behave like Lodash. ... in fact, the timings of the es-toolkit `throttle` which does *not* attempt to behave like Lodash behaves closer to Lodash?",
+      "subject": "fix[compat/debounce]: match lodash timing for maxWait, flush and throttle (#2201)",
+      "pr": 2201,
+      "issues": [
+        {
+          "number": 1611,
+          "title": "Timing of calls from `throttle` not as expected."
+        }
+      ]
+    },
+    "commit_body": "* fix[compat/debounce]: match lodash timing for maxWait, flush and throttle\n\nCompat debounce no longer builds on the main debounce, which restarted its timer on every call and checked maxWait only when a call came in. It now follows Lodash's algorithm with one timer that re-arms for the remaining time.\n\nFixes #1611\n\n* chore[benchmarks]: measure repeated debounce and throttle calls\n\n* test: update bundle size snapshots\n\n* fix[compat/debounce]: make the timing logic read top-down\n\nName the conditions and the state they read (maxWaitStartedAt, isInvokeDue, invokePendingCall), flatten the call path, and explain why flush keeps the earlier timer. A maxWait of null is now treated like Lodash, as maxWait equal to wait.\n\n* test: update bundle size snapshots\n\n* fix[compat/debounce]: type the unref call for timers that return a number\n\nWith DOM types, as in Deno and tests/types, setTimeout returns a number, so reading `timer.unref` failed to type-check. Treat `unref` as an optional method on the returned timer and call it with `?.()`.\n\n* fix[compat/debounce]: don't throw when the timer has no callable unref\n\nWith `trailing: false`, a mocked setTimeout that returns undefined or null made reading `unref` throw, which Lodash never does because it only passes the timer to clearTimeout. Read the timer as unknown and call `unref` only after checking that it is a function, so the compiler checks every step instead of trusting a type assertion.\n\n---------\n\nCo-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+    "fail_to_pass": [
+      "src/compat/function/debounce.spec.ts > debounce should cap timer delays at the `setTimeout` limit",
+      "src/compat/function/debounce.spec.ts > debounce should not invoke `func` on `flush` when `trailing` is `false`",
+      "src/compat/function/debounce.spec.ts > debounce with fake timers should raise `maxWait` to `wait` when it is shorter",
+      "src/compat/function/throttle.spec.ts > throttle should not keep Node.js running when `trailing` is `false`",
+      "src/compat/function/throttle.spec.ts > throttle with fake timers should not restart the window when called inside it"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/function/debounce.spec.ts",
+      "src/compat/function/throttle.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/function/debounce.spec.ts",
+      "src/compat/function/throttle.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/function/debounce.ts"
+    ],
+    "changed_source_lines": 183,
+    "signatures": [],
+    "order": 15
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "5e0f0572161a506304a7070814b8afd33c449375",
+    "parent": "4c94c3df1edcab9dfdacb4ce27d3ba16ce9e9985",
+    "date": "2026-08-17",
+    "task_text": {
+      "text": "fix/compat array find array like length",
+      "subject": "fix/compat array find array like length (#1958)",
+      "pr": 1958,
+      "issues": []
+    },
+    "commit_body": "* test(compat/find): add regression test for array-like object length collision\n\n* fix(compat/find): use isArrayLike instaed of Array.isArray to classify collections\n\n* test(compat/find): update boolean predicate error message expectation\n\n* test(compat/find): annotate predicate parameter type to fix overload inference error\n\n* test(compat/find): update bundle size snapshot for isArrayLike-based fix\n\n* test(compat/find): add regression test for non-integer fromIndex truncation\n\n* fix(compat/find): truncate fromIndex to match lodash for non-integer values\n\n* test(compat/find): update bundle size snapshot for fromIndex normalization\n\n* fix(compat/find): avoid throwing when fromIndex is a symbol\n\n* test(compat/find): update bundle size snapshot for symbol branching\n\n* test(compat/find): restore original fromIndex coercion test and keep truncation test separate\n\n* refactor(compat/find): use Record<PropertyKey, T> cast instead of any\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/compat/array/find.spec.ts > find should not treat the `length` property of a plain array-like object as an element"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/find.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/find.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/find.ts"
+    ],
+    "changed_source_lines": 33,
+    "signatures": [],
+    "order": 16
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "20f809db5a400bd2ceab0d943b3bca2d7f2a7289",
+    "parent": "101f81acf53c73c9fcbf933a27d4010a2844c584",
+    "date": "2026-07-28",
+    "task_text": {
+      "text": "fix(compat/iteratee): treat boolean as a property shorthand, matching lodash",
+      "subject": "fix(compat/iteratee): treat boolean as a property shorthand, matching lodash (#1941)",
+      "pr": 1941,
+      "issues": []
+    },
+    "commit_body": "* test(compat/iteratee): add failing test for boolean shorthand support\n\n* fix(compat/iteratee): fall back to property shorthand for any non-object value\n\n* test(compat/find): match lodash's property-shorthand behavior for boolean predicates\n\n* test(compat): reconcile @ts-expect-error directives after iteratee fix\n\n* refactor(compat/iteratee): drop unnecessary boolean union member and cast\n\n* test(benchmarks): update stale bundle size snapshots\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@toss.im>",
+    "fail_to_pass": [
+      "src/compat/array/find.spec.ts > find should treat a boolean predicate as a `_.property` shorthand, matching lodash",
+      "src/compat/array/findLast.spec.ts > findLast should treat a boolean predicate as a `_.property` shorthand, matching lodash",
+      "src/compat/util/iteratee.spec.ts > iteratee should return an iteratee created by `_.property` when `func` is a boolean"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/find.spec.ts",
+      "src/compat/array/findLast.spec.ts",
+      "src/compat/util/iteratee.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/find.spec.ts",
+      "src/compat/array/findLast.spec.ts",
+      "src/compat/util/iteratee.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/util/iteratee.ts"
+    ],
+    "changed_source_lines": 4,
+    "signatures": [],
+    "order": 17
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "15043d8e245176b3acbc45835c8d0e068dcb6c0a",
+    "parent": "341859af4d55752557c5de527e0d7aae1d1ec0f8",
+    "date": "2026-08-09",
+    "task_text": {
+      "text": "fix(compat/orderBy): exclude the `length` property from array-like values",
+      "subject": "fix(compat/orderBy): exclude the `length` property from array-like values (#2002)",
+      "pr": 2002,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "src/compat/array/orderBy.spec.ts > orderBy should not include the `length` property for array-like objects",
+      "src/compat/array/sortBy.spec.ts > sortBy should not include the `length` property for array-like objects"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/orderBy.spec.ts",
+      "src/compat/array/sortBy.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/orderBy.spec.ts",
+      "src/compat/array/sortBy.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/orderBy.ts"
+    ],
+    "changed_source_lines": 3,
+    "signatures": [],
+    "order": 18
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "58a6592b7eb8bf0a6a89c17f22dfa1e7d26aa093",
+    "parent": "ee2676d1f56b06dd846401e8af2afb4b7e5c6264",
+    "date": "2026-10-30",
+    "task_text": {
+      "text": "fix[split]: keep surrogate pairs and combining marks together for an empty separator",
+      "subject": "fix[split]: keep surrogate pairs and combining marks together for an empty separator (#2171)",
+      "pr": 2171,
+      "issues": []
+    },
+    "commit_body": "* fix(compat/split): keep surrogate pairs and combining marks together for an empty separator\n\n* refactor(compat/split): move unicodeToArray into its own internal file\n\n* refactor(compat): move reUnicode into its own regexUnicode module\n\n* Apply batched suggestions from code review\n\nCo-authored-by: Sojin Park <raon0211@gmail.com>\n\n---------\n\nCo-authored-by: Sojin Park <raon0211@toss.im>\nCo-authored-by: Sojin Park <raon0211@gmail.com>",
+    "fail_to_pass": [
+      "src/compat/string/split.spec.ts > split should split unicode strings into symbols when `separator` is an empty string"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/string/split.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/string/split.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/_internal/regexUnicode.ts",
+      "src/compat/_internal/unicodeSize.ts",
+      "src/compat/_internal/unicodeToArray.ts",
+      "src/compat/string/split.ts"
+    ],
+    "changed_source_lines": 90,
+    "signatures": [],
+    "order": 19
+  },
+  {
+    "repo": "es-toolkit",
+    "commit": "3aee05dcbac60af8442f61fc1b7c70f7c0a616f7",
+    "parent": "42ec21469809246cf222c1fccfd84bb6ad52f63c",
+    "date": "2026-09-10",
+    "task_text": {
+      "text": "fix(countBy): return a plain object from compat countBy",
+      "subject": "fix(countBy): return a plain object from compat countBy (#2090)",
+      "pr": 2090,
+      "issues": []
+    },
+    "commit_body": "* fix(countBy): return a plain object from compat countBy\n\nLodash's countBy returns a plain object, but the compat version built its\nresult with Object.create(null). The returned object had no prototype, so\nit was not an instance of Object, had no hasOwnProperty or toString, and\ntemplate-string interpolation threw a TypeError.\n\nCount on a plain object instead, reading existing counts with Object.hasOwn\nso an inherited member such as constructor is not mistaken for a count, and\ndefining a __proto__ key rather than assigning it so it becomes an own\nproperty instead of replacing the prototype.\n\n* refactor(countBy): re-parent the null-prototype accumulator",
+    "fail_to_pass": [
+      "src/compat/array/countBy.spec.ts > countBy should return a plain object",
+      "src/compat/array/countBy.spec.ts > countBy should count a `__proto__` key as an own property"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "src/compat/array/countBy.spec.ts"
+    ],
+    "test_support_files": [
+      "src/compat/array/countBy.spec.ts"
+    ],
+    "changed_source_files": [
+      "src/compat/array/countBy.ts"
+    ],
+    "changed_source_lines": 5,
+    "signatures": [],
+    "order": 20
+  },
+  {
+    "repo": "knip",
+    "commit": "c80bb129301b5454b4ce0eab9df433f1502b8a62",
+    "parent": "187de06963954526f75c1c7082b897fd07b93fa9",
+    "date": "2026-11-17",
+    "task_text": {
+      "text": "Follow the command wrapped by `nyc`",
+      "subject": "Follow the command wrapped by `nyc` (#2361)",
+      "pr": 2361,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (nyc)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/nyc/index.ts"
+    ],
+    "changed_source_lines": 40,
+    "signatures": [],
+    "order": 1
+  },
+  {
+    "repo": "knip",
+    "commit": "a6cc1be9abe9f9480d44aac2d46ec65b9a8a53a3",
+    "parent": "acda3009e2db8c8331cc903491be0538252824a0",
+    "date": "2026-11-18",
+    "task_text": {
+      "text": "Locate a wrapped command by its position, not its value",
+      "subject": "Locate a wrapped command by its position, not its value",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (c8)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (nyc)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/plugins.ts",
+      "packages/knip/src/binaries/util.ts",
+      "packages/knip/src/types/args.ts"
+    ],
+    "changed_source_lines": 15,
+    "signatures": [],
+    "order": 2
+  },
+  {
+    "repo": "knip",
+    "commit": "199180da79c71acc80865dc65ce89653a26d9579",
+    "parent": "606e5d051b4f0620c776aa23352153b8253bd75b",
+    "date": "2026-07-10",
+    "task_text": {
+      "text": "Add Tauri plugin",
+      "subject": "Add Tauri plugin",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/tauri.test.ts > Find dependencies with the tauri plugin",
+      "test/plugins/tauri.test.ts > Find dependencies with the tauri plugin (Tauri.toml)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/tauri.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/tauri/node_modules/@tauri-apps/cli/package.json",
+      "packages/knip/fixtures/plugins/tauri/node_modules/vite/package.json",
+      "packages/knip/fixtures/plugins/tauri/package.json",
+      "packages/knip/fixtures/plugins/tauri/src-tauri/tauri.conf.json",
+      "packages/knip/fixtures/plugins/tauri/ui/crush.js",
+      "packages/knip/fixtures/plugins/tauri2/node_modules/@tauri-apps/cli/package.json",
+      "packages/knip/fixtures/plugins/tauri2/node_modules/vite/package.json",
+      "packages/knip/fixtures/plugins/tauri2/package.json",
+      "packages/knip/fixtures/plugins/tauri2/src-tauri/Tauri.toml",
+      "packages/knip/test/plugins/tauri.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/plugins/tauri/index.ts",
+      "packages/knip/src/plugins/tauri/types.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 71,
+    "signatures": [],
+    "order": 3
+  },
+  {
+    "repo": "knip",
+    "commit": "6e6a5094e924a5cd104867f3907dbbb378f871b3",
+    "parent": "3bf3d115cf677fadcfe8fa72ce0e68cfd435d399",
+    "date": "2026-07-06",
+    "task_text": {
+      "text": "fix(next): resolve src/ entry patterns like Next.js does",
+      "subject": "fix(next): resolve src/ entry patterns like Next.js does (#1859)",
+      "pr": 1859,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/next-root-and-src.test.ts > Ignore src directory entry patterns when root pages or app directory exists"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/next-mixed-routers.test.ts",
+      "packages/knip/test/plugins/next-root-and-src.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/next-mixed-routers/next.config.js",
+      "packages/knip/fixtures/plugins/next-mixed-routers/node_modules/next/package.json",
+      "packages/knip/fixtures/plugins/next-mixed-routers/package.json",
+      "packages/knip/fixtures/plugins/next-mixed-routers/pages/home.tsx",
+      "packages/knip/fixtures/plugins/next-mixed-routers/src/app/layout.tsx",
+      "packages/knip/fixtures/plugins/next-mixed-routers/src/app/page.tsx",
+      "packages/knip/fixtures/plugins/next-mixed-routers/unused.ts",
+      "packages/knip/fixtures/plugins/next-root-and-src/app/layout.tsx",
+      "packages/knip/fixtures/plugins/next-root-and-src/app/page.tsx",
+      "packages/knip/fixtures/plugins/next-root-and-src/next.config.js",
+      "packages/knip/fixtures/plugins/next-root-and-src/node_modules/next/package.json",
+      "packages/knip/fixtures/plugins/next-root-and-src/package.json",
+      "packages/knip/fixtures/plugins/next-root-and-src/pages/about.tsx",
+      "packages/knip/fixtures/plugins/next-root-and-src/src/app/page.tsx",
+      "packages/knip/fixtures/plugins/next-root-and-src/src/middleware.ts",
+      "packages/knip/fixtures/plugins/next-root-and-src/src/pages/legacy.ts",
+      "packages/knip/test/plugins/next-mixed-routers.test.ts",
+      "packages/knip/test/plugins/next-root-and-src.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/next/index.ts"
+    ],
+    "changed_source_lines": 33,
+    "signatures": [],
+    "order": 4
+  },
+  {
+    "repo": "knip",
+    "commit": "1b0a2c0ee784db165c7f92fe10397a6cb513c1cf",
+    "parent": "57a4770447cc4c8f9ea4ffb9171c0c92eed4f255",
+    "date": "2026-07-14",
+    "task_text": {
+      "text": "Resolve unbuilt workspace package exports\n\nIssue: 💡 Support project-defined conditions beyond the built-in resolver fallbacks\n\n### Suggest an idea for Knip\n\nSource-first monorepos may expose TypeScript sources to repository tooling through a project-defined condition while keeping compiled output for package consumers:\n\n```json\n{\n  \"exports\": {\n    \".\": {\n      \"monorepo\": \"./src/index.ts\",\n      \"types\": \"./dist/index.d.ts\",\n      \"import\": \"./dist/index.js\",\n      \"default\": \"./dist/index.js\"\n    }\n  }\n}\n```\n\nKnip's main resolver activates `require`, `import`, and `node`; its fallback activates `require`, `import`, and `browser`. Neither resolver activates `monorepo`, so both select a `dist` target instead of the available source.\n\nI reproduced this with `knip@6.26.0`. A temporary backport of the proposed configuration and a working validation are available in [PR #667](https://github.com/musetric/musetric/pull/667).\n\nThe same project-defined condition can already be configured for other tools:\n\n```ts\n// Vite\nconditions: ['monorepo', ...defaultClientConditions];\n\n// eslint-import-resolver-typescript\nconditionNames: ['monorepo', ...defaultConditionNames];\n```\n\n### Related issue\n\nThis is related to [issue #1873](https://github.com/webpro-nl/knip/issues/1873), which was recently resolved in Knip 6.26.0 by adding a browser-condition fallback. That fix handles the reported map where `node` points to unbuilt output and `default` points to source: the fallback omits `node`, so the source target can be selected.\n\nHowever, changing from the `node` condition to the `browser` fallback cannot activate an arbitrary project-defined condition. The fix for #1873 therefore does not cover the configuration above.\n\n### Prior art\n\n- [Vite documents `resolve.conditions`](https://vite.dev/config/shared-options.html#resolve-conditions) as a configurable `string[]` and exports `defaultClientConditions` for users that want to extend its non-inherited default list.\n- [`eslint-import-resolver-typescript` documents `conditionNames`](https://github.com/import-js/eslint-import-resolver-typescript#conditionnames)  as a resolver option and explicitly exports `defaultConditionNames` for reuse in custom configurations.\n\n### Proposed configuration\n\nExpose the `conditionNames` option of `oxc-resolver` as a top-level Knip\nconfiguration option:\n\n```json\n{\n  \"conditions\": [\"monorepo\", \"require\", \"import\", \"node\", \"default\"]\n}\n```\n\nThe configured array should replace Knip's built-in condition names for all module resolvers. When the option is omitted, existing resolver-specific node and browser behavior should remain unchanged. Package map `default` targets remain fallbacks according to conditional exports/imports semantics.\n\nUse these exact function signatures:\nexport const getPackageMapTarget = (map: unknown, key: string): { target: unknown; patternMatch?: string } | undefined",
+      "subject": "Resolve unbuilt workspace package exports (close #1877)",
+      "pr": null,
+      "issues": [
+        {
+          "number": 1877,
+          "title": "💡 Support project-defined conditions beyond the built-in resolver fallbacks"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/resolution/custom-conditions.test.ts > Resolve an unbuilt workspace package through its source condition",
+      "test/util/package-json.test.ts > Return a root conditional exports map",
+      "test/util/package-json.test.ts > Prefer exact and more specific package subpath matches"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 2,
+    "test_files": [
+      "packages/knip/test/resolution/custom-conditions.test.ts",
+      "packages/knip/test/util/package-json.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/resolution/custom-conditions/.gitignore",
+      "packages/knip/fixtures/resolution/custom-conditions/package.json",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/analyzer/package.json",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/analyzer/src/analyzer.ts",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/analyzer/src/json.format.ts",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/analyzer/src/tuning.json",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/analyzer/src/wave.format.ts",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/consumer/package.json",
+      "packages/knip/fixtures/resolution/custom-conditions/packages/consumer/src/index.ts",
+      "packages/knip/test/resolution/custom-conditions.test.ts",
+      "packages/knip/test/util/package-json.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/ProjectPrincipal.ts",
+      "packages/knip/src/run.ts",
+      "packages/knip/src/typescript/resolve-module-names.ts",
+      "packages/knip/src/util/package-json.ts",
+      "packages/knip/src/util/to-source-path.ts"
+    ],
+    "changed_source_lines": 156,
+    "signatures": [
+      {
+        "file": "packages/knip/src/util/package-json.ts",
+        "name": "getPackageMapTarget",
+        "signatures": [
+          "export const getPackageMapTarget = (map: unknown, key: string): { target: unknown; patternMatch?: string } | undefined"
+        ],
+        "before": null,
+        "return_type_by_hand": true
+      }
+    ],
+    "order": 5
+  },
+  {
+    "repo": "knip",
+    "commit": "5f8e6a2ae8309bddaa20267bbac3d4f787e3cdec",
+    "parent": "71383dd1af189efdf87525d21c04a3bb8a36d131",
+    "date": "2026-11-07",
+    "task_text": {
+      "text": "Resolve Vite entry files without glob expansion",
+      "subject": "Resolve Vite entry files without glob expansion",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugin-config/plugin-entry-dir.test.ts > Include exports from resolved plugin entries when opted in (isProduction: false)",
+      "test/plugin-config/plugin-entry-dir.test.ts > Include exports from resolved plugin entries when opted in (isProduction: true)",
+      "test/plugins/vitest14.test.ts > Find dependencies with the Vitest plugin when build.lib.entry is resolved against the Vite root, not the Vitest root",
+      "test/plugins/vitest14.test.ts > Resolve Vite library and Rollup inputs as literal paths (isProduction: false)",
+      "test/plugins/vitest14.test.ts > Resolve Vite library and Rollup inputs as literal paths (isProduction: true)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugin-config/plugin-entry-dir.test.ts",
+      "packages/knip/test/plugins/vitest14.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugin-config/plugin-entry-dir/keep.ts",
+      "packages/knip/fixtures/plugins/vitest14/config/vitest.config.ts",
+      "packages/knip/fixtures/plugins/vitest14/src/[page]/app.ts",
+      "packages/knip/fixtures/plugins/vitest14/src/[variant]/entry.ts",
+      "packages/knip/fixtures/plugins/vitest14/src/p/app.ts",
+      "packages/knip/fixtures/plugins/vitest14/src/v/entry.ts",
+      "packages/knip/test/plugin-config/plugin-entry-dir.test.ts",
+      "packages/knip/test/plugins/vitest14.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/plugins/vitest/index.ts"
+    ],
+    "changed_source_lines": 15,
+    "signatures": [],
+    "order": 6
+  },
+  {
+    "repo": "knip",
+    "commit": "e67faaf2619f61acb2fb9199270dbcc4ebc7ec2e",
+    "parent": "a2b77bdcf18ddfe6e2d923fef920f2655418aebe",
+    "date": "2026-11-20",
+    "task_text": {
+      "text": "Read the projects passed to `tsc --build`",
+      "subject": "Read the projects passed to `tsc --build` (#2375)",
+      "pr": 2375,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (plugins → config)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/typescript/index.ts"
+    ],
+    "changed_source_lines": 10,
+    "signatures": [],
+    "order": 7
+  },
+  {
+    "repo": "knip",
+    "commit": "6da55767eb419701dd32f93789a00e8bdc915276",
+    "parent": "c0e42f83bda7664065465f2f3faca7af97c988ac",
+    "date": "2026-09-28",
+    "task_text": {
+      "text": "Add Railway plugin",
+      "subject": "Add Railway plugin (#2026)",
+      "pr": 2026,
+      "issues": []
+    },
+    "commit_body": "Signed-off-by: Jonah Snider <jonah@jonahsnider.com>",
+    "fail_to_pass": [
+      "test/plugins/railway.test.ts > Find Railway IaC entries and dependencies"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/mise-workspaces.test.ts",
+      "packages/knip/test/plugins/railway.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/railway/.railway/railway.ts",
+      "packages/knip/fixtures/plugins/railway/dashboard/start.ts",
+      "packages/knip/fixtures/plugins/railway/infra/jobs/process.ts",
+      "packages/knip/fixtures/plugins/railway/infra/provision.ts",
+      "packages/knip/fixtures/plugins/railway/node_modules/drizzle-kit/cli.js",
+      "packages/knip/fixtures/plugins/railway/node_modules/drizzle-kit/package.json",
+      "packages/knip/fixtures/plugins/railway/node_modules/external-tool/cli.js",
+      "packages/knip/fixtures/plugins/railway/node_modules/external-tool/package.json",
+      "packages/knip/fixtures/plugins/railway/node_modules/railway/cli.js",
+      "packages/knip/fixtures/plugins/railway/node_modules/railway/iac.js",
+      "packages/knip/fixtures/plugins/railway/node_modules/railway/package.json",
+      "packages/knip/fixtures/plugins/railway/node_modules/storefront-tool/cli.js",
+      "packages/knip/fixtures/plugins/railway/node_modules/storefront-tool/package.json",
+      "packages/knip/fixtures/plugins/railway/package.json",
+      "packages/knip/fixtures/plugins/railway/scripts/build.ts",
+      "packages/knip/fixtures/plugins/railway/scripts/deploy.ts",
+      "packages/knip/fixtures/plugins/railway/services/inventory/scripts/deploy.ts",
+      "packages/knip/fixtures/plugins/railway/services/storefront/scripts/build.ts",
+      "packages/knip/fixtures/plugins/railway/services/storefront/src/serve.ts",
+      "packages/knip/fixtures/plugins/railway/tools/iac-runner.js",
+      "packages/knip/test/plugins/mise-workspaces.test.ts",
+      "packages/knip/test/plugins/railway.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/constants.ts",
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/plugins/railway/index.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts",
+      "packages/knip/src/types/package-json.ts",
+      "packages/knip/src/util/git.ts"
+    ],
+    "changed_source_lines": 185,
+    "signatures": [],
+    "order": 8
+  },
+  {
+    "repo": "knip",
+    "commit": "221c7ad12d7b55db33b65a8ee6a0008a44ea3633",
+    "parent": "3fe5a1111986510e065e9a9a881f60b90a046c11",
+    "date": "2026-11-19",
+    "task_text": {
+      "text": "Use the default working directory of GitHub Actions workflows and jobs",
+      "subject": "Use the default working directory of GitHub Actions workflows and jobs (#2419)",
+      "pr": 2419,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/github-actions-working-directory.test.ts > Resolve scripts from the working directory of a step, job or workflow"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/github-actions-working-directory.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/github-actions-working-directory/.github/workflows/lint.yml",
+      "packages/knip/fixtures/plugins/github-actions-working-directory/packages/app/scripts/format.js",
+      "packages/knip/fixtures/plugins/github-actions-working-directory/packages/app/scripts/lint.js",
+      "packages/knip/test/plugins/github-actions-working-directory.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/github-actions/index.ts",
+      "packages/knip/src/plugins/github-actions/types.ts"
+    ],
+    "changed_source_lines": 5,
+    "signatures": [],
+    "order": 9
+  },
+  {
+    "repo": "knip",
+    "commit": "4237010c9a834eb8b04f4a528c76d10a5c38ee98",
+    "parent": "c1d7d75a3529d9faff7f4c0df11dd0ca1bdfb149",
+    "date": "2026-09-18",
+    "task_text": {
+      "text": "Respect npx no-install flags before the executable",
+      "subject": "Respect npx no-install flags before the executable",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/npx.test.ts > npx --no-install requires its executable provider",
+      "test/util/npx.test.ts > npx --yes=false requires its executable provider",
+      "test/util/npx.test.ts > npx --no-yes requires its executable provider",
+      "test/util/npx.test.ts > npx no-install flags after the executable belong to the executable",
+      "test/util/npx.test.ts > npx no-install preserves package, module, file and sibling references"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/npx.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/npx.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/resolvers/npx.ts"
+    ],
+    "changed_source_lines": 9,
+    "signatures": [],
+    "order": 10
+  },
+  {
+    "repo": "knip",
+    "commit": "9ae5feed922ecb7e8c436545e9b45125bd73b457",
+    "parent": "73a2d7dd45f65ea312fde38cb4fa4f5a4fc34bf2",
+    "date": "2026-07-20",
+    "task_text": {
+      "text": "Discover Tailwind CLI input stylesheet\n\nIssue: 🐛 unused tailwind.css file\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://stackblitz.com/edit/github-pnh13q2n?file=package.json\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWith Tailwind 4, the config is written in CSS.\nThe CSS file (`tailwind.css` for example) don't need to be referenced explicitly. The tool (such as `@tailwindcss/vite`) will detect it automatically.\n\nAlso, even when it is referenced explicitly in `package.json`:\n\n```jsonc\n{\n  \"scripts\": {\n    \"build:css\": \"tailwindcss -i tailwind.css -o styles.css\"\n  },\n  \"devDependencies\": {\n    \"tailwindcss\": \"*\"\n  }\n}\n```\n\nIt is still not detected.\n\n`knip` reports 3 errors:\n\n```sh\nUnused files (1)\ntailwind.css\nUnused devDependencies (1)\ntailwindcss  package.json:16:6\nUnlisted binaries (1)\ntailwindcss  package.json\n```",
+      "subject": "Discover Tailwind CLI input stylesheet (resolve #1551)",
+      "pr": null,
+      "issues": [
+        {
+          "number": 1551,
+          "title": "🐛 unused tailwind.css file"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/tailwind4.test.ts > Find dependencies with the Tailwind plugin (4)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/tailwind4.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json",
+      "packages/knip/fixtures/plugins/tailwind4/node_modules/tailwindcss/package.json",
+      "packages/knip/fixtures/plugins/tailwind4/node_modules/tw-animate-css/package.json",
+      "packages/knip/fixtures/plugins/tailwind4/package.json",
+      "packages/knip/fixtures/plugins/tailwind4/src/theme.css",
+      "packages/knip/test/plugins/tailwind4.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/tailwind/index.ts"
+    ],
+    "changed_source_lines": 11,
+    "signatures": [],
+    "order": 11
+  },
+  {
+    "repo": "knip",
+    "commit": "5d0779bc4cf8c0469c50d5b2cda1a6bd1f053d81",
+    "parent": "219f16de95e174cdcfd6a90782bcef13cf79bd64",
+    "date": "2026-10-21",
+    "task_text": {
+      "text": "Support `{ find, replacement }` array form of Vite `alias`",
+      "subject": "Support `{ find, replacement }` array form of Vite `alias` (#2179)",
+      "pr": 2179,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/vite.test.ts > Find dependencies with the Vite plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/vite.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/vite/index.html",
+      "packages/knip/fixtures/plugins/vite/src/app.ts",
+      "packages/knip/fixtures/plugins/vite/src/utils/format.ts",
+      "packages/knip/fixtures/plugins/vite/vite.config.ts",
+      "packages/knip/test/plugins/vite.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/vitest/helpers.ts"
+    ],
+    "changed_source_lines": 9,
+    "signatures": [],
+    "order": 12
+  },
+  {
+    "repo": "knip",
+    "commit": "8dd4fa203855c9384f5710f008e62970f50dccd3",
+    "parent": "f4245dd5362194d3d8ba7aa7599b76556201f99e",
+    "date": "2026-11-21",
+    "task_text": {
+      "text": "Follow the command wrapped by `sst shell`, `sst dev` and `sst bind`",
+      "subject": "Follow the command wrapped by `sst shell`, `sst dev` and `sst bind` (#2431)",
+      "pr": 2431,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (sst)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (sst bind and env)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/util.ts",
+      "packages/knip/src/plugins/sst/index.ts"
+    ],
+    "changed_source_lines": 22,
+    "signatures": [],
+    "order": 13
+  },
+  {
+    "repo": "knip",
+    "commit": "d2aa101c55e5d7e8d26548808ce008b214622099",
+    "parent": "90216c261c2273967125669beb611bf763d762c7",
+    "date": "2026-10-22",
+    "task_text": {
+      "text": "Pass `isSsrBuild` to Vite config functions",
+      "subject": "Pass `isSsrBuild` to Vite config functions (#2191)",
+      "pr": 2191,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/vite.test.ts > Find dependencies with the Vite plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/vite.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/vite/server/app.ts",
+      "packages/knip/fixtures/plugins/vite/vite.config.ts",
+      "packages/knip/test/plugins/vite.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/vitest/index.ts",
+      "packages/knip/src/plugins/vitest/types.ts"
+    ],
+    "changed_source_lines": 5,
+    "signatures": [],
+    "order": 14
+  },
+  {
+    "repo": "knip",
+    "commit": "e01f21c44773186e7ad74e7badf9fc81b82edfb5",
+    "parent": "0d47a45bfc518a7bf73a4b4878aeab236d6f9791",
+    "date": "2026-07-20",
+    "task_text": {
+      "text": "Discover Convex function modules",
+      "subject": "Discover Convex function modules",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/convex-custom-functions.test.ts > Use the Convex functions directory from convex.json",
+      "test/plugins/convex.test.ts > Find dependencies with the convex plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/convex-custom-functions.test.ts",
+      "packages/knip/test/plugins/convex.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/convex-custom-functions/backend/http.ts",
+      "packages/knip/fixtures/plugins/convex-custom-functions/convex.json",
+      "packages/knip/fixtures/plugins/convex-custom-functions/convex/legacy.ts",
+      "packages/knip/fixtures/plugins/convex-custom-functions/package.json",
+      "packages/knip/fixtures/plugins/convex/convex/credentials.ts",
+      "packages/knip/fixtures/plugins/convex/src/unrelated.ts",
+      "packages/knip/test/plugins/convex-custom-functions.test.ts",
+      "packages/knip/test/plugins/convex.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/convex/index.ts",
+      "packages/knip/src/plugins/convex/types.ts"
+    ],
+    "changed_source_lines": 21,
+    "signatures": [],
+    "order": 15
+  },
+  {
+    "repo": "knip",
+    "commit": "38e4a4a4a06d902cf55457155f666c3b91e05f28",
+    "parent": "105687daf682884257a2d40f26967d80ea4abef8",
+    "date": "2026-07-05",
+    "task_text": {
+      "text": "Resolve inline Babel presets/plugins in Jest transform",
+      "subject": "Resolve inline Babel presets/plugins in Jest transform",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "A `babel-jest` transformer may carry an inline Babel config\n(presets/plugins) in its options. Resolve those the same way the\nBabel plugin does, so they are not reported as unused dependencies.",
+    "fail_to_pass": [
+      "test/plugins/jest4.test.ts > Find dependencies with the Jest plugin (inline babel-jest presets)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/jest4.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/jest4/jest.config.js",
+      "packages/knip/fixtures/plugins/jest4/package.json",
+      "packages/knip/test/plugins/jest4.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/jest/index.ts"
+    ],
+    "changed_source_lines": 17,
+    "signatures": [],
+    "order": 16
+  },
+  {
+    "repo": "knip",
+    "commit": "e4382e6104e43b41df8508b7bcba74267ad8f476",
+    "parent": "0c3c65bca3c06c75861ad1602840fa488ea70b35",
+    "date": "2026-11-16",
+    "task_text": {
+      "text": "Resolve Prisma `schema` relative to its config file",
+      "subject": "Resolve Prisma `schema` relative to its config file (#2369)",
+      "pr": 2369,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/prisma-multi-file.test.ts > Find the multi-file schema relative to the Prisma config file"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/prisma-multi-file.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/prisma-multi-file/.config/prisma.ts",
+      "packages/knip/fixtures/plugins/prisma-multi-file/package.json",
+      "packages/knip/fixtures/plugins/prisma-multi-file/prisma/schema/user.prisma",
+      "packages/knip/fixtures/plugins/prisma/.config/prisma.ts",
+      "packages/knip/test/plugins/prisma-multi-file.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/prisma/index.ts"
+    ],
+    "changed_source_lines": 6,
+    "signatures": [],
+    "order": 17
+  },
+  {
+    "repo": "knip",
+    "commit": "1d44f6a1a39c5557c1e215c7cf9db17937967344",
+    "parent": "59eb873f3beecf40b7aed9579bd29e1ab8b631f0",
+    "date": "2026-10-15",
+    "task_text": {
+      "text": "fix(next): recognize Turbopack alias targets",
+      "subject": "fix(next): recognize Turbopack alias targets (#2156)",
+      "pr": 2156,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/next-turbopack-loaders.test.ts > Find Next.js Turbopack loaders and alias targets (production: false)",
+      "test/plugins/next-turbopack-loaders.test.ts > Find Next.js Turbopack loaders and alias targets (production: true)",
+      "test/plugins/next-turbopack-loaders.test.ts > Find alias targets in both conditional Turbopack branches (production: false)",
+      "test/plugins/next-turbopack-loaders.test.ts > Find alias targets in both conditional Turbopack branches (production: true)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/next-turbopack-loaders.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/next-turbopack-aliases-conditional/browser.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-aliases-conditional/next.config.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-aliases-conditional/no-external.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-aliases-conditional/package.json",
+      "packages/knip/fixtures/plugins/next-turbopack-aliases-conditional/unused.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/adapter.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/browser.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/empty-module.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/package.json",
+      "packages/knip/fixtures/plugins/next-turbopack-loaders/unused.ts",
+      "packages/knip/test/plugins/next-turbopack-loaders.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/next/index.ts"
+    ],
+    "changed_source_lines": 28,
+    "signatures": [],
+    "order": 18
+  },
+  {
+    "repo": "knip",
+    "commit": "9618185eafb0c5cb365035f89e9d66718642338a",
+    "parent": "b15f0fbb090ea0427240880da2bec602c11cea50",
+    "date": "2026-10-07",
+    "task_text": {
+      "text": "Use files from tsconfig references with --use-tsconfig-files\n\nIssue: 🐛 `--use-tsconfig-files` finds no files with a solution-style tsconfig\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/drewbitt/knip-repros/tree/main/tsconfig-references\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\n```jsonc\n// tsconfig.json\n{ \"files\": [], \"references\": [{ \"path\": \"./tsconfig.app.json\" }] }\n\n// tsconfig.app.json\n{ \"include\": [\"src\"] }\n```\n\n- `knip` reports `src/orphan.ts`\n- `knip --use-tsconfig-files` prints nothing and exits 0\n\nThis is the \"solution\" layout the [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/project-references.html#overall-structure) suggests, and what [`create-vite`](https://github.com/vitejs/vite/blob/10033218d239c927cdc375970b5741cce408e81b/packages/create-vite/template-react-ts/tsconfig.json) generates.\n\nknip [falls back](https://knip.dev/reference/cli#--use-tsconfig-files) to `project` patterns only when there's no `tsconfig.json`. Here the file exists but lists no files. Falling back on 0 files would fix it. So would collecting files from `references`, which knip already walks for `paths`.\n\nknip 6.39.0",
+      "subject": "Use files from tsconfig references with --use-tsconfig-files (#2126)",
+      "pr": 2126,
+      "issues": [
+        {
+          "number": 2116,
+          "title": "🐛 `--use-tsconfig-files` finds no files with a solution-style tsconfig"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/resolution/tsc-files-mode-references.test.ts > Should use files of referenced tsconfigs as project files (solution-style tsconfig)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/resolution/tsc-files-mode-references-workspaces.test.ts",
+      "packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/knip.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/package.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/app/package.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/app/src/index.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/app/src/module.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/app/tsconfig.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/ign/package.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/ign/src/index.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/ign/src/module.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references-workspaces/packages/ign/tsconfig.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/package.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/src/declare-global.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/src/declare-module.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/src/excluded.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/src/index.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/src/module.ts",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json",
+      "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json",
+      "packages/knip/test/resolution/tsc-files-mode-references-workspaces.test.ts",
+      "packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/util/load-tsconfig.ts"
+    ],
+    "changed_source_lines": 17,
+    "signatures": [],
+    "order": 19
+  },
+  {
+    "repo": "knip",
+    "commit": "b253579964958ae686633f7b85dbe6cfafbc5146",
+    "parent": "df2af6424f86b03974ce33d16a03bf548a2f1b37",
+    "date": "2026-11-11",
+    "task_text": {
+      "text": "Match invalid regex-like ignore items literally (e.g. g++)",
+      "subject": "Match invalid regex-like ignore items literally (e.g. g++)",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/regex.test.ts > toRegexOrString",
+      "test/util/regex.test.ts > findMatch with literal fallback for invalid regex"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/regex.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/regex.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/util/regex.ts"
+    ],
+    "changed_source_lines": 11,
+    "signatures": [],
+    "order": 20
+  }
+]
