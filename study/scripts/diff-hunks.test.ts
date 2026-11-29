@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { parseHunks, pointedHunk, sourceFrames } from "./diff-hunks"
+import { failures, parseHunks, pointedHunk, sourceFrames } from "./diff-hunks"
 
 // Shape of a real diff.patch (git diff --cached --binary HEAD).
 const PATCH = `diff --git a/src/compat/array/find.ts b/src/compat/array/find.ts
@@ -63,5 +63,20 @@ describe("pointedHunk", () => {
     at iteratee (/Users/Shared/opencode-study/active/es-toolkit-3274f5a7/src/compat/util/iteratee.ts:40:3)
     at x (/Users/Shared/opencode-study/active/es-toolkit-3274f5a7/node_modules/vitest/dist/index.js:1:1)`
     expect(pointedHunk(sourceFrames(stack, marker), hunks)).toBeUndefined()
+  })
+})
+
+describe("failures", () => {
+  test("a passed (self-closing) test before a failing one does not take its failure", () => {
+    // Shape of bun's JUnit report (knip-8dd4fa20).
+    const report = `<testsuite>
+    <testcase name="getInputsFromScripts (unknown scripts)" file="test/util/get-inputs-from-scripts.test.ts" line="55" assertions="0" />
+    <testcase name="getInputsFromScripts (sst bind and env)" file="test/util/get-inputs-from-scripts.test.ts" line="90">
+      <failure type="AssertionError" message="Expected values to be strictly deep-equal">AssertionError: x&#10;      at /w/packages/knip/src/a.ts:12:3</failure>
+    </testcase>
+</testsuite>`
+    const found = failures(report)
+    expect([...found.keys()]).toEqual(["getInputsFromScripts (sst bind and env)"])
+    expect(found.get("getInputsFromScripts (sst bind and env)")).toContain("AssertionError: x\n      at /w/packages/knip/src/a.ts:12:3")
   })
 })

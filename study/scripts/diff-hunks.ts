@@ -6,7 +6,7 @@
 // needs a reviewed suggestion (which may be "missing code").
 import fs from "fs"
 import path from "path"
-import { repoNamed } from "./repos"
+import { decodeXml, repoNamed } from "./repos"
 
 export type Hunk = { file: string; index: number; newStart: number; newLines: number; added: number; removed: number; addedLines: number[] }
 
@@ -60,13 +60,15 @@ export function pointedHunk(frames: { file: string; line: number }[], hunks: Hun
   return undefined
 }
 
-function failures(report: string) {
+export function failures(report: string) {
   if (!report.trim()) return new Map<string, string>()
+  // A passed test is a self-closing <testcase ... />; without the alternative, its match would run on into the next
+  // test's body and attach that failure to the wrong name (found 2026-11-29).
   if (report.trimStart().startsWith("<"))
     return new Map(
-      [...report.matchAll(/<testcase ([^>]*?)>([\s\S]*?)<\/testcase>/g)]
-        .filter((match) => /<(failure|error)/.test(match[2]))
-        .map((match) => [match[1].match(/\bname="([^"]*)"/)?.[1] ?? "", match[2]] as const),
+      [...report.matchAll(/<testcase ([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)]
+        .filter((match) => /<(failure|error)/.test(match[2] ?? ""))
+        .map((match) => [decodeXml(match[1].match(/\bname="([^"]*)"/)?.[1] ?? ""), decodeXml(match[2])] as const),
     )
   const parsed: { testResults: { assertionResults: { fullName: string; status: string; failureMessages: string[] }[] }[] } =
     JSON.parse(report)

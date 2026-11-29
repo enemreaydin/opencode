@@ -179,8 +179,9 @@ function parseJunit(text: string) {
   )
 }
 
-function decodeXml(text: string) {
+export function decodeXml(text: string) {
   return text
+    .replaceAll("&#10;", "\n")
     .replaceAll("&quot;", '"')
     .replaceAll("&apos;", "'")
     .replaceAll("&lt;", "<")
