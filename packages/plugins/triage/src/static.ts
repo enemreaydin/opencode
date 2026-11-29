@@ -5,8 +5,9 @@
 import fs from "fs"
 import path from "path"
 import type { Hunk } from "../../../../study/scripts/diff-hunks.ts"
-import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions } from "../../../../study/scripts/static-signals.ts"
+import { definedNames, existingNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions } from "../../../../study/scripts/static-signals.ts"
 
+// As static-signals.ts SCRIPT (not exported).
 const SCRIPT = /\.[cm]?[jt]sx?$/
 
 export function staticSignals(input: {
@@ -43,9 +44,3 @@ export function staticSignals(input: {
   })
 }
 
-// As static-signals.ts existingNames: which names occur anywhere in the repository at the base commit.
-function existingNames(root: string, base: string, names: string[]) {
-  if (!names.length) return new Set<string>()
-  const result = Bun.spawnSync(["git", "grep", "-h", "-o", "-F", ...names.flatMap((name) => ["-e", name]), base], { cwd: root, stdout: "pipe" })
-  return new Set(result.stdout.toString().split("\n").filter(Boolean))
-}

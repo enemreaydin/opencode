@@ -1,7 +1,7 @@
 // triage.json: everything the thermal view shows, written by /triage and read by view/view.js. The page only renders;
 // signals, score, rank and level are decided here and in study/scripts (signal definitions: CLAUDE.md, weights.json).
 import { Schema } from "effect"
-import { riskScore } from "../../../../study/scripts/metrics.ts"
+import { reviewGroup, riskScore } from "../../../../study/scripts/metrics.ts"
 
 export const SIGNALS = ["ungrounded_identifier", "not_executed", "only_agent_tests", "out_of_scope"] as const
 export type SignalName = (typeof SIGNALS)[number]
@@ -37,8 +37,11 @@ const HunkFields = {
 
 export const SourceHunk = Schema.Struct({
   ...HunkFields,
+  // metrics.ts reviewGroup (Changes 2026-11-29): 0 code, 1 non-code (Markdown, files under .github/) unless critical.
+  // Every code hunk is reviewed before any non-code hunk.
+  group: Schema.Literals([0, 1]),
   rank: Schema.Int,
-  // How many hunks share this rank (same risk score); they are shown in file order.
+  // How many hunks share this rank (same group and risk score); they are shown in file order.
   tied: Schema.Int,
   // Weighted sum of the non-critical signals that fired; `critical` is kept separate (CLAUDE.md "Scoring").
   score: Schema.Number,
@@ -108,7 +111,10 @@ export const Report = Schema.Struct({
   warnings: Schema.Array(Schema.String),
   tests: Schema.NullOr(
     Schema.Struct({
-      ran: Schema.Array(Schema.Struct({ command: Schema.String, cwd: Schema.String, files: Schema.Array(Schema.String) })),
+      // coverage-signals.ts testsTheAgentRan; `unclear` says why a run's test files cannot be told from its command.
+      ran: Schema.Array(
+        Schema.Struct({ command: Schema.String, cwd: Schema.String, files: Schema.Array(Schema.String), unclear: Schema.optionalKey(Schema.String) }),
+      ),
       agent_files: Schema.Array(Schema.String),
       existing_files: Schema.Int,
       duration_s: Schema.Number,
@@ -124,10 +130,11 @@ export type Report = typeof Report.Type
 export const decodeReport = Schema.decodeUnknownSync(Report)
 
 type Weights = Report["weights"]
-type Unranked = Omit<SourceHunk, "rank" | "tied" | "score" | "critical" | "level">
+type Unranked = Omit<SourceHunk, "group" | "rank" | "tied" | "score" | "critical" | "level">
 
-// Review order: riskScore from study/scripts/metrics.ts (critical first, then the weighted sum), highest first. Ties
-// keep file order and share a rank; the evaluation instead averages over random tie-breaks.
+// Review order as study/scripts/metrics.ts order: the code group first (reviewGroup), then riskScore (critical first,
+// then the weighted sum), highest first. Ties keep file order and share a rank; the evaluation instead averages over
+// random tie-breaks.
 export function rank(hunks: Unranked[], weights: Weights): SourceHunk[] {
   // riskScore takes mutable arrays; the decoded report's are readonly.
   const scoring = { critical: [...weights.critical], weights: weights.weights }
@@ -137,14 +144,16 @@ export function rank(hunks: Unranked[], weights: Weights): SourceHunk[] {
     // The weighted sum alone: riskScore with the critical signals cleared.
     const score = riskScore({ ...signals, ...Object.fromEntries(weights.critical.map((name) => [name, 0])) }, scoring)
     const missing = SIGNALS.some((name) => name in weights.weights && hunk.signals[name] === null)
-    return { hunk, risk: riskScore(signals, scoring), score, critical, missing }
+    return { hunk, group: reviewGroup(hunk.file, critical) as 0 | 1, risk: riskScore(signals, scoring), score, critical, missing }
   })
+  const before = (a: (typeof scored)[number], b: (typeof scored)[number]) => a.group - b.group || b.risk - a.risk
   return scored
-    .toSorted((a, b) => b.risk - a.risk)
+    .toSorted(before)
     .map((item, _, all) => ({
       ...item.hunk,
-      rank: all.filter((other) => other.risk > item.risk).length + 1,
-      tied: all.filter((other) => other.risk === item.risk).length,
+      group: item.group,
+      rank: all.filter((other) => before(other, item) < 0).length + 1,
+      tied: all.filter((other) => before(other, item) === 0).length,
       score: item.score,
       critical: item.critical,
       level: level(item.critical, item.score, item.missing),

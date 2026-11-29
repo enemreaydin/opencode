@@ -22,7 +22,7 @@ export default Plugin.define({
         execute: async (input) => {
           const info = await ctx.session.get({ sessionID: input.sessionID })
           const sessions = await readSessions(
-            async (sessionID) => (await ctx.session.context({ sessionID })) as readonly Message[],
+            async (sessionID) => (await ctx.session.context({ sessionID })) as Message[],
             input.sessionID,
           )
           const report = await buildReport({

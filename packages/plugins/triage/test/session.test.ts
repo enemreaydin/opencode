@@ -19,14 +19,17 @@ test("the session's user messages are the task text, and its shell calls give th
   ])
 })
 
-test("subagent sessions named in subagent tool results are read too, once each", async () => {
+test("subagent sessions named in subagent tool results are read too, once each, and their calls interleave by time", async () => {
   const messages: Record<string, Message[]> = {
     ses_main: [
       { type: "user", text: "Fix it" },
-      { type: "assistant", content: [{ type: "tool", name: "subagent", state: { status: "completed", input: {}, content: "done in ses_child1" } }] },
-      { type: "assistant", content: [{ type: "tool", name: "subagent", state: { status: "completed", input: {}, content: "ses_child1 again" } }] },
+      { type: "assistant", content: [{ type: "tool", name: "subagent", time: { created: 1 }, state: { status: "completed", input: {}, content: "done in ses_child1" } }] },
+      { type: "assistant", content: [{ type: "tool", name: "subagent", time: { created: 3 }, state: { status: "completed", input: {}, content: "ses_child1 again" } }] },
     ],
-    ses_child1: [{ type: "compaction" }, { type: "assistant", content: [{ type: "tool", name: "read", state: { status: "completed", input: {}, content: "text" } }] }],
+    ses_child1: [
+      { type: "compaction" },
+      { type: "assistant", content: [{ type: "tool", name: "read", time: { created: 2 }, state: { status: "completed", input: {}, content: "text" } }] },
+    ],
   }
   const reads: string[] = []
   const sessions = await readSessions(async (id) => {
@@ -37,5 +40,6 @@ test("subagent sessions named in subagent tool results are read too, once each",
   const inputs = sessionInputs(sessions)
   expect(inputs.task).toBe("Fix it")
   expect(inputs.compacted).toBe(true)
-  expect(inputs.parts.map((part) => part.name)).toEqual(["subagent", "subagent", "read"])
+  // static-signals.ts toolCalls orders by time.created, so the subagent's read comes between the two main-session calls.
+  expect(inputs.parts.map((part) => part.name)).toEqual(["subagent", "read", "subagent"])
 })

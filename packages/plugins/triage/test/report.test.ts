@@ -44,6 +44,26 @@ describe("rank", () => {
     ])
   })
 
+  test("code hunks come before Markdown and .github/ hunks unless those are critical; .json is code", () => {
+    const ranked = rank(
+      [
+        hunk("README.md#1", { ungrounded_identifier: 0, not_executed: null, only_agent_tests: null, out_of_scope: 1 }),
+        hunk(".github/workflows/ci.yml#1", { ungrounded_identifier: 1, not_executed: null, only_agent_tests: null, out_of_scope: 0 }),
+        hunk("schema.json#1", { ungrounded_identifier: 0, not_executed: null, only_agent_tests: null, out_of_scope: 0 }),
+        hunk("docs/guide.md#1", { ungrounded_identifier: 0, not_executed: null, only_agent_tests: null, out_of_scope: 0 }),
+        hunk("a.ts#1", { ungrounded_identifier: 0, not_executed: 0, only_agent_tests: 0, out_of_scope: 0 }),
+      ],
+      weights,
+    )
+    expect(ranked.map((item) => [item.id, item.group, item.rank, item.tied])).toEqual([
+      [".github/workflows/ci.yml#1", 0, 1, 1],
+      ["schema.json#1", 0, 2, 2],
+      ["a.ts#1", 0, 2, 2],
+      ["README.md#1", 1, 4, 1],
+      ["docs/guide.md#1", 1, 5, 1],
+    ])
+  })
+
   test("score 0 is no data when a scored signal has none, and gray when everything was measured", () => {
     const ranked = rank(
       [

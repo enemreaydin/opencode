@@ -108,7 +108,7 @@ function bench() {
     <section class="stream-col">
       <div class="stream-head"><h1>Ranked source hunks</h1>
         <span class="muted num">${plural(hunks.length, "hunk")} · ${plural(total, "changed line")}${report.session.model ? ` · ${esc(report.session.model)}` : ""}</span></div>
-      <div class="stream" id="stream">${hunks.length ? hunks.map(card).join("") : '<div class="empty">The agent changed no source files.</div>'}</div>
+      <div class="stream" id="stream">${hunks.length ? hunks.map((hunk, index) => (hunk.group === 1 && hunks[index - 1]?.group !== 1 ? groupDivider() : "") + card(hunk, index)).join("") : '<div class="empty">The agent changed no source files.</div>'}</div>
     </section>
     <aside class="inspector" id="inspector"></aside>
   </main>`
@@ -158,7 +158,7 @@ function rosterPanel() {
     <div class="roster">${rows.join("")}${extra
       .map(([key, role]) => `<div class="roster-row off"><span class="mark na"></span><span>${esc(title(key))}</span><span class="role">${role}</span></div>`)
       .join("")}</div>
-    <div class="roster-note">A critical signal puts a hunk first, whatever its score. The other signals add their weight. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
+    <div class="roster-note">A critical signal puts a hunk first, whatever its score. The other signals add their weight. Markdown and .github/ hunks come after all code hunks unless critical. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
   </section>`
 }
 
@@ -169,6 +169,11 @@ function legendPanel() {
   </section>`
 }
 
+// Review groups come from /triage (study metrics.ts reviewGroup); the page only marks where the non-code group starts.
+function groupDivider() {
+  return `<div class="group-divider"><span>Non-code: Markdown and .github/</span><small>Read after every code hunk. A critical signal keeps a hunk with the code.</small></div>`
+}
+
 function card(hunk, index) {
   const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
   return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}">
@@ -177,6 +182,7 @@ function card(hunk, index) {
       <span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span>
       <span class="path">${pathHtml(hunk.file)}</span>
       <span class="range">${range(hunk)}</span>
+      ${hunk.group === 1 ? '<span class="sig group">non-code</span>' : ""}
       ${fired.map((signal) => `<span class="sig${report.weights.critical.includes(signal.key) ? " critical" : ""}">${signal.pill}</span>`).join("")}
       <span class="head-right"><span class="done-stamp">✓ Reviewed</span><span class="stat">+${hunk.added} −${hunk.removed}</span><span class="state"></span></span>
     </button>
@@ -230,7 +236,7 @@ function inspector(index) {
     <div class="insp-top"><b>Evidence</b><span class="muted num">${index + 1} of ${hunks.length} in order</span></div>
     <div class="insp-rank">
       <div class="big num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</div>
-      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}</div>
+      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}${hunk.group === 1 ? " · non-code, read after code" : ""}</div>
     </div>
     <div class="heat" title="Signals: fired, not fired, no data">${SIGNALS.map((signal) => {
       const value = hunk.signals[signal.key]
@@ -317,7 +323,7 @@ function testsBlock() {
   if (!report.tests) return ""
   const ran = report.tests.ran
   return `<div class="insp-h">Tests the agent ran<small>${plural(ran.length, "run")}</small></div>
-    <div class="ran-list">${ran.length ? ran.map((item) => `<div><code>${esc(item.command)}</code> <span class="muted">in ${esc(item.cwd)} · ${plural(item.files.length, "test file")}</span></div>`).join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
+    <div class="ran-list">${ran.length ? ran.map((item) => `<div><code>${esc(item.command)}</code> <span class="muted">in ${esc(item.cwd)} · ${item.unclear ? `test files unclear: ${esc(item.unclear)}` : plural(item.files.length, "test file")}</span></div>`).join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
       <div class="muted">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${esc(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`
 }
 
