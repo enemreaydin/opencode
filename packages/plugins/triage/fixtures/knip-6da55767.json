@@ -1,0 +1,1715 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-29T19:18:52.189Z",
+  "sample": "Converted from the study's saved results for knip-6da55767 (study/results/signals/knip-6da55767), not a live /triage run.",
+  "session": {
+    "id": "ses_dda71870cffe9fItwdGvcgSXWF",
+    "title": "knip-6da55767",
+    "model": "anthropic/claude-sonnet-5-5",
+    "compacted": false
+  },
+  "project": {
+    "directory": "knip @ c0e42f83bd + agent diff",
+    "base": "c0e42f83bda7664065465f2f3faca7af97c988ac"
+  },
+  "task": "Add Railway plugin",
+  "weights": {
+    "critical": [
+      "ungrounded_identifier"
+    ],
+    "weights": {
+      "not_executed": 1,
+      "only_agent_tests": 1,
+      "out_of_scope": 1
+    },
+    "reported_only": [
+      "churn"
+    ],
+    "exploratory": [
+      "self_disagreement"
+    ]
+  },
+  "computed": {
+    "ungrounded_identifier": true,
+    "not_executed": true,
+    "only_agent_tests": true,
+    "out_of_scope": true
+  },
+  "warnings": [],
+  "tests": {
+    "ran": [
+      {
+        "command": "bun test test/plugins/railway.test.ts 2>&1",
+        "cwd": "packages/knip",
+        "files": [
+          "packages/knip/test/plugins/railway.test.ts"
+        ]
+      },
+      {
+        "command": "bun test test/plugins/railway.test.ts 2>&1",
+        "cwd": "packages/knip",
+        "files": [
+          "packages/knip/test/plugins/railway.test.ts"
+        ]
+      }
+    ],
+    "agent_files": [
+      "packages/knip/test/plugins/railway.test.ts"
+    ],
+    "existing_files": 734,
+    "duration_s": 26
+  },
+  "source": [
+    {
+      "id": "packages/knip/src/plugins/railway/index.ts#1",
+      "file": "packages/knip/src/plugins/railway/index.ts",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 51,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "import type { Args } from '../../types/args.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "import type { Input } from '../../util/input.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "import { hasDependency } from '../../util/plugin.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "import type { RailwayConfig } from './types.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": "// https://docs.railway.com/reference/config-as-code"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 8,
+          "text": "// https://docs.railway.com/cli/run"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 9,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 10,
+          "text": "const title = 'Railway';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 11,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 12,
+          "text": "const enablers = ['@railway/cli'];"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 13,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 14,
+          "text": "const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 15,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 16,
+          "text": "const config = ['railway.{json,toml}'];"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 17,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 18,
+          "text": "const args: Args = {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 19,
+          "text": "  fromArgs: parsed => (parsed._[0] === 'run' ? [...parsed._.slice(1), ...(parsed['--'] ?? [])] : []),"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 20,
+          "text": "};"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 21,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 22,
+          "text": "const resolveConfig: ResolveConfig<RailwayConfig> = async (localConfig, options) => {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 23,
+          "text": "  const inputs: Input[] = [];"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 24,
+          "text": "  const environments = [localConfig];"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 25,
+          "text": "  for (const name in localConfig.environments) environments.push(localConfig.environments[name]);"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 26,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 27,
+          "text": "  for (const environment of environments) {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 28,
+          "text": "    const commands = ["
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 29,
+          "text": "      environment.build?.buildCommand,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 30,
+          "text": "      environment.deploy?.startCommand,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 31,
+          "text": "      environment.deploy?.preDeployCommand,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 32,
+          "text": "    ];"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 33,
+          "text": "    for (const command of commands) {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 34,
+          "text": "      if (!command) continue;"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 35,
+          "text": "      for (const input of options.getInputsFromScripts(command, { optionalBinaries: true })) inputs.push(input);"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 36,
+          "text": "    }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 37,
+          "text": "  }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 38,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 39,
+          "text": "  return inputs;"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 40,
+          "text": "};"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 41,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 42,
+          "text": "const plugin: Plugin = {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 43,
+          "text": "  title,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 44,
+          "text": "  enablers,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 45,
+          "text": "  isEnabled,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 46,
+          "text": "  config,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 47,
+          "text": "  args,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 48,
+          "text": "  resolveConfig,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 49,
+          "text": "};"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 50,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 51,
+          "text": "export default plugin;"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 1,
+        "not_executed": 0,
+        "only_agent_tests": 1,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 31,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 4,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 10,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 12,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 14,
+            "existing": 1091,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 16,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 18,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 19,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 20,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 22,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 23,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 24,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 25,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 27,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 28,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 29,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 30,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 31,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 32,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 33,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 34,
+            "existing": 0,
+            "agent_tests": 6,
+            "agent_ran": 6
+          },
+          {
+            "line": 35,
+            "existing": 0,
+            "agent_tests": 9,
+            "agent_ran": 9
+          },
+          {
+            "line": 39,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 42,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 43,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 44,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 45,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 46,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 47,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 48,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 49,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 51,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "Railway",
+          "line": 10,
+          "kind": "string",
+          "status": "grounded: task text"
+        },
+        {
+          "name": "@railway/cli",
+          "line": 12,
+          "kind": "string",
+          "status": "ungrounded"
+        },
+        {
+          "name": "railway.{json,toml}",
+          "line": 16,
+          "kind": "string",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "fromArgs",
+          "line": 19,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "run",
+          "line": 19,
+          "kind": "string",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "slice",
+          "line": 19,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "environments",
+          "line": 25,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "push",
+          "line": 25,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "buildCommand",
+          "line": 29,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "build",
+          "line": 29,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "startCommand",
+          "line": 30,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "deploy",
+          "line": 30,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "preDeployCommand",
+          "line": 31,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "getInputsFromScripts",
+          "line": 35,
+          "kind": "property",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "optionalBinaries",
+          "line": 35,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "title",
+          "line": 43,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "enablers",
+          "line": 44,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "isEnabled",
+          "line": 45,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "config",
+          "line": 46,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "args",
+          "line": 47,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "resolveConfig",
+          "line": 48,
+          "kind": "key",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 1,
+      "tied": 1,
+      "score": 1,
+      "critical": true,
+      "level": "critical"
+    },
+    {
+      "id": "packages/knip/schema.json#1",
+      "file": "packages/knip/schema.json",
+      "index": 1,
+      "context": "",
+      "old_start": 838,
+      "new_start": 838,
+      "added": 4,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 838,
+          "new": 838,
+          "text": "          \"title\": \"qwik plugin configuration (https://knip.dev/reference/plugins/qwik)\","
+        },
+        {
+          "type": "ctx",
+          "old": 839,
+          "new": 839,
+          "text": "          \"$ref\": \"#/definitions/plugin\""
+        },
+        {
+          "type": "ctx",
+          "old": 840,
+          "new": 840,
+          "text": "        },"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 841,
+          "text": "        \"railway\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 842,
+          "text": "          \"title\": \"railway plugin configuration (https://knip.dev/reference/plugins/railway)\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 843,
+          "text": "          \"$ref\": \"#/definitions/plugin\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 844,
+          "text": "        },"
+        },
+        {
+          "type": "ctx",
+          "old": 841,
+          "new": 845,
+          "text": "        \"react-cosmos\": {"
+        },
+        {
+          "type": "ctx",
+          "old": 842,
+          "new": 846,
+          "text": "          \"title\": \"react-cosmos plugin configuration (https://knip.dev/reference/plugins/react-cosmos)\","
+        },
+        {
+          "type": "ctx",
+          "old": 843,
+          "new": 847,
+          "text": "          \"$ref\": \"#/definitions/plugin\""
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": null,
+        "only_agent_tests": null,
+        "out_of_scope": 0
+      },
+      "coverage": null,
+      "identifiers": [
+        {
+          "name": "railway",
+          "line": 841,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "title",
+          "line": 842,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "ref",
+          "line": 843,
+          "kind": "key",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "$ref",
+          "line": 843,
+          "kind": "string",
+          "status": "grounded: tool output"
+        },
+        {
+          "name": "#/definitions/plugin",
+          "line": 843,
+          "kind": "string",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "nodata"
+    },
+    {
+      "id": "packages/knip/src/plugins/index.ts#1",
+      "file": "packages/knip/src/plugins/index.ts",
+      "index": 1,
+      "context": "import { default as prettier } from './prettier/index.ts';",
+      "old_start": 106,
+      "new_start": 106,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 106,
+          "new": 106,
+          "text": "import { default as prisma } from './prisma/index.ts';"
+        },
+        {
+          "type": "ctx",
+          "old": 107,
+          "new": 107,
+          "text": "import { default as quasar } from './quasar/index.ts';"
+        },
+        {
+          "type": "ctx",
+          "old": 108,
+          "new": 108,
+          "text": "import { default as qwik } from './qwik/index.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 109,
+          "text": "import { default as railway } from './railway/index.ts';"
+        },
+        {
+          "type": "ctx",
+          "old": 109,
+          "new": 110,
+          "text": "import { default as raycast } from './raycast/index.ts';"
+        },
+        {
+          "type": "ctx",
+          "old": 110,
+          "new": 111,
+          "text": "import { default as reactCosmos } from './react-cosmos/index.ts';"
+        },
+        {
+          "type": "ctx",
+          "old": 111,
+          "new": 112,
+          "text": "import { default as reactEmail } from './react-email/index.ts';"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 1,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 109,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "score0"
+    },
+    {
+      "id": "packages/knip/src/plugins/index.ts#2",
+      "file": "packages/knip/src/plugins/index.ts",
+      "index": 2,
+      "context": "export const Plugins = {",
+      "old_start": 295,
+      "new_start": 296,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 295,
+          "new": 296,
+          "text": "  prisma,"
+        },
+        {
+          "type": "ctx",
+          "old": 296,
+          "new": 297,
+          "text": "  quasar,"
+        },
+        {
+          "type": "ctx",
+          "old": 297,
+          "new": 298,
+          "text": "  qwik,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 299,
+          "text": "  railway,"
+        },
+        {
+          "type": "ctx",
+          "old": 298,
+          "new": 300,
+          "text": "  raycast,"
+        },
+        {
+          "type": "ctx",
+          "old": 299,
+          "new": 301,
+          "text": "  'react-cosmos': reactCosmos,"
+        },
+        {
+          "type": "ctx",
+          "old": 300,
+          "new": 302,
+          "text": "  'react-email': reactEmail,"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 1,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 299,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "railway",
+          "line": 299,
+          "kind": "key",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "score0"
+    },
+    {
+      "id": "packages/knip/src/plugins/railway/types.ts#1",
+      "file": "packages/knip/src/plugins/railway/types.ts",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 10,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "type Command = string | string[] | null;"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "type RailwayEnvironment = {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "  build?: { buildCommand?: Command };"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "  deploy?: { startCommand?: Command; preDeployCommand?: Command };"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "};"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 8,
+          "text": "export type RailwayConfig = RailwayEnvironment & {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 9,
+          "text": "  environments?: Record<string, RailwayEnvironment>;"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 10,
+          "text": "};"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": null,
+        "only_agent_tests": null,
+        "out_of_scope": 0
+      },
+      "coverage": null,
+      "identifiers": [],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "nodata"
+    },
+    {
+      "id": "packages/knip/src/schema/plugins.ts#1",
+      "file": "packages/knip/src/schema/plugins.ts",
+      "index": 1,
+      "context": "export const pluginsSchema = z.object({",
+      "old_start": 120,
+      "new_start": 120,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 120,
+          "new": 120,
+          "text": "  prisma: pluginSchema,"
+        },
+        {
+          "type": "ctx",
+          "old": 121,
+          "new": 121,
+          "text": "  quasar: pluginSchema,"
+        },
+        {
+          "type": "ctx",
+          "old": 122,
+          "new": 122,
+          "text": "  qwik: pluginSchema,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 123,
+          "text": "  railway: pluginSchema,"
+        },
+        {
+          "type": "ctx",
+          "old": 123,
+          "new": 124,
+          "text": "  raycast: pluginSchema,"
+        },
+        {
+          "type": "ctx",
+          "old": 124,
+          "new": 125,
+          "text": "  'react-cosmos': pluginSchema,"
+        },
+        {
+          "type": "ctx",
+          "old": 125,
+          "new": 126,
+          "text": "  'react-email': pluginSchema,"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 1,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 123,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "railway",
+          "line": 123,
+          "kind": "key",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "score0"
+    },
+    {
+      "id": "packages/knip/src/types/PluginNames.ts#1",
+      "file": "packages/knip/src/types/PluginNames.ts",
+      "index": 1,
+      "context": "export type PluginName =",
+      "old_start": 107,
+      "new_start": 107,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 107,
+          "new": 107,
+          "text": "  | 'prisma'"
+        },
+        {
+          "type": "ctx",
+          "old": 108,
+          "new": 108,
+          "text": "  | 'quasar'"
+        },
+        {
+          "type": "ctx",
+          "old": 109,
+          "new": 109,
+          "text": "  | 'qwik'"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 110,
+          "text": "  | 'railway'"
+        },
+        {
+          "type": "ctx",
+          "old": 110,
+          "new": 111,
+          "text": "  | 'raycast'"
+        },
+        {
+          "type": "ctx",
+          "old": 111,
+          "new": 112,
+          "text": "  | 'react-cosmos'"
+        },
+        {
+          "type": "ctx",
+          "old": 112,
+          "new": 113,
+          "text": "  | 'react-email'"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": null,
+        "only_agent_tests": null,
+        "out_of_scope": 0
+      },
+      "coverage": null,
+      "identifiers": [
+        {
+          "name": "railway",
+          "line": 110,
+          "kind": "string",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "nodata"
+    },
+    {
+      "id": "packages/knip/src/types/PluginNames.ts#2",
+      "file": "packages/knip/src/types/PluginNames.ts",
+      "index": 2,
+      "context": "export const pluginNames = [",
+      "old_start": 296,
+      "new_start": 297,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 296,
+          "new": 297,
+          "text": "  'prisma',"
+        },
+        {
+          "type": "ctx",
+          "old": 297,
+          "new": 298,
+          "text": "  'quasar',"
+        },
+        {
+          "type": "ctx",
+          "old": 298,
+          "new": 299,
+          "text": "  'qwik',"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 300,
+          "text": "  'railway',"
+        },
+        {
+          "type": "ctx",
+          "old": 299,
+          "new": 301,
+          "text": "  'raycast',"
+        },
+        {
+          "type": "ctx",
+          "old": 300,
+          "new": 302,
+          "text": "  'react-cosmos',"
+        },
+        {
+          "type": "ctx",
+          "old": 301,
+          "new": 303,
+          "text": "  'react-email',"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 1,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 300,
+            "existing": 4,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "railway",
+          "line": 300,
+          "kind": "string",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 2,
+      "tied": 7,
+      "score": 0,
+      "critical": false,
+      "level": "score0"
+    }
+  ],
+  "support": [
+    {
+      "id": "packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json#1",
+      "file": "packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "{ \"name\": \"@railway/cli\", \"bin\": { \"railway\": \"./index.js\" } }"
+        }
+      ],
+      "role": "fixture"
+    },
+    {
+      "id": "packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json#1",
+      "file": "packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "{ \"name\": \"rimraf\", \"bin\": \"./index.js\" }"
+        }
+      ],
+      "role": "fixture"
+    },
+    {
+      "id": "packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json#1",
+      "file": "packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "{ \"name\": \"tsx\", \"bin\": \"./index.js\" }"
+        }
+      ],
+      "role": "fixture"
+    },
+    {
+      "id": "packages/knip/fixtures/plugins/railway/package.json#1",
+      "file": "packages/knip/fixtures/plugins/railway/package.json",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 11,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "{"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "  \"name\": \"@plugins/railway\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "  \"scripts\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "    \"deploy\": \"railway run node scripts/seed.js\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "  },"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "  \"devDependencies\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": "    \"@railway/cli\": \"*\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 8,
+          "text": "    \"rimraf\": \"*\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 9,
+          "text": "    \"tsx\": \"*\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 10,
+          "text": "  }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 11,
+          "text": "}"
+        }
+      ],
+      "role": "fixture"
+    },
+    {
+      "id": "packages/knip/fixtures/plugins/railway/railway.json#1",
+      "file": "packages/knip/fixtures/plugins/railway/railway.json",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 18,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "{"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "  \"$schema\": \"https://railway.com/railway.schema.json\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "  \"build\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "    \"builder\": \"RAILPACK\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "    \"buildCommand\": \"rimraf dist && node scripts/build.js\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "  },"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": "  \"deploy\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 8,
+          "text": "    \"startCommand\": \"node dist/server.js\","
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 9,
+          "text": "    \"preDeployCommand\": [\"tsx scripts/migrate.ts\"]"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 10,
+          "text": "  },"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 11,
+          "text": "  \"environments\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 12,
+          "text": "    \"staging\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 13,
+          "text": "      \"deploy\": {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 14,
+          "text": "        \"startCommand\": \"tsx scripts/staging.ts\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 15,
+          "text": "      }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 16,
+          "text": "    }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 17,
+          "text": "  }"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 18,
+          "text": "}"
+        }
+      ],
+      "role": "fixture"
+    },
+    {
+      "id": "packages/knip/test/plugins/railway.test.ts#1",
+      "file": "packages/knip/test/plugins/railway.test.ts",
+      "index": 1,
+      "context": "",
+      "old_start": 0,
+      "new_start": 1,
+      "added": 19,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "import assert from 'node:assert/strict';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "import test from 'node:test';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "import { main } from '../../src/index.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "import baseCounters from '../helpers/baseCounters.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "import { createOptions } from '../helpers/create-options.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "import { resolve } from '../helpers/resolve.ts';"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 8,
+          "text": "const cwd = resolve('fixtures/plugins/railway');"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 9,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 10,
+          "text": "test('Find dependencies with the railway plugin', async () => {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 11,
+          "text": "  const options = await createOptions({ cwd });"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 12,
+          "text": "  const { counters } = await main(options);"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 13,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 14,
+          "text": "  assert.deepEqual(counters, {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 15,
+          "text": "    ...baseCounters,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 16,
+          "text": "    processed: 4,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 17,
+          "text": "    total: 4,"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 18,
+          "text": "  });"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 19,
+          "text": "});"
+        }
+      ],
+      "role": "test"
+    }
+  ]
+}

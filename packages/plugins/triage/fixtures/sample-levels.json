@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-29T19:19:23.765Z",
+  "sample": "Made-up data with one hunk per color level. Not a real session.",
+  "session": {
+    "id": "ses_sample_levels",
+    "title": "Signed uploads",
+    "model": "anthropic/claude-sonnet-5-5",
+    "compacted": true
+  },
+  "project": {
+    "directory": "~/code/uploader",
+    "base": "HEAD"
+  },
+  "task": "Uploads should request a signed URL first when `signed` is set, and retries should back off.",
+  "weights": {
+    "critical": [
+      "ungrounded_identifier"
+    ],
+    "weights": {
+      "not_executed": 1,
+      "only_agent_tests": 1,
+      "out_of_scope": 1
+    },
+    "reported_only": [
+      "churn"
+    ],
+    "exploratory": [
+      "self_disagreement"
+    ]
+  },
+  "computed": {
+    "ungrounded_identifier": true,
+    "not_executed": true,
+    "only_agent_tests": true,
+    "out_of_scope": true
+  },
+  "warnings": [
+    "The session was compacted. Tool outputs before the last compaction are missing: names the agent saw there can show as ungrounded, and test runs there are not counted."
+  ],
+  "tests": {
+    "ran": [
+      {
+        "command": "bun test test/upload.test.ts",
+        "cwd": ".",
+        "files": [
+          "test/upload.test.ts"
+        ]
+      }
+    ],
+    "agent_files": [
+      "test/upload.test.ts"
+    ],
+    "existing_files": 14,
+    "duration_s": 9
+  },
+  "source": [
+    {
+      "id": "src/upload.ts#1",
+      "file": "src/upload.ts",
+      "index": 1,
+      "context": "export async function upload(file: File, options: UploadOptions) {",
+      "old_start": 10,
+      "new_start": 10,
+      "added": 4,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 10,
+          "new": 10,
+          "text": "  const client = createClient(options)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 11,
+          "text": "  const endpoint = process.env.UPLOAD_SIGNING_URL ?? \"https://api.example.dev/v2/sign\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 12,
+          "text": "  const signed = await client.post(endpoint, { name: file.name, contentType: file.type })"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 13,
+          "text": "  if (!signed.uploadUrl) throw new UploadError(\"signing failed\")"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 14,
+          "text": "  return put(signed.uploadUrl, file)"
+        },
+        {
+          "type": "ctx",
+          "old": 11,
+          "new": 15,
+          "text": "  return put(options.url, file)"
+        },
+        {
+          "type": "ctx",
+          "old": 12,
+          "new": 16,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 1,
+        "not_executed": 1,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 4,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 11,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          },
+          {
+            "line": 12,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          },
+          {
+            "line": 13,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          },
+          {
+            "line": 14,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "UPLOAD_SIGNING_URL",
+          "line": 11,
+          "kind": "env",
+          "status": "ungrounded"
+        },
+        {
+          "name": "https://api.example.dev/v2/sign",
+          "line": 11,
+          "kind": "string",
+          "status": "ungrounded"
+        },
+        {
+          "name": "uploadUrl",
+          "line": 13,
+          "kind": "property",
+          "status": "ungrounded"
+        },
+        {
+          "name": "contentType",
+          "line": 12,
+          "kind": "key",
+          "status": "grounded: tool output"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 1,
+      "tied": 1,
+      "score": 1,
+      "critical": true,
+      "level": "critical"
+    },
+    {
+      "id": "src/upload.ts#2",
+      "file": "src/upload.ts",
+      "index": 2,
+      "context": "export function retryDelay(attempt: number) {",
+      "old_start": 40,
+      "new_start": 44,
+      "added": 3,
+      "removed": 1,
+      "lines": [
+        {
+          "type": "del",
+          "old": 40,
+          "new": null,
+          "text": "  return 2 ** attempt * 100"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 44,
+          "text": "  if (attempt <= 0) return 0"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 45,
+          "text": "  const base = Math.min(2 ** attempt * 100, MAX_DELAY)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 46,
+          "text": "  return base + Math.floor(Math.random() * 50)"
+        },
+        {
+          "type": "ctx",
+          "old": 41,
+          "new": 47,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 1,
+        "only_agent_tests": 1,
+        "out_of_scope": 1
+      },
+      "coverage": {
+        "executable_added_lines": 3,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 44,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 45,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 46,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "MAX_DELAY",
+          "line": 45,
+          "kind": "property",
+          "status": "grounded: existing code"
+        }
+      ],
+      "scope_reason": "changes existing lines in a file the task does not name",
+      "rank": 2,
+      "tied": 1,
+      "score": 3,
+      "critical": false,
+      "level": "score3"
+    },
+    {
+      "id": "src/limits.ts#1",
+      "file": "src/limits.ts",
+      "index": 1,
+      "context": "export const MAX_FILES = 20",
+      "old_start": 3,
+      "new_start": 3,
+      "added": 2,
+      "removed": 2,
+      "lines": [
+        {
+          "type": "del",
+          "old": 3,
+          "new": null,
+          "text": "export const MAX_SIZE = 10 * 1024 * 1024"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "export const MAX_SIZE = 25 * 1024 * 1024"
+        },
+        {
+          "type": "ctx",
+          "old": 4,
+          "new": 4,
+          "text": "export function fits(file: File) {"
+        },
+        {
+          "type": "del",
+          "old": 5,
+          "new": null,
+          "text": "  return file.size < MAX_SIZE"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "  return file.size <= MAX_SIZE"
+        },
+        {
+          "type": "ctx",
+          "old": 6,
+          "new": 6,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 1,
+        "out_of_scope": 1
+      },
+      "coverage": {
+        "executable_added_lines": 2,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 3,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 5,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [],
+      "scope_reason": "changes existing lines in a file the task does not name",
+      "rank": 3,
+      "tied": 1,
+      "score": 2,
+      "critical": false,
+      "level": "score2"
+    },
+    {
+      "id": "src/progress.ts#1",
+      "file": "src/progress.ts",
+      "index": 1,
+      "context": "",
+      "old_start": 1,
+      "new_start": 1,
+      "added": 5,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "add",
+          "old": null,
+          "new": 1,
+          "text": "export function percent(loaded: number, total: number) {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "  if (total === 0) return 100"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "  return Math.round((loaded / total) * 100)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "}"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": ""
+        },
+        {
+          "type": "ctx",
+          "old": 1,
+          "new": 6,
+          "text": "export function format(bytes: number) {"
+        },
+        {
+          "type": "ctx",
+          "old": 2,
+          "new": 7,
+          "text": "  return `${(bytes / 1024).toFixed(1)} KB`"
+        },
+        {
+          "type": "ctx",
+          "old": 3,
+          "new": 8,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 1,
+        "only_agent_tests": 0,
+        "out_of_scope": 0
+      },
+      "coverage": {
+        "executable_added_lines": 3,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 1,
+            "existing": 4,
+            "agent_tests": 0,
+            "agent_ran": 4
+          },
+          {
+            "line": 2,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          },
+          {
+            "line": 3,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          }
+        ]
+      },
+      "identifiers": [],
+      "scope_reason": "only adds lines",
+      "rank": 4,
+      "tied": 1,
+      "score": 1,
+      "critical": false,
+      "level": "score1"
+    },
+    {
+      "id": "src/types.ts#1",
+      "file": "src/types.ts",
+      "index": 1,
+      "context": "export type UploadOptions = {",
+      "old_start": 4,
+      "new_start": 4,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 4,
+          "new": 4,
+          "text": "  url: string"
+        },
+        {
+          "type": "ctx",
+          "old": 5,
+          "new": 5,
+          "text": "  retries?: number"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "  signed?: boolean"
+        },
+        {
+          "type": "ctx",
+          "old": 6,
+          "new": 7,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": null,
+        "only_agent_tests": null,
+        "out_of_scope": 0
+      },
+      "coverage": null,
+      "identifiers": [
+        {
+          "name": "signed",
+          "line": 6,
+          "kind": "key",
+          "status": "defined by the agent"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 5,
+      "tied": 2,
+      "score": 0,
+      "critical": false,
+      "level": "nodata"
+    },
+    {
+      "id": "README.md#1",
+      "file": "README.md",
+      "index": 1,
+      "context": "Uploads files with retries.",
+      "old_start": 12,
+      "new_start": 12,
+      "added": 1,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 12,
+          "new": 12,
+          "text": "## Options"
+        },
+        {
+          "type": "ctx",
+          "old": 13,
+          "new": 13,
+          "text": "- `retries`: how many times to retry"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 14,
+          "text": "- `signed`: request a signed upload URL first"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": null,
+        "only_agent_tests": null,
+        "out_of_scope": 0
+      },
+      "coverage": null,
+      "identifiers": [
+        {
+          "name": "signed",
+          "line": 14,
+          "kind": "string",
+          "status": "defined by the agent"
+        }
+      ],
+      "scope_reason": "only adds lines",
+      "rank": 5,
+      "tied": 2,
+      "score": 0,
+      "critical": false,
+      "level": "nodata"
+    }
+  ],
+  "support": [
+    {
+      "id": "test/upload.test.ts#1",
+      "file": "test/upload.test.ts",
+      "index": 1,
+      "context": "",
+      "old_start": 1,
+      "new_start": 1,
+      "added": 6,
+      "removed": 0,
+      "lines": [
+        {
+          "type": "ctx",
+          "old": 1,
+          "new": 1,
+          "text": "import { upload } from \"../src/upload\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 2,
+          "text": "import { retryDelay } from \"../src/upload\""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": ""
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 4,
+          "text": "test(\"retry delay grows\", () => {"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "  expect(retryDelay(1)).toBeGreaterThan(0)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 6,
+          "text": "  expect(retryDelay(0)).toBe(0)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 7,
+          "text": "})"
+        }
+      ],
+      "role": "test"
+    }
+  ]
+}
