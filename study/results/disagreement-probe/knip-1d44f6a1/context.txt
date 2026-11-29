@@ -1,0 +1,1004 @@
+You are working in a git repository at /Users/Shared/opencode-study/active/knip-1d44f6a1. Your task:
+
+fix(next): recognize Turbopack alias targets
+
+---
+
+Instructions from the repository:
+
+AGENTS.md:
+# Knip
+
+Knip is a tool to find and fix unused dependencies, exports and files in
+JavaScript and TypeScript projects.
+
+## Project overview
+
+- Monorepo, managed with pnpm
+- Main package is core in `packages/knip` (TypeScript)
+- Language Server in `packages/language-server` (JS + JSDoc for types)
+- VS Code Extension in `packages/vscode-knip` (JS + JSDoc for types)
+- [Documentation][1] content in `packages/docs` (Astro + MD/MDX)
+- Tracked `.agents` guides live in the checkout; there might be shared lessons and tasks in the workspace's `.agents`.
+
+## Code style
+
+- Performance is key, both high level (design) and low level (impl).
+- Avoid redundant code and abstractions; avoid unnecessary complexity and nesting.
+- Concise one-liners are fine, but prioritize clarity over cleverness.
+- Don't add comments to code, unless explicitly asked for.
+- Prefer AST-based tools and codemods (jscodeshift) over manual or regex-based refactors — except for tiny edits.
+- JavaScript
+  - Prefer plain `for..in/of` loops over iterator methods like `map`/`reduce`.
+- TypeScript
+  - Avoid `any` and type casting (`as`).
+  - Avoid runtime overhead just to get the types right.
+- Lint and check formatting from root: `pnpm run ci`; format with `pnpm fmt`
+- Format Markdown/MDX with `pnpm remark` in `packages/docs` (auto-numbers link refs, validates links)
+
+## Domain Knowledge
+
+- Unused file → unused exports/dependencies is a chain, not a bug
+- Non-JS/TS files (.css, .mdx, .vue) enter the graph via (usually plugin-registered) compilers (`registerCompilers`)
+- Library-specific AST patterns are caught by plugin-registered visitors (`registerVisitors`)
+- Use `--performance` or `--performance-fn [name]` to profile (→ [timerify][2])
+- If creating, modifying, or reviewing a plugin, read [PLUGINS.md][3] first.
+- If modifying core module graph, AST traversal, or CLI sequence, read [MODULE-GRAPH.md][4] first.
+- For issues re. exported identifiers (following refs, shadowing, `ignoreExportsUsedInFile`), see [EXPORTS.md][5].
+- Before any significant performance tuning, consult [PERFORMANCE.md][6].
+- When modifying or reviewing built-in compilers, read [COMPILERS.md][10].
+- For test/fixture structure, conventions, and where a new test goes, see [TESTS.md][7].
+
+## Issues and Pull Requests
+
+- Use `gh` for PR metadata, diffs, comments, and checks. Reuse retrieved evidence; browse upstream documentation separately.
+- When given a bug report, first confirm the behavior is actually wrong. Reproduce, then check if the reported behavior is correct-by-design before writing any fix.
+- Find repositories/CodeSandbox/StackBlitz source files and local fixtures to actually reproduce the issue at hand.
+- To fetch a stackblitz.com reproduction: `pnpx stackblitz-zip https://stackblitz.com/edit/{name} {filename}.zip`
+- For a fix, revert the source change and confirm the new test fails for the reported reason.
+- For a new plugin or a change in how a tool finds files, verify against the tool's source, not only its docs, and run Knip on the tool's examples or starters when available.
+- Follow the [AI contribution policy][11]: before opening an issue or PR, make sure the person you work for understands and stands behind it. Keep descriptions concise.
+
+## Run & Debug
+
+Important: debug, don't guess.
+
+Run the CLI directly using `node` or `bun`. This document shows `knip` in
+commands for consistency. Replace it with `node (path/to/)src/cli.ts` or
+`bun (path/to/)src/cli.ts` and keep using what works.
+
+- Run `knip` directly in a fixture or temp directory (over creating test scripts that import the `main` function).
+- Knip requires `package.json` in root dir.
+- Enable [debug & helpers][8] with `--debug` (not `DEBUG=`). Warning: noisy.
+- Use [trace][9] to debug
+  - exported identifiers (`knip --trace-export [name] --trace-file [file]`)
+  - external dependencies (`knip --trace-dependency [name] --workspace [dir]`)
+
+## Test
+
+Prefer TDD: add or update tests (and fixtures) before implementing.
+
+Prefer `bun` over `node` for speed. Don't run all tests at once (slow & noisy).
+Start out with running the relevant test(s) first:
+
+```sh
+cd packages/knip
+bun test test/util/get-inputs-from-scripts.test.ts
+node --test test/commonjs.test.ts
+```
+
+Run smoke tests with Bun:
+
+```sh
+cd packages/knip
+pnpm test --runtime bun --smoke
+```
+
+Run smoke tests with Node.js:
+
+```sh
+cd packages/knip
+node --test test/commonjs.test.ts
+pnpm test --runtime node --smoke
+```
+
+Build core package and run all tests only if there are changes in auto-fix,
+formatting and reporter related functionality:
+
+```sh
+cd packages/knip
+pnpm build
+pnpm test
+```
+
+See [TESTS.md][7] for test and fixture conventions and placements.
+
+## Build
+
+To type-check `knip` with `tsc`:
+
+```sh
+cd packages/knip
+pnpm build
+```
+
+[1]: https://knip.dev
+[2]: ./packages/knip/src/util/Performance.ts
+[3]: ./.agents/PLUGINS.md
+[4]: ./.agents/MODULE-GRAPH.md
+[5]: ./.agents/EXPORTS.md
+[6]: ./.agents/PERFORMANCE.md
+[7]: ./.agents/TESTS.md
+[8]: ./packages/knip/src/util/debug.ts
+[9]: ./packages/docs/src/content/docs/guides/troubleshooting.md#trace
+[10]: ./.agents/COMPILERS.md
+[11]: ./AI_POLICY.md
+
+---
+
+What you looked at so far (tool calls and their results):
+
+### glob {"pattern":"packages/knip/src/plugins/next/**"}
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/src/plugins/next/index.ts
+
+### grep {"pattern":"turbopack|resolveAlias","path":"/Users/Shared/opencode-study/active/knip-1d44f6a1/packages","include":"*.{ts,md,mdx,json,js,mjs}","limit":30}
+Found 10 matches
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/test/plugins/next-turbopack-loaders.test.ts:
+  Line 8: const cwd = resolve('fixtures/plugins/next-turbopack-loaders');
+
+
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/src/plugins/nuxt/index.ts:
+  Line 75: const resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {
+
+  Line 111:     for (const id of config.css) inputs.push(toDeferResolveProductionEntry(resolveAlias(id, srcDir, dir)));
+
+  Line 145:     const specifier = resolveAlias(id, srcDir, cwd);
+
+  Line 163:       const prefix = resolveAlias(aliases[key], srcDir, cwd);
+
+  Line 173:     const target = resolveAlias(source, srcDir, cwd);
+
+
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/src/plugins/next/index.ts:
+  Line 74:       const rules = findProperty(findProperty(node, 'turbopack'), 'rules');
+
+  Line 93:   boolean: ['turbo', 'turbopack'],
+
+
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts:
+  Line 6:   turbopack: {
+
+
+/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/fixtures/plugins/next-turbopack-loaders/package.json:
+  Line 2:   "name": "@plugins/next-turbopack-loaders",
+
+
+### read {"path":"/Users/Shared/opencode-study/active/knip-1d44f6a1/.agents/PLUGINS.md"}
+Read file /Users/Shared/opencode-study/active/knip-1d44f6a1/.agents/PLUGINS.md, lines 1-100
+1: # Plugins
+2: 
+3: ## General
+4: 
+5: Read the writing-a-plugin docs first:
+6: 
+7: - [Writing A Plugin][1] — plugin responsibilities, lifecycle, `resolveConfig`
+8: - [Inputs][2] — the `Input` type and helpers like `toEntry` and `toDependency`
+9: - [Argument Parsing][3] — `Plugin.args` for binaries and arguments in scripts
+10: 
+11: ## Implementation
+12: 
+13: - Consider implementing `resolve*` functions for custom plugin-specific needs.
+14:   Leave regular module resolution and tracking imports, exports and external
+15:   dependencies to the core routine.
+16: - Keep fixes local to the plugin and its tests. Discuss changes to core modules,
+17:   inputs, import flags, caches before implementing them.
+18: - Use the existing plugin lifecycle. Do not add core machinery solely to carry
+19:   one plugin's state.
+20: 
+21: ## Creating a new plugin
+22: 
+23: - Come up with a kebab-cased `name`.
+24: - Run `pnpm create-plugin --name [name]` from `packages/knip`. Use `--force` if
+25:   files already exist from a partial run.
+26: - Clean up the generated template: remove unused arrays (`config`, `entry`,
+27:   `production`), `resolveConfig`, and `types.ts` if not needed.
+28: - Consult similar plugins and the tool's website before implementation.
+29: - Below the imports, link the tool's docs in a comment (see template). It's the
+30:   single source of truth for upstream references; link the tool's source (pinned
+31:   to a tag or commit) for behavior the docs don't cover.
+32: - Run tests individually first: `bun test test/plugins/[name].test.ts`
+33: 
+34: ## `entry` and `config`
+35: 
+36: - `entry` — files to mark as entries but not parse (e.g. `src/routes/**/*.tsx`).
+37:   Core handles module graph; `resolveConfig` / `resolveFromAST` does not run.
+38: - `config` — files the plugin parses to extract references (inputs, entries,
+39:   plugins, etc.). `resolveConfig` / `resolveFromAST` run on these; they're
+40:   auto-added as entries.
+41: - List every config file location the tool searches, taken from its discovery
+42:   code (e.g. cosmiconfig `searchPlaces`), and link that code in the top comment.
+43: 
+44: ## `resolveConfig` and `resolveFromAST`
+45: 
+46: Prefer `resolveFromAST` (fast, AST-only, no execution) over `resolveConfig`
+47: (loads and executes the config). Use `resolveConfig` when the config is JSON or
+48: when execution is unavoidable (e.g. function configs).
+49: 
+50: Keep `resolveFromAST` to static values. Avoid too many dynamic code patterns
+51: such as dynamic imports and spreads. When values depend on such patterns,
+52: consider `resolveConfig` to read them from the loaded config, and keep
+53: `resolveFromAST` for values the loaded config doesn't expose. Removing a single
+54: false positive does not always justify the additional complexity.
+55: 
+56: `resolveConfig` should include `entry` and `production` items, either from the
+57: parsed config or the plugin defaults (so they can be overriden). Include the
+58: default `entry` and `production` in the plugin export for the docs generator.
+59: 
+60: See `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using
+61: `collectPropertyValues`. See `ast-helpers.ts` for available utilities.
+62: 
+63: ## Script parsing
+64: 
+65: Don't walk and parse `manifest.scripts` manually. Use `Plugin.args` and find
+66: what core script parser handles. See [Argument Parsing][3] and other plugins
+67: like prisma, vitest, webpack.
+68: 
+69: ## Compilers (`registerCompilers`)
+70: 
+71: Non-JS/TS files (`.css`, `.mdx`, `.vue`) are invisible until a compiler
+72: registers their extension: it makes `**/*.<ext>` project files (unreferenced →
+73: unused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:
+74: mdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on
+75: `hasDependency`. Regex extractors, not parsers. The same scope and tradeoffs
+76: apply when adding new compilers; read [COMPILERS.md][4] first.
+77: 
+78: ## Visitors (`registerVisitors`)
+79: 
+80: Library-specific AST patterns that generic traversal misses are caught by
+81: visitors in core's single walk. A `create*Visitor(ctx)` feeds the graph via
+82: `ctx`: `addImport` (knex, pino), `addImportGlob` (vite `import.meta.glob`,
+83: webpack/rspack `require.context`), `addScript` (execa, nano-spawn),
+84: `markExportRegistered` (custom elements: lit/fast/stencil/catalyst).
+85: Enabled-only, zero cost when off. Factories in `plugins/[name]/visitors/`,
+86: shared in `_custom-elements/`.
+87: 
+88: Visitors collect syntax facts through `ctx`. Keep filesystem access, discovery,
+89: and module resolution outside AST traversal; discuss unavoidable exceptions
+90: first.
+91: 
+92: ## Fixtures
+93: 
+94: See [TESTS.md][5] for fixture conventions, including plugin fixtures.
+95: 
+96: [1]: ../packages/docs/src/content/docs/writing-a-plugin/index.md
+97: [2]: ../packages/docs/src/content/docs/writing-a-plugin/inputs.md
+98: [3]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md
+99: [4]: ./COMPILERS.md
+100: [5]: ./TESTS.md#plugin-fixtures
+
+### read {"path":"/Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/src/plugins/next/index.ts"}
+Read file /Users/Shared/opencode-study/active/knip-1d44f6a1/packages/knip/src/plugins/next/index.ts, lines 1-111
+1: import { type Expression, type SpreadElement, Visitor } from 'oxc-parser';
+2: import type { Args } from '../../types/args.ts';
+3: import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+4: import { findProperty, getPropertyValues } from '../../typescript/ast-helpers.ts';
+5: import { getStringValue } from '../../typescript/ast-nodes.ts';
+6: import { isDirectory } from '../../util/fs.ts';
+7: import { toConfig, toDeferResolve, toProductionEntry } from '../../util/input.ts';
+8: import { join } from '../../util/path.ts';
+9: import { hasDependency } from '../../util/plugin.ts';
+10: 
+11: // https://nextjs.org/docs/getting-started/project-structure
+12: 
+13: const title = 'Next.js';
+14: 
+15: const enablers = ['next'];
+16: 
+17: const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
+18: 
+19: const config = ['next.config.{js,ts,cjs,mjs,mts}'];
+20: 
+21: const defaultPageExtensions = ['{js,jsx,ts,tsx}'];
+22: 
+23: const productionEntryFilePatterns = [
+24:   'app/{,[(]*[)]/}{manifest,robots}.{js,ts}',
+25:   'app/**/sitemap.{js,ts}',
+26:   'app/**/{icon,apple-icon,opengraph-image,twitter-image}.{js,jsx,ts,tsx}',
+27: ];
+28: 
+29: const rootOrSrc = '{,src/}';
+30: 
+31: // Next.js resolves the pages and app directories independently: the root dir wins, src/ is used when it's absent
+32: // (up to v15 the two can live in different locations, e.g. root pages/ with src/app; v16 requires the same parent)
+33: // https://nextjs.org/docs/app/api-reference/file-conventions/src-folder
+34: const getRouterDirPrefix = (cwd: string | undefined, name: 'pages' | 'app') => {
+35:   if (!cwd) return rootOrSrc;
+36:   if (isDirectory(cwd, name)) return '';
+37:   if (isDirectory(cwd, `src/${name}`)) return 'src/';
+38:   return rootOrSrc;
+39: };
+40: 
+41: const getEntryFilePatterns = (pageExtensions = defaultPageExtensions, cwd?: string) => {
+42:   const ext = pageExtensions.length === 1 ? pageExtensions[0] : `{${pageExtensions.join(',')}}`;
+43:   const appDirPrefix = getRouterDirPrefix(cwd, 'app');
+44:   const pagesDirPrefix = getRouterDirPrefix(cwd, 'pages');
+45:   return [
+46:     ...productionEntryFilePatterns.map(pattern => `${appDirPrefix}${pattern}`),
+47:     `${rootOrSrc}{instrumentation,instrumentation-client,middleware,proxy}.${ext}`,
+48:     `${appDirPrefix}app/global-{error,not-found}.${ext}`,
+49:     `${appDirPrefix}app/**/{default,error,forbidden,loading,not-found,unauthorized}.${ext}`,
+50:     `${appDirPrefix}app/**/{layout,page,route,template}.${ext}`,
+51:     `${pagesDirPrefix}pages/**/*.${ext}`,
+52:   ];
+53: };
+54: 
+55: const production = getEntryFilePatterns();
+56: 
+57: const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
+58:   const pageExtensions = new Set<string>();
+59:   const loaders = new Set<string>();
+60:   const collectLoaders = (node: Expression | SpreadElement | null) => {
+61:     if (node?.type === 'ArrayExpression') {
+62:       for (const element of node.elements) collectLoaders(element);
+63:     } else {
+64:       const loader = getStringValue(node) ?? getStringValue(findProperty(node, 'loader'));
+65:       if (loader) loaders.add(loader);
+66:       const nested = findProperty(node, 'loaders');
+67:       if (nested?.type === 'ArrayExpression') collectLoaders(nested);
+68:     }
+69:   };
+70: 
+71:   const visitor = new Visitor({
+72:     ObjectExpression(node) {
+73:       for (const extension of getPropertyValues(node, 'pageExtensions')) pageExtensions.add(extension);
+74:       const rules = findProperty(findProperty(node, 'turbopack'), 'rules');
+75:       if (rules?.type !== 'ObjectExpression') return;
+76:       for (const rule of rules.properties) {
+77:         if (rule.type === 'Property') collectLoaders(rule.value);
+78:       }
+79:     },
+80:   });
+81:   visitor.visit(program);
+82: 
+83:   const extensions = pageExtensions.size > 0 ? [...pageExtensions] : defaultPageExtensions;
+84:   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
+85:   const inputs = patterns.map(id => toProductionEntry(join(configFileDir, id)));
+86:   for (const loader of loaders) inputs.push(toDeferResolve(loader));
+87:   return inputs;
+88: };
+89: 
+90: const commands = new Set(['dev', 'build', 'start']);
+91: 
+92: const args: Args = {
+93:   boolean: ['turbo', 'turbopack'],
+94:   resolveInputs: parsed => {
+95:     const dir = commands.has(parsed._[0]) ? parsed._[1] : undefined;
+96:     if (!dir) return [];
+97:     return [toConfig('next', join(dir, 'next.config'))];
+98:   },
+99: };
+100: 
+101: const plugin: Plugin = {
+102:   title,
+103:   enablers,
+104:   isEnabled,
+105:   config,
+106:   production,
+107:   resolveFromAST,
+108:   args,
+109: };
+110: 
+111: export default plugin;
+
+### shell {"command":"cd packages/knip && cat test/plugins/next-turbopack-loaders.test.ts && find fixtures/plugins/next-turbopack-loaders -not -path '*/node_modules/*' -type f | xargs -I{} sh -c 'echo \"--- {}\"; cat {}'; git log --oneline -3"}
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { main } from '../../src/index.ts';
+import baseCounters from '../helpers/baseCounters.ts';
+import { createOptions } from '../helpers/create-options.ts';
+import { resolve } from '../helpers/resolve.ts';
+
+const cwd = resolve('fixtures/plugins/next-turbopack-loaders');
+
+test('Find dependencies and local loaders in Next.js Turbopack rules', async () => {
+  const options = await createOptions({ cwd });
+  const { issues, counters } = await main(options);
+
+  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-loader']);
+  assert.deepEqual(counters, {
+    ...baseCounters,
+    devDependencies: 1,
+    processed: 3,
+    total: 3,
+  });
+});
+--- fixtures/plugins/next-turbopack-loaders/app/page.tsx
+export default function Page() {
+  return null;
+}
+--- fixtures/plugins/next-turbopack-loaders/package.json
+{
+  "name": "@plugins/next-turbopack-loaders",
+  "devDependencies": {
+    "@svgr/webpack": "*",
+    "@tailwindcss/webpack": "*",
+    "csv-loader": "*",
+    "next": "*",
+    "raw-loader": "*",
+    "string-replace-loader": "*",
+    "unused-loader": "*"
+  }
+}
+--- fixtures/plugins/next-turbopack-loaders/loaders/server.cjs
+module.exports = content => content;
+--- fixtures/plugins/next-turbopack-loaders/next.config.ts
+import type { NextConfig } from 'next';
+
+const unrelated = { loader: 'unused-loader', loaders: ['unused-loader'] };
+
+export default {
+  turbopack: {
+    rules: {
+      '*.css': { loaders: ['@tailwindcss/webpack'], as: '*.css' },
+      '*.svg': { loaders: [{ loader: '@svgr/webpack', options: { icon: true } }], as: '*.js' },
+      '*.md': [
+        { condition: 'browser', loaders: ['raw-loader'], as: '*.js' },
+        { condition: { not: 'browser' }, loaders: [{ loader: './loaders/server.cjs' }], as: '*.js' },
+      ],
+      '*.csv': ['csv-loader', { loader: 'string-replace-loader', options: { search: 'fruit', replace: 'apple' } }],
+    },
+  },
+} satisfies NextConfig;
+59eb873f3 Update npmx.dev snapshot
+c20d4d720 feat(angular): resolve styleUrl and styleUrls of @Component (#2157)
+e4b5f8907 fix(solidjs-vite-plugin): keep entry overrides in production (#2155)
+
+
+### webfetch {"url":"https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack"}
+---
+title: turbopack
+description: Configure Next.js with Turbopack-specific options
+url: "https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack"
+docs_index: /docs/llms.txt
+lastUpdated: 2026-09-24
+prerequisites:
+  - "Configuration: /docs/app/api-reference/config"
+  - "next.config.js: /docs/app/api-reference/config/next-config-js"
+---
+
+> For an index of all documentation, see [/docs/llms.txt](/docs/llms.txt).
+
+The `turbopack` option lets you customize [Turbopack](/docs/app/api-reference/turbopack) to transform different files and change how modules are resolved.
+
+> **Good to know:**
+>
+> The `turbopack` option was previously named `experimental.turbo` in Next.js versions 13.0.0 to 15.2.x, an option which still works as an alias, but new configuration should use the top-level `turbopack` option.
+>
+> If you are using an older version of Next.js, run `npx @next/codemod@latest next-experimental-turbo-to-turbopack .` to automatically migrate your configuration.
+
+**TypeScript**
+
+```ts title="next.config.ts" 
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    // ...
+  },
+}
+
+export default nextConfig
+```
+
+**JavaScript**
+
+```js title="next.config.js" 
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    // ...
+  },
+}
+
+module.exports = nextConfig
+```
+
+> **Good to know:**
+>
+> - Turbopack for Next.js does not require loaders or loader configuration for built-in functionality. Turbopack has built-in support for CSS and compiling modern JavaScript, so there's no need for `css-loader`, `postcss-loader`, or `babel-loader` if you're using `@babel/preset-env`.
+
+## Reference
+
+### Options
+
+The following options are available for the `turbopack` configuration:
+
+| Option              | Description                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `root`              | Sets the application root directory. Should be an absolute path.                                                                         |
+| `rules`             | List of supported webpack loaders to apply when running with Turbopack.                                                                  |
+| `resolveAlias`      | Map aliased imports to modules to load in their place.                                                                                   |
+| `resolveExtensions` | List of extensions to resolve when importing files.                                                                                      |
+| `debugIds`          | Enable generation of [debug IDs](https://github.com/tc39/ecma426/blob/main/proposals/debug-id.md) in JavaScript bundles and source maps. |
+
+### Supported loaders
+
+The following loaders have been tested to work with Turbopack's webpack loader implementation, but many other webpack loaders should work as well even if not listed here:
+
+- [`babel-loader`](https://www.npmjs.com/package/babel-loader) [*(Configured automatically if a Babel configuration file is found)*](/docs/app/api-reference/turbopack#language-features)
+- [`@svgr/webpack`](https://www.npmjs.com/package/@svgr/webpack)
+- [`svg-inline-loader`](https://www.npmjs.com/package/svg-inline-loader)
+- [`yaml-loader`](https://www.npmjs.com/package/yaml-loader)
+- [`string-replace-loader`](https://www.npmjs.com/package/string-replace-loader)
+- [`raw-loader`](https://www.npmjs.com/package/raw-loader)
+- [`sass-loader`](https://www.npmjs.com/package/sass-loader) [*(Configured automatically)*](/docs/app/api-reference/turbopack#css-and-styling)
+- [`graphql-tag/loader`](https://www.npmjs.com/package/graphql-tag)
+
+#### Missing Webpack loader features
+
+Turbopack uses the [`loader-runner`](https://github.com/webpack/loader-runner) library to execute webpack loaders, which provides most of the standard loader API. However, some features are not supported:
+
+**Module loading:**
+
+- [`importModule`](https://webpack.js.org/api/loaders/#thisimportmodule) - No support
+- [`loadModule`](https://webpack.js.org/api/loaders/#thisloadmodule) - No support
+
+**File system and output:**
+
+- [`fs`](https://webpack.js.org/api/loaders/#thisfs) - Partial support: only `fs.readFile` is currently implemented.
+- [`emitFile`](https://webpack.js.org/api/loaders/#thisemitfile) - No support
+
+**Utilities:**
+
+- [`utils`](https://webpack.js.org/api/loaders/#thisutils) - No support
+
+If you have a loader that is critically dependent upon one of these features please file an issue.
+
+## Examples
+
+### Root directory
+
+Turbopack uses the root directory to resolve modules. Files outside of the project root are not resolved.
+
+Files are not resolved outside of the project root is to improve cache validation, reduce filesystem watching overhead, and reduce the number of [resolving steps](https://nodejs.org/api/esm.html#resolution-algorithm) needed.
+
+Next.js automatically detects the root directory of your project. It does so by looking for one of these files:
+
+- `pnpm-lock.yaml`
+- `package-lock.json`
+- `yarn.lock`
+- `bun.lock`
+- `bun.lockb`
+
+If you have a different project structure, for example if you don't use workspaces, you can manually set the `root` option:
+
+```js title="next.config.js"
+const path = require('path')
+module.exports = {
+  turbopack: {
+    root: path.join(__dirname, '..'),
+  },
+}
+```
+
+To resolve files from linked dependencies outside the project root (e.g. [`npm link`]), you must either configure the `turbopack.root` to the parent directory of both the project and the linked dependencies or configure an additional root.
+
+Use this option to configure the root when working in a monorepo. Do not extend the root directory too broadly (e.g. to your home directory). Turbopack may watch all files inside of roots, and configuring too broad of a root directory can cause significant performance problems.
+
+[`npm link`]: https://docs.npmjs.com/cli/commands/npm-link
+
+### Additional roots (experimental)
+
+`experimental.turbopackAdditionalRoots` allows Turbopack to follow symbolic links whose targets are outside `turbopack.root`.
+
+It is useful for linked packages that live outside the project (e.g. [`npm link`](https://docs.npmjs.com/cli/commands/npm-link) or a [global virtual store](https://pnpm.io/global-virtual-store)).
+
+Additional roots can only be crossed at symlink boundaries. Direct relative imports that escape a root are unsupported.
+
+```js title="next.config.js"
+const path = require('path')
+
+module.exports = {
+  experimental: {
+    turbopackAdditionalRoots: {
+      linkedPackages: { path: path.join(__dirname, '../packages') },
+    },
+  },
+}
+```
+
+Each key identifies one root. `path` can be absolute or relative to the directory where you run Next.js.
+
+> **Good to know:**
+>
+> - The symbolic link and its target must both be available on the build machine before `next dev` or `next build` starts.
+> - Deployment tools and CI systems may copy your repository to a separate build machine. These tools may be unaware of the additional roots, and they may fail to copy required files.
+> - On Windows, builds [require Developer Mode or elevated permissions to create symbolic links](https://blogs.windows.com/windowsdeveloper/2016/12/02/symlinks-windows-10/). Creating output artifacts may require creating symbolic links. In some cases, Turbopack can fall back to [directory junctions](https://learn.microsoft.com/en-us/windows/win32/fileio/hard-links-and-junctions#junctions) when symlink creation is not permitted, but these junctions use absolute paths, so the resulting output may not be relocatable.
+
+If a root path is not found when `next build` or `next dev` starts, a warning will be issued, unless `ignoreIfMissing` is set to `true` (defaults to `false`).
+
+To ensure portability of your configuration across a variety of platforms, including Windows, a root name must meet all of these requirements:
+
+- It contains 1 to 40 characters.
+- Each character must be an ASCII letter (`a-z` or `A-Z`), a digit (`0-9`), an underscore (`_`), or a hyphen (`-`).
+- It is not a Windows device name.
+- It does not duplicate an earlier name under ASCII case-insensitive comparison.
+
+To avoid ambiguous references to files, additional roots may not overlap `turbopack.root` or one another. This means an additional root cannot be inside `turbopack.root` or contain it. For example, configuring both `foo/` and `foo/bar/` as additional roots would produce a warning, and the overlapping additional root will be ignored.
+
+Additional roots change Next.js's [`trace format`](/docs/app/api-reference/config/next-config-js/output#turbopack-nft-extensions).
+
+When using [`output: "standalone"`](/docs/app/api-reference/config/next-config-js/output#automatically-copying-traced-files), unbundled files stored in these additional roots will be copied to a subdirectory of the output directory containing the configured name of the root.
+
+### Configuring webpack loaders
+
+If you need loader support beyond what's built in, many webpack loaders already work with Turbopack. There are currently some limitations:
+
+- Only a core subset of the webpack loader API is implemented. Currently, there is enough coverage for some popular loaders, and we'll expand our API support in the future.
+- Only loaders that return JavaScript code are supported. Loaders that transform files like stylesheets or images are not currently supported.
+- Options passed to webpack loaders must be plain JavaScript primitives, objects, and arrays. For example, it's not possible to pass `require()` plugin modules as option values.
+
+To configure loaders, add the names of the loaders you've installed and any options in `next.config.js`, mapping file extensions to a list of loaders. Rules are evaluated in order.
+
+Here is an example below using the [`@svgr/webpack`](https://www.npmjs.com/package/@svgr/webpack) loader, which enables importing `.svg` files and rendering them as React components.
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: ['@svgr/webpack'],
+        as: '*.js',
+      },
+    },
+  },
+}
+```
+
+> **Good to know:**
+>
+> Globs used in the `rules` object match based on file name, unless the glob contains a `/` character, which will cause it to match based on the full project-relative file path. Windows file paths are normalized to use unix-style `/` path separators.
+>
+> Turbopack uses a modified version of the [Rust `globset` library](https://docs.rs/globset/latest/globset/).
+
+For loaders that require configuration options, you can use an object format instead of a string:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: [
+          {
+            loader: '@svgr/webpack',
+            options: {
+              icon: true,
+            },
+          },
+        ],
+        as: '*.js',
+      },
+    },
+  },
+}
+```
+
+> **Good to know:**
+>
+> Prior to Next.js version 13.4.4, `turbopack.rules` was named `turbo.loaders` and only accepted file extensions like `.mdx` instead of `*.mdx`.
+
+### Advanced webpack loader conditions
+
+You can further restrict where a loader runs using the advanced `condition` syntax:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      // '*' will match all file paths, but we restrict where our
+      // rule runs with a condition.
+      '*': {
+        condition: {
+          all: [
+            // 'foreign' is a built-in condition.
+            { not: 'foreign' },
+            // 'path' can be a RegExp or a glob string. A RegExp matches
+            // anywhere in the full project-relative file path.
+            { path: /^img\/[0-9]{3}\// },
+            {
+              any: [
+                { path: '*.svg' },
+                // 'query' matches anywhere in the full query string,
+                // which can be empty, or start with `?`.
+                { query: /[?&]svgr(?=&|$)/ },
+                // 'content' is always a RegExp, and can match
+                // anywhere in the file.
+                { content: /\<svg\W/ },
+              ],
+            },
+          ],
+        },
+        loaders: ['@svgr/webpack'],
+        as: '*.js',
+      },
+    },
+  },
+}
+```
+
+- Supported boolean operators are `{all: [...]}`, `{any: [...]}` and `{not: ...}`.
+- Supported customizable operators are `{path: string | RegExp}`, `{content: RegExp}`, `{query: string | RegExp}`, and `{contentType: string | RegExp}`. If multiple operators are specified in the same object, it acts as an implicit `and`.
+  - `path` matches against the project-relative file path. A string is treated as a glob pattern, while a RegExp can be used to match the path partially.
+  - `content` matches anywhere in the file content.
+  - `query` matches the import's query string (e.g., `?foo` in `import './file?foo'`). A string must match exactly, while a RegExp can be used to match the query string partially.
+  - `contentType` matches the MIME content type of the resource (e.g., from data URLs like `data:text/plain,...`). A string is treated as a glob pattern (e.g., `text/*`, `image/*`), while a RegExp can be used to match the content type partially.
+
+In addition, a number of built-in conditions are supported:
+
+- `browser`: Matches code that will execute on the client. Server code can be matched using `{not: 'browser'}`.
+- `foreign`: Matches code in `node_modules`, as well as some Next.js internals. Usually you'll want to restrict loaders to `{not: 'foreign'}`. This can improve performance by reducing the number of files the loader is invoked on.
+- `development`: Matches when using `next dev`.
+- `production`: Matches when using `next build`.
+- `node`: Matches code that will run on the default Node.js runtime.
+- `edge-light`: Matches code that will run on the [Edge runtime](/docs/app/api-reference/edge) (deprecated).
+
+Rules can be an object or an array of objects. An array is often useful for modeling disjoint conditions:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.svg': [
+        {
+          condition: 'browser',
+          loaders: ['@svgr/webpack'],
+          as: '*.js',
+        },
+        {
+          condition: { not: 'browser' },
+          loaders: [require.resolve('./custom-svg-loader.js')],
+          as: '*.js',
+        },
+      ],
+    },
+  },
+}
+```
+
+> **Good to know:**
+>
+> All matching rules are executed in order.
+
+### Module types
+
+You can set the module type directly without using a loader. This is useful for changing how files are processed, similar to webpack's [`type`](https://webpack.js.org/configuration/module/#ruletype) option.
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.svg': {
+        type: 'asset',
+      },
+    },
+  },
+}
+```
+
+When using `type: 'asset'`, importing the file returns its URL:
+
+```tsx title="app/page.tsx"
+import svgUrl from './icon.svg'
+
+export default function Page() {
+  return <img src={svgUrl} alt="Icon" />
+}
+```
+
+The `type` option can be combined with `loaders` - loaders run first, then the result is processed according to the specified type.
+
+Available module types:
+
+| Type         | Description                                              |
+| ------------ | -------------------------------------------------------- |
+| `asset`      | Emit file and return URL (like webpack `asset/resource`) |
+| `ecmascript` | Process as JavaScript                                    |
+| `typescript` | Process as TypeScript                                    |
+| `css`        | Process as CSS                                           |
+| `css-module` | Process as CSS module                                    |
+| `json`       | Parse as JSON and export it                              |
+| `wasm`       | Process as WebAssembly                                   |
+| `node`       | Process as a native Node.js addon                        |
+| `raw`        | Export the contents as a string (an alias of `text`)     |
+| `text`       | Export the contents as a string                          |
+| `bytes`      | Export the contents as a `Uint8Array`                    |
+
+### Inline loader configuration with import attributes
+
+You can apply a Turbopack loader to an individual import using the `with` clause (import attributes). This is specified per-import rather than globally via `turbopack.rules`.
+
+This is useful when you want to apply a loader to a specific import without affecting all files of that type.
+
+```tsx title="app/page.tsx"
+// Apply a raw loader to import a .txt file as a JavaScript module
+import rawText from '../data.txt' with { turbopackLoader: 'raw-loader', turbopackAs: '*.js' }
+
+export default function Page() {
+  return <p>{rawText}</p>
+}
+```
+
+The following import attributes are supported:
+
+| Attribute                | Description                                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `turbopackLoader`        | The loader to apply (e.g. `'raw-loader'`).                                                                                    |
+| `turbopackLoaderOptions` | JSON string of loader options (e.g. `'{"search":"X","replace":"Y"}'`).                                                        |
+| `turbopackAs`            | Rename pattern for the output (same as `turbopack.rules[].as`). For example, `'*.js'` treats the loader output as JavaScript. |
+| `turbopackModuleType`    | Set the module type for the output (same as `turbopack.rules[].type`).                                                        |
+
+Loaders with options pass a JSON-encoded string via `turbopackLoaderOptions`:
+
+```tsx title="app/page.tsx"
+import value from '../data.js' with { turbopackLoader: 'string-replace-loader', turbopackLoaderOptions: '{"search":"PLACEHOLDER","replace":"replaced value"}' }
+```
+
+> **Good to know:**
+>
+> Import attributes with `turbopackLoader` are Turbopack-specific and are not supported by webpack. This feature requires the `with` keyword (not `assert`) in your import statements.
+
+### Resolving aliases
+
+Turbopack can be configured to modify module resolution through aliases, similar to webpack's [`resolve.alias`](https://webpack.js.org/configuration/resolve/#resolvealias) configuration.
+
+To configure resolve aliases, map imported patterns to their new destination in `next.config.js`:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    resolveAlias: {
+      underscore: 'lodash',
+      mocha: { browser: 'mocha/browser-entry.js' },
+    },
+  },
+}
+```
+
+This aliases imports of the `underscore` package to the `lodash` package. In other words, `import underscore from 'underscore'` will load the `lodash` module instead of `underscore`.
+
+Turbopack also supports conditional aliasing through this field, similar to Node.js' [conditional exports](https://nodejs.org/docs/latest-v18.x/api/packages.html#conditional-exports). At the moment only the `browser` condition is supported. In the case above, imports of the `mocha` module will be aliased to `mocha/browser-entry.js` when Turbopack targets browser environments.
+
+### Resolving custom extensions
+
+Turbopack can be configured to resolve modules with custom extensions, similar to webpack's [`resolve.extensions`](https://webpack.js.org/configuration/resolve/#resolveextensions) configuration.
+
+To configure resolve extensions, use the `resolveExtensions` field in `next.config.js`:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    resolveExtensions: [
+      '.mdx',
+      '.tsx',
+      '.ts',
+      '.jsx',
+      '.js',
+      '.mjs',
+      '.node',
+      '.json',
+    ],
+  },
+}
+```
+
+This overwrites the default resolve extensions with the provided list, so include every extension you still need. The defaults are `.tsx`, `.ts`, `.jsx`, `.js`, `.mjs`, and `.json`, and server-side resolution adds `.node` for native modules. Listing `.node` on the client is harmless, so a single list can cover both.
+
+> **Good to know:**
+>
+> This applies to your own source files. Imports resolved inside `node_modules` keep their own extension list and are not affected by this option.
+
+For more information and guidance for how to migrate your app to Turbopack from webpack, see [Turbopack's documentation on webpack compatibility](https://turbo.build/pack/docs/migrating-from-webpack).
+
+### Debug IDs
+
+Turbopack can be configured to generate [debug IDs](https://github.com/tc39/ecma426/blob/main/proposals/debug-id.md) in JavaScript bundles and source maps.
+
+To configure debug IDs, use the `debugIds` field in `next.config.js`:
+
+```js title="next.config.js"
+module.exports = {
+  turbopack: {
+    debugIds: true,
+  },
+}
+```
+
+The option automatically adds a polyfill for debug IDs to the JavaScript bundle to ensure compatibility. The debug IDs are available in the `globalThis._debugIds` global variable.
+
+## Version History
+
+| Version  | Changes                                              |
+| -------- | ---------------------------------------------------- |
+| `16.4.0` | `experimental.turbopackAdditionalRoots` was added    |
+| `16.2.0` | `turbopackLoader` import attributes were added.      |
+| `16.2.0` | `turbopack.rules.*.type` was added.                  |
+| `16.2.0` | `turbopack.rules.*.condition.contentType` was added. |
+| `16.2.0` | `turbopack.rules.*.condition.query` was added.       |
+| `16.0.0` | `turbopack.debugIds` was added.                      |
+| `16.0.0` | `turbopack.rules.*.condition` was added.             |
+| `15.3.0` | `experimental.turbo` is changed to `turbopack`.      |
+| `13.0.0` | `experimental.turbo` introduced.                     |
+
+---
+
+For a semantic overview of all documentation, see [/sitemap.md](/sitemap.md)
+
+For an index of all available documentation, see [/docs/llms.txt](/docs/llms.txt)
+
+### shell {"command":"cd packages/knip/src && grep -n \"export const findProperty\" -A12 typescript/ast-helpers.ts; grep -n \"export const getStringValue\" -A8 typescript/ast-nodes.ts; grep -n \"toDeferResolve\\b\" -B1 -A6 util/input.ts | head -40; grep -n \"turbo\\|Next\" ../../docs/src/content/docs/reference/plugins/next.md* 2>/dev/null | head; ls ../fixtures/plugins | grep '^next'"}
+163:export const findProperty = (node: any, name: string): any | undefined => {
+164-  if (node?.type !== 'ObjectExpression') return;
+165-  for (const prop of node.properties ?? []) {
+166-    if (prop.type === 'Property' && getPropertyKey(prop) === name) return prop.value;
+167-  }
+168-};
+169-
+170-/** Extract string values from an array expression, including [string, ...] tuples */
+171-export const getStringValues = (node: any): Set<string> => {
+172-  const values = new Set<string>();
+173-  if (node?.type !== 'ArrayExpression') return values;
+174-  for (const el of node.elements ?? []) {
+175-    if (el?.type === 'ArrayExpression') addStringValue(values, el.elements?.[0]);
+83:export const getStringValue = (node: any): string | undefined => {
+84-  if (node?.type === 'StringLiteral') return node.value;
+85-  if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
+86-  if (node?.type === 'TemplateLiteral' && node.quasis?.length === 1 && node.expressions?.length === 0)
+87-    return node.quasis[0].value?.cooked ?? node.quasis[0].value?.raw;
+88-  return undefined;
+89-};
+90-
+91-export const getScriptFromTemplate = (template: TemplateLiteral): string => {
+116-
+117:export const toDeferResolve = (specifier: string, options: Options = {}): Input => ({
+118-  type: 'deferResolve',
+119-  specifier,
+120-  ...options,
+121-});
+122-
+123-export const isDeferResolve = (input: Input) => input.type === 'deferResolve';
+next
+next-intl
+next-mdx
+next-middleware
+next-mixed-routers
+next-page-extensions
+next-root-and-src
+next-subdirectory
+next-turbopack-loaders
+
+
+### shell {"command":"cd packages/knip && sed -n 1,200p ../../.agents/TESTS.md | grep -n -i \"fixture\" | head -20; ls fixtures/plugins/next-turbopack-loaders -a; cat fixtures/plugins/next-turbopack-loaders/tsconfig.json 2>/dev/null; ls node_modules | head -0; ls fixtures/node_modules | grep -E \"^(lodash|mocha|next)$\""}
+3:`packages/knip/test`, fixtures in `packages/knip/fixtures`. Most tests run
+4:`main()` on a fixture directory and assert on the returned `counters`/`issues`.
+8:`test/<theme>/<leaf>.test.ts` ↔ `fixtures/<theme>/<leaf>`, passed as
+9:`resolve('fixtures/<theme>/<leaf>')` — `resolve` anchors at `packages/knip`, so
+13:- `cli/`, `fix/`, `e2e/` intentionally reuse other themes' fixtures by their
+14:  full path (they test the reporter/fixer/toolchain, not the fixture).
+39:(flags & reporters via `exec`), `fix/` (`--fix` via `copyFixture`), `e2e/` (tsgo
+40:round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.
+42:## Fixtures
+44:- Extend an existing fixture whenever possible; several tests may share one
+45:  (e.g. a default and an `isProduction` run). Add a fixture only for a scenario
+54:### Plugin fixtures
+56:- Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.
+60:- Keep function config fixtures realistic: check parameters in branch conditions
+ls: -a: No such file or directory
+fixtures/plugins/next-turbopack-loaders:
+app
+loaders
+next.config.ts
+package.json
+head: illegal line count -- 0
+ls: fixtures/node_modules: No such file or directory
+
+Exit code: 1
