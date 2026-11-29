@@ -52,6 +52,7 @@ test("the report ranks source hunks by static signals and shows tests unranked",
         },
       ],
       rule: testRule(),
+      coverage: false,
     }),
   )
   expect(report.source.map((hunk) => [hunk.id, hunk.level, hunk.signals.ungrounded_identifier, hunk.signals.out_of_scope])).toEqual([

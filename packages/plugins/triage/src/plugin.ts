@@ -1,7 +1,7 @@
 // /triage [base]: ranks the agent's changed hunks by evidence from the session and the code, and opens the thermal
 // view on 127.0.0.1. It makes no model call: it reads the session, runs git and the signal code, and serves a page.
 // Options: `repo` names a study repository whose test-file rule to use (e.g. "knip"); `open: false` skips opening the
-// browser.
+// browser; `coverage: false` skips the three test runs; `shards` splits each run (default 6, as in the study).
 import { Plugin } from "@opencode/plugin"
 import { buildReport, testRule } from "./build.ts"
 import { serve } from "./serve.ts"
@@ -10,7 +10,7 @@ import { readSessions, type Message } from "./session.ts"
 export default Plugin.define({
   id: "opencode.triage",
   async setup(ctx) {
-    const options = ctx.options as { repo?: unknown; open?: unknown }
+    const options = ctx.options as { repo?: unknown; open?: unknown; coverage?: unknown; shards?: unknown }
     const rule = testRule(typeof options.repo === "string" ? options.repo : undefined)
     // One page per session; running /triage again replaces it.
     const servers = new Map<string, ReturnType<typeof serve>>()
@@ -35,6 +35,7 @@ export default Plugin.define({
             },
             sessions,
             rule,
+            coverage: options.coverage === false ? false : { shards: typeof options.shards === "number" ? options.shards : 6 },
           })
           servers.get(input.sessionID)?.stop()
           const server = serve(report)
