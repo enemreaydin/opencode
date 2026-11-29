@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { bugsFoundAt, evaluate, isEligible, linesToFirstBug, order, riskScore, type Task } from "./metrics"
+import { bugsFoundAt, evaluate, isEligible, linesToFirstBug, order, reviewGroup, riskScore, type Task } from "./metrics"
 
 // 4 hunks, 100 lines; bug "b1" is in hunk c (30 lines), bug "b2" spans hunks b and d.
 const TASK: Task = {
@@ -54,6 +54,48 @@ describe("evaluate", () => {
     expect(result.lines_to_first_bug).toBeLessThan(0.78)
     expect(result.first_hunk_buggy).toBeGreaterThan(0.45)
     expect(result.first_hunk_buggy).toBeLessThan(0.55)
+  })
+})
+
+describe("review groups", () => {
+  test("Markdown and .github/ are non-code unless critical; everything else, .json included, is code", () => {
+    expect(reviewGroup("packages/docs/src/content/docs/reference/plugins.md", false)).toBe(1)
+    expect(reviewGroup(".github/workflows/ci.yml", false)).toBe(1)
+    expect(reviewGroup("packages/docs/src/content/docs/reference/plugins.md", true)).toBe(0)
+    expect(reviewGroup("packages/knip/schema.json", false)).toBe(0)
+    expect(reviewGroup("packages/knip/src/plugins/next/index.ts", false)).toBe(0)
+  })
+
+  // Code hunk "code" (low score), docs hunk "docs" (high score), critical docs hunk "flagged" (middle score).
+  const MIXED: Task = {
+    task: "m",
+    missing_code: 0,
+    hunks: [
+      { id: "docs", lines: 10, bugs: [], group: reviewGroup("README.md", false) },
+      { id: "code", lines: 10, bugs: ["b"], group: reviewGroup("src/a.ts", false) },
+      { id: "flagged", lines: 10, bugs: [], group: reviewGroup("docs/x.md", true) },
+    ],
+  }
+  const mixed: Record<string, number> = { docs: 3, code: 1, flagged: 2 }
+
+  test("code hunks come first, then the score; without groups only the score counts (ablation)", () => {
+    expect(order(MIXED, (_task, hunk) => mixed[hunk.id], 1).map((hunk) => hunk.id)).toEqual(["flagged", "code", "docs"])
+    expect(order(MIXED, (_task, hunk) => mixed[hunk.id], 1, false).map((hunk) => hunk.id)).toEqual(["docs", "flagged", "code"])
+  })
+
+  test("the random baseline orders within the same groups", () => {
+    const two: Task = {
+      task: "two",
+      missing_code: 0,
+      hunks: [
+        { id: "x", lines: 10, bugs: ["b"], group: 0 },
+        { id: "y", lines: 10, bugs: [], group: 1 },
+      ],
+    }
+    expect(evaluate([two], () => 0, 200).lines_to_first_bug).toBe(0.5)
+    const ungrouped = evaluate([two], () => 0, 1000, undefined, false).lines_to_first_bug
+    expect(ungrouped).toBeGreaterThan(0.72)
+    expect(ungrouped).toBeLessThan(0.78)
   })
 })
 
