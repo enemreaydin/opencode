@@ -3,8 +3,8 @@
 // Writes study/tasks/candidates.json (the first TARGET qualifiers per repo, in seeded random order)
 // and study/tasks/screening.json (every commit looked at, with the reason it was kept or rejected).
 import fs from "fs"
-import os from "os"
 import path from "path"
+import { git, install, repos, run, runTests, type Repo } from "./repos"
 import { shuffle } from "./shuffle"
 
 const SINCE = "2026-07-01"
@@ -27,57 +27,6 @@ const EXCLUDED: Record<string, string> = {
 const RETURN_TYPES: Record<string, string> = {
   "1b0a2c0ee784db165c7f92fe10397a6cb513c1cf:getPackageMapTarget": "{ target: unknown; patternMatch?: string } | undefined",
 }
-
-const repos = [
-  {
-    name: "es-toolkit",
-    url: "https://github.com/toss/es-toolkit.git",
-    github: "toss/es-toolkit",
-    // Pinned so the commit list does not move when upstream gets new commits.
-    head: "24e7a7b8cb8035fae1ea2e7b507aab96698a38b9",
-    lockfile: "yarn.lock",
-    testRoot: "",
-    isSource: (file: string) => /^src\/.*\.ts$/.test(file) && !file.endsWith(".spec.ts"),
-    isTestSupport: (file: string) => /^src\/.*\.spec\.ts$/.test(file),
-    isTestFile: (file: string) => /^src\/.*\.spec\.ts$/.test(file),
-    command: (files: string[], report: string) => [
-      "node_modules/.bin/vitest",
-      "run",
-      ...files,
-      // bun creates node_modules (yarn does not), and the repo config does not exclude it.
-      "--exclude",
-      "**/node_modules/**",
-      "--reporter=json",
-      `--outputFile=${report}`,
-    ],
-    parse: parseVitest,
-  },
-  {
-    name: "knip",
-    url: "https://github.com/webpro-nl/knip.git",
-    github: "webpro-nl/knip",
-    head: "3597d2c615b858f86f90bce29caebf6723cb116b",
-    lockfile: "pnpm-lock.yaml",
-    testRoot: "packages/knip",
-    isSource: (file: string) => /^packages\/knip\/src\/.*\.[cm]?[jt]s$/.test(file),
-    isTestSupport: (file: string) => /^packages\/knip\/(test|fixtures)\//.test(file),
-    isTestFile: (file: string) => /^packages\/knip\/test\/.*\.test\.ts$/.test(file),
-    // Same flags as packages/knip/scripts/run-test.js, without parallelism.
-    command: (files: string[], report: string) => [
-      "bun",
-      "test",
-      "--no-isolate",
-      "--timeout",
-      "30000",
-      "--reporter=junit",
-      `--reporter-outfile=${report}`,
-      ...files.map((file) => "./" + path.relative("packages/knip", file)),
-    ],
-    parse: parseJunit,
-  },
-]
-
-type Repo = (typeof repos)[number]
 
 const reposDir = path.resolve(process.argv[2] ?? "")
 if (!process.argv[2]) throw new Error("usage: bun study/scripts/find-candidates.ts <task-repos dir>")
@@ -234,51 +183,8 @@ function checkout(repo: Repo, dir: string, hash: string) {
   const lock = git(dir, "rev-parse", `HEAD:${repo.lockfile}`)
   const marker = path.join(dir, "node_modules", ".find-candidates-lock")
   if (Bun.file(marker).size && fs.readFileSync(marker, "utf8") === lock) return
-  // bun migrates the yarn/pnpm lockfile on each install; a stale bun.lock would win over the real lockfile.
-  fs.rmSync(path.join(dir, "bun.lock"), { force: true })
-  const install = run(["bun", "install", "--ignore-scripts"], dir)
-  if (!install.ok) throw new Error(`bun install failed in ${repo.name} at ${hash}: ${install.stderr}`)
-  // The lockfile migration writes yarn/pnpm settings into package.json; the installed modules stay.
-  git(dir, "checkout", "-q", "--", ".")
+  install(repo, dir)
   fs.writeFileSync(marker, lock)
-}
-
-function runTests(repo: Repo, dir: string, files: string[]) {
-  const report = path.join(os.tmpdir(), `find-candidates-${repo.name}-report`)
-  fs.rmSync(report, { force: true })
-  run(repo.command(files, report), path.join(dir, repo.testRoot))
-  if (!Bun.file(report).size) return new Map<string, string>()
-  return repo.parse(fs.readFileSync(report, "utf8"), dir)
-}
-
-function parseVitest(text: string, dir: string) {
-  const report: { testResults: { name: string; assertionResults: { fullName: string; status: string }[] }[] } =
-    JSON.parse(text)
-  return new Map(
-    report.testResults.flatMap((file) =>
-      file.assertionResults.map((test) => [`${path.relative(dir, file.name)} > ${test.fullName}`, test.status] as const),
-    ),
-  )
-}
-
-function parseJunit(text: string) {
-  return new Map(
-    [...text.matchAll(/<testcase ([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)].map((match) => {
-      const attribute = (name: string) => decodeXml(match[1].match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? "")
-      const body = match[2] ?? ""
-      const status = body.includes("<failure") || body.includes("<error") ? "failed" : body.includes("<skipped") ? "skipped" : "passed"
-      return [[attribute("file"), attribute("classname"), attribute("name")].filter(Boolean).join(" > "), status] as const
-    }),
-  )
-}
-
-function decodeXml(text: string) {
-  return text
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&amp;", "&")
 }
 
 function linkedIssues(repo: Repo, message: string) {
@@ -344,15 +250,4 @@ function readSignature(source: string, start: number, arrow: boolean) {
     if (")]}".includes(char) || (char === ">" && source[index - 1] !== "=")) depth--
   }
   return source.slice(start)
-}
-
-function git(cwd: string, ...args: string[]) {
-  const result = run(["git", ...args], cwd)
-  if (!result.ok) throw new Error(`git ${args.join(" ")} failed in ${cwd}: ${result.stderr}`)
-  return result.stdout.trim()
-}
-
-function run(cmd: string[], cwd: string) {
-  const result = Bun.spawnSync({ cmd, cwd, stdout: "pipe", stderr: "pipe", timeout: 600_000 })
-  return { ok: result.exitCode === 0, stdout: result.stdout.toString(), stderr: result.stderr.toString() }
 }
