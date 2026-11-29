@@ -2,7 +2,7 @@
 // from the agent's version on real calls?
 // Usage: bun study/scripts/disagreement-probe.ts --run <run dir> --file <repo path> --max-cost <usd>
 //          [--functions a,b] [--versions 3] [--model claude-sonnet-5-5] [--look-for label=regex ...] [--tests <regex>]
-//          [--concurrency 6] [--probe-dir <dir>] [--out <dir>] [--task-repos <dir>]
+//          [--concurrency 6] [--probe-dir <dir>, default ../run-data/analysis/<task>] [--out <dir>] [--task-repos <dir>]
 // Steps: probe workspace = parent commit + the agent's diff.patch (hidden tests absent) → find the top-level functions
 // the agent changed or added in --file → wrap them and record every call (arguments, return value or thrown error)
 // while running the repo's test files one by one → replay the agent's version twice (nondeterminism check) →
@@ -17,7 +17,7 @@ import path from "path"
 import { parseArgs } from "util"
 import ts from "typescript"
 import { collectSecrets, findSecrets, maskSecrets } from "./mask-secrets"
-import { git, install, repoNamed, run } from "./repos"
+import { analysisWorkspace, git, repoNamed, run } from "./repos"
 
 // Claude Sonnet 5.5 per 1M tokens (models.dev, 2026-11-28).
 const PRICE = { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 }
@@ -280,31 +280,15 @@ async function probe() {
   const taskText = candidates.find((item) => item.commit === meta.commit)?.task_text.text
   if (!taskText) throw new Error(`no candidate for ${meta.commit}`)
   const source = path.resolve(args["task-repos"], repo.name)
-  const probeDir = path.resolve(args["probe-dir"] ?? path.join(outside, "run-data", "probe", meta.task))
+  const probeDir = path.resolve(args["probe-dir"] ?? path.join(outside, "run-data", "analysis", meta.task))
   const workspace = path.join(probeDir, "workspace")
   const outDir = path.resolve(args.out ?? path.join(studyDir, "results", "disagreement-probe", meta.task))
   if (fs.existsSync(outDir)) throw new Error(`${outDir} already exists`)
   const maxCost = Number(args["max-cost"])
   const lookFor = args["look-for"].map((item) => ({ label: item.slice(0, item.indexOf("=")), pattern: new RegExp(item.slice(item.indexOf("=") + 1)) }))
 
-  // 1. Probe workspace: the agent's diff is committed on top of the parent, so the file can always be restored.
-  if (!fs.existsSync(workspace)) {
-    fs.mkdirSync(workspace, { recursive: true })
-    git(workspace, "init", "-q")
-    git(workspace, "fetch", "-q", "--no-tags", source, meta.parent)
-    git(workspace, "checkout", "-q", "-b", "main", "FETCH_HEAD")
-    fs.appendFileSync(path.join(workspace, ".git", "info", "exclude"), "bun.lock\n")
-    git(workspace, "apply", "--binary", path.join(runDir, "diff.patch"))
-    git(workspace, "add", "-A")
-    git(workspace, "-c", "user.name=probe", "-c", "user.email=probe@localhost", "commit", "-q", "-m", "agent diff")
-    install(repo, workspace)
-  }
-  git(workspace, "checkout", "-q", "--", ".")
-  const added = git(source, "diff", "--no-renames", "--name-status", "--diff-filter=A", meta.parent, meta.commit)
-    .split("\n")
-    .map((line) => line.split("\t")[1])
-    .filter((file) => file && repo.isTestSupport(file) && fs.existsSync(path.join(workspace, file)))
-  if (added.length) throw new Error(`hidden test files present in the probe workspace: ${added.join(", ")}`)
+  // 1. Workspace: parent + the agent's diff, committed, so the file can always be restored.
+  analysisWorkspace(repo, meta, source, path.join(runDir, "diff.patch"), workspace)
 
   // 2. Functions the agent changed or added.
   const agentText = fs.readFileSync(path.join(workspace, args.file), "utf8")

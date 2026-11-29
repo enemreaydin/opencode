@@ -117,6 +117,32 @@ export function install(repo: Repo, dir: string) {
   git(dir, "checkout", "-q", "--", ".")
 }
 
+// The agent's final state for offline analysis (signals, probe): the parent commit plus the run's diff.patch,
+// committed on top so any file can be restored with git. Built once per task. A file at the path of a hidden test file
+// the commit added must come from the agent's diff (the Railway agent wrote its own railway.test.ts); anything else there
+// would be the hidden test.
+export function analysisWorkspace(repo: Repo, task: { parent: string; commit: string }, source: string, patch: string, dir: string) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true })
+    git(dir, "init", "-q")
+    git(dir, "fetch", "-q", "--no-tags", source, task.parent)
+    git(dir, "checkout", "-q", "-b", "main", "FETCH_HEAD")
+    fs.appendFileSync(path.join(dir, ".git", "info", "exclude"), "bun.lock\n")
+    git(dir, "apply", "--binary", patch)
+    git(dir, "add", "-A")
+    git(dir, "-c", "user.name=analysis", "-c", "user.email=analysis@localhost", "commit", "-q", "-m", "agent diff")
+    install(repo, dir)
+  }
+  git(dir, "checkout", "-q", "--", ".")
+  const byAgent = new Set(git(dir, "diff", "--no-renames", "--name-only", "--diff-filter=A", "HEAD~1", "HEAD").split("\n"))
+  const present = git(source, "diff", "--no-renames", "--name-status", "--diff-filter=A", task.parent, task.commit)
+    .split("\n")
+    .map((line) => line.split("\t")[1])
+    .filter((file) => file && repo.isTestSupport(file) && fs.existsSync(path.join(dir, file)) && !byAgent.has(file))
+  if (present.length) throw new Error(`hidden test files present in ${dir}: ${present.join(", ")}`)
+  return dir
+}
+
 export function runTests(repo: Repo, dir: string, files: string[]) {
   return runTestsWithReport(repo, dir, files).results
 }
