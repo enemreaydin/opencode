@@ -23,6 +23,7 @@ import { parseArgs } from "util"
 import { checkLeaks, type SessionExport } from "./leak-check"
 import { collectSecrets, findSecrets, maskSecrets } from "./mask-secrets"
 import { git, install, repoNamed, run, runTests, runTestsWithReport } from "./repos"
+import { endReason } from "./run-status"
 
 const studyDir = path.join(import.meta.dir, "..")
 const outside = path.join(studyDir, "../..")
@@ -295,8 +296,13 @@ async function runAgent() {
   clearTimeout(timer)
   if (!state.sessionID) throw new Error(`opencode run produced no session (exit ${exitCode}): ${await stderr}`)
   // At the step cap OpenCode makes one last step without tools, so a capped run has more than maxSteps steps.
-  const endReason = state.stopped || (exitCode !== 0 ? "error" : state.steps > maxSteps ? "step cap" : "finished")
-  return { ...state, started, duration: Date.now() - started, exitCode, endReason, stderr: await stderr }
+  // A cancelled input request (web search) after a normal last step is a finished run (run-status.ts).
+  const reason = endReason(
+    state.stopped || (exitCode !== 0 ? "error" : state.steps > maxSteps ? "step cap" : "finished"),
+    state.lastError,
+    state.events,
+  )
+  return { ...state, started, duration: Date.now() - started, exitCode, endReason: reason, stderr: await stderr }
 }
 
 // The main session plus every subagent session it started (their IDs appear in the subagent tool results).

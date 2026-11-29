@@ -1,0 +1,171 @@
+diff --git a/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/schema.ts b/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/schema.ts
+new file mode 100644
+index 00000000..aaa0a509
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/schema.ts
+@@ -0,0 +1,3 @@
++import { defineSchema } from 'convex/server';
++
++export default defineSchema({});
+diff --git a/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/tasks.ts b/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/tasks.ts
+new file mode 100644
+index 00000000..aa6f879e
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex-functions-dir/backend/convex/tasks.ts
+@@ -0,0 +1,6 @@
++import { queryGeneric } from 'convex/server';
++
++export const listTasks = queryGeneric({
++  args: {},
++  handler: async () => [],
++});
+diff --git a/packages/knip/fixtures/plugins/convex-functions-dir/convex.json b/packages/knip/fixtures/plugins/convex-functions-dir/convex.json
+new file mode 100644
+index 00000000..de279977
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex-functions-dir/convex.json
+@@ -0,0 +1,3 @@
++{
++  "functions": "backend/convex/"
++}
+diff --git a/packages/knip/fixtures/plugins/convex-functions-dir/convex/outside.ts b/packages/knip/fixtures/plugins/convex-functions-dir/convex/outside.ts
+new file mode 100644
+index 00000000..11e66371
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex-functions-dir/convex/outside.ts
+@@ -0,0 +1 @@
++export const outside = 1;
+diff --git a/packages/knip/fixtures/plugins/convex-functions-dir/package.json b/packages/knip/fixtures/plugins/convex-functions-dir/package.json
+new file mode 100644
+index 00000000..90397451
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex-functions-dir/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/convex-functions-dir",
++  "dependencies": {
++    "convex": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/convex/convex/tasks.ts b/packages/knip/fixtures/plugins/convex/convex/tasks.ts
+new file mode 100644
+index 00000000..4cced025
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex/convex/tasks.ts
+@@ -0,0 +1,12 @@
++import { mutationGeneric, queryGeneric } from 'convex/server';
++import { v } from 'convex/values';
++
++export const listTasks = queryGeneric({
++  args: {},
++  handler: async () => [],
++});
++
++export const addTask = mutationGeneric({
++  args: { title: v.string() },
++  handler: async () => {},
++});
+diff --git a/packages/knip/fixtures/plugins/convex/convex/users/queries.ts b/packages/knip/fixtures/plugins/convex/convex/users/queries.ts
+new file mode 100644
+index 00000000..982f6baa
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/convex/convex/users/queries.ts
+@@ -0,0 +1,6 @@
++import { queryGeneric } from 'convex/server';
++
++export const currentUser = queryGeneric({
++  args: {},
++  handler: async () => null,
++});
+diff --git a/packages/knip/src/plugins/convex/index.ts b/packages/knip/src/plugins/convex/index.ts
+index a0257fe5..5cf0e246 100644
+--- a/packages/knip/src/plugins/convex/index.ts
++++ b/packages/knip/src/plugins/convex/index.ts
+@@ -1,7 +1,11 @@
+-import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
++import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
++import { toEntry } from '../../util/input.ts';
++import { join } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
++import type { ConvexConfig } from './types.ts';
+ 
+ // https://docs.convex.dev/home
++// https://docs.convex.dev/production/project-configuration
+ 
+ const title = 'Convex';
+ 
+@@ -9,13 +13,22 @@ const enablers = ['convex'];
+ 
+ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
+ 
+-const entry: string[] = ['convex/*.config.@(js|ts)', 'convex/**/_generated/*.@(js|ts)'];
++const config = ['convex.json'];
++
++const entry: string[] = ['convex/**/*.{js,jsx,ts,tsx,mjs,cjs}'];
++
++const resolveConfig: ResolveConfig<ConvexConfig> = localConfig => {
++  const dir = localConfig.functions ?? 'convex';
++  return [toEntry(join(dir, '**/*.{js,jsx,ts,tsx,mjs,cjs}'))];
++};
+ 
+ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
++  config,
+   entry,
++  resolveConfig,
+ };
+ 
+ export default plugin;
+diff --git a/packages/knip/src/plugins/convex/types.ts b/packages/knip/src/plugins/convex/types.ts
+new file mode 100644
+index 00000000..fa80349b
+--- /dev/null
++++ b/packages/knip/src/plugins/convex/types.ts
+@@ -0,0 +1,3 @@
++export type ConvexConfig = {
++  functions?: string;
++};
+diff --git a/packages/knip/test/plugins/convex-functions-dir.test.ts b/packages/knip/test/plugins/convex-functions-dir.test.ts
+new file mode 100644
+index 00000000..d153f219
+--- /dev/null
++++ b/packages/knip/test/plugins/convex-functions-dir.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/convex-functions-dir');
++
++test('Find function modules in the convex.json functions directory', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('convex/outside.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 3,
++    total: 3,
++  });
++});
+diff --git a/packages/knip/test/plugins/convex.test.ts b/packages/knip/test/plugins/convex.test.ts
+index 976f0e9b..221be52d 100644
+--- a/packages/knip/test/plugins/convex.test.ts
++++ b/packages/knip/test/plugins/convex.test.ts
+@@ -13,7 +13,7 @@ test('Find dependencies with the convex plugin', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    processed: 3,
+-    total: 3,
++    processed: 5,
++    total: 5,
+   });
+ });

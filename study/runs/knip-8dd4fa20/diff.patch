@@ -1,0 +1,65 @@
+diff --git a/packages/knip/src/plugins/sst/index.ts b/packages/knip/src/plugins/sst/index.ts
+index 7c4eda872..73a1526ae 100644
+--- a/packages/knip/src/plugins/sst/index.ts
++++ b/packages/knip/src/plugins/sst/index.ts
+@@ -1,4 +1,6 @@
++import type { Args } from '../../types/args.ts';
+ import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
++import type { ParsedArgs } from '../../util/parse-args.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { resolveFromAST } from './resolveFromAST.ts';
+ 
+@@ -13,11 +15,29 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['sst.config.ts'];
+ 
++const wrappers = new Set(['shell', 'dev', 'bind']);
++
++const getCommand = (parsed: ParsedArgs, args: string[]) => {
++  if (!wrappers.has(String(parsed._[0]))) return [];
++  const index = parsed.positionalIndices?.[1];
++  return index === undefined ? (parsed['--'] ?? []) : args.slice(index);
++};
++
++const args: Args = {
++  string: ['stage', 'profile', 'region', 'role', 'config', 'target', 'exclude', 'mode', 'policy'],
++  boolean: ['script', 'verbose', 'print-logs', 'rollback', 'increase-timeout'],
++  fromArgs: (parsed, args) => {
++    const command = getCommand(parsed, args);
++    return parsed._[0] === 'bind' ? command.join(' ') : command;
++  },
++};
++
+ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
+   config,
++  args,
+   resolveFromAST,
+ };
+ 
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index be52188e0..cb2537a3d 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -689,6 +689,19 @@ test('getInputsFromScripts (double-dash)', () => {
+   t('env-cmd -f .env -- node ./script.js -- --import unused-dep', [toBinary('env-cmd'), toBinary('node'), js]);
+   t('env-cmd -f .env --use-shell "node ./script.js && tsx ./main.ts"', [toBinary('env-cmd'), toBinary('node'), js, toBinary('tsx'), ts]);
+   t('env-cmd -f .env --use-shell -- "node ./script.js && tsx ./main.ts"', [toBinary('env-cmd'), toBinary('node'), js, toBinary('tsx'), ts]);
++  t('sst shell node ./script.js', [toBinary('sst'), toBinary('node'), js]);
++  t('sst shell --stage production node ./script.js --arg', [toBinary('sst'), toBinary('node'), js]);
++  t('sst shell --target Web -- tsx ./main.ts --arg', [toBinary('sst'), toBinary('tsx'), ts]);
++  t('sst dev next dev --turbo', [toBinary('sst'), toBinary('next')]);
++  t('sst dev --mode basic -- tsx ./main.ts', [toBinary('sst'), toBinary('tsx'), ts]);
++  t('sst bind vitest run', [toBinary('sst'), toBinary('vitest')]);
++  t('sst bind --script tsx ./main.ts', [toBinary('sst'), toBinary('tsx'), ts]);
++  t('sst bind "node ./script.js && tsx ./main.ts"', [toBinary('sst'), toBinary('node'), js, toBinary('tsx'), ts]);
++  t('sst --stage production shell node ./script.js', [toBinary('sst'), toBinary('node'), js]);
++  t('sst shell', [toBinary('sst')]);
++  t('sst dev --mode basic', [toBinary('sst')]);
++  t('sst deploy --stage production', [toBinary('sst')]);
++  t('sst secret set shell node', [toBinary('sst')]);
+   t('op run --env-file=.env -- node server.ts', [toBinary('op'), toBinary('node'), toEntryPath('server.ts', opt)]);
+   t('op run --env-file=.env -- node --import=mocks.ts server.ts', [toBinary('op'), toBinary('node'), toEntryPath('server.ts', opt), toModule('mocks.ts')]);
+   t('doppler run -- node server.ts', [toBinary('doppler'), toBinary('node'), toEntryPath('server.ts', opt)]);

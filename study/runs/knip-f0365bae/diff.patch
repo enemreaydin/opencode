@@ -1,0 +1,122 @@
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/package.json b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/package.json
+new file mode 100644
+index 00000000..0ee4ec68
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@fixtures/catalog-workspace-scoped",
++  "private": true,
++  "workspaces": [
++    "packages/*"
++  ]
++}
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/index.ts b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/index.ts
+new file mode 100644
+index 00000000..89af6ede
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/index.ts
+@@ -0,0 +1 @@
++import 'lodash';
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/package.json b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/package.json
+new file mode 100644
+index 00000000..cf839118
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/app/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/catalog-workspace-scoped__app",
++  "dependencies": {
++    "lodash": "catalog:"
++  }
++}
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/index.ts b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/index.ts
+new file mode 100644
+index 00000000..bc848465
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/index.ts
+@@ -0,0 +1 @@
++import 'picocolors';
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/package.json b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/package.json
+new file mode 100644
+index 00000000..e5f8ad06
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/packages/lib/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/catalog-workspace-scoped__lib",
++  "dependencies": {
++    "picocolors": "catalog:"
++  }
++}
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-scoped/pnpm-workspace.yaml b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/pnpm-workspace.yaml
+new file mode 100644
+index 00000000..5f42ab9f
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-scoped/pnpm-workspace.yaml
+@@ -0,0 +1,7 @@
++packages:
++  - 'packages/*'
++
++catalog:
++  lodash: ^4.0.0
++  picocolors: ^1.0.0
++  react: ^18.0.0
+diff --git a/packages/knip/src/CatalogCounselor.ts b/packages/knip/src/CatalogCounselor.ts
+index 3d2844a2..9937a65c 100644
+--- a/packages/knip/src/CatalogCounselor.ts
++++ b/packages/knip/src/CatalogCounselor.ts
+@@ -32,6 +32,10 @@ export class CatalogCounselor {
+     this.addReferencedCatalogEntry(`${catalogName}:${packageName}`);
+   }
+ 
++  public addManifestReferences(manifest: WorkspacePackage['manifest']) {
++    for (const reference of extractCatalogReferences(manifest)) this.addReference(reference);
++  }
++
+   public addWorkspace({
+     name: workspace,
+     manifest,
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index cd030084..e866c5c2 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -113,6 +113,15 @@ export async function build({
+     counselor.addWorkspace({ name, manifest, manifestPath, manifestStr });
+   }
+ 
++  if (chief.selectedWorkspaces) {
++    const includedNames = new Set(workspaces.map(workspace => workspace.name));
++    for (const name of chief.availableWorkspaceNames) {
++      if (includedNames.has(name)) continue;
++      const manifest = chief.getManifestForWorkspace(name);
++      if (manifest) counselor.addManifestReferences(manifest);
++    }
++  }
++
+   deputy.setWorkspacePkgNames(chief.availableWorkspacePkgNames);
+ 
+   collector.addIgnorePatterns(chief.config.ignore.map(id => ({ pattern: prependDir(options.cwd, id), id })));
+diff --git a/packages/knip/test/dependencies/catalog.pnpm.test.ts b/packages/knip/test/dependencies/catalog.pnpm.test.ts
+index 3da75d95..bd8a6cf9 100644
+--- a/packages/knip/test/dependencies/catalog.pnpm.test.ts
++++ b/packages/knip/test/dependencies/catalog.pnpm.test.ts
+@@ -57,3 +57,18 @@ test('Should report unused entries and unresolved references independently', asy
+     total: 1,
+   });
+ });
++
++test('Should track catalog references from workspaces outside the selection', async () => {
++  const cwd = resolve('fixtures/dependencies/catalog-workspace-scoped');
++  const options = await createOptions({ cwd, workspace: '.' });
++  const { issues, counters } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.catalog['pnpm-workspace.yaml']), ['default.react']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    catalog: 1,
++    processed: 0,
++    total: 0,
++  });
++});

@@ -1,0 +1,2830 @@
+[
+  {
+    "info": {
+      "id": "ses_dd830dd78ffekGD9ABMZ5O2So2",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.4069740999999999,
+      "tokens": {
+        "input": 66,
+        "output": 13285,
+        "reasoning": 4419,
+        "cache": {
+          "read": 1109171,
+          "write": 47554
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795964216054,
+        "updated": 1795964377387,
+        "busy": 1795964216215,
+        "idle": 1795964377390
+      },
+      "title": "knip-9618185e",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-9618185e"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227cf2307001f3Fz71EW5RRlJy",
+        "time": {
+          "created": 1795964216223
+        },
+        "text": "Use files from tsconfig references with --use-tsconfig-files\n\nIssue: 🐛 `--use-tsconfig-files` finds no files with a solution-style tsconfig\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/drewbitt/knip-repros/tree/main/tsconfig-references\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\n```jsonc\n// tsconfig.json\n{ \"files\": [], \"references\": [{ \"path\": \"./tsconfig.app.json\" }] }\n\n// tsconfig.app.json\n{ \"include\": [\"src\"] }\n```\n\n- `knip` reports `src/orphan.ts`\n- `knip --use-tsconfig-files` prints nothing and exits 0\n\nThis is the \"solution\" layout the [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/project-references.html#overall-structure) suggests, and what [`create-vite`](https://github.com/vitejs/vite/blob/10033218d239c927cdc375970b5741cce408e81b/packages/create-vite/template-react-ts/tsconfig.json) generates.\n\nknip [falls back](https://knip.dev/reference/cli#--use-tsconfig-files) to `project` patterns only when there's no `tsconfig.json`. Here the file exists but lists no files. Falling back on 0 files would fix it. So would collecting files from `references`, which knip already walks for `paths`.\n\nknip 6.39.0",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227cf23a4001LRjfIKceKYCRc6",
+        "time": {
+          "created": 1795964216231,
+          "firstToken": 1795964217683,
+          "streamed": 1795964218523,
+          "completed": 1795964218676
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Rwbk3sA5ohnsr7i7NgpqFj",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "useTsconfigFiles|references",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 29 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/types/module-graph.ts:\n  Line 23:   /** Usage references cq. property-access patterns on imports (\"default\", \"named\", \"NS.member\", \"alias.sub\", \"enum.member\", etc.); NOT mere import usage */\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/types/tsconfig-json.ts:\n  Line 13:   references?: Array<{ path: string }>;\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph-explorer/operations/resolve-export-origins.ts:\n  Line 36:   references: Map<string, ExportOrigin[]>;\n\n  Line 61:     const info: ExportInfo = { node, references: new Map(), terminals: new Map(), stars: [] };\n\n  Line 79:           add(info.references, name, { filePath: sourcePath, identifier: name });\n\n  Line 83:           add(info.references, alias, { filePath: sourcePath, identifier });\n\n  Line 94:         info.references.has(name)\n\n  Line 182:         const references = state.info.references.get(id);\n\n  Line 193:         if (references)\n\n  Line 194:           for (const source of references)\n\n  Line 251:     if (isExplicit(info, identifier)) return info.references.get(identifier) ?? [];\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/cypress/helpers.ts:\n  Line 15:   // https://docs.cypress.io/app/references/configuration#Reporter\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph-explorer/operations/get-contention.ts:\n  Line 150:     for (const [name, sources] of info.references) {\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph-explorer/explorer.ts:\n  Line 9: import { hasStrictlyNsReferences } from './operations/has-strictly-ns-references.ts';\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/cypress/index.ts:\n  Line 7: // https://docs.cypress.io/guides/references/configuration\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/resolve.ts:\n  Line 52:     tsconfig: tsConfigFile ? { configFile: tsConfigFile, references: 'auto' } : 'auto',\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/constants.ts:\n  Line 268:   catalogReferences: 'Unresolved catalog references',\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/typescript/index.ts:\n  Line 39:   const references =\n\n  Line 40:     localConfig.references\n\n  Line 46:   if (!(compilerOptions && localConfig)) return compact([...contentMappers, ...extend, ...references]);\n\n  Line 59:     ...references,\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts:\n  Line 95:   references: TsConfigJsonResolved['references'],\n\n  Line 101:   if (!references?.length) return;\n\n  Line 102:   for (const ref of references) {\n\n  Line 115:     if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);\n\n  Line 155:     if (config.references?.length) {\n\n  Line 158:         config.references,\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/stencil/index.ts:\n  Line 25: // Activate the SCSS compiler when @stencil/sass is a direct dep, so styleUrl .scss references are tracked\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/panda-css/index.ts:\n  Line 6: // https://panda-css.com/docs/references/config\n"
+                }
+              ],
+              "metadata": {
+                "matches": 29,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964217684,
+              "ran": 1795964218522,
+              "completed": 1795964218556
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0189976,
+        "tokens": {
+          "input": 4,
+          "output": 109,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6942
+          }
+        }
+      },
+      {
+        "id": "msg_227cf2d3b001zrYyGFa8Dvsk9I",
+        "time": {
+          "created": 1795964218685,
+          "firstToken": 1795964219968,
+          "streamed": 1795964220762,
+          "completed": 1795964220899
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Qzj7omtP8PzUkYLx5adwjd",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts, lines 1-176\n1: import { parseTsconfig, type TsConfigJsonResolved } from 'get-tsconfig';\n2: import type { SourceMap } from '../types/config.ts';\n3: import type { CompilerOptions } from '../types/project.ts';\n4: import { compact } from './array.ts';\n5: import { isFile } from './fs.ts';\n6: import { _syncGlob } from './glob.ts';\n7: import { dirname, isAbsolute, join, toAbsolute, toPosix } from './path.ts';\n8: \n9: const hasGlobChar = (p: string) => p.includes('*') || p.includes('?');\n10: const hasExtension = (p: string) => {\n11:   const last = p.lastIndexOf('/');\n12:   const base = last >= 0 ? p.slice(last + 1) : p;\n13:   return base !== '.' && base !== '..' && base.includes('.');\n14: };\n15: \n16: const resolvePatterns = (patterns: string[] | undefined, dir: string, expandDirs = false): string[] | undefined => {\n17:   if (!patterns) return undefined;\n18:   return patterns.map(p => {\n19:     const resolved = isAbsolute(p) ? p : join(dir, p);\n20:     return expandDirs && !hasGlobChar(p) && !hasExtension(p) ? join(resolved, '**/*') : resolved;\n21:   });\n22: };\n23: \n24: const getImplicitBaseUrl = (compilerOptions: object): string | undefined => {\n25:   for (const symbol of Object.getOwnPropertySymbols(compilerOptions)) {\n26:     if (symbol.description === 'implicitBaseUrl') {\n27:       const value = Reflect.get(compilerOptions, symbol);\n28:       if (typeof value === 'string') return toPosix(value);\n29:     }\n30:   }\n31: };\n32: \n33: const pathsBaseDir = (compilerOptions: { baseUrl?: string } | undefined, dir: string) => {\n34:   if (compilerOptions?.baseUrl) return toAbsolute(compilerOptions.baseUrl, dir);\n35:   return (compilerOptions && getImplicitBaseUrl(compilerOptions)) ?? dir;\n36: };\n37: \n38: const collectPaths = (acc: Record<string, string[]>, paths: Record<string, string[]> | undefined, baseDir: string) => {\n39:   if (!paths) return;\n40:   for (const key in paths) {\n41:     const resolved = paths[key].map(p => toAbsolute(p, baseDir));\n42:     acc[key] = key in acc ? compact([...acc[key], ...resolved]) : resolved;\n43:   }\n44: };\n45: \n46: const DEFAULT_INCLUDE = ['**/*'];\n47: \n48: const TS_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);\n49: const isDtsExt = /\\.d\\.(m|c)?ts$/;\n50: const isTsRelevant = (filePath: string) => {\n51:   if (isDtsExt.test(filePath)) return true;\n52:   const ext = filePath.slice(filePath.lastIndexOf('.'));\n53:   return TS_EXTENSIONS.has(ext);\n54: };\n55: \n56: const expandFileNames = (\n57:   dir: string,\n58:   compilerOptions: CompilerOptions,\n59:   include?: string[],\n60:   exclude?: string[],\n61:   files?: string[]\n62: ): string[] => {\n63:   const result: string[] = [];\n64: \n65:   if (files) {\n66:     for (const file of files) result.push(file);\n67:   }\n68: \n69:   const effectiveExclude = [...(exclude ?? []), join(dir, 'node_modules/**')];\n70:   if (compilerOptions.outDir) {\n71:     effectiveExclude.push(join(compilerOptions.outDir, '**'));\n72:   }\n73: \n74:   const effectiveInclude = include ?? (files ? undefined : DEFAULT_INCLUDE.map(p => join(dir, p)));\n75:   if (effectiveInclude) {\n76:     const negated = effectiveExclude.map(p => `!${p}`);\n77:     const globbed = _syncGlob({ patterns: [...effectiveInclude, ...negated], cwd: dir });\n78:     for (const f of globbed) if (isTsRelevant(f)) result.push(f);\n79:   }\n80: \n81:   return result;\n82: };\n83: \n84: const resolveReference = (refPath: string, dir: string): string | undefined => {\n85:   const abs = isAbsolute(refPath) ? refPath : join(dir, refPath);\n86:   if (isFile(abs)) return abs;\n87:   const withTsconfig = join(abs, 'tsconfig.json');\n88:   return isFile(withTsconfig) ? withTsconfig : undefined;\n89: };\n90: \n91: const absDir = (path: string, dir: string) => toAbsolute(path, dir).replace(/\\/+$/, '');\n92: \n93: const walkReferences = (\n94:   target: CompilerOptions,\n95:   references: TsConfigJsonResolved['references'],\n96:   dir: string,\n97:   visited: Set<string>,\n98:   pairs: SourceMap[],\n99:   paths: Record<string, string[]>\n100: ) => {\n101:   if (!references?.length) return;\n102:   for (const ref of references) {\n103:     const refPath = resolveReference(ref.path, dir);\n104:     if (!refPath || visited.has(refPath)) continue;\n105:     visited.add(refPath);\n106:     const refConfig = parseTsconfig(refPath);\n107:     const refDir = dirname(refPath);\n108:     const refOpts = refConfig.compilerOptions;\n109:     collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n110:     const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;\n111:     const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;\n112:     if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n113:     if (refOutDir && !target.outDir) target.outDir = refOutDir;\n114:     if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n115:     if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);\n116:   }\n117: };\n118: \n119: interface TSConfigInfo {\n120:   isFile: boolean;\n121:   compilerOptions: CompilerOptions;\n122:   fileNames: string[];\n123:   include: string[] | undefined;\n124:   exclude: string[] | undefined;\n125:   sourceMapPairs: SourceMap[];\n126:   paths: Record<string, string[]> | undefined;\n127: }\n128: \n129: const EMPTY: Omit<TSConfigInfo, 'isFile'> = {\n130:   compilerOptions: {},\n131:   fileNames: [],\n132:   include: undefined,\n133:   exclude: undefined,\n134:   sourceMapPairs: [],\n135:   paths: undefined,\n136: };\n137: \n138: export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigInfo> => {\n139:   if (!isFile(tsConfigFilePath)) return { isFile: false, ...EMPTY };\n140: \n141:   try {\n142:     const config = parseTsconfig(tsConfigFilePath);\n143: \n144:     const dir = dirname(tsConfigFilePath);\n145:     const compilerOptions = (config.compilerOptions ?? {}) as CompilerOptions;\n146: \n147:     if (compilerOptions.outDir) compilerOptions.outDir = absDir(compilerOptions.outDir, dir);\n148:     if (compilerOptions.rootDir) compilerOptions.rootDir = absDir(compilerOptions.rootDir, dir);\n149:     if (compilerOptions.rootDirs) compilerOptions.rootDirs = compilerOptions.rootDirs.map(d => absDir(d, dir));\n150: \n151:     const tsconfigPaths: Record<string, string[]> = {};\n152:     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));\n153: \n154:     const sourceMapPairs: SourceMap[] = [];\n155:     if (config.references?.length) {\n156:       walkReferences(\n157:         compilerOptions,\n158:         config.references,\n159:         dir,\n160:         new Set([tsConfigFilePath]),\n161:         sourceMapPairs,\n162:         tsconfigPaths\n163:       );\n164:     }\n165: \n166:     const include = resolvePatterns(config.include, dir, true);\n167:     const exclude = resolvePatterns(config.exclude, dir, true);\n168:     const files = resolvePatterns(config.files, dir);\n169:     const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);\n170:     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n171: \n172:     return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n173:   } catch {\n174:     return { isFile: true, ...EMPTY };\n175:   }\n176: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964219969,
+              "ran": 1795964220538,
+              "completed": 1795964220542
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012fdaz71af7sjCyLHQBg8Bo",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "TsConfigFiles|tsConfigFiles|tsconfigFiles|fileNames",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 6 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts:\n  Line 150:       fileNames,\n\n  Line 156:     const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts:\n  Line 122:   fileNames: string[];\n\n  Line 131:   fileNames: [],\n\n  Line 169:     const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);\n\n  Line 172:     return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n"
+                }
+              ],
+              "metadata": {
+                "matches": 6,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964220539,
+              "ran": 1795964220761,
+              "completed": 1795964220779
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072503,
+        "tokens": {
+          "input": 2,
+          "output": 214,
+          "reasoning": 0,
+          "cache": {
+            "read": 12388,
+            "write": 1547
+          }
+        }
+      },
+      {
+        "id": "msg_227cf35e9001Gd8IGJMyRmAB6m",
+        "time": {
+          "created": 1795964220908,
+          "firstToken": 1795964222429,
+          "streamed": 1795964223827,
+          "completed": 1795964223976
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrQYKEAgUGAI4AUIIdGhpbmtpbmcSDDKy1pGgR/nARNorHhoMya2T+qV2XST+X6cSIjDQ4rYY8hIB6chpwKNnuR9TLjcVlVQPvbTpxwqxbf0m9iv5BXnlp4PTEA+HNZtixMkqygXiTcDN2ro9oaiIUIlN2vGa6njvoOYHyUL2bYqeZ9ysa0pDFZrc2VmY1NCf7G0uRK3s7bW81SsK5GRWTUHFy0ahu//LjJ9v/SGia50D4JB55oEGzFb0P4ABojNqyqFvdMdTXKbYCYybjTliitg7K4Ri3uNYpEGE8KMQSG0fW6HdOJ08Lu5ECxHwM9wjld14fB63XAXw79s+d5sV160hZAxWAXDi8DgXvDD3L/UT8jBR5O+iC0XZxjeURoja8nsxHzv6K3WEbWWpd5kOz1jvM7cs8Q/mVSLf5G/CK/W4bonDmsjgjJN5fGgy1PzdngLrmkGIwxpb0S+PkXG8VdEhGt8MX/17TS+qmI++HipzvsMDeThiLI05TQLh8+BqCewM3hF0SysaGA0wg3LUDyDeCC6TLb12Ojls3127djCBQCOm0TzRVnSQ9oJ49tkBadn5LgZO5VXwPauCpiSmJ8DiwAglowK48h8Y+PZ44XigjMKzunWzvdwBWg7raj9ZYISYa6aGR2qZys/LmzKYldWjUMW2GLE0naAzyw3HzxlJouZGYR1XGrHntnVBLXo3dzQP4z6/WrQ1Iyzkh3vEUxMyfq1bM1nW6zJnVWCIf1R/QkxoH1oKhcGt0ToUIIPuPcLeis5o4D/9t6gKT+jo2afan1oV52r/UbrSw09DHjhEC1Dkn5cTKIecHNtUVqNBdUcuJcdu1WnQZZ1CUEfvPxhTRzvx70SbtdAn73UmZ9NNRCRQ7Rq5uUCZxRsYTUh0nnrZgIlOaVdMT8f+w1N1IkGv4LutqHEiM8yfUeHaNkOpXLi5RzdnWTySqJucUqZyeRc/kGnCkOiDGQAUrKquhUVmrdbrO/FmiifDEi4IPxWcREYlQQgurRnwAdLOWpwW0Cy/+g/HPgEBy67Yh9fkAG6T/grqVBDnXT0FmaoeD6VVM+tCcom2FCEtSd3gmOUYAQ=="
+            },
+            "time": {
+              "created": 1795964222430,
+              "completed": 1795964223040
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Cy8xNmffZG4KERVyS8Hck2",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "useTsconfigFiles|tsConfig\\.(include|exclude)|\\.include\\b",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 12 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/get-included-issue-types.ts:\n  Line 31:   for (const type of [...incl, ...excl, ...options.include, ...options.exclude]) {\n\n  Line 38:   const includes = options.include.filter(include => !excl.includes(include));\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/create-options.ts:\n  Line 113:     include: parsedConfig.include ?? [],\n\n  Line 116:       ...(options.includedIssueTypes ?? args.include ?? []),\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts:\n  Line 166:     const include = resolvePatterns(config.include, dir, true);\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/rstest/index.ts:\n  Line 58:       for (const pattern of [...(project.include ?? testEntry), ...mocks]) {\n\n  Line 65:           : await _glob({ cwd, patterns: [...include, ...exclude.map(pattern => negate(toPattern(pattern)))] });\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/vitest/index.ts:\n  Line 195:       if (cfg.test?.include) {\n\n  Line 196:         for (const dependency of cfg.test.include) dependency[0] !== '!' && inputs.add(toEntry(join(dir, dependency)));\n\n  Line 197:         const benchmarkInclude = cfg.test.benchmark?.include ?? benchmark;\n\n  Line 209:     for (const dependency of cfg.optimizeDeps?.include ?? []) {\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/plugins/angular/index.ts:\n  Line 83:         const testFilePatterns = karmaBuilderOptions.include ?? ['**/*.spec.ts'];\n"
+                }
+              ],
+              "metadata": {
+                "matches": 12,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964223042,
+              "ran": 1795964223539,
+              "completed": 1795964223558
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HS4oYFwuBPC2wvNaKFFxJL",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts",
+                "offset": 135,
+                "limit": 60
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts, lines 135-194\n135: \n136:   for (const workspace of workspaces) {\n137:     const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n138: \n139:     streamer.cast('Analyzing workspace', name);\n140: \n141:     const manifest = chief.getManifestForWorkspace(name);\n142:     if (!manifest) continue;\n143: \n144:     const dependencies = deputy.getDependencies(name);\n145: \n146:     const tsConfigFilePath = join(dir, options.tsConfigFile ?? 'tsconfig.json');\n147:     const {\n148:       isFile,\n149:       compilerOptions,\n150:       fileNames,\n151:       include,\n152:       exclude,\n153:       sourceMapPairs,\n154:       paths: tsConfigPaths,\n155:     } = await loadTSConfig(tsConfigFilePath);\n156:     const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n157: \n158:     const worker = new WorkspaceWorker({\n159:       name,\n160:       dir,\n161:       config: baseConfig,\n162:       manifest,\n163:       dependencies,\n164:       rootManifest,\n165:       handleInput: (input: Input) => handleInput(input, workspace),\n166:       handleConfigLoadError: () => collector.addConfigLoadError(),\n167:       findWorkspaceByFilePath: chief.findWorkspaceByFilePath.bind(chief),\n168:       getManifest,\n169:       negatedWorkspacePatterns: chief.getNegatedWorkspacePatterns(name),\n170:       ignoredWorkspacePatterns: chief.getIgnoredWorkspacesFor(name),\n171:       enabledPluginsInAncestors: ancestors.flatMap(ancestor => enabledPluginsStore.get(ancestor) ?? []),\n172:       readRawFile: (filePath: string) => principal.fileManager.readRawFile(filePath) ?? '',\n173:       configFilesMap,\n174:       options,\n175:     });\n176: \n177:     await worker.init();\n178: \n179:     const compilers = getIncludedCompilers(chief.config.compilers, dependencies, dep =>\n180:       deputy.addReferencedDependency(name, dep)\n181:     );\n182:     const registerCompiler: RegisterCompiler = ({ extension, compiler }) => {\n183:       const ext = normalizeCompilerExtension(extension);\n184:       if (compilers.has(ext)) return;\n185:       compilers.set(ext, compiler);\n186:     };\n187: \n188:     await worker.registerCompilers(registerCompiler);\n189: \n190:     principal.addCompilers(name, compilers);\n191: \n192:     const extensions = [...compilers.keys()];\n193:     const extensionGlobStr = `.{${[...DEFAULT_EXTENSIONS, ...extensions].map(ext => ext.slice(1)).join(',')}}`;\n194:     const config = chief.getConfigForWorkspace(name, extensions);\n[Output truncated. Continue reading with offset: 195]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795964223539,
+              "ran": 1795964223822,
+              "completed": 1795964223841
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.014485,
+        "tokens": {
+          "input": 2,
+          "output": 253,
+          "reasoning": 65,
+          "cache": {
+            "read": 13935,
+            "write": 3963
+          }
+        }
+      },
+      {
+        "id": "msg_227cf41ef001TCDX22X16uIqja",
+        "time": {
+          "created": 1795964223986,
+          "firstToken": 1795964225588,
+          "streamed": 1795964226762,
+          "completed": 1795964227005
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Bgh6dfsiGdGg2yRSnBpzZT",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "include\\b|exclude\\b|isFile|tscSourcePaths|definitionPaths",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 13 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts:\n  Line 148:       isFile,\n\n  Line 151:       include,\n\n  Line 152:       exclude,\n\n  Line 156:     const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n\n  Line 198:     augmentWorkspace(workspace, dir, isFile ? compilerOptions : undefined, [...pluginSourceMaps, ...sourceMapPairs]);\n\n  Line 202:     if (definitionPaths.length > 0) {\n\n  Line 203:       debugLogArray(name, 'Definition paths', definitionPaths);\n\n  Line 204:       for (const id of definitionPaths)\n\n  Line 394:     if (options.isUseTscFiles && isFile) {\n\n  Line 396:       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);\n\n  Line 397:       for (const tscPath of tscSourcePaths) {\n\n  Line 406:         const bases = include ? new Set(include.map(p => picomatch.scan(p).base || dir)) : new Set([dir]);\n\n  Line 409:           ...(exclude?.map(p => `!${p}`) ?? []),\n"
+                }
+              ],
+              "metadata": {
+                "matches": 13,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964225591,
+              "ran": 1795964226262,
+              "completed": 1795964226274
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019ceYzduKFfAsTJgfA5HmyC",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "use-tsconfig-files|useTsconfigFiles",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages",
+                "include": "*.{ts,md,mdx,json}"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 9 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/faq.md:\n  Line 216: its own `project` patterns, see [`--use-tsconfig-files`][14].\n\n  Line 351: ### What does `--use-tsconfig-files` do?\n\n  Line 354: [`--use-tsconfig-files`][14] flag instead takes them from `tsconfig.json` per\n\n  Line 395: [14]: ../reference/cli.md#--use-tsconfig-files\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md:\n  Line 43: ### `--use-tsconfig-files`\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-svelte.test.ts:\n  Line 10: test('Auto-detect compiler-extension files within tsconfig include scope (--use-tsconfig-files)', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/create-options.ts:\n  Line 205:     isUseTscFiles: options.isUseTscFiles ?? args['use-tsconfig-files'] ?? (options.isSession && !configFilePath),\n\n\n/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/cli-arguments.ts:\n  Line 14:       --use-tsconfig-files     Use tsconfig.json to define project files (override \\`project\\` patterns)\n\n  Line 141:       'use-tsconfig-files': { type: 'boolean' },\n"
+                }
+              ],
+              "metadata": {
+                "matches": 9,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964226264,
+              "ran": 1795964226759,
+              "completed": 1795964226903
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010128799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 278,
+          "reasoning": 0,
+          "cache": {
+            "read": 17898,
+            "write": 2222
+          }
+        }
+      },
+      {
+        "id": "msg_227cf4dc2001hbhx9iq8na51sN",
+        "time": {
+          "created": 1795964227012,
+          "firstToken": 1795964228253,
+          "streamed": 1795964229754,
+          "completed": 1795964229884
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01QQMtaw7HPPSNe9oHUW4DZ8",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts",
+                "offset": 385,
+                "limit": 50
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts, lines 385-434\n385:       for (const hint of hints) collector.addConfigurationHint(hint);\n386:     }\n387: \n388:     const hasExplicitEntries = config.entry.some(pattern => !isDefaultPattern('entry', pattern));\n389:     principal.addEntryPaths(\n390:       productionPaths(userEntryPaths),\n391:       hasExplicitEntries ? { skipExportsAnalysis: false } : undefined\n392:     );\n393: \n394:     if (options.isUseTscFiles && isFile) {\n395:       const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name, dir);\n396:       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);\n397:       for (const tscPath of tscSourcePaths) {\n398:         const filePath = tryRealpath(tscPath);\n399:         if (!isGitIgnored(filePath) && !isIgnoredWorkspace(filePath)) {\n400:           principal.addProgramPath(filePath);\n401:           principal.addProjectPath(filePath);\n402:         }\n403:       }\n404:       if (extensions.length > 0) {\n405:         const extPart = extensions.length === 1 ? extensions[0] : `.{${extensions.map(ext => ext.slice(1)).join(',')}}`;\n406:         const bases = include ? new Set(include.map(p => picomatch.scan(p).base || dir)) : new Set([dir]);\n407:         const patterns = [\n408:           ...Array.from(bases, base => `${base}/**/*${extPart}`),\n409:           ...(exclude?.map(p => `!${p}`) ?? []),\n410:         ];\n411:         const compilerPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'compiler extension paths' });\n412:         for (const compilerPath of compilerPaths) {\n413:           if (!isIgnoredWorkspace(compilerPath)) principal.addProjectPath(compilerPath);\n414:         }\n415:       }\n416:     } else {\n417:       const patterns = options.isProduction\n418:         ? worker.getProductionProjectFilePatterns()\n419:         : worker.getProjectFilePatterns([\n420:             ...(productionPatternsSkipExports.get(DEFAULT_GROUP) ?? []),\n421:             ...projectFilePatterns,\n422:             ...worker.getPluginProjectFilePatterns(),\n423:           ]);\n424:       const projectPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'project paths' });\n425: \n426:       if (!options.isProduction) {\n427:         const hints = worker.getConfigurationHints(\n428:           'project',\n429:           config.project,\n430:           projectPaths,\n431:           principal.projectPaths,\n432:           new Set(extensions)\n433:         );\n434:         for (const hint of hints) collector.addConfigurationHint(hint);\n[Output truncated. Continue reading with offset: 435]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795964228255,
+              "ran": 1795964228977,
+              "completed": 1795964228986
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011HYjgMRP4tFhD3BAPCi1PP",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md",
+                "offset": 38,
+                "limit": 25
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md, lines 38-62\n38: - `knip.config.js`\n39: - `package.json#knip`\n40: \n41: Shortcut: `-c`\n42: \n43: ### `--use-tsconfig-files`\n44: \n45: Per workspace, take project files from `tsconfig.json` (`files` + `include`,\n46: minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.\n47: Workspaces without a `tsconfig.json` fall back to their `project` patterns.\n48: \n49: Implicitly enabled in the [editor extension, MCP server and language server][1]\n50: when there is no Knip configuration file.\n51: \n52: ### `--tsConfig [file]`\n53: \n54: Shortcut: `-t`\n55: \n56: Use an alternative path for the TypeScript configuration file.\n57: \n58: Using `-t jsconfig.json` is also supported.\n59: \n60: Default location: `tsconfig.json`\n61: \n62: ### `knip-bun`\n[Output truncated. Continue reading with offset: 63]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795964228980,
+              "ran": 1795964229499,
+              "completed": 1795964229508
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017to8ZadVadD9ahrq2aQLUx",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-svelte.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-svelte.test.ts, lines 1-27\n1: import assert from 'node:assert/strict';\n2: import test from 'node:test';\n3: import { main } from '../../src/index.ts';\n4: import baseCounters from '../helpers/baseCounters.ts';\n5: import { createOptions } from '../helpers/create-options.ts';\n6: import { resolve } from '../helpers/resolve.ts';\n7: \n8: const cwd = resolve('fixtures/resolution/tsc-files-mode-svelte');\n9: \n10: test('Auto-detect compiler-extension files within tsconfig include scope (--use-tsconfig-files)', async () => {\n11:   const options = await createOptions({ cwd, isUseTscFiles: true });\n12:   const { issues, counters } = await main(options);\n13: \n14:   assert(issues.exports['src/helper.ts']?.orphan);\n15:   assert(!issues.exports['src/helper.ts']?.used);\n16:   assert('src/Orphan.svelte' in issues.files);\n17:   assert(!('examples/Stray.svelte' in issues.files));\n18: \n19:   assert.deepEqual(counters, {\n20:     ...baseCounters,\n21:     dependencies: 1,\n22:     exports: 1,\n23:     files: 1,\n24:     processed: 4,\n25:     total: 4,\n26:   });\n27: });"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964229502,
+              "ran": 1795964229753,
+              "completed": 1795964229758
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0088985,
+        "tokens": {
+          "input": 2,
+          "output": 350,
+          "reasoning": 0,
+          "cache": {
+            "read": 20120,
+            "write": 1353
+          }
+        }
+      },
+      {
+        "id": "msg_227cf5902001TCsHkRjCKbsrYM",
+        "time": {
+          "created": 1795964229892,
+          "firstToken": 1795964231360,
+          "streamed": 1795964256760,
+          "completed": 1795964256955
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795964231363,
+              "completed": 1795964246683
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Qwz4PVqQHycqsKrRUQndeF",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts",
+                "oldString": "  pairs: SourceMap[],\n  paths: Record<string, string[]>\n) => {\n  if (!references?.length) return;\n  for (const ref of references) {\n    const refPath = resolveReference(ref.path, dir);\n    if (!refPath || visited.has(refPath)) continue;\n    visited.add(refPath);\n    const refConfig = parseTsconfig(refPath);\n    const refDir = dirname(refPath);\n    const refOpts = refConfig.compilerOptions;\n    collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n    const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;\n    const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;\n    if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n    if (refOutDir && !target.outDir) target.outDir = refOutDir;\n    if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n    if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);\n  }\n};",
+                "newString": "  pairs: SourceMap[],\n  paths: Record<string, string[]>,\n  fileNames: Set<string>,\n  includes: string[],\n  collectConfig = true\n) => {\n  if (!references?.length) return;\n  for (const ref of references) {\n    const refPath = resolveReference(ref.path, dir);\n    if (!refPath || visited.has(refPath)) continue;\n    visited.add(refPath);\n    const refConfig = parseTsconfig(refPath);\n    const refDir = dirname(refPath);\n    const refOpts = refConfig.compilerOptions;\n    const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;\n    const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;\n    if (collectConfig) {\n      collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n      if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n      if (refOutDir && !target.outDir) target.outDir = refOutDir;\n      if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n    }\n    const refInclude = resolvePatterns(refConfig.include, refDir, true);\n    const refFiles = resolvePatterns(refConfig.files, refDir);\n    const refCompilerOptions: CompilerOptions = { ...refOpts, outDir: refOutDir };\n    for (const f of expandFileNames(\n      refDir,\n      refCompilerOptions,\n      refInclude,\n      resolvePatterns(refConfig.exclude, refDir, true),\n      refFiles\n    ))\n      fileNames.add(f);\n    if (refInclude) for (const p of refInclude) includes.push(p);\n    else if (!refFiles) includes.push(join(refDir, DEFAULT_INCLUDE[0]));\n    const isComplete = collectConfig && refOutDir && refRootDir;\n    walkReferences(\n      target,\n      refConfig.references,\n      refDir,\n      visited,\n      pairs,\n      paths,\n      fileNames,\n      includes,\n      collectConfig && !isComplete\n    );\n  }\n};"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/load-tsconfig.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/load-tsconfig.ts",
+                    "patch": "Index: packages/knip/src/util/load-tsconfig.ts\n===================================================================\n--- packages/knip/src/util/load-tsconfig.ts\n+++ packages/knip/src/util/load-tsconfig.ts\n@@ -95,9 +95,12 @@\n   references: TsConfigJsonResolved['references'],\n   dir: string,\n   visited: Set<string>,\n   pairs: SourceMap[],\n-  paths: Record<string, string[]>\n+  paths: Record<string, string[]>,\n+  fileNames: Set<string>,\n+  includes: string[],\n+  collectConfig = true\n ) => {\n   if (!references?.length) return;\n   for (const ref of references) {\n     const refPath = resolveReference(ref.path, dir);\n@@ -105,15 +108,41 @@\n     visited.add(refPath);\n     const refConfig = parseTsconfig(refPath);\n     const refDir = dirname(refPath);\n     const refOpts = refConfig.compilerOptions;\n-    collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n     const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;\n     const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;\n-    if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n-    if (refOutDir && !target.outDir) target.outDir = refOutDir;\n-    if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n-    if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);\n+    if (collectConfig) {\n+      collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n+      if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n+      if (refOutDir && !target.outDir) target.outDir = refOutDir;\n+      if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n+    }\n+    const refInclude = resolvePatterns(refConfig.include, refDir, true);\n+    const refFiles = resolvePatterns(refConfig.files, refDir);\n+    const refCompilerOptions: CompilerOptions = { ...refOpts, outDir: refOutDir };\n+    for (const f of expandFileNames(\n+      refDir,\n+      refCompilerOptions,\n+      refInclude,\n+      resolvePatterns(refConfig.exclude, refDir, true),\n+      refFiles\n+    ))\n+      fileNames.add(f);\n+    if (refInclude) for (const p of refInclude) includes.push(p);\n+    else if (!refFiles) includes.push(join(refDir, DEFAULT_INCLUDE[0]));\n+    const isComplete = collectConfig && refOutDir && refRootDir;\n+    walkReferences(\n+      target,\n+      refConfig.references,\n+      refDir,\n+      visited,\n+      pairs,\n+      paths,\n+      fileNames,\n+      includes,\n+      collectConfig && !isComplete\n+    );\n   }\n };\n \n interface TSConfigInfo {\n",
+                    "status": "modified",
+                    "additions": 35,
+                    "deletions": 6
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964246689,
+              "ran": 1795964252809,
+              "completed": 1795964252819
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_015MxToWHn3pRUHX1T3Vxezc",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts",
+                "oldString": "    const sourceMapPairs: SourceMap[] = [];\n    if (config.references?.length) {\n      walkReferences(\n        compilerOptions,\n        config.references,\n        dir,\n        new Set([tsConfigFilePath]),\n        sourceMapPairs,\n        tsconfigPaths\n      );\n    }\n\n    const include = resolvePatterns(config.include, dir, true);\n    const exclude = resolvePatterns(config.exclude, dir, true);\n    const files = resolvePatterns(config.files, dir);\n    const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);\n    const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n\n    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };",
+                "newString": "    const sourceMapPairs: SourceMap[] = [];\n    const refFileNames = new Set<string>();\n    const refIncludes: string[] = [];\n    const ownOutDir = compilerOptions.outDir;\n    if (config.references?.length) {\n      walkReferences(\n        compilerOptions,\n        config.references,\n        dir,\n        new Set([tsConfigFilePath]),\n        sourceMapPairs,\n        tsconfigPaths,\n        refFileNames,\n        refIncludes\n      );\n    }\n\n    const ownInclude = resolvePatterns(config.include, dir, true);\n    const exclude = resolvePatterns(config.exclude, dir, true);\n    const files = resolvePatterns(config.files, dir);\n    const ownCompilerOptions = ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n    const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n    const fileNames = refFileNames.size > 0 ? [...new Set([...ownFileNames, ...refFileNames])] : ownFileNames;\n    const include = refIncludes.length > 0 ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n    const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n\n    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/load-tsconfig.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/load-tsconfig.ts",
+                    "patch": "Index: packages/knip/src/util/load-tsconfig.ts\n===================================================================\n--- packages/knip/src/util/load-tsconfig.ts\n+++ packages/knip/src/util/load-tsconfig.ts\n@@ -180,23 +180,31 @@\n     const tsconfigPaths: Record<string, string[]> = {};\n     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));\n \n     const sourceMapPairs: SourceMap[] = [];\n+    const refFileNames = new Set<string>();\n+    const refIncludes: string[] = [];\n+    const ownOutDir = compilerOptions.outDir;\n     if (config.references?.length) {\n       walkReferences(\n         compilerOptions,\n         config.references,\n         dir,\n         new Set([tsConfigFilePath]),\n         sourceMapPairs,\n-        tsconfigPaths\n+        tsconfigPaths,\n+        refFileNames,\n+        refIncludes\n       );\n     }\n \n-    const include = resolvePatterns(config.include, dir, true);\n+    const ownInclude = resolvePatterns(config.include, dir, true);\n     const exclude = resolvePatterns(config.exclude, dir, true);\n     const files = resolvePatterns(config.files, dir);\n-    const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);\n+    const ownCompilerOptions = ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n+    const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n+    const fileNames = refFileNames.size > 0 ? [...new Set([...ownFileNames, ...refFileNames])] : ownFileNames;\n+    const include = refIncludes.length > 0 ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n \n     return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n   } catch {\n",
+                    "status": "modified",
+                    "additions": 11,
+                    "deletions": 3
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964252811,
+              "ran": 1795964256759,
+              "completed": 1795964256765
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8f23e956f1089fdc3ca1284f22c3e626d6933bf",
+          "end": "e8bd261d4db6a71c538d120e74845a504980eb4e",
+          "files": [
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.049016300000000006,
+        "tokens": {
+          "input": 2,
+          "output": 2323,
+          "reasoning": 1757,
+          "cache": {
+            "read": 21473,
+            "write": 2426
+          }
+        }
+      },
+      {
+        "id": "msg_227cfc2c1001Xmapj75JgQ1b3f",
+        "time": {
+          "created": 1795964256963,
+          "firstToken": 1795964258393,
+          "streamed": 1795964262667,
+          "completed": 1795964262970
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795964258396,
+              "completed": 1795964261335
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0196bzwYMbbC36THfbrin4Nk",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts",
+                "oldString": "    const include = refIncludes.length > 0 ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;",
+                "newString": "    const include =\n      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/load-tsconfig.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/load-tsconfig.ts",
+                    "patch": "Index: packages/knip/src/util/load-tsconfig.ts\n===================================================================\n--- packages/knip/src/util/load-tsconfig.ts\n+++ packages/knip/src/util/load-tsconfig.ts\n@@ -202,9 +202,10 @@\n     const files = resolvePatterns(config.files, dir);\n     const ownCompilerOptions = ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n     const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n     const fileNames = refFileNames.size > 0 ? [...new Set([...ownFileNames, ...refFileNames])] : ownFileNames;\n-    const include = refIncludes.length > 0 ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n+    const include =\n+      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n \n     return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n   } catch {\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964261338,
+              "ran": 1795964262095,
+              "completed": 1795964262104
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GwF3PXEL9YEeArt9mLezxx",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/test/fixtures/resolution && ls tsc-files-mode-svelte && cat tsc-files-mode-svelte/package.json tsc-files-mode-svelte/tsconfig.json; ls | grep -i tsc; cat ../../../../../.agents/TESTS.md | head -60"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:cd:1: no such file or directory: packages/knip/test/fixtures/resolution\ncat: ../../../../../.agents/TESTS.md: No such file or directory\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964262098,
+              "ran": 1795964262664,
+              "completed": 1795964262819
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8bd261d4db6a71c538d120e74845a504980eb4e",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": [
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.019928900000000003,
+        "tokens": {
+          "input": 2,
+          "output": 383,
+          "reasoning": 322,
+          "cache": {
+            "read": 23899,
+            "write": 4194
+          }
+        }
+      },
+      {
+        "id": "msg_227cfda4000191Vfv1zDoxShDc",
+        "time": {
+          "created": 1795964262978,
+          "firstToken": 1795964264387,
+          "streamed": 1795964265266,
+          "completed": 1795964265412
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01DXsgP4gtWk1UWdMf6Dyj5w",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution && ls | grep -i tsc; cd tsc-files-mode-svelte && find . -not -path './node_modules*' -type f | head -20; cat package.json tsconfig.json; sed -n 1,60p /Users/Shared/opencode-study/active/knip-9618185e/.agents/TESTS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "module-resolution-tsconfig-paths\ntsc-files-mode\ntsc-files-mode-svelte\ntsconfig-cli-paths\ntsconfig-extends\ntsconfig-files-extends\ntsconfig-include-dir\ntsconfig-nested-paths\ntsconfig-paths-extends\ntsconfig-paths-extends-svelte\ntsconfig-preset-strict\ntsconfig-references-source-map\ntsconfig-rootdirs\ntsconfig-solution-references\ntsconfig-types-as-type-only\ntsconfig-types-extends\ntsconfig-types-references\n./package.json\n./examples/Stray.svelte\n./tsconfig.json\n./src/main.ts\n./src/Orphan.svelte\n./src/helper.ts\n./src/App.svelte\n{\n  \"name\": \"@fixtures/tsc-files-mode-svelte\",\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"svelte\": \"*\"\n  }\n}\n{\n  \"compilerOptions\": {\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"esnext\"\n  },\n  \"include\": [\"src/**/*.ts\"]\n}\n# Tests\n\n`packages/knip/test`, fixtures in `packages/knip/fixtures`. Most tests run\n`main()` on a fixture directory and assert on the returned `counters`/`issues`.\n\n## Convention\n\n`test/<theme>/<leaf>.test.ts` ↔ `fixtures/<theme>/<leaf>`, passed as\n`resolve('fixtures/<theme>/<leaf>')` — `resolve` anchors at `packages/knip`, so\nthe path is explicit, not relative to the test file.\n\n- A theme's base test uses the leaf `basic`.\n- `cli/`, `fix/`, `e2e/` intentionally reuse other themes' fixtures by their\n  full path (they test the reporter/fixer/toolchain, not the fixture).\n\n## Structure & placement\n\nTests vary along four axes (mechanism · issue-type · config · scope) that a flat\nname can't capture. Each test is filed by its subject, first match wins — this\nis also the map:\n\n1. Mechanism — graph construction / reference-following; asserts `counters`:\n   `re-exports`, `imports`, `namespaces`, `resolution`\n   (tsconfig/subpath/module-resolution), `compilers`, `language`\n   (jsx/jsdoc/commonjs/custom-elements).\n2. Issue type — a reported finding (`issues.*`): `exports`, `dependencies`\n   (incl. peer, catalog, binaries), `types` (incl. enum members, dts).\n3. Config / mode: `entry`, `ignore`, `ignore-exports-used-in-file`,\n   `tags-hints`, `plugin-config` (plugin entry & script parsing), `infra`\n   (gitignore, zero-config).\n4. Scope: `workspaces` — only when the test is _about_ monorepo orchestration; a\n   workspace merely used to exercise a mechanism/issue stays with it (leaf\n   carries `-workspace`).\n\nSo `imports` (does knip follow a syntax → `counters`) and `exports` (is an\nunused export reported → `issues`) are different axes, not competing categories.\n\nOutside the axis, by their own conventions: `plugins/` (one+ per plugin), `cli/`\n(flags & reporters via `exec`), `fix/` (`--fix` via `copyFixture`), `e2e/` (tsgo\nround-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.\n\n## Fixtures\n\n- Extend an existing fixture whenever possible; several tests may share one\n  (e.g. a default and an `isProduction` run). Add a fixture only for a scenario\n  that can't coexist with existing ones, like a function vs an object config\n  export.\n- Use descriptive names like `module.ts` and `barrel.ts`, or a theme such as\n  fruits or animals to show relation/hierarchy. Avoid `foo` and other vague\n  names.\n- Use empty files when sufficient (e.g. to verify an import specifier or entry\n  file).\n\n### Plugin fixtures\n\n- Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.\n- Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n  `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;\n  default entry patterns would pick those up regardless.\n- Keep function config fixtures realistic: check parameters in branch conditions\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964264390,
+              "ran": 1795964265262,
+              "completed": 1795964265302
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0068258,
+        "tokens": {
+          "input": 2,
+          "output": 189,
+          "reasoning": 0,
+          "cache": {
+            "read": 28093,
+            "write": 849
+          }
+        }
+      },
+      {
+        "id": "msg_227cfe3ca001qljOnZFXslQlz8",
+        "time": {
+          "created": 1795964265420,
+          "firstToken": 1795964266860,
+          "streamed": 1795964267572,
+          "completed": 1795964267705
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017pbWMDppNkJAg2wFi6CiWj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9618185e/packages/knip && cat test/resolution/tsc-files-mode.test.ts; cd fixtures/resolution/tsc-files-mode && find . -not -path './node_modules*' -type f | head; cat package.json tsconfig.json; cd ../tsconfig-solution-references; find . -not -path './node_modules*' -type f; cat tsconfig*.json"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964266862,
+              "ran": 1795964267569,
+              "completed": 1795964267577
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009185700000000002,
+        "tokens": {
+          "input": 2,
+          "output": 193,
+          "reasoning": 0,
+          "cache": {
+            "read": 28942,
+            "write": 1743
+          }
+        }
+      },
+      {
+        "id": "msg_227cfecbf001UUwp165rANGI6Z",
+        "time": {
+          "created": 1795964267713,
+          "firstToken": 1795964268909,
+          "streamed": 1795964269795,
+          "completed": 1795964269928
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01EZwM4XtsEy6dGPZRKwS1uG",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat test/resolution/tsc-files-mode.test.ts; cd fixtures/resolution/tsc-files-mode && find . -not -path './node_modules*' -type f | head; cat package.json tsconfig.json; cd ../tsconfig-solution-references; find . -not -path './node_modules*' -type f; cat tsconfig*.json",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/resolution/tsc-files-mode');\n\ntest('Should use tsconfig files/include/exclude as project boundaries', async () => {\n  const options = await createOptions({ cwd, isUseTscFiles: true });\n  const { issues, counters } = await main(options);\n\n  assert.equal(Object.keys(issues.files).length, 0);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 1,\n    processed: 4,\n    total: 4,\n  });\n});\n\ntest('Should report unimported files as unused', async () => {\n  const options = await createOptions({ cwd, isUseTscFiles: false });\n  const { issues, counters } = await main(options);\n\n  assert.equal(Object.keys(issues.files).length, 3);\n  assert('src/excluded.ts' in issues.files);\n  assert('src/declare-module.ts' in issues.files);\n  assert('src/declare-global.ts' in issues.files);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 1,\n    files: 3,\n    processed: 5,\n    total: 5,\n  });\n});\n./package.json\n./tsconfig.json\n./src/excluded.ts\n./src/module.ts\n./src/declare-module.ts\n./src/declare-global.ts\n./src/index.ts\n{\n  \"name\": \"@fixtures/tsc-files-mode\"\n}\n{\n  \"compilerOptions\": {\n    \"strict\": true\n  },\n  \"include\": [\"src/**/*.ts\"],\n  \"exclude\": [\"src/excluded.ts\"]\n}\n./knip.json\n./dist/fruits.d.ts\n./dist/index.js\n./dist/fruits.js\n./dist/index.d.ts\n./package.json\n./tsconfig.json\n./tsconfig.lib.json\n./src/fruits.ts\n./src/index.ts\n{\n  \"files\": [],\n  \"references\": [{ \"path\": \"./tsconfig.lib.json\" }]\n}\n{\n  \"compilerOptions\": {\n    \"composite\": true,\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"outDir\": \"./dist\",\n    \"rootDir\": \"./src\"\n  },\n  \"include\": [\"src/**/*\"]\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964268911,
+              "ran": 1795964269794,
+              "completed": 1795964269823
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005795,
+        "tokens": {
+          "input": 2,
+          "output": 212,
+          "reasoning": 0,
+          "cache": {
+            "read": 30685,
+            "write": 241
+          }
+        }
+      },
+      {
+        "id": "msg_227cff56e001tXus2sBh41aCqF",
+        "time": {
+          "created": 1795964269936,
+          "firstToken": 1795964271369,
+          "streamed": 1795964275529,
+          "completed": 1795964275662
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Add a new fixture and test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013wa359M9E8PueRPyZvNQ1c",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "mkdir -p fixtures/resolution/tsc-files-mode-references/src && cd fixtures/resolution/tsc-files-mode-references\ncat > package.json <<'EOF'\n{\n  \"name\": \"@fixtures/tsc-files-mode-references\",\n  \"type\": \"module\",\n  \"main\": \"src/main.ts\"\n}\nEOF\ncat > tsconfig.json <<'EOF'\n{\n  \"files\": [],\n  \"references\": [{ \"path\": \"./tsconfig.app.json\" }, { \"path\": \"./tsconfig.node.json\" }]\n}\nEOF\ncat > tsconfig.app.json <<'EOF'\n{\n  \"compilerOptions\": {\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"esnext\"\n  },\n  \"include\": [\"src\"]\n}\nEOF\ncat > tsconfig.node.json <<'EOF'\n{\n  \"compilerOptions\": {\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"esnext\"\n  },\n  \"include\": [\"tooling.config.ts\"]\n}\nEOF\necho \"import './dep.ts';\" > src/main.ts\necho \"export {};\" > src/dep.ts\necho \"export {};\" > src/orphan.ts\necho \"export {};\" > tooling.config.ts\ncd ../../../\ncat > test/resolution/tsc-files-mode-references.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/resolution/tsc-files-mode-references');\n\ntest('Should use files from tsconfig references (--use-tsconfig-files)', async () => {\n  const options = await createOptions({ cwd, isUseTscFiles: true });\n  const { issues, counters } = await main(options);\n\n  assert.deepEqual(Object.keys(issues.files).sort(), ['src/orphan.ts', 'tooling.config.ts']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 2,\n    processed: 4,\n    total: 4,\n  });\n});\nEOF\nbun test test/resolution/tsc-files-mode-references.test.ts test/resolution/tsc-files-mode 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964271375,
+              "ran": 1795964275526,
+              "completed": 1795964275535
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0153316,
+        "tokens": {
+          "input": 2,
+          "output": 954,
+          "reasoning": 0,
+          "cache": {
+            "read": 30926,
+            "write": 1078
+          }
+        }
+      },
+      {
+        "id": "msg_227d00bd40017AEvsDE3c5OlCL",
+        "time": {
+          "created": 1795964275670,
+          "firstToken": 1795964277218,
+          "streamed": 1795964278151,
+          "completed": 1795964278314
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8QcKEAgUGAI4AUIIdGhpbmtpbmcSDKtQrfw0G58B+qKatBoM5DbOpK77Y9ySV/GkIjDwqdwXwQuL//CDx0YlruMU5v7JTdR2Zi8HpFGlfqMUHD8LV6/rFBtJm3ij+k1pBoYqjgf+BDOPNxSQes7jmzWuxxuu+3nPDkaevYvMLJozjdc2Od4PD1ZD1Fo31zhMcruEckNDptQWxETB5KZumcwump9nV3bdjlQah7CEta9NJgPzbMbXkGDxwm3BOo8KyHmvhoxFP4HZX7PcccxgdqKWqvttdmLXDSUh4v6f29gkxToGmdESDpyf44DMrhdjZ0/4uLwpKvYj8pPOhxgc9Tj/IHmBhj4JRt1cdHCUOxc7IT+sbq0QupAAhW328+iU0xdqyKnWlD2d+0KyN2sFboyUCiB4EF/+pyXjLuIT/1v+ZcOE7vNd46u2biTR4UWcAFxYlzvpDa9Ky4B7TzoMz05ZIRjERGqL7yO+cSxBFBvmPBTeSbijdTdlXtA239YvM41rqtGA5qsKmASCvEuOpwdmJ/YcPYG/svmB/f1jDR5xtcfmInHGorxDsLTT09I+vJHvkS/11cCPNprRgYHL+xGGhYL2kwgneXVnJN6Zd6jim79DCachLbC1AwYY1kJK9vv7iRGMNyYJpIJYgbgyqt2mBhJUFZ53sHEeYbyU4SuFQ7tehNbBPyiimBQmXw5wmt3Ewfv4prBTNDmlGeQXayyC3EGIO0gCj5yOGtMGvIxgu1n5hjMm8g3gQLbAbDtnM0u3WTjP4SMrLlP1BPSIb+OlO1p+ZsRC3IsWTc/fwSfvoskRZFmOi+fx6PyOFqvXTDT0fxIgrAMhOvU69XTuk6xIXqfWpZ4kl+0QQWMScZpUbn40y1JisYx9ZdO+FeKXv7XRRv6w3TxrJXgQDvTsAVPOdAczay8nfHd+NTwPGJE4p2WubkDvFHfenAAzYFu7tXmJStfAMj/zvpArl5sxPY98isV5xCOfszJN/LL2hgmHBGZRRui6ySev9KJbPNxU8dMs5o8kkOQ5ze5KIwC2HDvtcgMscm5Gj33rqGUa3lYoBBVItbM3fiwEOPl+I2+BRsgdBg57dCwf0EoCLKwmTOXBV9UIabNW2/vDID8/afqtexWq62u00bPc1wjYh5ftgTdK7ZdESW6gn3Rt02tiIzilXzLT+1PEdVNf1thEM1LXLjj885Us5T0qT2ROtqFvXCyQyJ/GjywpINzfFaRd781f1tz6g3oo4LtRZ6RixgaH26qAeK7B9iLgcxHfye0NPlX3SFYbpF1YYqFhSAa1H1is0kOzqqqV5v4bw5I87DZUL2LDWLXaHi7kAQS4PlDLurxnGAE="
+            },
+            "time": {
+              "created": 1795964277220,
+              "completed": 1795964277994
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01795UzuF5esn4YohUzTaypm",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "ls fixtures/resolution/tsc-files-mode-references test/resolution | grep -i references",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ls: fixtures/resolution/tsc-files-mode-references: No such file or directory\ntsconfig-references-source-map.test.ts\ntsconfig-solution-references.test.ts\ntsconfig-types-references.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964277998,
+              "ran": 1795964278147,
+              "completed": 1795964278173
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "e8020216029c5709f07a28166d888111ceaca77d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0077094,
+        "tokens": {
+          "input": 2,
+          "output": 129,
+          "reasoning": 71,
+          "cache": {
+            "read": 32004,
+            "write": 1002
+          }
+        }
+      },
+      {
+        "id": "msg_227d01630001GBCAwN1zbfKGJZ",
+        "time": {
+          "created": 1795964278322,
+          "firstToken": 1795964279604,
+          "streamed": 1795964286386,
+          "completed": 1795964286587
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing ran. I'll use the write tool instead."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01L5oNbEPj7p1yyoVS81Pu22",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/package.json",
+                "content": "{\n  \"name\": \"@fixtures/tsc-files-mode-references\",\n  \"type\": \"module\",\n  \"main\": \"src/main.ts\"\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964279610,
+              "ran": 1795964280371,
+              "completed": 1795964280378
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019656Y6w8F46hVHZxULcnAn",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json",
+                "content": "{\n  \"files\": [],\n  \"references\": [{ \"path\": \"./tsconfig.app.json\" }, { \"path\": \"./tsconfig.node.json\" }]\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964280373,
+              "ran": 1795964281181,
+              "completed": 1795964281188
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YT8grzg43MU3foruYMj1Zg",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json",
+                "content": "{\n  \"compilerOptions\": {\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"esnext\"\n  },\n  \"include\": [\"src\"]\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964281184,
+              "ran": 1795964281982,
+              "completed": 1795964281988
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014ooxckYepvYqi9s67TqgB4",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json",
+                "content": "{\n  \"compilerOptions\": {\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"target\": \"esnext\"\n  },\n  \"include\": [\"tooling.config.ts\"]\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964281984,
+              "ran": 1795964282789,
+              "completed": 1795964282797
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YUkoUoNQzfJKnYimCWi24o",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts",
+                "content": "import './dep.ts';\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964282793,
+              "ran": 1795964283214,
+              "completed": 1795964283220
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0192rHkeJivoUUWjXqfgS6Ty",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts",
+                "content": "export {};\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964283216,
+              "ran": 1795964284031,
+              "completed": 1795964284038
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TCNjY2CWmGMfPLJTAWkaap",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts",
+                "content": "export {};\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964284034,
+              "ran": 1795964284427,
+              "completed": 1795964284447
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RD1vfAzonBW8xwSwMRd5Vo",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts",
+                "content": "export {};\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964284444,
+              "ran": 1795964284876,
+              "completed": 1795964284883
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ScSFgGaG6uYY77pnQftkr6",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-references.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/resolution/tsc-files-mode-references');\n\ntest('Should use files from tsconfig references (--use-tsconfig-files)', async () => {\n  const options = await createOptions({ cwd, isUseTscFiles: true });\n  const { issues, counters } = await main(options);\n\n  assert.deepEqual(Object.keys(issues.files).sort(), ['src/orphan.ts', 'tooling.config.ts']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 2,\n    processed: 4,\n    total: 4,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964284878,
+              "ran": 1795964286384,
+              "completed": 1795964286390
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e8020216029c5709f07a28166d888111ceaca77d",
+          "end": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "files": [
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/package.json",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json",
+            "packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0204821,
+        "tokens": {
+          "input": 2,
+          "output": 1647,
+          "reasoning": 0,
+          "cache": {
+            "read": 33006,
+            "write": 283
+          }
+        }
+      },
+      {
+        "id": "msg_227d036810010175E1lbCmssGu",
+        "time": {
+          "created": 1795964286595,
+          "firstToken": 1795964287948,
+          "streamed": 1795964288438,
+          "completed": 1795964289634
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MVADVb6GBWh8ethxprxsed",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/resolution/tsc-files-mode test/resolution/tsconfig 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "10 | test('Should use files from tsconfig references (--use-tsconfig-files)', async () => {\n11 |   const options = await createOptions({ cwd, isUseTscFiles: true });\n12 |   const { issues, counters } = await main(options);\n13 | \n14 |   assert.deepEqual(Object.keys(issues.files).sort(), ['src/orphan.ts', 'tooling.config.ts']);\n              ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'src/orphan.ts',\n-   'tooling.config.ts'\n- ]\n\n generatedMessage: true,\n     actual: [],\n   expected: [ \"src/orphan.ts\", \"tooling.config.ts\" ],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-references.test.ts:14:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Should use files from tsconfig references (--use-tsconfig-files) [3.51ms]\n\n 17 pass\n 1 fail\nRan 18 tests across 17 files. [1067.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964287950,
+              "ran": 1795964288435,
+              "completed": 1795964289535
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "end": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0102204,
+        "tokens": {
+          "input": 2,
+          "output": 135,
+          "reasoning": 0,
+          "cache": {
+            "read": 33289,
+            "write": 2215
+          }
+        }
+      },
+      {
+        "id": "msg_227d04268001aYglH2kQJUCaoH",
+        "time": {
+          "created": 1795964289643,
+          "firstToken": 1795964291165,
+          "streamed": 1795964298322,
+          "completed": 1795964299616
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795964291168,
+              "completed": 1795964297621
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CE6DF6EXtLxfzTcnkUKqPi",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd fixtures/resolution/tsc-files-mode-references && node ../../../src/cli.ts --use-tsconfig-files --debug 2>&1 | grep -iE \"tsconfig|project|orphan|processed\" | head -20; git stash -q; node ../../../src/cli.ts --use-tsconfig-files; echo exit $?; git stash pop -q",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  tsConfigFile: \u001b[90mundefined\u001b[39m,\n      project: [ \u001b[32m'**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}!'\u001b[39m ],\n[.] Using tsconfig files as project files (4)\n  \u001b[32m'/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts'\u001b[39m,\nexit 0\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964297626,
+              "ran": 1795964298319,
+              "completed": 1795964299488
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "end": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0147844,
+        "tokens": {
+          "input": 2,
+          "output": 220,
+          "reasoning": 754,
+          "cache": {
+            "read": 35504,
+            "write": 596
+          }
+        }
+      },
+      {
+        "id": "msg_227d06966001G812FXcu43kbGf",
+        "time": {
+          "created": 1795964299624,
+          "firstToken": 1795964301141,
+          "streamed": 1795964302714,
+          "completed": 1795964303066
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0gkKEAgUGAI4AUIIdGhpbmtpbmcSDJT0Quh2LEvgojlfPBoMwJAzCC79BLuguLRZIjD5Xz5JDGz04xxrozO1tUn7ywXJ9W10tTxifeY10xnQN3L58LV/33FdTUBflr0YZhgq7whPxqaoW8NaQHDDSeO8efzA4jMjk5khIbJnvl7toSvBDZIoC9F6QfGWO0zm85RBkP01CJE3zv+A1x+yGZvojTd44PsYb228IUDiq6Zc1FLAwKY9x4abZZZLagbMSTH0WwDu1yHzY4gMd7meiOLZ5mvnfU/+0hjaP7K0/pOSzUolzzNF8CUfyvUsKUYsi0Qj44uIQYTnnX53G070BIf58DjBbyib319CjIgZp1eVB5TmOa6rOUY1qqpXiM/jJUgki6/9yI0/tTuYocmOZI4aBHWRB7Lf0fPmS+AHN1EnJYYsmVKfNwaVQu/D7RmUTeNGBMNXvZAr72QUCraRtABbqOi0K/cJYbE79oYzifJ3qwnExeiHbC4FRCTj+XU6/JX9AinEl18uSWjKuqJrJNoPS27KtuBd9EPfcwgWW/DoClaTjzT66NxxU38IvelPP9lKTlSN3MTpgWIywdbQ+YuyHhklq4C1VSqatUyHIXEj9l7Ig0XX4tRm1JW25EdR++hz1vkiGLhi6IjO697ohOkRDSps+4Z34wU0cpF4anPf7oCl7ErhSd9+ueJ/ISgbyWLVC36Ox9KqWiwbv9TidyHnL8W2h19crx5ngZ9inlyjWG8kas3u7bTS/gldrSiWcyUcTzIK4llQf9QdWaWBkB/g0e0lcFwIdTTdKDBzklYEgAQNCZx/TqmpyBKNkAu7u0vwEMWnLeZp6HCme+JBKvXUi9YO9FcZsJiH39dycFC+xtjKsKdIFd1Y90J92Yo6FFmk8YlWUOK5ODLTciJmYNVf/qvYpbIhIjTUg/sqezvNMnUILnRnq0ESKKEaipDjd2Sa5APCoQq9ga8Pc+NZI/bsZh700k1bEtzm08V2CFECvNnzr1h+YDeZ2vaNTFXAETSfwj3fhFCjnCXOQ50DhtUBKfUdely8vsDj8vEwodQV/B1p5aDo+lGO6gj6wYYopgUNpTGZaaAivB7KVSgBIKw04h5S2J/AxmPBG9q2jL4RE1AAXMa7p8dnVVnokOdvR1k7qZLtllWqYp0GaRF6+3iU7/9DSGVbmNN7isgKBsnUJS/7ilVH7xyHaTQAsbaDO8aKXfOidlzHyH5FfgDF7dh6I0qAWyqqXfneeRguiUb2bMZ+YSQ0gNb8aooWy9nbcWCM9orRtx2qXdesaPpockOt7RqZwM/ecOl14ohq8U4QAJCa7+LMxoQBtFdjBmmZMQY898zIBuDsOVjZRhEO8gv9biwe8Zl+FTXPp/Eg4QHDxlJdh4HgL4sERMArntvYAsFcvZYYNSuzBr4w8QV4U/1h5/f9l4zypX2COT0LhHEQh4+1saTzylPf9+qVvMfyGiN2Zhh5j0DDdc1daI+ppJnYWnHT8FSZVKW9v+bpX+6Twxun6ROH2tRuR38FZpn9zgh6PWZ75yjobagqb6hMGn0UNh5Z6Y6vAFvIzLcZdbYf9Vec0yQzfBEbxGC3pZ0pn3KZOdAELrIjzGYRvNB6dB/YhE5CZJiVGSKFZlmg6Oc55a0qGAE="
+            },
+            "time": {
+              "created": 1795964301142,
+              "completed": 1795964302482
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019aPRJ9u26qUPp38dCqui9W",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; grep -rn \"programPaths\\|addProgramPath\" src | head -20",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M src/util/load-tsconfig.ts\n?? fixtures/resolution/tsc-files-mode-references/\n?? test/resolution/tsc-files-mode-references.test.ts\nsrc/graph/build.ts:400:          principal.addProgramPath(filePath);\nsrc/graph/build.ts:513:        if (!isIgnored) principal.addProgramPath(filePath);\nsrc/graph/build.ts:530:            principal.addProgramPath(_import.filePath);\nsrc/graph/build.ts:565:          if (!isGitIgnored(importedFilePath)) principal.addProgramPath(importedFilePath);\nsrc/ProjectPrincipal.ts:31:  programPaths = new Set<string>();\nsrc/ProjectPrincipal.ts:161:  addProgramPath(filePath: string) {\nsrc/ProjectPrincipal.ts:163:      this.programPaths.add(filePath);\nsrc/ProjectPrincipal.ts:193:    const visited = new Set([...this.entryPaths, ...this.programPaths]);\nsrc/ProjectPrincipal.ts:242:    const visited = new Set([...this.entryPaths, ...this.programPaths]);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964302485,
+              "ran": 1795964302711,
+              "completed": 1795964302962
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "end": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009254,
+        "tokens": {
+          "input": 2,
+          "output": 126,
+          "reasoning": 153,
+          "cache": {
+            "read": 36100,
+            "write": 1140
+          }
+        }
+      },
+      {
+        "id": "msg_227d076e00019rNg0qD2uTL2pr",
+        "time": {
+          "created": 1795964303074,
+          "firstToken": 1795964304559,
+          "streamed": 1795964306609,
+          "completed": 1795964306852
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSvwkKEAgUGAI4AUIIdGhpbmtpbmcSDAUgC1w1RNs1NjaFKRoMqTg38aRUedUvTjERIjA7wxz+AufnqNDeq7VbHrtYRVhs971bm7lSJZHySqxxofCpcNZBQJkKDHA6ntZ/F8Mq3Ah2z+owXTMQtaAvy6kPU0hdMcrk7QtxVATyMZKGqm0ydRuv0u4aYmaqbS6xdoVq+fZcRsxhRd7XqfVQ04Nb5psukwSD08pz7VCqheH1OnoLfhcrucOupOc4R+XVbvhF1A2qtvcP0go5L9oPZvWYS0YN7qWcWyrPWvvUZAzq1oOAdH7X4Q/C9eGH+EBKQG4DYxzFfw/hP2M6YueFtc5GYptnl8S4FdUYoGlqO7AZPCsjZYuW1A8wNSgJWGdVwS0/eiR4o4RQ/DkPaLyIMT8+yzU+EoDuIVX92tapBMIuYUnahXOGlrpGGComgaBl1czeWvCRyaB3nHnQABqZd9keOl/NWC4om4uRBW4IX3V0zg0nNTju1nvUtDxseeKEKnw4lsYPw2CLklNKL8n/5CRHztUpCoD0PJpMX3kSpFVJnIy1cH8WUsON+E6AaU4rwkXQNVgBPYM7klC37OT827JyLixQ4HWbzqsdWW5M0jMvjbCDJ9p0CUeL5zmzpcl/obojHy2lR7p+bz++zhDxTYKeZ4o0VgtQa58a4SMtM/wnS/wk2HhUCMB+hdY9WtBYoaeizKhWeJc3jafDjLqMRdZ4wmzY1xud/WRRmvPvYW/Hcb9rQwxs4mkVMWTO7wr7GLVywfPShKRLK8lZH8KNv0txFJfZFTlDpi58ashIXaPGvytfWcltIWO/+LbvQkZX2dAXqjDHONJltYHbkDM1jwtnJ09JDO2KmKUCWyNXG4f42Dq9EB4TbetCoDCgPzVnVKT/ffQ3fbAlVHx8arBOTGOXOrQC20VRNp7v8nFpFM/Patwju13ezuv8A6FKgEuv9uzHF3of/o4eDsXuHtjdzKMwthkElphuJ31nG+QwucWc8FgRaIv7JgTTIZHvDAKDVTsXbGbV11/AopMMJLtlli1VVM63Pb4WB2KsvTPdvrK0jGi95a7ISESbz9R7fxkGxlUcuN98Jo0hB9MohEydakltZPEZjb8aal1KvImn68zLYxs3Mks2eSEH+EwrV5fS6xzY6PLefEa624mSFBxCApwwjOPTdoqESDZWykNanKU2UEk6lq1tEmoVWqbrKUif3V6sePbCxw50oo1Yc41ghnJL+kf9SYdnWBXXOkaqW93ev8JkKum+JY+Eze4UxCFDJHKwYgxgUKulsFevkvajWIiSIFy20m258uYepXG79cc/ksgcSqh5RUA6yr+TWeVlAiPZJt9ehup9MMBn9WQOSJZqDbTPcBDwL0WxPzClxb3nKhaObIGM1ojHvc5re9yTD+jWcTkVLYBUNAJrWafOFI5XXAna6au26OhRFOHAwnsGPSVKwNMLE85JBdBuC0dllEHbOTiKX0eqYNYYX/GWUx4vw9DG3ql55ifk78YTc3KbWeyiK2dItNh5Y7x0/m66/c0e4/CodYFtoSILXZBPNVYp6O6BKQ9pl+wbpvh0UmUfLNgYCulfRary/mAeVZVv+pHZ+JSAN4X2XhSenaqpSAUYAQ=="
+            },
+            "time": {
+              "created": 1795964304561,
+              "completed": 1795964306016
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01X7gAJ4Adf1htXdGuqWpPfm",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "sed -n 205,220p ../docs/src/content/docs/reference/faq.md; sed -n 345,362p ../docs/src/content/docs/reference/faq.md; git log --oneline -5 -- src/graph/build.ts; grep -n \"programPaths\\|isUseTscFiles\" -r src | head",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\nIn practice, this is rarely an issue. Knip sticks to the workspaces structure\nand installs a single \"kitchen sink\" module resolver function per workspace.\nDifferent strategies might add more complexity and performance penalties, while\nthe current strategy is simple, fast and good enough.\n\nNote that any directory with a `package.json` not listed in the root\n`package.json#workspaces` can be added to the Knip configuration manually to\nhave it handled as a separate workspace.\n\nIf you do want Knip to take its project files from `tsconfig.json` rather than\nits own `project` patterns, see [`--use-tsconfig-files`][14].\n\n### Why doesn't Knip just use `ts.findReferences`?\n\nTypeScript has a very good \"Find references\" feature, that you might be using in\nNote that the TypeScript plugin doesn't add TypeScript support to Knip (that's\nbuilt-in); like other plugins, it extracts dependencies from `tsconfig.json`. If\npath aliases from `compilerOptions.paths` aren't picked up, either point\n`--tsConfig` at the right `tsconfig.json` or add [paths][20] to the Knip config\n(per workspace).\n\n### What does `--use-tsconfig-files` do?\n\nBy default Knip discovers project files with its own `project` patterns. The\n[`--use-tsconfig-files`][14] flag instead takes them from `tsconfig.json` per\nworkspace. Those become TypeScript program files, so Knip analyzes their exports\nand dependencies but does not report them as unused files: delegating project\ndefinition to `tsconfig.json` declares them intentional, including empty files.\nThis is by design: use the default `project` patterns (discovery mode) to flag\ndangling files. Implicitly enabled in the [editor extension, MCP server and\nlanguage server][21] without a Knip configuration file.\n\n## Compilers\n7c229f4e1 Preserve development entry pattern groups\nb86f45f9d Exclude test files from package entries in production mode (resolve #2082)\n37b264266 Exit with code 2 when a plugin config file fails to load (#1947)\n75d56286b fix: ignore raw Vite import globs (#2017)\n16d03f75a feat: support configuring preprocessors in knip.json (#1920)\nsrc/types/options.ts:22:  isUseTscFiles: boolean;\nsrc/util/create-options.ts:205:    isUseTscFiles: options.isUseTscFiles ?? args['use-tsconfig-files'] ?? (options.isSession && !configFilePath),\nsrc/graph/build.ts:394:    if (options.isUseTscFiles && isFile) {\nsrc/ProjectPrincipal.ts:31:  programPaths = new Set<string>();\nsrc/ProjectPrincipal.ts:163:      this.programPaths.add(filePath);\nsrc/ProjectPrincipal.ts:193:    const visited = new Set([...this.entryPaths, ...this.programPaths]);\nsrc/ProjectPrincipal.ts:242:    const visited = new Set([...this.entryPaths, ...this.programPaths]);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964306019,
+              "ran": 1795964306606,
+              "completed": 1795964306731
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "end": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008983,
+        "tokens": {
+          "input": 2,
+          "output": 201,
+          "reasoning": 154,
+          "cache": {
+            "read": 37240,
+            "write": 682
+          }
+        }
+      },
+      {
+        "id": "msg_227d085aa001ucrmVeTBZvd5XB",
+        "time": {
+          "created": 1795964306860,
+          "firstToken": 1795964308159,
+          "streamed": 1795964312737,
+          "completed": 1795964312929
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShgsKEAgUGAI4AUIIdGhpbmtpbmcSDMHJSxkTlJMuJLr6dBoMBXKyjHMXtc7PSRfUIjCZr4cmzuFdpshaYJJdoeKBw3/g0GFlzkSkDs4BhtVnA6jfLpeMLMF2MYSVxP0Yzc0qowq6WQW2Kckkhz+kXc9F6OYnIwMyX3uRSdYt3f+ze2tqEXSNtSx1mLqBI5YoUy93VKnuvVNBAzxITKpFE0U3fmc1uDBYMQ9u0iifkXuduO/gu/EGKifm3MB7f0FC9wZNa366W9WdA8ZSOYxpEFgxlxzXH3E9O90/It8aORY84UEwB+Su9x5GC74d57aawYpMNdaE5uQCARQBAZxzn9aBCsyIB92uOtalM5uU1E50QSnjwjHbhXwtKMemXpsNmWt2iJ5BubKIKW9FiljhAJgAMlouXYMgsg66s0lVq7onrUIVw9yoRbkaakVXWvfKa1G0A52SFq9Z6/SZ/obYa5KZZmxTatU1RvQIXUh1Sk2BeeB1R6EZaJYzQMQ98ViJNzeI4Dk0rDU91nj7DmcqExhwZ3YhL1KbGTLF4gA/W9Jc8IdQgecLXQynueYXhxMD2DF6SIyp1JkBUQTo2GCxFNkswK7DKX6EHZLMNNzmPwPhvNp9AGcBQXYXE9+vxbzht3EuCydcq0aLsnyxlxy++P9kgrZ/dun549a/uD1vrUzwrgP/MLDp6Bc8iQ/elERZj6ONZI61Jz7iKcLH4C639ZT4WZH/8bOlfms7ON5f+jhN0ee7z+zyuYZVisnREz3y9PrNWehYsvW/Ai/WcJv70XuSWspPrp6WiUI5Sx7dyyQH1RMQ6sTKJNhrALmaedkA/Hi5M7GWlmDuw8iUWHAAg3WhTXLyoZw0Y6744SzamCiiLa9obgQS4rX2tOzwRbujlROPMFvl2nq+sKRBaWa/NUjGN30TABi80jCIbr/iXBya9Eb1GXPaMONrmqdt1Mj4BEtmYOxidGtyi5gRRQ9yS/pFnbE/QRBLx27U3QizlJQjI8weeT2DHRAwuRKAfwVtsKg1j9AlI1oUxhLGB5sqv/Xz16S9bs62hae6H0lE3Ews5MaCLE8xWqI9cDuQSXfcoOm52uLGHqBUNaghQcnhRcotQ4WVqe7ybzVZLeeB1pIpudNl5rWJ81BA3TyZcyrLjdP8/MfRZIbFXm1j+beFrGEHR+GCNxd8e18aEQSIpTAL3Wv0z+l2x9FdvhTQyQe8ekgEwwiGB6DGXxyC129gbydhu+5zZJR4/9SUcgLkiN+59sfg4lesNP5SwacszFGyBc7dxaOepIJjT8lgFj4jL2MWDmEpx0lOobtA46gjjrrQ5XpdRFQ4CTTYsdGYbjO5IBEetbIWtDCrWOKgmBNqyczfrP5VG02I+0WkP1EIQHRPoyvDtfG8LNIfIMCCVGA/KezwzGC63kAidCwPs1ImBSkFyQSLwaicypoyYtQPp6kKH7SJCEUjQAQBdDPQQChyS8zcrwATZC3rUanDEjKeW0psSg+zXf5ivRKeTKDLFMviZ5HHz+fZFoidlloD8cip1PnL/suF9XtMDKSXODW1b8kaL0tl9QoRblsU8Ku4+YYoBimXHKN1zPXbeE44tYjHPPfBBxMl5Pb+JE7bPzTBshWAcRlOqfnQY3vtszhI2puph+J8xCjz1fb9bhFNyg4fTFqJY6Ia3L62I8VI7wdS4yAzPrUw5vkg7tfkHw7x+9Jf/rxXRMvLg11e8zPub396nJkoweAkIjBsZRWio3lT12bkwrUc2NEtGnHaNDhWuEn6ek8q40v6Wk/sq1HXBDYepn1rMyu9HBtCNgJ3xmF3IHB0YVOZUh9XO+2pfrCNmmOtGEVbQUhbZx4wFL9Zl2G/8r2LJzlfW5ZCVHqrwDL1gLJaIoFkfNaPGAE="
+            },
+            "time": {
+              "created": 1795964308161,
+              "completed": 1795964310173
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01N5KyxPCKEA5YXp7atLTkCN",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts",
+                "content": "export const orphan = 1;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964310177,
+              "ran": 1795964310587,
+              "completed": 1795964310595
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EKdddPDJFyNGV19iBkyRam",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts",
+                "content": "export const tooling = 1;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964310591,
+              "ran": 1795964311011,
+              "completed": 1795964311017
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Nh7egFi63hj3uYRwUMw7Vw",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-references.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/resolution/tsc-files-mode-references');\n\ntest('Should use files from tsconfig references (--use-tsconfig-files)', async () => {\n  const options = await createOptions({ cwd, isUseTscFiles: true });\n  const { issues, counters } = await main(options);\n\n  assert(issues.exports['src/orphan.ts']?.orphan);\n  assert(issues.exports['tooling.config.ts']?.tooling);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 2,\n    processed: 4,\n    total: 4,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964311013,
+              "ran": 1795964312735,
+              "completed": 1795964312741
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3dc07aed4c3ae3e94ed517c12ad850c375aba314",
+          "end": "4499e52372a09116b185c7f7b969e023a7cb5dd0",
+          "files": [
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts",
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts",
+            "packages/knip/test/resolution/tsc-files-mode-references.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.016381200000000002,
+        "tokens": {
+          "input": 2,
+          "output": 690,
+          "reasoning": 225,
+          "cache": {
+            "read": 37922,
+            "write": 1374
+          }
+        }
+      },
+      {
+        "id": "msg_227d09d67001hm27lPt9hn0j5u",
+        "time": {
+          "created": 1795964312937,
+          "firstToken": 1795964314335,
+          "streamed": 1795964315563,
+          "completed": 1795964316246
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GAHoLUACgPGr7VSpEs7hzg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/resolution/tsc-files-mode test/resolution/tsconfig 2>&1 | tail -15; git stash -q; bun test test/resolution/tsc-files-mode-references 2>&1 | tail -8; git stash pop -q; cd ../.. && pnpm exec oxfmt --check packages/knip/src/util/load-tsconfig.ts 2>&1 | tail -5; cat package.json | grep -E '\"(fmt|ci|lint)'",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 18 pass\n 0 fail\nRan 18 tests across 17 files. [251.00ms]\n      at /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/tsc-files-mode-references.test.ts:14:3\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Should use files from tsconfig references (--use-tsconfig-files) [22.62ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [139.00ms]\nzsh:1: command not found: pnpm\n    \"fmt\": \"oxfmt\",\n    \"lint\": \"oxlint\",\n    \"ci\": \"oxlint && oxfmt --check && installed-check --ignore-dev && ./scripts/check-line-endings.sh\",\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964314337,
+              "ran": 1795964315560,
+              "completed": 1795964316124
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4499e52372a09116b185c7f7b969e023a7cb5dd0",
+          "end": "4499e52372a09116b185c7f7b969e023a7cb5dd0",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009283600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 257,
+          "reasoning": 0,
+          "cache": {
+            "read": 39296,
+            "write": 1112
+          }
+        }
+      },
+      {
+        "id": "msg_227d0aa5c001EssihlS6H7juDo",
+        "time": {
+          "created": 1795964316254,
+          "firstToken": 1795964317455,
+          "streamed": 1795964318547,
+          "completed": 1795964322099
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019zfA16rVXKfJAcGxVn6cX1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "npx oxfmt packages/knip/src/util/load-tsconfig.ts packages/knip/test/resolution/tsc-files-mode-references.test.ts packages/knip/fixtures/resolution/tsc-files-mode-references 2>&1 | tail -5; git status --short; cd packages/knip && npx tsc --noEmit -p . 2>&1 | tail -5; bun test test/resolution test/plugins/typescript 2>&1 | tail -6",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 4ms on 2 files using 8 threads.\n M packages/knip/src/util/load-tsconfig.ts\n?? packages/knip/fixtures/resolution/tsc-files-mode-references/\n?? packages/knip/test/resolution/tsc-files-mode-references.test.ts\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n      at executeTestNode (node:test:1448:63)\n(fail) Ambient .d.ts (no exports) are not reported unused under a solution-style tsconfig [6.73ms]\n\n 50 pass\n 1 fail\nRan 51 tests across 42 files. [363.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964317458,
+              "ran": 1795964318543,
+              "completed": 1795964321952
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4499e52372a09116b185c7f7b969e023a7cb5dd0",
+          "end": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "files": [
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0079123,
+        "tokens": {
+          "input": 2,
+          "output": 247,
+          "reasoning": 0,
+          "cache": {
+            "read": 40408,
+            "write": 559
+          }
+        }
+      },
+      {
+        "id": "msg_227d0c13a001stDVNq4RCN373z",
+        "time": {
+          "created": 1795964322108,
+          "firstToken": 1795964323494,
+          "streamed": 1795964324442,
+          "completed": 1795964324748
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_012P6iMAdhpUdQSYfgSTnxYk",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/resolution/tsconfig-solution 2>&1 | head -40; cat test/resolution/tsconfig-solution-references.test.ts | tail -30; cat fixtures/resolution/tsconfig-solution-references/knip.json",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [175.00ms]\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/resolution/tsconfig-solution-references');\n\ntest('Source-map dist→src when outDir/rootDir live in a referenced tsconfig', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert.equal(Object.keys(issues.files).length, 0);\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 2,\n    total: 2,\n  });\n});\n{\n  \"project\": [\"src/**/*.ts\"]\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964323496,
+              "ran": 1795964324438,
+              "completed": 1795964324648
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "end": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072682,
+        "tokens": {
+          "input": 2,
+          "output": 179,
+          "reasoning": 0,
+          "cache": {
+            "read": 40967,
+            "write": 551
+          }
+        }
+      },
+      {
+        "id": "msg_227d0cb93001Qo3mFMoqK8pxCr",
+        "time": {
+          "created": 1795964324757,
+          "firstToken": 1795964326273,
+          "streamed": 1795964326785,
+          "completed": 1795964327263
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01DKpDRuQwG39Dq3Rf2uTxH5",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/resolution test/plugins/typescript 2>&1 | grep -B30 \"(fail)\" | head -60",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\ntest/resolution/ambient-declaration-files.test.ts:\n12 |   const { issues, counters } = await main(options);\n13 | \n14 |   // globals.d.ts (declare global), untyped-module.d.ts (declare module) and\n15 |   // vendor-augmentation.d.ts (side-effect import) carry no exports → ambient.\n16 |   // orphan-types.d.ts exports a type nothing imports → genuinely unused.\n17 |   assert.deepEqual(Object.keys(issues.files), ['src/orphan-types.d.ts']);\n              ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   'src/orphan-types.d.ts'\n- ]\n\n generatedMessage: true,\n     actual: [],\n   expected: [ \"src/orphan-types.d.ts\" ],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/test/resolution/ambient-declaration-files.test.ts:17:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Ambient .d.ts (no exports) are not reported unused under a solution-style tsconfig [3.98ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964326275,
+              "ran": 1795964326782,
+              "completed": 1795964327163
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "end": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0068408,
+        "tokens": {
+          "input": 2,
+          "output": 136,
+          "reasoning": 0,
+          "cache": {
+            "read": 41518,
+            "write": 530
+          }
+        }
+      },
+      {
+        "id": "msg_227d0d566001E1HacLiFlBpYg1",
+        "time": {
+          "created": 1795964327272,
+          "firstToken": 1795964329138,
+          "streamed": 1795964330364,
+          "completed": 1795964330504
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS+gcKEAgUGAI4AUIIdGhpbmtpbmcSDH8GwY50hhdlkSo1SBoMND6ypmZaRl0LWuTEIjAoqulhDBIUBCEPb/wou5QUeiXOYd+qqRnMtu7oLw6aAhZk0jPVEGuLD2HVf26bTLQqlwdlDyXYYL47TTV+Aj2s7wHanWGCPoUUJf88EZ2csOrT/q+tbFzmzEOrNKS2KrNNqLSgZcjQhwd3J2qucqqnN1aBHa/6GcuGxquiRBxjYwCRtY8QA/jmeJTNovhV6hz/nXnQjyEZgNCaBc2eiSadeUvVAwBWDQoiAH8yPbG5tJELickYQtJr4Zf3xe0m2/mYdv0kbHb5uLYlELKqoiCXTKFpDMZe2qJ2S13zsUlioVWQ+qq4mrqsFexaXkfmqICEjaRzbvPVwWd0fxgMfE218rP076Q848AAHUZgNMmVnnhHi547DwKhHdexrwXKviWvC+pFli+VF9Yy+jX2z9kI0/oZ4ndFmQ4T1OwqVJFm0KnUC5XiQZLJfTJqh0J1fYc5tIdcvLmm+M3aH+O55NYDdB5WvduANoHmHH/PNjS8NZ5H01gPzjECILx3bxvklzjn0OEWNVa7PM8j+FnO//a91vIs2M1RbvBOZyGUz1T7cgXnKIkhRBG3MXP6UydLgHpdrX7PM6tSMfREANkjLd0PuNHbHHYG2mEyRaO7k4vmeLhQyhowoPgRZNHM8NGvCpML+NVFWk2vmAi2Px2vZbt74ZQL+aLb4RF+2MuzbKZlo+7RrpFnJhVmScSwRiywYOGptg4ptELhIXFE6rjN78OdsdSVF0rZgMJRBQ5ifYPB1iN9hAGYCFbBIxhsnb+lsFdmoFVPWUObwdvI/vMT8zq/iz6VZw0Q0azy0uYdWJV6h2DTA+byoq5n3iUB8i/S7DaybrXLz6DEIB6kU1PS21fJikyYZHh6v1HOHmFLfsvWbKAcavAy6fc2RIozWrw6bBC/Lf5rJwkMFUGc7ThGE2GIQBt2atxdDFlOEwZsZHh76344gE3f59qO8gQcnAPlD516MRGo3+FYWk2amUd4S4lp3pa3ATCDv39XKbZ2TXSRaJrILSyXL6j5D6GAWKlEfHiQtl4nDpnMS49JecHI09xNba+h/Z457bVofA4M83Aao4ThxcUo19VrpavuriZFkYupDa2SdTnpfG6jNlu8zUSOSEtGp0/ac/BDM56hoTw0m9GWRG0qb/2ybP//IdGuRot3jY5GPDBBUwSu1rc7dkGmOTeB6s4qPz7U/YLYhJMRK2YxNv/B6vSt+SeKp3VoXt90ZOaqruFD8rFtkOul3RJC2sYEtwT1yJrtgVCi5niEG7NphqqXUPdq0uBu97ewIzkTYbwavI24mVSvGAE="
+            },
+            "time": {
+              "created": 1795964329140,
+              "completed": 1795964329855
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NAdRkYUPs56WHCUxT1Aj2s",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd fixtures/resolution/ambient-declaration-files && ls -R . | grep -v node_modules; cat tsconfig*.json knip.json 2>/dev/null; sed -n 196,215p ../../../src/graph/build.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "knip.json\npackage.json\nsrc\ntsconfig.json\ntsconfig.lib.json\n\n./src:\nglobals.d.ts\nindex.ts\norphan-types.d.ts\nuntyped-module.d.ts\nvendor-augmentation.d.ts\n{\n  \"files\": [],\n  \"references\": [{ \"path\": \"./tsconfig.lib.json\" }]\n}\n{\n  \"compilerOptions\": {\n    \"composite\": true,\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"outDir\": \"./dist\",\n    \"rootDir\": \"./src\"\n  },\n  \"include\": [\"src/**/*\"]\n}\n{\n  \"project\": [\"src/**/*.ts\"]\n}\n\n    const pluginSourceMaps = await worker.resolveSourceMaps();\n    augmentWorkspace(workspace, dir, isFile ? compilerOptions : undefined, [...pluginSourceMaps, ...sourceMapPairs]);\n\n    const inputs = new Set(preprocessorInputs.get(name));\n\n    if (definitionPaths.length > 0) {\n      debugLogArray(name, 'Definition paths', definitionPaths);\n      for (const id of definitionPaths)\n        inputs.add(toProductionEntry(tryRealpath(id), { containingFilePath: tsConfigFilePath }));\n    }\n\n    const sharedGlobOptions = { cwd: options.cwd, dir, gitignore: options.gitignore };\n\n    const fn = (id: string) => ({ pattern: prependDir(options.cwd, prependDir(name, id)), id, workspaceName: name });\n    collector.addIgnorePatterns(config.ignore.map(fn));\n    collector.addIgnoreFilesPatterns(config.ignoreFiles.map(fn));\n\n    const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest);\n    const label = 'entry paths from package.json';\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964329858,
+              "ran": 1795964330357,
+              "completed": 1795964330393
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "end": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0081938,
+        "tokens": {
+          "input": 2,
+          "output": 178,
+          "reasoning": 65,
+          "cache": {
+            "read": 42048,
+            "write": 622
+          }
+        }
+      },
+      {
+        "id": "msg_227d0e20e001Nb9bRMaH7sRN0H",
+        "time": {
+          "created": 1795964330512,
+          "firstToken": 1795964332257,
+          "streamed": 1795964338965,
+          "completed": 1795964339177
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795964332259,
+              "completed": 1795964337329
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013DNvphyjJ133HYTLmGfdi1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/util/load-tsconfig.ts'\ns=open(p).read()\ns=s.replace(\"  fileNames: string[];\\n  include\",\"  fileNames: string[];\\n  referencedFileNames: string[];\\n  include\")\ns=s.replace(\"  fileNames: [],\\n  include\",\"  fileNames: [],\\n  referencedFileNames: [],\\n  include\")\ns=s.replace(\"    const fileNames = refFileNames.size > 0 ? [...new Set([...ownFileNames, ...refFileNames])] : ownFileNames;\\n\",\"    const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\\n\")\nopen(p,'w').write(s)\nEOF\ngrep -n \"ownFileNames\\|refFileNames\\|fileNames\" src/util/load-tsconfig.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "100:  fileNames: Set<string>,\n130:      fileNames.add(f);\n141:      fileNames,\n151:  fileNames: string[];\n161:  fileNames: [],\n186:    const refFileNames = new Set<string>();\n197:        refFileNames,\n207:    const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n208:    const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n213:    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964337335,
+              "ran": 1795964338960,
+              "completed": 1795964339044
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "dbcd922e7f8402579e72e3a69943e8b30275febf",
+          "end": "4848df3389f1a4a82e756f1e6617ab284c27681c",
+          "files": [
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0170135,
+        "tokens": {
+          "input": 2,
+          "output": 392,
+          "reasoning": 658,
+          "cache": {
+            "read": 42670,
+            "write": 897
+          }
+        }
+      },
+      {
+        "id": "msg_227d103ef00131HABcvHx7TEbG",
+        "time": {
+          "created": 1795964339185,
+          "firstToken": 1795964340627,
+          "streamed": 1795964341236,
+          "completed": 1795964341370
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Python replacements partially missed; fix manually."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UTtMXEkFRHZG9gT5YAUprW",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts",
+                "offset": 146,
+                "limit": 70
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts, lines 146-215\n146: };\n147: \n148: interface TSConfigInfo {\n149:   isFile: boolean;\n150:   compilerOptions: CompilerOptions;\n151:   fileNames: string[];\n152:   referencedFileNames: string[];\n153:   include: string[] | undefined;\n154:   exclude: string[] | undefined;\n155:   sourceMapPairs: SourceMap[];\n156:   paths: Record<string, string[]> | undefined;\n157: }\n158: \n159: const EMPTY: Omit<TSConfigInfo, 'isFile'> = {\n160:   compilerOptions: {},\n161:   fileNames: [],\n162:   referencedFileNames: [],\n163:   include: undefined,\n164:   exclude: undefined,\n165:   sourceMapPairs: [],\n166:   paths: undefined,\n167: };\n168: \n169: export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigInfo> => {\n170:   if (!isFile(tsConfigFilePath)) return { isFile: false, ...EMPTY };\n171: \n172:   try {\n173:     const config = parseTsconfig(tsConfigFilePath);\n174: \n175:     const dir = dirname(tsConfigFilePath);\n176:     const compilerOptions = (config.compilerOptions ?? {}) as CompilerOptions;\n177: \n178:     if (compilerOptions.outDir) compilerOptions.outDir = absDir(compilerOptions.outDir, dir);\n179:     if (compilerOptions.rootDir) compilerOptions.rootDir = absDir(compilerOptions.rootDir, dir);\n180:     if (compilerOptions.rootDirs) compilerOptions.rootDirs = compilerOptions.rootDirs.map(d => absDir(d, dir));\n181: \n182:     const tsconfigPaths: Record<string, string[]> = {};\n183:     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));\n184: \n185:     const sourceMapPairs: SourceMap[] = [];\n186:     const refFileNames = new Set<string>();\n187:     const refIncludes: string[] = [];\n188:     const ownOutDir = compilerOptions.outDir;\n189:     if (config.references?.length) {\n190:       walkReferences(\n191:         compilerOptions,\n192:         config.references,\n193:         dir,\n194:         new Set([tsConfigFilePath]),\n195:         sourceMapPairs,\n196:         tsconfigPaths,\n197:         refFileNames,\n198:         refIncludes\n199:       );\n200:     }\n201: \n202:     const ownInclude = resolvePatterns(config.include, dir, true);\n203:     const exclude = resolvePatterns(config.exclude, dir, true);\n204:     const files = resolvePatterns(config.files, dir);\n205:     const ownCompilerOptions =\n206:       ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n207:     const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n208:     const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n209:     const include =\n210:       refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n211:     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n212: \n213:     return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n214:   } catch {\n215:     return { isFile: true, ...EMPTY };\n[Output truncated. Continue reading with offset: 216]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795964340633,
+              "ran": 1795964341233,
+              "completed": 1795964341242
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4848df3389f1a4a82e756f1e6617ab284c27681c",
+          "end": "4848df3389f1a4a82e756f1e6617ab284c27681c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0090182,
+        "tokens": {
+          "input": 2,
+          "output": 148,
+          "reasoning": 0,
+          "cache": {
+            "read": 43567,
+            "write": 1271
+          }
+        }
+      },
+      {
+        "id": "msg_227d10c80001i4zV28Ujt859RG",
+        "time": {
+          "created": 1795964341378,
+          "firstToken": 1795964342920,
+          "streamed": 1795964347404,
+          "completed": 1795964347574
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlQcKEAgUGAI4AUIIdGhpbmtpbmcSDCUV7BHBjFP+PIByZBoMSRpbOrQL7iQjhdq5IjDTf405Dw5KJXKL9ul8SbdPpOTN3JvMqZkGCrsID9PvY5VRVNDd0tVGRh57Q/ISaigqsgYjwJS7yTyjTI9UZ1hV+/FkOc4ClLYqenONxa+U6WbNF4LPjn9AFliJQfjP4aKGwO84p1eFP8VOK65sDf9A/ssj5bANUHTOQMD34RdV0c53qGu3pQLSnJz5JisBW+HyY93q19qyEn4p9RKBWrCVdpRz8q15iKNgGrK/7ykkI7uYLeCQqZGYOpapPlQTXuswVJSU/ykiwSrswL8G2Yq/Gt1h69WcJl7fP+fI+zjWUV+wdKyJRU7CldnSaEjnfjDX1DE322uePcGLQBjKbDug6zvn0j2MIyCGJIxA7nvRmLXvUQOaEoSWUvahC1opqWTD/LTBHbjKVhhvzXtaFeMlrEk4pQSfjW755EbBiwtDn5taw0PeGT2Xd3Q+RkY0QTk+1u6MX3Gpujo/FbQlIHoyrA6NHmDwWe5vU9JBHstxmC4D7UHluwL+jcHal/umCViOtb/iSme2ZpV22TVRFpXwIy6G8NKnbhbAbLlEi3UCaqcIaX4ees/3yCNPY7Ihh+5Bq4auS70evw1EcD5U+GZ5WR+RLVsATxE7xUMr4TXsX//OIq5F/Uj2bugRYR93vxPKY4BI1KCWeNKb5Pf0IpL+9L4zq/jZis8bcFmf1sfra0YOG9oIvbH4uE83AYXc1bt/ZjR9LCQM3OZuh61Qvk3tSlJUvQz2fG4J6WtPXjomFFitHzNxB/xlXkSF5Qzlqj13WybksjMbGmPN9S2kpmOFG4IuhF7a9lERbJB+Fy1qIpknXcult9EV36LjDalBQYy6EdmHtHI8FD7vqf++DgeTXFficjjAIKRkpD6nScsEH/VzIM7lDs3fuzpFOEKVfAK9KKvWUP32K5jo1sfgm4v1nx6OiKgob4Z1evBgr1rYiEBwCzvcEEEGvzPdUCQbROaUcCzX+DWMIteEgUS3lyHyUtvm7RfV0rDDlclpBOmupA2lNJC3igz3NiaXYw4ZktxST+QwDAcGzLIFvCxP/DyTRn9ORYr/xPM6u3JiUdOdwJSb3MNGqX1fIEcO2r8KdM2WX8uVFOKXsQjXG1k/kYRJ6skmiP3etStTaCUy7Zar9pFrVx9mryl6CNtr8f/L3ymnKU/50hgB"
+            },
+            "time": {
+              "created": 1795964342924,
+              "completed": 1795964343450
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012HYKB4PAvuZnfxpGQ5JQpR",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/util/load-tsconfig.ts",
+                "oldString": "    const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n    const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n    const include =\n      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n    const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n\n    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };",
+                "newString": "    const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n    for (const f of fileNames) refFileNames.delete(f);\n    const include =\n      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n    const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n\n    return {\n      isFile: true,\n      compilerOptions,\n      fileNames,\n      referencedFileNames: [...refFileNames],\n      include,\n      exclude,\n      sourceMapPairs,\n      paths,\n    };"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/load-tsconfig.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/load-tsconfig.ts",
+                    "patch": "Index: packages/knip/src/util/load-tsconfig.ts\n===================================================================\n--- packages/knip/src/util/load-tsconfig.ts\n+++ packages/knip/src/util/load-tsconfig.ts\n@@ -203,15 +203,24 @@\n     const exclude = resolvePatterns(config.exclude, dir, true);\n     const files = resolvePatterns(config.files, dir);\n     const ownCompilerOptions =\n       ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n-    const ownFileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n     const fileNames = expandFileNames(dir, ownCompilerOptions, ownInclude, exclude, files);\n+    for (const f of fileNames) refFileNames.delete(f);\n     const include =\n       refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n \n-    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n+    return {\n+      isFile: true,\n+      compilerOptions,\n+      fileNames,\n+      referencedFileNames: [...refFileNames],\n+      include,\n+      exclude,\n+      sourceMapPairs,\n+      paths,\n+    };\n   } catch {\n     return { isFile: true, ...EMPTY };\n   }\n };\n",
+                    "status": "modified",
+                    "additions": 11,
+                    "deletions": 2
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964343453,
+              "ran": 1795964345700,
+              "completed": 1795964345703
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013L3pQa7PHS1WsUURjRVkgS",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip/src/graph/build.ts",
+                "oldString": "      fileNames,\n      include,\n      exclude,\n      sourceMapPairs,\n      paths: tsConfigPaths,\n    } = await loadTSConfig(tsConfigFilePath);\n    const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));",
+                "newString": "      fileNames,\n      referencedFileNames,\n      include,\n      exclude,\n      sourceMapPairs,\n      paths: tsConfigPaths,\n    } = await loadTSConfig(tsConfigFilePath);\n    const [definitionPaths, tscSourcePaths] = partition(\n      options.isUseTscFiles ? [...fileNames, ...referencedFileNames] : fileNames,\n      filePath => IS_DTS.test(filePath)\n    );"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/graph/build.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/graph/build.ts",
+                    "patch": "Index: packages/knip/src/graph/build.ts\n===================================================================\n--- packages/knip/src/graph/build.ts\n+++ packages/knip/src/graph/build.ts\n@@ -147,14 +147,18 @@\n     const {\n       isFile,\n       compilerOptions,\n       fileNames,\n+      referencedFileNames,\n       include,\n       exclude,\n       sourceMapPairs,\n       paths: tsConfigPaths,\n     } = await loadTSConfig(tsConfigFilePath);\n-    const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n+    const [definitionPaths, tscSourcePaths] = partition(\n+      options.isUseTscFiles ? [...fileNames, ...referencedFileNames] : fileNames,\n+      filePath => IS_DTS.test(filePath)\n+    );\n \n     const worker = new WorkspaceWorker({\n       name,\n       dir,\n",
+                    "status": "modified",
+                    "additions": 5,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964345700,
+              "ran": 1795964347402,
+              "completed": 1795964347410
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4848df3389f1a4a82e756f1e6617ab284c27681c",
+          "end": "12ee0263b9f4a9e565f58c959b3b3afd8244015b",
+          "files": [
+            "packages/knip/src/graph/build.ts",
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0185853,
+        "tokens": {
+          "input": 2,
+          "output": 980,
+          "reasoning": 43,
+          "cache": {
+            "read": 44838,
+            "write": 1547
+          }
+        }
+      },
+      {
+        "id": "msg_227d124bc001NlzQ5VW918hE0f",
+        "time": {
+          "created": 1795964347582,
+          "firstToken": 1795964348952,
+          "streamed": 1795964350222,
+          "completed": 1795964353403
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS3wYKEAgUGAI4AUIIdGhpbmtpbmcSDNJCowhGCO0HfWkKOBoMWU8aIIDF7b1mPnxiIjBMQvzJwuSTfM0UpALk9LJ+tCjHsBdVi/7DlebZsMBoJ6nYw93ctN5Wtp7QyEszdHMq/AVz0dAnQwyBm2tytUy8R6CaO0egD/mnLXVZPh956k9KTxp0gMp2NcRDzLKBnRqCK9PE3blvNe9wBxDeyHBgT/RNbG8AQbuEY+RjK8uoZWXZZIClps1yxbji7cBqE9hjLXH570X/SL+kPjvVRWraVoq+tVLx87rdo8TyXcG8Lbid/tuGCsHCPErlx/JTSJ3GDYs2zIoe2qYSd5l5Io+zYdGHyaFJj80XU/wzZo8dVX1kRUlN138YSxWHzpnL2urSRo41YjC0qOVhA4EYV+DYgMQjgr3Bx+8JAiUnWd2sM2STBJ8xnatHesis4uufXm8S03wSbxLSpqEujseGV0212dw9cmbDXW1u8scSW0lUoDl0a2WYW11iaf7UAP4MJjiyo82uE3nc+r6tdgr7JNvY/n8zy5eTEG62pwMkaR3V0jfa7T8wzjYXj2GSUJeA5ydsNifGRTOEk+wmPPCdOQ+WYvGemX5o+ZwZdmM7MUeumdV088ElvUnIWOqqimHrJb2vHudbA7rzSa54D896/UoSOIDyL5Qp8qCHeBmcaW/mWNSjtD9vOu7x/xHi9hX9YbZa2E0+5Bpbfr3c5+a57D5mCyN/8f3y0pXxPKGbof8uv1c1zR03jOIrmjdSbOt03kcyyoRDNRRPs0DzhFdWaZw6dKbkJRhnm7At1jU0T+uMPkSwjQw/zaHqcH84Xca4y7yH+NiAzrnbJIrguunpz1A+uJMEFUL7x1ZX/wlWouzKEbZcPNeFPszp1o7AFSmwfXHnFhD1RvWI9mXDKWB+SP67OTy4haiijZ05KvUACweCi143oTRUZTHOB1Vs6s7pIsFQOYW02Ile0n9PxZZC9xWkb8vZeYvXpsjcNgH2pl/D3Q+GNCLbUdjzW1i58TXXlZuJ9jIXbZjIaZSVmTS5ffFcDJIeiRjDZke3hHmam2f27w7ZttxvWoKtZANu5bukLqJ2ZQn7GPEMaYN/gvzUjVEDsgtzENnvzyrLlebySPvOxTGzhpIvpi7ljXhSLndDExgB"
+            },
+            "time": {
+              "created": 1795964348954,
+              "completed": 1795964349019
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EW1Y3CpjQjNRybgguUNz51",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "grep -rn \"loadTSConfig\" src test | grep -v \"^src/util/load-tsconfig\"; npx oxfmt src test/resolution fixtures/resolution/tsc-files-mode-references >/dev/null; bun test test/resolution test/plugins/typescript test/compilers 2>&1 | tail -6; npx oxlint src 2>&1 | tail -3; ls node_modules/.bin | grep -E \"^tsc$\"",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/plugins/nuxt/index.ts:15:import { loadTSConfig } from '../../util/load-tsconfig.ts';\nsrc/plugins/nuxt/index.ts:193:  const tsConfig = await loadTSConfig(join(dir, 'tsconfig.json'));\nsrc/graph/build.ts:42:import { loadTSConfig } from '../util/load-tsconfig.ts';\nsrc/graph/build.ts:156:    } = await loadTSConfig(tsConfigFilePath);\nbun test v1.4.5 (a7733435c)\n\n 77 pass\n 0 fail\nRan 77 tests across 62 files. [574.00ms]\ntsc\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964349022,
+              "ran": 1795964350217,
+              "completed": 1795964353245
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "12ee0263b9f4a9e565f58c959b3b3afd8244015b",
+          "end": "2e16e5f9711682ada410375b96e5804f62a955b0",
+          "files": [
+            "packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0102825,
+        "tokens": {
+          "input": 2,
+          "output": 247,
+          "reasoning": 34,
+          "cache": {
+            "read": 46385,
+            "write": 1132
+          }
+        }
+      },
+      {
+        "id": "msg_227d13b810010j2p18JrAGtmL8",
+        "time": {
+          "created": 1795964353411,
+          "firstToken": 1795964354724,
+          "streamed": 1795964355259,
+          "completed": 1795964356751
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01BFMZcJBtJRfWY2LG6rrnnQ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/tsc --noEmit 2>&1 | tail -5; git status --short; cd ../.. && git diff --stat",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/util/load-tsconfig.ts(122,11): error TS2322: Type '{ charset?: string; composite?: boolean; declaration?: boolean; declarationDir?: string; diagnostics?: boolean; disableReferencedProjectLoad?: boolean; noPropertyAccessFromIndexSignature?: boolean; ... 113 more ...; outDir: string | undefined; }' is not assignable to type 'CompilerOptions'.\n  Types of property 'jsx' are incompatible.\n    Type 'JSX | undefined' is not assignable to type 'number | undefined'.\n      Type 'string' is not assignable to type 'number'.\n M src/graph/build.ts\n M src/util/load-tsconfig.ts\n?? fixtures/resolution/tsc-files-mode-references/\n?? test/resolution/tsc-files-mode-references.test.ts\n packages/knip/src/graph/build.ts        |  6 ++-\n packages/knip/src/util/load-tsconfig.ts | 70 ++++++++++++++++++++++++++++-----\n 2 files changed, 65 insertions(+), 11 deletions(-)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964354725,
+              "ran": 1795964355256,
+              "completed": 1795964356637
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2e16e5f9711682ada410375b96e5804f62a955b0",
+          "end": "2e16e5f9711682ada410375b96e5804f62a955b0",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007470699999999999,
+        "tokens": {
+          "input": 2,
+          "output": 143,
+          "reasoning": 0,
+          "cache": {
+            "read": 47517,
+            "write": 514
+          }
+        }
+      },
+      {
+        "id": "msg_227d14897001mQErdG7DRqJmay",
+        "time": {
+          "created": 1795964356761,
+          "firstToken": 1795964357980,
+          "streamed": 1795964360729,
+          "completed": 1795964364708
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSgAcKEAgUGAI4AUIIdGhpbmtpbmcSDHIKOwMjh3IuOvkd8xoMfqhltkHB6vxs6JPyIjDPhkaPpYRGkFSyZWlxp9IsBFclRtrursoqHxy7BcyKQwZ3h6cAfOH+kNlLhnqoY9QqnQZe+RbfMCeL2OCWiNpPH4Z8TGXNfKDTYQilf3b57fHIrpLXELrlcGs1gLCxM9cP5n5VtYYxUUByPszPWclQJtvsVpCkicKo3q9So94y7VsEmHlcfayC9G0H7ME5UbQR607ndTWTd/gODzj4LSk/jHZlGDw7MeWP8dlo7DHXma78YNNLbyCUK9ZH2z1idUNCH9B/H1OOXZ9dclA6WRxI6yLqFGh7H8RKlv34pMgZ7VRo+0yJfcgCl+frA93bgzuoQJVPD2zzNweduiU+pFEg5XSkQ8VsmGlb0gt3aUZl/RJXbDPfdMLAHVq9/K9+K+bueye4NrN1hpUsKq2lXqxwfbzA91rYrBy8JiK848FGziy9fdXzsoqtKvfyBnHqP0mjs5gTyfhAiL+d22d3S7S86C/xwmCps0rUT/byY7SSdahNWSTeLxmYs85tBA6DQhMZQ3ZMI80cbpJYP3VhUdlX1ZjIt01JcCSlxPu7zRsTYFulI2YBYWmudnXW/CjZVH2FnRDUsiqvfRP979AZPUn3+WOM8pGZEDF+w+gsKXnu2NXNuDouQ4/5L9gqJ6tuhTMFkBNTHeg46SpfjSmcMS8hh58cYZa6eEyjOLMMFWEbkKG0s+ejERjlHhzvNiJt3XJdGMlEAbWdg3InzE7id/1CJXVEGOdcgT8OIIGkZG33ZMI6PC3A7m1o3ChPpCO8pgfOqdDCsGoC41xVLK7zwurDFG7oh8as8rv56frECUhq4aiTf16k69YwhPMxbgujN5MC6/UmFmsJuObh6PiqVKV5EQDsqIyeKFNDGE/x/SKfusBQmxhcdWE1kL0GLyt/LPMQGYxD7r8u6WlP++MTZuENXzhwvHpRZdIPezWB9Ei4jJDPMOnBPRO9xqdE9YH34CNpQxyMiclsqHMovd9FNMhtXDm9fNrnWRj4sAYG6TF4RBrzDUpi3GIPR87clWClYWeXAaLTvuu/iBhhs2KNnhbCN/YR+Q7HJlR5MFruMqxLFs/UeRWiI/x6JOEOdU6p9m1oJc/44FIMT4PWvOIPx3vFy5BvMVJC3Do8JsJcEyzvDRgB"
+            },
+            "time": {
+              "created": 1795964357982,
+              "completed": 1795964358138
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Uwb8CfnHXcw2fE15bxwy7g",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/util/load-tsconfig.ts'\ns=open(p).read()\ns=s.replace(\"  compilerOptions: CompilerOptions,\\n  include?\",\"  outDir: string | undefined,\\n  include?\")\ns=s.replace(\"  if (compilerOptions.outDir) {\\n    effectiveExclude.push(join(compilerOptions.outDir, '**'));\",\"  if (outDir) {\\n    effectiveExclude.push(join(outDir, '**'));\")\ns=s.replace(\"    const refCompilerOptions: CompilerOptions = { ...refOpts, outDir: refOutDir };\\n\",\"\")\ns=s.replace(\"      refCompilerOptions,\",\"      refOutDir,\")\ns=s.replace(\"\"\"    const ownCompilerOptions =\n      ownOutDir === compilerOptions.outDir ? compilerOptions : { ...compilerOptions, outDir: ownOutDir };\n\"\"\",\"\")\ns=s.replace(\"expandFileNames(dir, ownCompilerOptions,\",\"expandFileNames(dir, ownOutDir,\")\nopen(p,'w').write(s)\nEOF\nnpx oxfmt src >/dev/null; node_modules/.bin/tsc --noEmit 2>&1 | tail -5; npx oxlint src | tail -2; bun test test/resolution test/plugins 2>&1 | tail -5; git diff src/util",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9618185e/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 521 pass\n 0 fail\nRan 521 tests across 435 files. [2.12s]\ndiff --git a/packages/knip/src/util/load-tsconfig.ts b/packages/knip/src/util/load-tsconfig.ts\nindex 044ce96d4..a6c56a941 100644\n--- a/packages/knip/src/util/load-tsconfig.ts\n+++ b/packages/knip/src/util/load-tsconfig.ts\n@@ -55,7 +55,7 @@ const isTsRelevant = (filePath: string) => {\n \n const expandFileNames = (\n   dir: string,\n-  compilerOptions: CompilerOptions,\n+  outDir: string | undefined,\n   include?: string[],\n   exclude?: string[],\n   files?: string[]\n@@ -67,8 +67,8 @@ const expandFileNames = (\n   }\n \n   const effectiveExclude = [...(exclude ?? []), join(dir, 'node_modules/**')];\n-  if (compilerOptions.outDir) {\n-    effectiveExclude.push(join(compilerOptions.outDir, '**'));\n+  if (outDir) {\n+    effectiveExclude.push(join(outDir, '**'));\n   }\n \n   const effectiveInclude = include ?? (files ? undefined : DEFAULT_INCLUDE.map(p => join(dir, p)));\n@@ -96,7 +96,10 @@ const walkReferences = (\n   dir: string,\n   visited: Set<string>,\n   pairs: SourceMap[],\n-  paths: Record<string, string[]>\n+  paths: Record<string, string[]>,\n+  fileNames: Set<string>,\n+  includes: string[],\n+  collectConfig = true\n ) => {\n   if (!references?.length) return;\n   for (const ref of references) {\n@@ -106,13 +109,38 @@ const walkReferences = (\n     const refConfig = parseTsconfig(refPath);\n     const refDir = dirname(refPath);\n     const refOpts = refConfig.compilerOptions;\n-    collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n     const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;\n     const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;\n-    if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n-    if (refOutDir && !target.outDir) target.outDir = refOutDir;\n-    if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n-    if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);\n+    if (collectConfig) {\n+      collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));\n+      if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });\n+      if (refOutDir && !target.outDir) target.outDir = refOutDir;\n+      if (refRootDir && !target.rootDir) target.rootDir = refRootDir;\n+    }\n+    const refInclude = resolvePatterns(refConfig.include, refDir, true);\n+    const refFiles = resolvePatterns(refConfig.files, refDir);\n+    for (const f of expandFileNames(\n+      refDir,\n+      refOutDir,\n+      refInclude,\n+      resolvePatterns(refConfig.exclude, refDir, true),\n+      refFiles\n+    ))\n+      fileNames.add(f);\n+    if (refInclude) for (const p of refInclude) includes.push(p);\n+    else if (!refFiles) includes.push(join(refDir, DEFAULT_INCLUDE[0]));\n+    const isComplete = collectConfig && refOutDir && refRootDir;\n+    walkReferences(\n+      target,\n+      refConfig.references,\n+      refDir,\n+      visited,\n+      pairs,\n+      paths,\n+      fileNames,\n+      includes,\n+      collectConfig && !isComplete\n+    );\n   }\n };\n \n@@ -120,6 +148,7 @@ interface TSConfigInfo {\n   isFile: boolean;\n   compilerOptions: CompilerOptions;\n   fileNames: string[];\n+  referencedFileNames: string[];\n   include: string[] | undefined;\n   exclude: string[] | undefined;\n   sourceMapPairs: SourceMap[];\n@@ -129,6 +158,7 @@ interface TSConfigInfo {\n const EMPTY: Omit<TSConfigInfo, 'isFile'> = {\n   compilerOptions: {},\n   fileNames: [],\n+  referencedFileNames: [],\n   include: undefined,\n   exclude: undefined,\n   sourceMapPairs: [],\n@@ -152,6 +182,9 @@ export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigIn\n     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));\n \n     const sourceMapPairs: SourceMap[] = [];\n+    const refFileNames = new Set<string>();\n+    const refIncludes: string[] = [];\n+    const ownOutDir = compilerOptions.outDir;\n     if (config.references?.length) {\n       walkReferences(\n         compilerOptions,\n@@ -159,17 +192,31 @@ export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigIn\n         dir,\n         new Set([tsConfigFilePath]),\n         sourceMapPairs,\n-        tsconfigPaths\n+        tsconfigPaths,\n+        refFileNames,\n+        refIncludes\n       );\n     }\n \n-    const include = resolvePatterns(config.include, dir, true);\n+    const ownInclude = resolvePatterns(config.include, dir, true);\n     const exclude = resolvePatterns(config.exclude, dir, true);\n     const files = resolvePatterns(config.files, dir);\n-    const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);\n+    const fileNames = expandFileNames(dir, ownOutDir, ownInclude, exclude, files);\n+    for (const f of fileNames) refFileNames.delete(f);\n+    const include =\n+      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;\n     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n \n-    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };\n+    return {\n+      isFile: true,\n+      compilerOptions,\n+      fileNames,\n+      referencedFileNames: [...refFileNames],\n+      include,\n+      exclude,\n+      sourceMapPairs,\n+      paths,\n+    };\n   } catch {\n     return { isFile: true, ...EMPTY };\n   }\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964358141,
+              "ran": 1795964360727,
+              "completed": 1795964364552
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2e16e5f9711682ada410375b96e5804f62a955b0",
+          "end": "506ea92a0b3c4c9a71d065cfe5679367c1dbb4e7",
+          "files": [
+            "packages/knip/src/util/load-tsconfig.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0122846,
+        "tokens": {
+          "input": 2,
+          "output": 570,
+          "reasoning": 43,
+          "cache": {
+            "read": 48031,
+            "write": 539
+          }
+        }
+      },
+      {
+        "id": "msg_227d167ab001ObQfL0l4BaomeH",
+        "time": {
+          "created": 1795964364717,
+          "firstToken": 1795964366258,
+          "streamed": 1795964368576,
+          "completed": 1795964368784
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9AcKEAgUGAI4AUIIdGhpbmtpbmcSDChn3cm0OnN0M/WEoBoMmLS1Tmf9yllnMcQ3IjA5dfB9bixLkLdodXn32OiQXOJ75eG6nd5lnwIwCwTOVSda67IxwPiYb9xl9zz1FLkqkQcPPQZRyXqUDac51NmbBRnFJUx0gdXG9JryVUfQQAerHIFrafhF/lXCrVnHXb1d7B/wHR5tRUxWjTbbFea0Yjx8Afb2X/EJOv91LteEUwcMvfCa4pV+UURAczh7V1+D0+4vz6fyrAsi+CWoIh+L5LBFRP5AcE38FUh/SsHlW+UeCvbGkw86vpHuJuEbtBmYO73UIWjb7T8++KGwd1oyIzvOjLimOI1hMTZ99OBvrSda8BOXyn0BervQB2Q+IPbon/FoQ1wSEsIlGvOR8KMOmeMb2Bc1SYPKHZT35Olf0kZSstoCls3VMVzBDvXs+78IYN4R5mo24+RrrM8GVBywwLbpEbO4QIlb/9qDgr9ClFznJwNx7EPiFRAbLhD4RAk8f4Kjeh1asWJec+TI8hUtrxnpO/U4ajmV/7awtLpBCVwc1qxzHB9mVhvIMzoFjUfrLj8twxCjyjz38Q39OVOyPypbopgXiI8nS/WQFNI7kBd7lbbP1sYpZ5XuFNPL9q4ft8lL4TJLy1huuZaWYU/cpp3yET7t0qAVd0DoGU+nkAqK54fwE86v6oaO5I1u+t6JM60udxCj9PjJaLPIvEWC0FVXOsCuDcWYlnvBpEwDKnojRNC5XZkNb2jw+oKoWmycFTMnn0ZIo5L1H22/kmgdDYaFooWPuxDERzpLXlVhQ7xLbt9fhseo7sfAB0RrBbctSQ4sz9BwJlY9xFiVxCJKJZA0xdpfr0QAhXfO+HgVE0RRs2Eu1CsMGXznddqca94qVcG6i4bYJN29cXNeMd/EGCAMl3apKA1sltXaerUOjZV/NCl98TE13CTDyNvb/MLol9ZlyUsEch9BhwWnTk4kSGtnCJICvHFmX8rkEHifOZtI5SI29GOO1yCt8eofxtGc/sqxjxDy/NuP+yy6gvi+dAsj95n52Pggz9ifIjEtCTzlDbxiQshdnh5ZGwlurX3nunsenOgc0oHKHsCnnv8gL0O9AIxCwMdilRqAEZzognRQ4N/SkBOLy0YveE4XZUsskUAze1YuqvJV858TTFgfZJm7LT7RI36D89U1W7IcNxC9NXEOBd8msDz/aS5WjZTQALDPjoo10jqU1IyPJeNbU36W8fhk9sc6UYoMfSRnzK7BuzMGvRcC8OphGyl2WXeNHm+07Lg1MBBFlIRcpvBbgmIkYGakW6KRFRUuPsYZcibJ2rHN0xnoUjxzlpBr7Ag59uTbGAE="
+            },
+            "time": {
+              "created": 1795964366260,
+              "completed": 1795964367164
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011qYtyTD9DS6bx3mU8RBjzX",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md",
+                "oldString": "minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.\n",
+                "newString": "minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.\nFiles of [project references][2] are included, so solution-style\n`tsconfig.json` files work too.\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/docs/src/content/docs/reference/cli.md (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/docs/src/content/docs/reference/cli.md",
+                    "patch": "Index: packages/docs/src/content/docs/reference/cli.md\n===================================================================\n--- packages/docs/src/content/docs/reference/cli.md\n+++ packages/docs/src/content/docs/reference/cli.md\n@@ -43,8 +43,10 @@\n ### `--use-tsconfig-files`\n \n Per workspace, take project files from `tsconfig.json` (`files` + `include`,\n minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.\n+Files of [project references][2] are included, so solution-style\n+`tsconfig.json` files work too.\n Workspaces without a `tsconfig.json` fall back to their `project` patterns.\n \n Implicitly enabled in the [editor extension, MCP server and language server][1]\n when there is no Knip configuration file.\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964367167,
+              "ran": 1795964368281,
+              "completed": 1795964368291
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JePwuyMjMxCKWX4J7mp7wP",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "^\\[\\d+\\]:",
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 20 matches\n/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md:\n  Line 535: [1]: ./integrations.md\n\n  Line 536: [2]: https://bun.sh\n\n  Line 537: [3]: ../reference/known-issues.md\n\n  Line 538: [4]: https://no-color.org/\n\n  Line 539: [5]: https://www.npmx.dev/package/picocolors\n\n  Line 540: [6]: ./known-issues.md#stale-cache-results\n\n  Line 541: [7]: ./configuration.md#includeentryexports\n\n  Line 542: [8]: ../features/production-mode.md\n\n  Line 543: [9]: #--production\n\n  Line 544: [10]: ../features/monorepos-and-workspaces.md#filter-workspaces\n\n  Line 545: [11]: ../guides/namespace-imports.md\n\n  Line 546: [12]: ./issue-types.md\n\n  Line 547: [13]: ../features/reporters.md#cycles\n\n  Line 548: [14]: ../features/auto-fix.mdx\n\n  Line 549: [15]: #--reporter-reporter\n\n  Line 550: [16]: ../features/reporters.md\n\n  Line 551: [17]: ../guides/troubleshooting.md#debug\n\n  Line 552: [18]: https://github.com/oven-sh/bun/issues/9271\n\n  Line 553: [19]: ../guides/troubleshooting.md#trace\n\n  Line 554: [20]: #--trace\n"
+                }
+              ],
+              "metadata": {
+                "matches": 20,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964368284,
+              "ran": 1795964368569,
+              "completed": 1795964368604
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "506ea92a0b3c4c9a71d065cfe5679367c1dbb4e7",
+          "end": "2bf19f5edf49b491b4d94de004c1cddf47cb14a2",
+          "files": [
+            "packages/docs/src/content/docs/reference/cli.md"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0169985,
+        "tokens": {
+          "input": 2,
+          "output": 348,
+          "reasoning": 75,
+          "cache": {
+            "read": 48570,
+            "write": 3163
+          }
+        }
+      },
+      {
+        "id": "msg_227d17796001tV5EHhlbw2uMfV",
+        "time": {
+          "created": 1795964368792,
+          "firstToken": 1795964370505,
+          "streamed": 1795964371316,
+          "completed": 1795964371524
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Avoid link-ref renumbering; use plain wording."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01K2r3tQuWopUUMBpYAchEdv",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9618185e/packages/docs/src/content/docs/reference/cli.md",
+                "oldString": "Files of [project references][2] are included, so solution-style\n`tsconfig.json` files work too.",
+                "newString": "Files of the `references` are included, so solution-style `tsconfig.json` files\nwork too."
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/docs/src/content/docs/reference/cli.md (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/docs/src/content/docs/reference/cli.md",
+                    "patch": "Index: packages/docs/src/content/docs/reference/cli.md\n===================================================================\n--- packages/docs/src/content/docs/reference/cli.md\n+++ packages/docs/src/content/docs/reference/cli.md\n@@ -43,10 +43,10 @@\n ### `--use-tsconfig-files`\n \n Per workspace, take project files from `tsconfig.json` (`files` + `include`,\n minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.\n-Files of [project references][2] are included, so solution-style\n-`tsconfig.json` files work too.\n+Files of the `references` are included, so solution-style `tsconfig.json` files\n+work too.\n Workspaces without a `tsconfig.json` fall back to their `project` patterns.\n \n Implicitly enabled in the [editor extension, MCP server and language server][1]\n when there is no Knip configuration file.\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 2
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964370510,
+              "ran": 1795964371313,
+              "completed": 1795964371320
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2bf19f5edf49b491b4d94de004c1cddf47cb14a2",
+          "end": "715f8e3d7e18b0d6b45055a707f5d7e979924fd3",
+          "files": [
+            "packages/docs/src/content/docs/reference/cli.md"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0098473,
+        "tokens": {
+          "input": 2,
+          "output": 212,
+          "reasoning": 0,
+          "cache": {
+            "read": 51733,
+            "write": 1020
+          }
+        }
+      },
+      {
+        "id": "msg_227d1824c001ChJwOy0kdWdNtC",
+        "time": {
+          "created": 1795964371535,
+          "firstToken": 1795964377224,
+          "streamed": 1795964377240,
+          "completed": 1795964377387
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "`--use-tsconfig-files` now collects files from `references`, so a solution-style `tsconfig.json` (`\"files\": []` plus references) works.\n\n`bun test test/resolution test/plugins` passes, and `tsc --noEmit` and `oxlint` are clean. I didn't run the full test suite. The new test fails with the source change stashed and passes with it.\n\nBefore the fix, the repro's root tsconfig listed no files, so knip had no project files to work with. Now it walks every reference, nested ones included, and merges their `files`/`include`/`exclude` and `outDir` handling.\n\nThe merged scope also covers compiler-extension files such as `.svelte`. The scope now includes each referenced config's include dirs, or its whole directory if it has neither `include` nor `files`.\n\n`--use-tsconfig-files` does not report unused files, by design (the FAQ says so). So `src/orphan.ts` from the issue still won't show up as an unused file. What changes is that referenced files are now analyzed, so their unused exports are reported. If you wanted orphan files reported in this mode, that would be a separate change.\n\n- **Default mode:** Referenced files are only added when `--use-tsconfig-files` is on. Without that flag, referenced `.d.ts` files would have become production entries, and that broke the existing `ambient-declaration-files` test.\n- **Reference excludes:** Excludes from referenced configs are ignored for the compiler-extension globbing. This is safe but slightly over-inclusive for those files.\n- **Code changes:** `packages/knip/src/util/load-tsconfig.ts` has the walk and merge, and `packages/knip/src/graph/build.ts` uses the result.\n- **Test and docs:** The test is `packages/knip/test/resolution/tsc-files-mode-references.test.ts`, with a fixture of the same name. I added a sentence about references to the `--use-tsconfig-files` section of `cli.md`."
+          }
+        ],
+        "snapshot": {
+          "start": "715f8e3d7e18b0d6b45055a707f5d7e979924fd3",
+          "end": "715f8e3d7e18b0d6b45055a707f5d7e979924fd3",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0123168,
+        "tokens": {
+          "input": 2,
+          "output": 642,
+          "reasoning": 0,
+          "cache": {
+            "read": 52753,
+            "write": 247
+          }
+        }
+      },
+      {
+        "id": "msg_227d1992e001aMOnJOMd1LJwhZ",
+        "time": {
+          "created": 1795964377390
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

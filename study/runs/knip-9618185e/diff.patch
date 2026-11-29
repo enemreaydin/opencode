@@ -1,0 +1,286 @@
+diff --git a/packages/docs/src/content/docs/reference/cli.md b/packages/docs/src/content/docs/reference/cli.md
+index 2f25c96bd..5820752c1 100644
+--- a/packages/docs/src/content/docs/reference/cli.md
++++ b/packages/docs/src/content/docs/reference/cli.md
+@@ -44,6 +44,8 @@ Shortcut: `-c`
+ 
+ Per workspace, take project files from `tsconfig.json` (`files` + `include`,
+ minus `exclude`, `node_modules` and `outDir`) instead of the `project` patterns.
++Files of the `references` are included, so solution-style `tsconfig.json` files
++work too.
+ Workspaces without a `tsconfig.json` fall back to their `project` patterns.
+ 
+ Implicitly enabled in the [editor extension, MCP server and language server][1]
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/package.json b/packages/knip/fixtures/resolution/tsc-files-mode-references/package.json
+new file mode 100644
+index 000000000..59b9e8bed
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@fixtures/tsc-files-mode-references",
++  "type": "module",
++  "main": "src/main.ts"
++}
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts
+new file mode 100644
+index 000000000..cb0ff5c3b
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/dep.ts
+@@ -0,0 +1 @@
++export {};
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts
+new file mode 100644
+index 000000000..666c8f40f
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/main.ts
+@@ -0,0 +1 @@
++import './dep.ts';
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts
+new file mode 100644
+index 000000000..50377611d
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/src/orphan.ts
+@@ -0,0 +1 @@
++export const orphan = 1;
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts b/packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts
+new file mode 100644
+index 000000000..81740b37b
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/tooling.config.ts
+@@ -0,0 +1 @@
++export const tooling = 1;
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json
+new file mode 100644
+index 000000000..3400c5f67
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.app.json
+@@ -0,0 +1,8 @@
++{
++  "compilerOptions": {
++    "module": "esnext",
++    "moduleResolution": "bundler",
++    "target": "esnext"
++  },
++  "include": ["src"]
++}
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json
+new file mode 100644
+index 000000000..1ffef600d
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.json
+@@ -0,0 +1,7 @@
++{
++  "files": [],
++  "references": [
++    { "path": "./tsconfig.app.json" },
++    { "path": "./tsconfig.node.json" }
++  ]
++}
+diff --git a/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json
+new file mode 100644
+index 000000000..e20855c7e
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/tsc-files-mode-references/tsconfig.node.json
+@@ -0,0 +1,8 @@
++{
++  "compilerOptions": {
++    "module": "esnext",
++    "moduleResolution": "bundler",
++    "target": "esnext"
++  },
++  "include": ["tooling.config.ts"]
++}
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index e9c1d01a7..436842723 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -148,12 +148,16 @@ export async function build({
+       isFile,
+       compilerOptions,
+       fileNames,
++      referencedFileNames,
+       include,
+       exclude,
+       sourceMapPairs,
+       paths: tsConfigPaths,
+     } = await loadTSConfig(tsConfigFilePath);
+-    const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));
++    const [definitionPaths, tscSourcePaths] = partition(
++      options.isUseTscFiles ? [...fileNames, ...referencedFileNames] : fileNames,
++      filePath => IS_DTS.test(filePath)
++    );
+ 
+     const worker = new WorkspaceWorker({
+       name,
+diff --git a/packages/knip/src/util/load-tsconfig.ts b/packages/knip/src/util/load-tsconfig.ts
+index 044ce96d4..a6c56a941 100644
+--- a/packages/knip/src/util/load-tsconfig.ts
++++ b/packages/knip/src/util/load-tsconfig.ts
+@@ -55,7 +55,7 @@ const isTsRelevant = (filePath: string) => {
+ 
+ const expandFileNames = (
+   dir: string,
+-  compilerOptions: CompilerOptions,
++  outDir: string | undefined,
+   include?: string[],
+   exclude?: string[],
+   files?: string[]
+@@ -67,8 +67,8 @@ const expandFileNames = (
+   }
+ 
+   const effectiveExclude = [...(exclude ?? []), join(dir, 'node_modules/**')];
+-  if (compilerOptions.outDir) {
+-    effectiveExclude.push(join(compilerOptions.outDir, '**'));
++  if (outDir) {
++    effectiveExclude.push(join(outDir, '**'));
+   }
+ 
+   const effectiveInclude = include ?? (files ? undefined : DEFAULT_INCLUDE.map(p => join(dir, p)));
+@@ -96,7 +96,10 @@ const walkReferences = (
+   dir: string,
+   visited: Set<string>,
+   pairs: SourceMap[],
+-  paths: Record<string, string[]>
++  paths: Record<string, string[]>,
++  fileNames: Set<string>,
++  includes: string[],
++  collectConfig = true
+ ) => {
+   if (!references?.length) return;
+   for (const ref of references) {
+@@ -106,13 +109,38 @@ const walkReferences = (
+     const refConfig = parseTsconfig(refPath);
+     const refDir = dirname(refPath);
+     const refOpts = refConfig.compilerOptions;
+-    collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));
+     const refOutDir = refOpts?.outDir ? absDir(refOpts.outDir, refDir) : undefined;
+     const refRootDir = refOpts?.rootDir ? absDir(refOpts.rootDir, refDir) : undefined;
+-    if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });
+-    if (refOutDir && !target.outDir) target.outDir = refOutDir;
+-    if (refRootDir && !target.rootDir) target.rootDir = refRootDir;
+-    if (!refOutDir || !refRootDir) walkReferences(target, refConfig.references, refDir, visited, pairs, paths);
++    if (collectConfig) {
++      collectPaths(paths, refOpts?.paths, pathsBaseDir(refOpts, refDir));
++      if (refOutDir && refRootDir && refOutDir !== refRootDir) pairs.push({ srcDir: refRootDir, outDir: refOutDir });
++      if (refOutDir && !target.outDir) target.outDir = refOutDir;
++      if (refRootDir && !target.rootDir) target.rootDir = refRootDir;
++    }
++    const refInclude = resolvePatterns(refConfig.include, refDir, true);
++    const refFiles = resolvePatterns(refConfig.files, refDir);
++    for (const f of expandFileNames(
++      refDir,
++      refOutDir,
++      refInclude,
++      resolvePatterns(refConfig.exclude, refDir, true),
++      refFiles
++    ))
++      fileNames.add(f);
++    if (refInclude) for (const p of refInclude) includes.push(p);
++    else if (!refFiles) includes.push(join(refDir, DEFAULT_INCLUDE[0]));
++    const isComplete = collectConfig && refOutDir && refRootDir;
++    walkReferences(
++      target,
++      refConfig.references,
++      refDir,
++      visited,
++      pairs,
++      paths,
++      fileNames,
++      includes,
++      collectConfig && !isComplete
++    );
+   }
+ };
+ 
+@@ -120,6 +148,7 @@ interface TSConfigInfo {
+   isFile: boolean;
+   compilerOptions: CompilerOptions;
+   fileNames: string[];
++  referencedFileNames: string[];
+   include: string[] | undefined;
+   exclude: string[] | undefined;
+   sourceMapPairs: SourceMap[];
+@@ -129,6 +158,7 @@ interface TSConfigInfo {
+ const EMPTY: Omit<TSConfigInfo, 'isFile'> = {
+   compilerOptions: {},
+   fileNames: [],
++  referencedFileNames: [],
+   include: undefined,
+   exclude: undefined,
+   sourceMapPairs: [],
+@@ -152,6 +182,9 @@ export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigIn
+     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));
+ 
+     const sourceMapPairs: SourceMap[] = [];
++    const refFileNames = new Set<string>();
++    const refIncludes: string[] = [];
++    const ownOutDir = compilerOptions.outDir;
+     if (config.references?.length) {
+       walkReferences(
+         compilerOptions,
+@@ -159,17 +192,31 @@ export const loadTSConfig = async (tsConfigFilePath: string): Promise<TSConfigIn
+         dir,
+         new Set([tsConfigFilePath]),
+         sourceMapPairs,
+-        tsconfigPaths
++        tsconfigPaths,
++        refFileNames,
++        refIncludes
+       );
+     }
+ 
+-    const include = resolvePatterns(config.include, dir, true);
++    const ownInclude = resolvePatterns(config.include, dir, true);
+     const exclude = resolvePatterns(config.exclude, dir, true);
+     const files = resolvePatterns(config.files, dir);
+-    const fileNames = expandFileNames(dir, compilerOptions, include, exclude, files);
++    const fileNames = expandFileNames(dir, ownOutDir, ownInclude, exclude, files);
++    for (const f of fileNames) refFileNames.delete(f);
++    const include =
++      refIncludes.length > 0 && (ownInclude || files) ? [...(ownInclude ?? []), ...refIncludes] : ownInclude;
+     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;
+ 
+-    return { isFile: true, compilerOptions, fileNames, include, exclude, sourceMapPairs, paths };
++    return {
++      isFile: true,
++      compilerOptions,
++      fileNames,
++      referencedFileNames: [...refFileNames],
++      include,
++      exclude,
++      sourceMapPairs,
++      paths,
++    };
+   } catch {
+     return { isFile: true, ...EMPTY };
+   }
+diff --git a/packages/knip/test/resolution/tsc-files-mode-references.test.ts b/packages/knip/test/resolution/tsc-files-mode-references.test.ts
+new file mode 100644
+index 000000000..ffadff503
+--- /dev/null
++++ b/packages/knip/test/resolution/tsc-files-mode-references.test.ts
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/resolution/tsc-files-mode-references');
++
++test('Should use files from tsconfig references (--use-tsconfig-files)', async () => {
++  const options = await createOptions({ cwd, isUseTscFiles: true });
++  const { issues, counters } = await main(options);
++
++  assert(issues.exports['src/orphan.ts']?.orphan);
++  assert(issues.exports['tooling.config.ts']?.tooling);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 2,
++    processed: 4,
++    total: 4,
++  });
++});

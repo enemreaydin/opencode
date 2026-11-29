@@ -1,0 +1,50 @@
+diff --git a/packages/knip/src/plugins/typescript/index.ts b/packages/knip/src/plugins/typescript/index.ts
+index d9e190349..a1c3fcc51 100644
+--- a/packages/knip/src/plugins/typescript/index.ts
++++ b/packages/knip/src/plugins/typescript/index.ts
+@@ -3,6 +3,7 @@ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.
+ import type { TsConfigJson } from '../../types/tsconfig-json.ts';
+ import { compact } from '../../util/array.ts';
+ import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';
++import type { ParsedArgs } from '../../util/parse-args.ts';
+ import { join, toAbsolute } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { contentMapperResolvers } from './content-mappers.ts';
+@@ -67,11 +68,16 @@ export const resolveConfig: ResolveConfig<TsConfigJson> = (localConfig, options)
+   ]);
+ };
+ 
++const toTsConfigPath = (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'));
++
+ export const args = {
+   binaries: ['tsc', 'tsgo'],
+   string: ['project'],
+-  alias: { project: ['p'] },
+-  config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,
++  boolean: ['build', 'clean', 'dry', 'force'],
++  alias: { project: ['p'], build: ['b'], watch: ['w'], verbose: ['v'], force: ['f'], dry: ['d'] },
++  config: [['project', toTsConfigPath]] satisfies ConfigArg,
++  resolveInputs: (parsed: ParsedArgs) =>
++    parsed['build'] ? parsed._.map(project => toConfig('typescript', toTsConfigPath(project))) : [],
+ };
+ 
+ const note = `[What's up with that configurable tsconfig.json location?](/reference/faq#whats-up-with-that-configurable-tsconfigjson-location)`;
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index b4b4b91ad..233f404b3 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -776,6 +776,14 @@ test('getInputsFromScripts (typedoc themes)', () => {
+ test('getInputsFromScripts (plugins → config)', () => {
+   t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);
+   t('tsc -p a.json -p b.json', [toBinary('tsc'), toConfig('typescript', 'a.json'), toConfig('typescript', 'b.json')]);
++  t('tsc -b', [toBinary('tsc')]);
++  t('tsc --build tsconfig.build.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.build.json')]);
++  t('tsc -b packages/a packages/b', [toBinary('tsc'), toConfig('typescript', 'packages/a/tsconfig.json'), toConfig('typescript', 'packages/b/tsconfig.json')]);
++  t('tsc -b --force --verbose tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);
++  t('tsc -b -w -f -d tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);
++  t('tsc --build --clean tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);
++  t('tsc src/index.ts', [toBinary('tsc')]);
++  t('tsgo -b tsconfig.a.json', [toBinary('tsgo'), toConfig('typescript', 'tsconfig.a.json')]);
+   t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);
+   t('astro build --root site --config config/site.mjs', [toBinary('astro')]);
+   t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);

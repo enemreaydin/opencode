@@ -1,0 +1,134 @@
+diff --git a/packages/knip/fixtures/plugins/expo6/app.json b/packages/knip/fixtures/plugins/expo6/app.json
+new file mode 100644
+index 000000000..4f41a004e
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/app.json
+@@ -0,0 +1,11 @@
++{
++  "expo": {
++    "name": "Knip",
++    "slug": "knip",
++    "platforms": ["ios", "android"],
++    "updates": {
++      "enabled": false
++    },
++    "plugins": ["./plugins/with-local.js", ["./plugins/with-options", {}]]
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/expo6/index.ts b/packages/knip/fixtures/plugins/expo6/index.ts
+new file mode 100644
+index 000000000..bacd3755b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/index.ts
+@@ -0,0 +1 @@
++import 'expo';
+diff --git a/packages/knip/fixtures/plugins/expo6/package.json b/packages/knip/fixtures/plugins/expo6/package.json
+new file mode 100644
+index 000000000..d16de4d78
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/expo6",
++  "dependencies": {
++    "expo": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/expo6/plugins/helper.js b/packages/knip/fixtures/plugins/expo6/plugins/helper.js
+new file mode 100644
+index 000000000..874fe6361
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/plugins/helper.js
+@@ -0,0 +1 @@
++exports.helper = config => config;
+diff --git a/packages/knip/fixtures/plugins/expo6/plugins/unused.js b/packages/knip/fixtures/plugins/expo6/plugins/unused.js
+new file mode 100644
+index 000000000..14425d546
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/plugins/unused.js
+@@ -0,0 +1 @@
++exports.unused = 1;
+diff --git a/packages/knip/fixtures/plugins/expo6/plugins/with-local.js b/packages/knip/fixtures/plugins/expo6/plugins/with-local.js
+new file mode 100644
+index 000000000..347712cc1
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/plugins/with-local.js
+@@ -0,0 +1,3 @@
++const { helper } = require('./helper');
++
++module.exports = config => helper(config);
+diff --git a/packages/knip/fixtures/plugins/expo6/plugins/with-options.ts b/packages/knip/fixtures/plugins/expo6/plugins/with-options.ts
+new file mode 100644
+index 000000000..ccebed239
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo6/plugins/with-options.ts
+@@ -0,0 +1 @@
++export default config => config;
+diff --git a/packages/knip/src/plugins/expo/helpers.ts b/packages/knip/src/plugins/expo/helpers.ts
+index b9781de4f..94ee599b3 100644
+--- a/packages/knip/src/plugins/expo/helpers.ts
++++ b/packages/knip/src/plugins/expo/helpers.ts
+@@ -1,7 +1,7 @@
+ import type { PluginOptions, ResolveConfig } from '../../types/config.ts';
+-import { type Input, toDependency, toProductionDependency } from '../../util/input.ts';
++import { type Input, toDeferResolveEntry, toDependency, toProductionDependency } from '../../util/input.ts';
+ import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
+-import { join } from '../../util/path.ts';
++import { isInternal, join, toAbsolute } from '../../util/path.ts';
+ import type { ExpoConfig } from './types.ts';
+ 
+ const getDummyConfigContext = (options: PluginOptions) => ({
+@@ -26,15 +26,17 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op
+ 
+   const platforms = config.platforms ?? ['ios', 'android'];
+ 
+-  const pluginPackages =
+-    (config.plugins
+-      ?.map(plugin => {
+-        const pluginName = Array.isArray(plugin) ? plugin[0] : plugin;
+-        return getPackageNameFromModuleSpecifier(pluginName);
+-      })
+-      .filter(Boolean) as string[]) ?? [];
++  const inputs = new Set<Input>();
+ 
+-  const inputs = new Set<Input>(pluginPackages.map(id => toDependency(id)));
++  for (const plugin of config.plugins ?? []) {
++    const pluginName = Array.isArray(plugin) ? plugin[0] : plugin;
++    if (isInternal(pluginName)) {
++      inputs.add(toDeferResolveEntry(toAbsolute(pluginName, options.cwd)));
++    } else {
++      const packageName = getPackageNameFromModuleSpecifier(pluginName);
++      if (packageName) inputs.add(toDependency(packageName));
++    }
++  }
+ 
+   const allowedPackages = ['expo-atlas', 'expo-dev-client'];
+   const allowedProductionPackages = ['expo-insights'];
+diff --git a/packages/knip/test/plugins/expo6.test.ts b/packages/knip/test/plugins/expo6.test.ts
+new file mode 100644
+index 000000000..d54d068d7
+--- /dev/null
++++ b/packages/knip/test/plugins/expo6.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/expo6');
++
++test('Find dependencies with the Expo plugin (6)', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('plugins/unused.js' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 5,
++    total: 5,
++  });
++});

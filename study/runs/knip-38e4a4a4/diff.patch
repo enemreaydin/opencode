@@ -1,0 +1,105 @@
+diff --git a/packages/knip/fixtures/plugins/jest/jest.config.shared.js b/packages/knip/fixtures/plugins/jest/jest.config.shared.js
+index bf758f7a..93496507 100644
+--- a/packages/knip/fixtures/plugins/jest/jest.config.shared.js
++++ b/packages/knip/fixtures/plugins/jest/jest.config.shared.js
+@@ -8,7 +8,15 @@ module.exports = {
+   setupFiles: ['<rootDir>/__tests__/setup.ts'],
+   transform: {
+     '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nrwl/react/plugins/jest',
+-    '^.+\\.[tj]sx?$': ['babel-jest', { cwd: __dirname, configFile: './babel-jest.config.json' }],
++    '^.+\\.[tj]sx?$': [
++      'babel-jest',
++      {
++        cwd: __dirname,
++        configFile: './babel-jest.config.json',
++        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],
++        plugins: ['transform-class-properties'],
++      },
++    ],
+     '^.+\\.[jt]sx?$': '<rootDir>/jest.transform.js',
+   },
+   watchPlugins: [require.resolve('jest-watch-select-projects')],
+diff --git a/packages/knip/src/plugins/jest/helpers.ts b/packages/knip/src/plugins/jest/helpers.ts
+index 80630935..be38104b 100644
+--- a/packages/knip/src/plugins/jest/helpers.ts
++++ b/packages/knip/src/plugins/jest/helpers.ts
+@@ -1,6 +1,7 @@
+ import type { PluginOptions } from '../../types/config.ts';
+ import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';
+ import { load } from '../../util/plugin.ts';
++import { getDependenciesFromConfig } from '../babel/index.ts';
+ import type { JestInitialOptions } from './types.ts';
+ 
+ export const resolveExtensibleConfig = async (configFilePath: string) => {
+@@ -16,6 +17,14 @@ export const resolveExtensibleConfig = async (configFilePath: string) => {
+   return config;
+ };
+ 
++export const getBabelInputs = (options: unknown) => {
++  if (!options || typeof options !== 'object') return [];
++  return getDependenciesFromConfig({
++    presets: 'presets' in options && Array.isArray(options.presets) ? options.presets : undefined,
++    plugins: 'plugins' in options && Array.isArray(options.plugins) ? options.plugins : undefined,
++  });
++};
++
+ const getStringPropOrFallback = (prop: unknown, fallback: string): string => {
+   return typeof prop === 'string' ? prop : fallback;
+ };
+diff --git a/packages/knip/src/plugins/jest/index.ts b/packages/knip/src/plugins/jest/index.ts
+index e9498f70..b4eec3c2 100644
+--- a/packages/knip/src/plugins/jest/index.ts
++++ b/packages/knip/src/plugins/jest/index.ts
+@@ -4,7 +4,7 @@ import { _glob, _dirGlob } from '../../util/glob.ts';
+ import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';
+ import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+-import { getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';
++import { getBabelInputs, getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';
+ import type { JestConfig, JestInitialOptions } from './types.ts';
+ 
+ // https://jestjs.io/docs/configuration
+@@ -76,9 +76,15 @@ const resolveDependencies = async (
+   const reporters = getReportersDependencies(config, options);
+   const watchPlugins =
+     config.watchPlugins?.map(watchPlugin => (typeof watchPlugin === 'string' ? watchPlugin : watchPlugin[0])) ?? [];
+-  const transform = config.transform
+-    ? Object.values(config.transform).map(transform => (typeof transform === 'string' ? transform : transform[0]))
+-    : [];
++  const transform: (string | Input)[] = [];
++  for (const item of Object.values(config.transform ?? {})) {
++    if (typeof item === 'string') {
++      transform.push(item);
++    } else {
++      transform.push(item[0]);
++      if (item[0] === 'babel-jest') transform.push(...getBabelInputs(item[1]));
++    }
++  }
+   const moduleNameMapper = (
+     config.moduleNameMapper
+       ? Object.values(config.moduleNameMapper).map(mapper => (typeof mapper === 'string' ? mapper : mapper[0]))
+diff --git a/packages/knip/test/plugins/jest.test.ts b/packages/knip/test/plugins/jest.test.ts
+index 9b32d27c..55256eda 100644
+--- a/packages/knip/test/plugins/jest.test.ts
++++ b/packages/knip/test/plugins/jest.test.ts
+@@ -17,6 +17,9 @@ test('Find dependencies with the Jest plugin', async () => {
+   assert(issues.unlisted['jest.config.js']['@jest/types']);
+   assert(issues.unlisted['jest.config.js']['@side/jest-runtime']);
+   assert(issues.unlisted['jest.config.js']['@nrwl/react']);
++  assert(issues.unlisted['jest.config.js']['@babel/preset-env']);
++  assert(issues.unlisted['jest.config.js']['@scope/babel-preset-app']);
++  assert(issues.unresolved['jest.config.js']['babel-plugin-transform-class-properties']);
+   assert(issues.unresolved['jest.config.js']['babel-jest']);
+   assert(issues.unresolved['jest.config.js']['identity-obj-proxy']);
+   assert(issues.unresolved['jest.config.js']['jest-junit']);
+@@ -28,8 +31,8 @@ test('Find dependencies with the Jest plugin', async () => {
+   assert.deepEqual(counters, {
+     ...baseCounters,
+     devDependencies: 1,
+-    unlisted: 5,
+-    unresolved: 7,
++    unlisted: 7,
++    unresolved: 8,
+     processed: 7,
+     total: 7,
+   });

@@ -1,0 +1,61 @@
+diff --git a/packages/knip/fixtures/resolution/path-aliases2/vite.config.ts b/packages/knip/fixtures/resolution/path-aliases2/vite.config.ts
+index 32aa3c4f8..298b3b7fe 100644
+--- a/packages/knip/fixtures/resolution/path-aliases2/vite.config.ts
++++ b/packages/knip/fixtures/resolution/path-aliases2/vite.config.ts
+@@ -11,9 +11,10 @@ export default defineConfig({
+     },
+   },
+   test: {
+-    alias: {
+-      '~': path.resolve(__dirname, './vitest'),
+-      '~vitest-dir': fileURLToPath(new URL('./vitest/dir', import.meta.url)),
+-    },
++    alias: [
++      { find: '~', replacement: path.resolve(__dirname, './vitest') },
++      { find: '~vitest-dir', replacement: fileURLToPath(new URL('./vitest/dir', import.meta.url)) },
++      { find: /^~regex/, replacement: path.resolve(__dirname, './vitest') },
++    ],
+   },
+ });
+diff --git a/packages/knip/src/plugins/vitest/helpers.ts b/packages/knip/src/plugins/vitest/helpers.ts
+index 5b2512a83..85a3806fb 100644
+--- a/packages/knip/src/plugins/vitest/helpers.ts
++++ b/packages/knip/src/plugins/vitest/helpers.ts
+@@ -1,6 +1,6 @@
+ import { type Input, toAlias } from '../../util/input.ts';
+ import { join, toPosix } from '../../util/path.ts';
+-import type { AliasOptions, ViteConfig } from './types.ts';
++import type { Alias, AliasOptions, ViteConfig } from './types.ts';
+ 
+ /**
+  * Sources:
+@@ -51,10 +51,15 @@ const builtInReporters = [
+ 
+ const addStar = (value: string) => (value.endsWith('*') ? value : join(value, '*').replace(/\/\*\*$/, '/*'));
+ 
++const isAliasArray = (aliasOptions: AliasOptions): aliasOptions is readonly Alias[] => Array.isArray(aliasOptions);
++
+ export const getAliasInputs = (aliasOptions: AliasOptions, cwd: string): Input[] => {
+   const inputs: Input[] = [];
+-  for (const [alias, value] of Object.entries(aliasOptions)) {
+-    if (!value) continue;
++  const entries: [string | RegExp, string][] = [];
++  if (isAliasArray(aliasOptions)) for (const { find, replacement } of aliasOptions) entries.push([find, replacement]);
++  else entries.push(...Object.entries(aliasOptions));
++  for (const [alias, value] of entries) {
++    if (!value || typeof alias !== 'string') continue;
+     const prefixes = [value]
+       .flat()
+       .filter((value): value is string => typeof value === 'string')
+diff --git a/packages/knip/src/plugins/vitest/types.ts b/packages/knip/src/plugins/vitest/types.ts
+index d979339bc..c87ea4a19 100644
+--- a/packages/knip/src/plugins/vitest/types.ts
++++ b/packages/knip/src/plugins/vitest/types.ts
+@@ -1,6 +1,6 @@
+ import type { OxlintConfig } from '../oxlint/types.ts';
+ 
+-interface Alias {
++export interface Alias {
+   find: string | RegExp;
+   replacement: string;
+   customResolver?: any;

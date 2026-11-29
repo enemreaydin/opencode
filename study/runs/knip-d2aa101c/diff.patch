@@ -1,0 +1,45 @@
+diff --git a/packages/knip/fixtures/plugins/vitest-regression/vitest.config.ts b/packages/knip/fixtures/plugins/vitest-regression/vitest.config.ts
+index 773dc2135..0d3d4d350 100644
+--- a/packages/knip/fixtures/plugins/vitest-regression/vitest.config.ts
++++ b/packages/knip/fixtures/plugins/vitest-regression/vitest.config.ts
+@@ -1,4 +1,4 @@
+-export default ({ ssrBuild }) => ({
++export default ({ isSsrBuild }) => ({
+   build: {
+     lib: {
+       entry: {
+@@ -9,6 +9,6 @@ export default ({ ssrBuild }) => ({
+   test: {
+     root: './tests',
+     globalSetup: '../src/globalSetup.ts',
+-    reporters: ssrBuild ? ['../src/ssr-reporter.ts'] : [],
++    reporters: isSsrBuild ? ['../src/ssr-reporter.ts'] : [],
+   },
+ });
+diff --git a/packages/knip/src/plugins/vitest/index.ts b/packages/knip/src/plugins/vitest/index.ts
+index 115bb32fc..caeb41352 100644
+--- a/packages/knip/src/plugins/vitest/index.ts
++++ b/packages/knip/src/plugins/vitest/index.ts
+@@ -105,8 +105,8 @@ const getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig) =
+       if (typeof config === 'function') {
+         for (const command of ['serve', 'build'] as COMMAND[]) {
+           for (const mode of ['development', 'production'] as MODE[]) {
+-            for (const ssrBuild of command === 'build' ? [undefined, false, true] : [undefined]) {
+-              const cfg = await config({ command, mode, ssrBuild });
++            for (const isSsrBuild of command === 'build' ? [undefined, false, true] : [undefined]) {
++              const cfg = await config({ command, mode, isSsrBuild, ssrBuild: isSsrBuild });
+               configs.push(cfg);
+               if (cfg.test?.projects) {
+                 for (const project of cfg.test.projects) {
+diff --git a/packages/knip/src/plugins/vitest/types.ts b/packages/knip/src/plugins/vitest/types.ts
+index d979339bc..2b0b0f4ad 100644
+--- a/packages/knip/src/plugins/vitest/types.ts
++++ b/packages/knip/src/plugins/vitest/types.ts
+@@ -67,6 +67,7 @@ export type MODE = 'development' | 'production';
+ interface Options {
+   command: COMMAND;
+   mode: MODE;
++  isSsrBuild?: boolean | undefined;
+   ssrBuild?: boolean | undefined;
+ }
+ 

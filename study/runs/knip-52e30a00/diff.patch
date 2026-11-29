@@ -1,0 +1,88 @@
+diff --git a/packages/knip/fixtures/workspaces/special-characters/c++/index.js b/packages/knip/fixtures/workspaces/special-characters/c++/index.js
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/fixtures/workspaces/special-characters/c++/lib/unused.js b/packages/knip/fixtures/workspaces/special-characters/c++/lib/unused.js
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/fixtures/workspaces/special-characters/c++/nested/index.js b/packages/knip/fixtures/workspaces/special-characters/c++/nested/index.js
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/fixtures/workspaces/special-characters/c++/nested/package.json b/packages/knip/fixtures/workspaces/special-characters/c++/nested/package.json
+new file mode 100644
+index 000000000..5783f7a06
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/special-characters/c++/nested/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@fixtures/workspaces__special-characters__nested",
++  "main": "index.js"
++}
+diff --git a/packages/knip/fixtures/workspaces/special-characters/c++/package.json b/packages/knip/fixtures/workspaces/special-characters/c++/package.json
+new file mode 100644
+index 000000000..fd21c403e
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/special-characters/c++/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@fixtures/workspaces__special-characters__cpp",
++  "main": "index.js"
++}
+diff --git a/packages/knip/fixtures/workspaces/special-characters/package.json b/packages/knip/fixtures/workspaces/special-characters/package.json
+new file mode 100644
+index 000000000..6eb6c1cfd
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/special-characters/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "@fixtures/workspaces__special-characters",
++  "private": true,
++  "workspaces": [
++    "c++",
++    "c++/nested"
++  ]
++}
+diff --git a/packages/knip/src/ConfigurationChief.ts b/packages/knip/src/ConfigurationChief.ts
+index b87ad722c..97312e89f 100644
+--- a/packages/knip/src/ConfigurationChief.ts
++++ b/packages/knip/src/ConfigurationChief.ts
+@@ -389,11 +389,11 @@ export class ConfigurationChief {
+ 
+   public getNegatedWorkspacePatterns(name: string) {
+     const descendentWorkspaces = this.getDescendentWorkspaces(name);
+-    const matchName = new RegExp(`^${name}/`);
++    const prefix = `${name}/`;
+     const ignoredWorkspaces = this.getIgnoredWorkspacesFor(name);
+     const endMatch = /\/\*{1,2}$|\/$|$/;
+     return [...ignoredWorkspaces, ...descendentWorkspaces]
+-      .map(workspaceName => workspaceName.replace(matchName, ''))
++      .map(workspaceName => (workspaceName.startsWith(prefix) ? workspaceName.slice(prefix.length) : workspaceName))
+       .map(workspaceName => `!${workspaceName.replace(endMatch, '/**')}`);
+   }
+ 
+diff --git a/packages/knip/test/workspaces/special-characters.test.ts b/packages/knip/test/workspaces/special-characters.test.ts
+new file mode 100644
+index 000000000..740fa5b87
+--- /dev/null
++++ b/packages/knip/test/workspaces/special-characters.test.ts
+@@ -0,0 +1,21 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/workspaces/special-characters');
++
++test('Match workspace directory paths literally', async () => {
++  const { issues, counters } = await main(await createOptions({ cwd }));
++
++  assert.deepEqual(Object.keys(issues.files), ['c++/lib/unused.js']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 3,
++    total: 3,
++  });
++});

@@ -1,0 +1,1197 @@
+[
+  {
+    "info": {
+      "id": "ses_dd826eafeffevJ735JFJg7l9yb",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.11132439999999999,
+      "tokens": {
+        "input": 32,
+        "output": 3429,
+        "reasoning": 1181,
+        "cache": {
+          "read": 257104,
+          "write": 15780
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795964868095,
+        "updated": 1795964923477,
+        "busy": 1795964868263,
+        "idle": 1795964923480
+      },
+      "title": "knip-9ce68ed4",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-9ce68ed4"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227d916160014xUsEAg6xqjd4L",
+        "time": {
+          "created": 1795964868271
+        },
+        "text": "fix: track spreads under string-literal keys\n\nIssue: Nested namespace spread under a string-literal key reports all exports as unused (follow-up to #1669)\n\n### Prerequisites\n\n- [x] I'm using the latest version (6.34.0)\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://gist.github.com/atheer-alhamami/e7793e475da8f531b2305724eb9646f7\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nFollow-up to #1669, which fixed namespace imports used as object property values. That fix handles a nested spread when the enclosing property key is an **identifier**, but not when it is a **string literal**. The two are semantically identical references, so per the [Namespace Imports guide](https://knip.dev/guides/namespace-imports) (`const spread = { ...NS }` → all exports used) both should count as used.\n\n| Key | Value |\n| --- | --- |\n| Knip version | 6.34.0 (also reproduced on 6.32.2) |\n| Node.js | v24 |\n| OS | macOS |\n\n#### Reproduction\n\n`index.ts` — the two objects differ only in the quoting of one key:\n\n```ts\nimport * as identNs from './identKey';\nimport * as literalNs from './literalKey';\n\n// Identifier key: the nested spread is found, identAlpha counts as used.\nexport const withIdentifierKey = { queue: { handlers: { ...identNs } } };\n\n// String-literal key: the nested spread is never visited, so literalAlpha\n// is reported as an unused export even though the reference is identical.\nexport const withLiteralKey = { 'my-queue': { handlers: { ...literalNs } } };\n```\n\n`npx knip` reports:\n\n```\nUnused exports (1)\nliteralAlpha  literalNs  function  literalKey.ts:1:17\n```\n\n`identAlpha` is correctly treated as used. `literalAlpha` is not.\n\n`--trace-export literalAlpha` shows the reference being resolved and then rejected:\n\n```\nliteralKey.ts:literalAlpha\n└── index.ts:importNS[literalNs.literalAlpha] ✗\n```\n\n#### Likely cause\n\n`packages/knip/src/typescript/visitors/exports.ts`, in the `findSpreads` helper (~line 137). The recursive branch only descends into properties whose key is an `Identifier`:\n\n```ts\n} else if (\n  prop.type === 'Property' &&\n  prop.value?.type === 'ObjectExpression' &&\n  prop.key?.type === 'Identifier'      // string-literal keys are never recursed\n) {\n  findSpreads(prop.value, [...path, prop.key.name]);\n}\n```\n\nWith a quoted key the walk stops one level above the `SpreadElement`, so the spread is never registered. Accepting a `Literal`/`StringLiteral` key here (using its `value` for the path segment) would appear to cover it, though I have not tested a patch.\n\n#### Why it matters in practice\n\nThis shows up wherever a registry object is keyed by strings that are not valid identifiers. In our case it is a Temporal worker registry keyed by task-queue names:\n\n```ts\nexport const workerConfigs: Record<string, WorkerQueueConfig> = {\n  'outbound-calls': {\n    activities: { ...callActivities, ...telemetryRecordActivities },\n    // ...\n  },\n  'qa-generation': { /* ... */ },\n};\n```\n\nEvery hyphenated queue name is a string literal, so every activity spread beneath one reports as unused. Renaming the keys is not an option — they are the queue identifiers the workers register under — so the only workaround we found is declaring the module as an `entry`, which then suppresses genuinely dead exports in it too.",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227d916b4001Of7g0WbY7ycVtj",
+        "time": {
+          "created": 1795964868279,
+          "firstToken": 1795964869612,
+          "streamed": 1795964870811,
+          "completed": 1795964870935
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01133C7DxYYcvs9g2k8ps2eZ",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "findSpreads",
+                "path": "packages/knip/src/typescript/visitors/exports.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 3 matches\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/src/typescript/visitors/exports.ts:\n  Line 137:             const findSpreads = (obj: ObjectExpression, path: string[]) => {\n\n  Line 154:                   findSpreads(prop.value, [...path, prop.key.name]);\n\n  Line 158:             findSpreads(declarator.init, [name]);\n"
+                }
+              ],
+              "metadata": {
+                "matches": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964869613,
+              "ran": 1795964870258,
+              "completed": 1795964870280
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MsXqcSK2WH98XeTie7EARf",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "1669|nested-spread|namespace-spread",
+                "path": "packages/knip/test",
+                "literal": false
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "No matches found"
+                }
+              ],
+              "metadata": {
+                "matches": 0,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964870258,
+              "ran": 1795964870809,
+              "completed": 1795964870833
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "end": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.021660099999999998,
+        "tokens": {
+          "input": 4,
+          "output": 201,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7639
+          }
+        }
+      },
+      {
+        "id": "msg_227d9211e001KLpaurcY27sWvi",
+        "time": {
+          "created": 1795964870945,
+          "firstToken": 1795964872131,
+          "streamed": 1795964873389,
+          "completed": 1795964873552
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01LP2SyBtRcdmX8gaLKfXbYe",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "packages/knip/src/typescript/visitors/exports.ts",
+                "offset": 110,
+                "limit": 70
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file packages/knip/src/typescript/visitors/exports.ts, lines 110-179\n110:               s.destructuredExports.add(el.argument.name);\n111:             }\n112:           }\n113:         } else if (declarator.id.type === 'Identifier') {\n114:           const name = declarator.id.name;\n115:           const fix = s.getFix(exportStart, exportStart + 7);\n116:           const jsDocTags = s.getJSDocTags(exportStart);\n117: \n118:           let isReExport = false;\n119:           if (declarator.init?.type === 'Identifier') {\n120:             const _import = s.localImportMap.get(declarator.init.name);\n121:             if (_import) {\n122:               isReExport = true;\n123:               const internalImport = s.internal.get(_import.filePath);\n124:               if (internalImport) {\n125:                 if (_import.isNamespace) {\n126:                   addValue(internalImport.reExportNs, name, s.filePath);\n127:                 } else if (_import.importedName !== name) {\n128:                   addNsValue(internalImport.reExportAs, _import.importedName, name, s.filePath);\n129:                 } else {\n130:                   addValue(internalImport.reExport, _import.importedName, s.filePath);\n131:                 }\n132:               }\n133:             }\n134:           }\n135: \n136:           if (declarator.init?.type === 'ObjectExpression') {\n137:             const findSpreads = (obj: ObjectExpression, path: string[]) => {\n138:               for (const prop of obj.properties) {\n139:                 if (prop.type === 'SpreadElement' && prop.argument?.type === 'Identifier') {\n140:                   const _import = s.localImportMap.get(prop.argument.name);\n141:                   if (_import) {\n142:                     isReExport = true;\n143:                     const internalImport = s.internal.get(_import.filePath);\n144:                     if (internalImport) {\n145:                       addNsValue(internalImport.reExportAs, prop.argument.name, path.join('.'), s.filePath);\n146:                     }\n147:                     s.accessedAliases.add(name);\n148:                   }\n149:                 } else if (\n150:                   prop.type === 'Property' &&\n151:                   prop.value?.type === 'ObjectExpression' &&\n152:                   prop.key?.type === 'Identifier'\n153:                 ) {\n154:                   findSpreads(prop.value, [...path, prop.key.name]);\n155:                 }\n156:               }\n157:             };\n158:             findSpreads(declarator.init, [name]);\n159:           }\n160: \n161:           s.addExport(name, SYMBOL_TYPE.UNKNOWN, declarator.id.start, [], fix, isReExport, jsDocTags);\n162: \n163:           if (declarator.id.typeAnnotation) {\n164:             s.collectRefsInType(declarator.id.typeAnnotation, name, true);\n165:           } else if (declarator.init) {\n166:             s.collectRefsInType(declarator.init, name, hasExplicitFunctionReturnType(declarator.init));\n167:           }\n168: \n169:           if (!jsDocTags.has(ALIAS_TAG) && declarator.init?.type === 'Identifier') {\n170:             const initName = declarator.init.name;\n171:             const existingExport = s.exports.get(initName);\n172:             if (existingExport && !existingExport.isReExport) {\n173:               if (!s.aliasedExports.has(initName)) {\n174:                 s.aliasedExports.set(initName, [\n175:                   { symbol: initName, pos: existingExport.pos, line: existingExport.line, col: existingExport.col },\n176:                 ]);\n177:               }\n178:               const aliased = s.aliasedExports.get(initName);\n179:               if (aliased) {\n[Output truncated. Continue reading with offset: 180]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795964872132,
+              "ran": 1795964872852,
+              "completed": 1795964872856
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YQDsYEZtVx9C9YoEPmRHzw",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "handlers|\\.\\.\\.\\w+Ns|\\{ \\.\\.\\.",
+                "path": "packages/knip/fixtures",
+                "include": "*.ts",
+                "limit": 30
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 14 matches\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/e2e-lib-private-helper-param/src/handler.ts:\n  Line 43: const parseComposed = (param: ComposedParam): { value: string } => ({ ...param });\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/namespaces/ns-spread-reexport/mixed-usage.ts:\n  Line 4: export const allColors = { ...Colors };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/namespaces/ns-spread-reexport/ns-alias-reexport.ts:\n  Line 4: export const utilsAlias = { ...Utils };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/re-exports/destructure-spread/farm.ts:\n  Line 3: export const farm = { barn: { ...animals } };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/re-exports/spread/farm.ts:\n  Line 3: export const farm = { ...animals };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/vitest11/tests/consumer.test.ts:\n  Line 13:   return { ...actual };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/imports/namespace/index.ts:\n  Line 35: const spread = { ...NS5 };\n\n  Line 38: const butter = { ...NS5_OPAQUE };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/sst/sst.config.ts:\n  Line 7:   handler: 'handlers/some-route.handler', // v3\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/sst/stacks/AuthStack.ts:\n  Line 8:     handler: 'handlers/auth.handler',\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/sst/stacks/AuthHandlerStack.ts:\n  Line 7:     handler: 'handlers/other-auth.handler',\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/imports/namespace-with-nsexports/index.ts:\n  Line 24: const spread = { ...NS5 };\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/msw/mocks/server.ts:\n  Line 1: import './handlers';\n\n\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/plugins/msw/mocks/browser.ts:\n  Line 1: import './handlers';\n"
+                }
+              ],
+              "metadata": {
+                "matches": 14,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964872853,
+              "ran": 1795964873388,
+              "completed": 1795964873459
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "end": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0048875,
+        "tokens": {
+          "input": 2,
+          "output": 255,
+          "reasoning": 0,
+          "cache": {
+            "read": 13085,
+            "write": 410
+          }
+        }
+      },
+      {
+        "id": "msg_227d92b570017mzgKVoQRP6s1R",
+        "time": {
+          "created": 1795964873561,
+          "firstToken": 1795964874700,
+          "streamed": 1795964875282,
+          "completed": 1795964875650
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01VZ2dDEtttPFxFUScwbszhf",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; ls fixtures/re-exports/destructure-spread; cat fixtures/re-exports/destructure-spread/*.ts; cat test/re-exports/destructure-spread.test.ts; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "animal.ts\nanimals.ts\nfarm.ts\nindex.ts\npackage.json\nexport const cow = 1;\nexport const fly = 1;\nexport * as animals from './animal.ts';\nimport { animals } from './animals';\n\nexport const farm = { barn: { ...animals } };\nimport { farm } from './farm';\n\nconst { cow } = farm.barn;\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/re-exports/destructure-spread');\n\ntest('Find exports through namespace, spread, destructure', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(issues.exports['animal.ts']['fly']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 1,\n    processed: 4,\n    total: 4,\n  });\n});\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964874701,
+              "ran": 1795964875280,
+              "completed": 1795964875559
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "end": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0092635,
+        "tokens": {
+          "input": 2,
+          "output": 121,
+          "reasoning": 0,
+          "cache": {
+            "read": 13495,
+            "write": 2680
+          }
+        }
+      },
+      {
+        "id": "msg_227d93388001SMBEIdLmyDFAN9",
+        "time": {
+          "created": 1795964875658,
+          "firstToken": 1795964876973,
+          "streamed": 1795964877787,
+          "completed": 1795964877951
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSyQYKEAgUGAI4AUIIdGhpbmtpbmcSDMPKd5sM/dxXZb7ZVxoMuFdrUJE3Exa1xubDIjAMHkQ01XK6HDbVNIrOAmjLNc/U8B6nInr52/n6UI8nmox74Q4lkdh0JUZNWwMYeMQq5gW8GGW/l8l6XfOVlDvZ7GsaFr2yVDHOkXCzn9vTh1O/3PbJzv4N0m0jpSqVX2t6t0gLiFKTx8lhck3YKQY/zgpRbl9piTax711Bnss0qJgXJN9guUN+rWK5zzECB8+QV1/yIL1Q3VSR+DLy+zJ/OBxmOvjiz4JSqGGluUP9xA5YwydGwit0AQChTEzb4CzUh+VbgFZ/hRByU8Q9Eq/ZTAEBBo/jbIPK8Lu18cmYGRozCEZ53XjnZXfKT2Qgcx2zyMdOnxMKfAsFW/fOvSt3DyhF4wvmpAT8SACaFkGJYChBwFnTc/eAYYS5Mv27EdnFV/NcISeYIbepss3mnmqwj2tf7SboccuBxsnxrPPY8D7BQQ+HsvDr1a3NsLyzfZhVILTYMPqpfErOzEfZceQKhU9nLsa76TZZ9WzOUAV0zsC2aFik5+AheoZQcx1g1FdhuZq4pwgo1SBt8R3orORaVYZm4FmrLc0f35ye0CT+23DAL8Y0VZd9ylJCXt772oViWO4AjAPjHe+0aF9gDKnnHCKKsnGnSHkW+xfd9e/8FHWqeBL/v8IHbfnDZk09AyUacD8euCC9z1AneJyq3wHQ0T/c9/KH7TpCJcH3lopNfple6tZ+hO+cwUcLwZ1YwVl4JGZvjlPLeJadY78lBfP534xTO1d1MnWdtZMyJcxbZEhbGLkTWDoUaqyBqYNXB9yEbrgkr+NQIRK0IkjVhiBhsSV7yUOjpbeXGNIfOoYoD764mLibAxYhXNt7QgmXb/cV0r8U4SIMOJkamPaJgEFkNzd88rYlh5yFSWMe9Lar9dcoZoWqZ6P9XxFtrzAvmrCupwVTBodv9hKvgScJjXjDNzP0KGrxMoFsx1QzAYQSNfeJZN2H0OAgO0s+vaToidkaJB6rvmaNcHZXjlptVPhyFYFdhH9kz1+FHqQqvrkkHctTB76EoZdw4ogwL+rn7UnYehjtY3zeTcJAv8SmwA3O+gu9TT4Y3JyVGAE="
+            },
+            "time": {
+              "created": 1795964876977,
+              "completed": 1795964877537
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WSD4vmuKHyeGbpBMouL6Hs",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "\\{ \\w+: \\{.*\\.\\.\\.",
+                "path": "packages/knip/fixtures",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 1 matches\n/Users/Shared/opencode-study/active/knip-9ce68ed4/packages/knip/fixtures/re-exports/destructure-spread/farm.ts:\n  Line 3: export const farm = { barn: { ...animals } };\n"
+                }
+              ],
+              "metadata": {
+                "matches": 1,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964877541,
+              "ran": 1795964877783,
+              "completed": 1795964877865
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "end": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.004644,
+        "tokens": {
+          "input": 2,
+          "output": 119,
+          "reasoning": 58,
+          "cache": {
+            "read": 16175,
+            "write": 501
+          }
+        }
+      },
+      {
+        "id": "msg_227d93c8500105ZNrVljyVhTGX",
+        "time": {
+          "created": 1795964877959,
+          "firstToken": 1795964879290,
+          "streamed": 1795964883800,
+          "completed": 1795964885286
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSog4KEAgUGAI4AUIIdGhpbmtpbmcSDDBr5mhszZYJf5IFmRoMFaYbA1oOheLt3wcOIjALxHkn6grycFv1gW+E0DRPfXtXzCicZVAqMWmVeUhUisqEBjQHtZ5JNLD8N1rgYfkqvw0dQivjx+blrtBn0Jw3X7jRVloP3xp4ls90FfkZBOtZ1/upfwikYj/Y++bUWo7CpnBtTKN+loTvxUakAVzGZM3sbv69kNFgCFZv1zI4QihlWUZNkJLbj1RpJr2H7li+BmV31ZpqsDY7mvdRVmrdJsmsFSTcp/SnZamHyp3PEuCJLzdqVvN20UAy0jB3xBd8lzhTtmW8Hwi6EHFbVZ4ut0iXK9uNmpc+qMpnhO87QAd6ROZ4gSl7f5VfmcRYiSETbmecsiuXix6lYorg5rQvS13dtKocET01WFiQyWFTY6r1YFxZQQb+QKSGRdwCZ+ez3NTO3+3LRzkl4IihXEksYjJVROLOoLp0yGtJU154IrigY1ktVFDNiAhBGd5PtDTxen/8pZ1DIT1DhUxAQvCdi9HvCEEhzXLQMbgfcFWWbfgG74zkDzs4i+lT/6zIwVLmFlNrn8abt/dB7/hJFnkN3IdpmLN2wIZbRw7LTmfAa6d0N11Ehu/OM+Tq6vNmvu/77zH59QO+WThAAmpxAx03LdR44HZbkAInI/CUgx4o4TUWzAE8CVUgtdzIovs8F0zw29Yxnf3BSONgbMSyI3OegMRGBvSXfC6a7/+V3rT35PHGTywhT4Kn/MgLO+OKVHw8lLhiTzEjcp+Ehdg4jI7YrHWy/b5m9W6kUJ5jWGevNndLZeFh56qVKuc4fvyCWilPw/A5T+uMkrwJLGs4gVA2gsOkpWVnJaoVp20cPxFL/KsfKInhtFfuNF0u7bny3QkK2gKzO7UUQIlKCbJN+w8QAJXoG59HzgT/+F7RunUR6vgeXCtxowM+CY2P/s+ke8us5fwsUumMu2h+iKZN5ffMtXuTnNSNuhB8y8QLGQfWqoyJT6cNox49RSgzcx9WMls+gidVHIpHRwCyhV+T4Ql7kxzNOQpY6BWIwKhGQ/D+83BE7BsWuMkMaf6yHWBiYKu/Ru8XUXsa4SWMhk7mNAZHSilYXDueNK3FMW8XUiCI+eXrBBJWno/6py1Cj0yx9W3G7v4Nv+ofv6mwAEEPfCQYh2xlrNmYNBS2jidMq/btQjf43O1EUF5UALCyavEVEgw12mIP5uZN4Cq9opkf7Ckv3W5de5Wz5AraUGcc9ID13baPEItNCDGMHUBUtASxSO+54uqUIUbQvkaxS8/GRKcGCothS0UbCb/FQvUuW/zuVdFCT62OPfXu2OJvLoMW1qX7CF5PTfpoEL4Mn/gCgsP+LNSy9VxrmgglM/cFfyBN5Bzi3NWm99lwqxIAAAT43cGr9p/XhXxLG2lUAltDyfonZM1tEeu0uMz/qbO95/6XtTF7L/2QbbHO/OQTJFOKRUqE79A14L3l54KZHQf74FdiRgkwaz+v+9QXs0yBpmYfl77vAY8x6EFjUEG/CFQBSawxrpQZWaYC15WQ6PKbMUI/hCbuhAgozVT8SlP9Ctl9ujGWmh16lFFgV5V/M9E6SB6+aFOkMoqPY78qxaC2Tpriea4BOQQhrt9TaR+sLss92UBifprxVdlASAqhrGfsvH7949nERVrhgeuXgQFcuTYQ6/8+i/JnaJjROKer4ghhTQ7UBVY1TF7St88KauliBGvy3EkX4P1Jbf+D8CjD2HfKMnDQ1zu1bSSrjHuoaD2c4Bqu5AKx/4TE6v5bYb72LWC1J6WaKYg7a6EnBBAjKHTY5AXfuj0najl/ZAULGZIiP7MWDM9aGllYYl12BLIVbuAcJHr6oRQA+IshYdK1y+rOSyDLCDKO7Kw79XtEOJNWh64A7CCF4UoTPKlUf19v7NWHDGxKlkrRKZG/ARc7wPZuB1A8Wynx3eZNpv1djcua9hGMful62RsAeO//4TUn6iMRta3yZZNMGOpUcSpZq7Hje3O/wrpvvD00HAVVjlaxnUsBnYHgoYlgBFDughUjK5aBLZDAMOjcgwM5oGSJ449xOYSCc5X5BYCGRi87KLnQeMjnZhZEctXgrpMY+mu+/PphuU1Ypv7mZ+EJca97KX8vthM33Ng5yT5PknEXaUkXD2Hyx41leKCoUg3wvYR+ZAFOG2LFCHEI1/KrCCwm/Rfe1fa1C+Oufw+oz4pNo+PNNCugccCARQ+bETNgcvkr+S+lqjBimgghb1hHo6qkXGkLK+7rOZQc54V02qauBftbqIA4H/KZxjEWS9Shg2/9zC+TfxJNLpDKKJ0hvooh0WiRwyUMqO3zf+AxweEtMYrjY0/f2MOUhI0R2NiaRG60620FhhTxkQGTiQ2oTPYaKhhUl0lo6fXxwJFhFPV4Fxy/sewdxp5NICwLS2fs9lEya1FbzRgB"
+            },
+            "time": {
+              "created": 1795964879292,
+              "completed": 1795964882539
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01F4pvYcmsAp5eongNkYJsrB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/re-exports/destructure-spread; cat package.json\necho \"export const owl = 1;\nexport const hawk = 1;\" > bird.ts\necho \"export * as birds from './bird.ts';\" >> animals.ts\ncat > farm.ts <<'EOF'\nimport { animals, birds } from './animals';\n\nexport const farm = { barn: { ...animals } };\n\nexport const aviary = { 'tall-nest': { ...birds } };\nEOF\ncat > index.ts <<'EOF'\nimport { aviary, farm } from './farm';\n\nconst { cow } = farm.barn;\nconst { owl } = aviary['tall-nest'];\nEOF\nnode ../../../src/cli.ts 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@fixtures/re-exports-destructure-spread\"\n}\nUnused exports (3)\nfly   animal.ts:2:14\nowl   bird.ts:1:14  \nhawk  bird.ts:2:14  \n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964882544,
+              "ran": 1795964883798,
+              "completed": 1795964885149
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4d4a2a1e522aa42ddc2a09116129f6c704b949e2",
+          "end": "5773f5b5124d122e5f87a7115c669ebf25cd3c81",
+          "files": [
+            "packages/knip/fixtures/re-exports/destructure-spread/animals.ts",
+            "packages/knip/fixtures/re-exports/destructure-spread/bird.ts",
+            "packages/knip/fixtures/re-exports/destructure-spread/farm.ts",
+            "packages/knip/fixtures/re-exports/destructure-spread/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009616600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 292,
+          "reasoning": 435,
+          "cache": {
+            "read": 16676,
+            "write": 270
+          }
+        }
+      },
+      {
+        "id": "msg_227d9592c001x8h6vDZ3YRYy4I",
+        "time": {
+          "created": 1795964885294,
+          "firstToken": 1795964886689,
+          "streamed": 1795964888659,
+          "completed": 1795964889184
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2AYKEAgUGAI4AUIIdGhpbmtpbmcSDGijTq3dDl2LSYFOkBoM7PBwQeJJBvYDU03WIjB+l7c63cLZ6Q3IVQfYudQn/uOuk1o6XWcKG19Gh4uyv7i4kHTBXDVfb1ixuePhJlQq9QUlft/tbdxGOEIlky6eRHkvMmqB9Ng+aqacbTp5c4iqr5eMpEpm4PZCzfMEbuTX8J0X75wqw8ZDHgmWBLP44Xubc5pVtOD5Q3ZisulCwzX2wkRMi+/y5fzT/MZJ+dj3gLphVzElYyhLAaefnjYSHAFulihIFGShPT3AhR6wjSI4wv+05rvX6+Xsx7WuW4t3Jd/pEL0Jp39cc+ECwWmJ0e2ogTvpfmF8Dl5Sq1Gvb+GqHhEGt3E8hf5vrct+4KR6kbmYi40nUTuwKzF0f1b0sCEEIPc+NzANC0kUU1d/oWcvVNRDQN8zRH3aqbEGsrnbBJqwwkcfy2M/z/RMY2wnuXL4ACrhMPBNK/vv/lx/7fasmkQMij6WdNLkIPwsibOWiQ5SkaUQHItx0K2H+uwYGYsdJpNTzoqPiuEs6kxKYrNTqzsSjq8fonRHyM8+8sY0IleyewkdeIUMqkQpYEeHWjAwpxn6TZ/KhhC6bJaELWfcjK609FXh5pVllzA7y088teYDwbayNaARl6dcLpOdp4uYMUqYpOmcIo6ywMeGnitaGXRoCmZNSBWSU3cgrBRAof0biSOn4wlvK7itc6rGF1h3e5rcFesCwSD+NZ7vc/jmF8iKIOOKwgVaIchoxoMFlWWM7JVeJVGt93rm22yCsZImN5JFT0HzctSP/D66E6yM6w5eNqY/wRcfkV7N0q4RRDzNx2YfA/SgDf6mUdo8/6BG9vYd9hOLi8i5wYzFGaEN4iG7C2NedJHPQ7Y3Vyyt9e90mSW69p/rzTXCPumEbKo0XABtrkV1c9p0Qx3wO20VFHyuE1+VSgxJEsHCPb71FtToXo76sz2AOwS6H1Di6cJJG2RqVD7dRXFWwPz3tjVDUdGds5CC5CzewtYmtWx+J99ipXrbRjSdUpO99N6IXxnumpOaEOy6ixTm07bW01E8Uqsm+NlWkU2wdQZ2dwaChC4ZeakZ3z5CogzP9q6F7JAvGqzMCokfTPFIqRFI3YTyblEg8Wo8GAE="
+            },
+            "time": {
+              "created": 1795964886689,
+              "completed": 1795964887228
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TV3KQV2tLhWkafx5PA9Sht",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "packages/knip/src/typescript/visitors/exports.ts",
+                "oldString": "                  prop.value?.type === 'ObjectExpression' &&\n                  prop.key?.type === 'Identifier'\n                ) {\n                  findSpreads(prop.value, [...path, prop.key.name]);\n                }",
+                "newString": "                  prop.value?.type === 'ObjectExpression'\n                ) {\n                  if (prop.key?.type === 'Identifier') {\n                    findSpreads(prop.value, [...path, prop.key.name]);\n                  } else if (prop.key?.type === 'Literal' && typeof prop.key.value === 'string') {\n                    findSpreads(prop.value, [...path, prop.key.value]);\n                  }\n                }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/visitors/exports.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/visitors/exports.ts",
+                    "patch": "Index: packages/knip/src/typescript/visitors/exports.ts\n===================================================================\n--- packages/knip/src/typescript/visitors/exports.ts\n+++ packages/knip/src/typescript/visitors/exports.ts\n@@ -147,12 +147,15 @@\n                     s.accessedAliases.add(name);\n                   }\n                 } else if (\n                   prop.type === 'Property' &&\n-                  prop.value?.type === 'ObjectExpression' &&\n-                  prop.key?.type === 'Identifier'\n+                  prop.value?.type === 'ObjectExpression'\n                 ) {\n-                  findSpreads(prop.value, [...path, prop.key.name]);\n+                  if (prop.key?.type === 'Identifier') {\n+                    findSpreads(prop.value, [...path, prop.key.name]);\n+                  } else if (prop.key?.type === 'Literal' && typeof prop.key.value === 'string') {\n+                    findSpreads(prop.value, [...path, prop.key.value]);\n+                  }\n                 }\n               }\n             };\n             findSpreads(declarator.init, [name]);\n",
+                    "status": "modified",
+                    "additions": 6,
+                    "deletions": 3
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964887231,
+              "ran": 1795964888336,
+              "completed": 1795964888346
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EnW6UXTpkpMUBeWd43bT7p",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/re-exports/destructure-spread; node ../../../src/cli.ts 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exports (3)\nfly   animal.ts:2:14\nowl   bird.ts:1:14  \nhawk  bird.ts:2:14  \n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964888338,
+              "ran": 1795964888654,
+              "completed": 1795964889041
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5773f5b5124d122e5f87a7115c669ebf25cd3c81",
+          "end": "d04903104d59d2af9246239505331db52da37d1b",
+          "files": [
+            "packages/knip/src/typescript/visitors/exports.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0083161,
+        "tokens": {
+          "input": 2,
+          "output": 415,
+          "reasoning": 44,
+          "cache": {
+            "read": 16946,
+            "write": 811
+          }
+        }
+      },
+      {
+        "id": "msg_227d96866001iaPudKi7GMz0CC",
+        "time": {
+          "created": 1795964889192,
+          "firstToken": 1795964890667,
+          "streamed": 1795964892111,
+          "completed": 1795964892711
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShwkKEAgUGAI4AUIIdGhpbmtpbmcSDEz0kixBczXeFULl+RoMIz1qiJkrNFvlbZVCIjAzAOEAOr+plnmOFZroMx4GhIqeJuDsbm55lta2vwpdu87ivePOvXGtsljd6RUt6g4qpAigsMTJ5F9iyBnnPd/ICQawJPR1tEMTpWgkXik1z8LXtba3LVnJzNOpM3lqnJIHz95PWq2vNQfcl6fKVhqJ5tus69jToirdlvMhBJPZec8mC/OUGpLArmhFri2p9/8WWK251yeYaW/mszhcDFRDOCiOXEckB2m750mi/BoUCkyNNAYI0yUxUlsjZBAiVsTzc+j1/k8c4BBHqWXvpHclu9BoNjrCSpuINmovJQJW1EESdXedOdaaM4kF1T+iqLqnYcKQtVtVNXplv5WJFM3AgOb6nUcS5jpApwV9cHGUed3fu6aEkNGijWiYUKR2H3k9Ejnj6fooTTL1yhKBSY3qZ3qat4pimxkA2MOarbB7QozQU2SSagiyTHoo80utGdFCXm7KOe0DpO/RWnxkwpJaLUkIi+17s1YUoU+1fCB2VF+e6MrVZKafjN7BsU90HohjgqE3An6jpwTs/H+HktiDMTSsCvEumFjybVksSKjm1vb6/Vzj1x/pymKKdW5960fsngH0Rk7BWmBUIiRvOMlHuxMQex7M7HWTvOFBn8LYniR1MUjQ/C9C2bgHwSntM5ps7L7ZOcvd7XpbWcQryeMPGEVXx6sx9ilRYgrR5k6R/jr9yfWB55P6g8SwDr5VtTFZ2b3WjOxzsp8rQCilqLd2G2DFo5A4+y47v/xChQYXdNFGoCeH4bGQUTFCuqB3nXhJghfIQ6JS00r/w0b83EO3FKIAk7LyWu1olRDE2zJ4q7bm4HiFpsmWfdUJ5qJ2S+IYNYM5XDpG6TrJKw3tfMijFs/toR91GEQ+VtU5cBxFL9g4On43mkGViQGR61HUauY9AjKN6CMXfUJDSvRpaMY5p7SbxG3dvvsfJ1UAzXIdU+D5BY6q7x1zKrKt0dMCoXbF6NYab6z6vO0ZIVlQLMeN12P+BTXXYlMh+jisGpRH2vUWmhfyoIW48Z+KVj8EeyKLu10e+/vChasPbPcZ5UH7NMeBkqHNAPGI/SZD3zIOVNalj95lUYgZLs3I4kl+trUvbmF2BuEWWMFNk1ySQQFLVesSJxEONf07uBw64i9si33E58tVFb6Fm/vaPgs80s5G+TLhvILCIInSsPj/zyhNT79gWEIMNFkBiWmrLoBUEdlRmA0lU12m5uKz3cRpFnZMpXnUG+Ed852j06Mt4CLkKc73lUk1YYxPyMUzqnowoZGLc9rsSWHkIgx5psn4GPfLpEsQjG24jmCEaavYjg8F8967TUvQ7vm0RycykvkS6rEmvou3Y/h//FJqAjGUjKGaYE6wwSPc+1cVgrMq952mpRoEBh/GcxY9sCsv9400eVe41JvGnNcS3PY0l+Xs73oK9LJ5q7q9B7VHPhaJMXmbwCj9I8svcRlMKLv566P9tUmzT+IHb2JqpTMS8SRWqLb+5zUsFxnKGAE="
+            },
+            "time": {
+              "created": 1795964890669,
+              "completed": 1795964891792
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GRhUKHKp7zFcTHWyurC7Jd",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/re-exports/destructure-spread; node ../../../src/cli.ts --trace-export owl --trace-file bird.ts 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bird.ts:owl\n└── animals.ts:reExportNS[birds.owl]\n    ├── farm.ts:import[birds] ✗\n    └── farm.ts:reExportAs[birds → aviary.tall-nest]\n        └── index.ts:import[aviary] ⎆ ✗\n              refs: [aviary.tall-nest]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964891795,
+              "ran": 1795964892108,
+              "completed": 1795964892585
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d04903104d59d2af9246239505331db52da37d1b",
+          "end": "d04903104d59d2af9246239505331db52da37d1b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0056672,
+        "tokens": {
+          "input": 2,
+          "output": 110,
+          "reasoning": 130,
+          "cache": {
+            "read": 17757,
+            "write": 595
+          }
+        }
+      },
+      {
+        "id": "msg_227d97630001MvOkFQ1dLKTyOw",
+        "time": {
+          "created": 1795964892724,
+          "firstToken": 1795964894033,
+          "streamed": 1795964896164,
+          "completed": 1795964896726
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQStwoKEAgUGAI4AUIIdGhpbmtpbmcSDOKPyshTmQxi5S6SDRoMP51vSBMA65llh2V0IjAlO06wAyjFhDy9jqfOM8VgL/XQ8QAaQWTtOxTBuTDE1IRD+t8nDefyVC6TRbOmLWUq1Al8IWOBhp9PDpgx5UW0PeptVh8BsFOTi4DSAn9dtMI5eahjpGWAt80igmBActlkY6TMJ8n6THkPgyHkgtp4y3vqbFaMYnJmcL9wj68irq2a6W7c9WJCSclInjaNl3+wcb2KC4qz8aycv2quDXjL8lRe93p4FYDONoH+pvTL2p1m3KGUmCqMGah8yA2M1RYp6BnFKJ9rK9XaAw5HnSlE22vuGDj3CRsJFvJXEA2hf24qSYxhuLIOg+noQnEHJkPJbXJZJOxN/80hBa0u9K/ju0QmWtCrCnML++9jW6MmktEKQAhewqgAnxbjRTCGfCj6IYMFTlRBVcG+EG+wRQJtEqnfotCh0JFpbTm2H2gFrM2x8yRgOu/0tm8EpE/mutLW3QAjERW0n9V0vtogXM3BViKk8hNLdBSG81iJL9jcOxVwI4MOFspH+i72u7J0eE9bYjJdJd9BTeTaG2xjnjVy+LF6CcNsxe7MtiufJNA3wDI3k8n+kDVZa90hd0zz1gXEV0w16i2xLqJ9qzGAfeUPwjnE2XbHlwNa8rEXtbmgxHfN7n7Td55giA7DwFxC17lVzqAYf8M7RVJB8ZUN8bXqaHLpnM26KLJb1XLvooh31CczLpd5AoFlnq+anMhWVRQ0O+Y1G3zCdTU+vEWMLz8RkEJOLbFBm/wnNuO6FSyQgHDmKO99dnZHK7OTGE/GcUVyAcCRZBUQtP8EDjFzgtML9EjOHX8NBbf3Qo1RiJYRVLHfNpgr/YBm52lvvA24m4z1G72uheg5As4optnJXJbQtJQ+qL65HcBQUe7zQY4ivapxnbHQtzCWyAXHpnlZPJ4X6BiSTM9sdVJtcC+fvGQQbE+3g2wKrPK2XwanT33ZRjEWJa+kpWj3Cgq3uKoUlJTYi5Nl+c6/txRxqhcIInqSsLTmqpptAYhDxWQrhk1JenCGIFGGUyUdRCK0/jE4/q24vNW36uvYCUS2r2JI/E1Ofo/RRIYxv/MEzqSCSX8owyyXh7h78nLCrNI4nPW5f2o2yax9FAD+bO0jTy6yftBfpqe0RjzJH9OOVAe3e3jq8wfaivLBj4YMJ6HqG6FWGlJas/zMKaP2Jh6qsqpMBaIpDnyOLwbAfLPQPBpqifE5v0qbjqwkuxY+/F1kI1QXlmt2PYbXs2OXSx5ltKhoOFNGIrNmYtQUG2PxIdTHXFpajWxPxJVxkxqcL/XxAEp9wd15pOUZOOUWmxof31tW9qAm+F5U772RxscAGOuOGHmo8H4iP4zL0RjJLSEvZOY70NdOABajHoswsAT6OROCHZ/NYCXUFTdABbWv3/AamvZThmRRkAWmLwd0vdzRSDVSHH5dU9KrICppN2NR+lxSgTCeTjAwT7TZh7vkYxVRRHRaYzNuy18XZ43jtW1H+WuL4kF713gTX06UjCo2UrxLz7H4GOm0iM2P6IHYj6BRLN9/eaLQchfHb3JiWMAgo4ZLRplzCykQorq+rxcQ+yykiy5U10u/ssJr+UxddRqkkOZGIoCIq7D6v+SQxL2xPFHrZkHHpf1IjA8sTxPMLwlQjkox0qka9p1JtgRjUQzPQCpscDy3sVf1TmLC22mG9ycqjW3s7p5PoXV5fvwxGn7myQ9pyjY3HVaIKXd0XRj6kjMLjX97kqhRFswYAQ=="
+            },
+            "time": {
+              "created": 1795964894036,
+              "completed": 1795964895920
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EQVZc2rD7v2ehvs9au2LNg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/re-exports/destructure-spread; cat > index.ts <<'EOF'\nimport { aviary, farm } from './farm';\n\nconst { cow } = farm.barn;\nconst { owl } = aviary['tall-nest'];\nconsole.log(aviary['tall-nest'].owl);\nEOF\nnode ../../../src/cli.ts 2>&1 | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exports (3)\nfly   animal.ts:2:14\nowl   bird.ts:1:14  \nhawk  bird.ts:2:14  \n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964895929,
+              "ran": 1795964896161,
+              "completed": 1795964896577
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d04903104d59d2af9246239505331db52da37d1b",
+          "end": "4a5a03e9177ff09f71101ba73a7578f0785080f9",
+          "files": [
+            "packages/knip/fixtures/re-exports/destructure-spread/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065942,
+        "tokens": {
+          "input": 2,
+          "output": 175,
+          "reasoning": 210,
+          "cache": {
+            "read": 18352,
+            "write": 362
+          }
+        }
+      },
+      {
+        "id": "msg_227d985dc0011Ems1ZeS4M4nZO",
+        "time": {
+          "created": 1795964896734,
+          "firstToken": 1795964898081,
+          "streamed": 1795964900302,
+          "completed": 1795964901339
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSvQoKEAgUGAI4AUIIdGhpbmtpbmcSDPuYOgywfmxK4Gj4LRoMfkqJ3olURLEzfBIhIjC0x5L8H4S4o3SmdR+gxBrhY2CO69czH9xtWCr1Bnie+vleLy3aUQvAXfLN1MiRkPUq2gm6fwIvb9yS4DS8pk2w/fp52GaO+Y9kKRuT2vBvlTRlp93pOCAX6QoOOEaElNVTDhCEM+9a58nWPkpIU3i7Y3dC0v38Ct3Wb9JQ+9+Aw66av7aeciP3z60E/klemZPM5jtctZSvDJEQnAzeVQjRxtALgFb7+AjNoM1gaiQRYbfL8LbhAdLzIFTmDEaFqYt00GZ85bFZdu711aek7/yWi5fGESrOy311SmXl5Rg7n1ztWx1xP+Fxtntv2b+girM18EkfXToXEee+l2NYdJjWxZ3DXYWggWq2krm3r0WQQj+sPcjpiQYw/P8seJ6KpmLifpuz8FC1a4CLqkxfcfOYEcT9idmGs17HfQ86w0KLSzBcdlJAWC7Z27570C8HYVOtkpeH8W8NX0U3AjqIFcXLSYytG4r6QjbSUZPBmUT3BYlyIi862QpgMjtmmMP0EFv7HXrM/L0AgH2SIcuXqrwHy5jbb2IH7Y82Ozn8zrJzSZ8pcD8ae8fh7+BTyp+ojxZ/ZKU0eGbqei/D6vn1xQdPd8nea18MhwZaNY0qxf3bEfbLR2CGfO05Mf04leOtshph0O2k1RDUD1aDrmStN67lMrgDo1fhfjkJockgsGn971LMbsOLey25NIcuJyazgLFluE8si2dEJ1bh0RX+VVDh8k6R9rVqmZ9FM2Y5ZG1ehOHG1xvkSS1WDfbezdHAlaFt+ePeMIoWYG5yWkb9SaAaqRhcNSYB8HRlcQkaxDYzfIV/SgIxrujzTPD78LrhM7mZT+jmGZ1JyAw/ojvPXRgxRyyU3dtUy2td1vCoFbq/lKtiPeK2Rcy3xHQjW8m5yDozNnrjSYXS5Lfgg2ugfHFAs+nXR/HBBvKGzZLjF0BD82Mozu+mtkhrfmoJaKpOEqoyrEY41YEdqzGpRphG3efDhfeC0sGid+OOeyH1uM9yTy73fOqQz7S8Hh0CWWGYNmaB5O0Wt7Gtpa+aRFsQlUSpVsTcSKOpiOxn85umKhh5NrBoE7OzB4FLN63j74I8W2OWmwM2xzFHkFK0eZFotxwiOZpVLetuAuEWF6jIgolxbENry9i86yaoBNgbmXc9KDV84dUYxGo0rzVKs3bQyCi1B2g3Mq31COPdg5JPIo/iQaMcOX2raq4Bt3I7Aef5nvn0lT8Mg0KrBzRkb+GtwxnibQDNzQvf8wPb5eWhSgLbuvaoUMvZj4mnSC+oxTzBkSxJgKA9egM/cUccIO6s+LCoTD+U46cCl4qFHq4aKcB05ch2Y1vfCV0l/X9NhX1NoUAXTTARZuxxh4PVwxidzlrI0Fb4qsuFZzZJsSbb1vS2tyhwFGQCT5aPzhPn2sbv2FX4h1gAO7vqRsssuaPTbKi/Niknnxv/t2F6JnodNxd+UmeWaHn/V04puCiqF9NdcmbeoCTU8mTmyh89uVYzhM8Eamj5r/ML9jQdv+GDpYt/TZTIntwEeVu0hZxa5VdBgY9GMPtOeCkbd8G7MnxRehc4kSJmybwT2YJgSBVUMf6YEfd7HTF84yDfQkbMH0vjyIHc59xDz76zJsOHYwRxyehtKgaSRz0POvLLeMY/+zhsAZg5zJt8ptSB7acM5VaNv6O/7aKrBQQBTMCLiaFAHwMZQGLSjqSkHyUFt+jX06G2aa22YzZQaRtWORCA28AYAQ=="
+            },
+            "time": {
+              "created": 1795964898083,
+              "completed": 1795964899674
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EE1BdGfov8ytrXnXhxZ8NR",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/re-exports/destructure-spread; cat > index.ts <<'EOF'\nimport { farm } from './farm';\n\nexport { aviary } from './farm';\n\nconst { cow } = farm.barn;\nEOF\nnode ../../../src/cli.ts 2>&1 | head; git stash -q -- ../../../src; node ../../../src/cli.ts 2>&1 | head; git stash pop -q"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exports (1)\nfly  animal.ts:2:14\nUnused exports (3)\nfly   animal.ts:2:14\nowl   bird.ts:1:14  \nhawk  bird.ts:2:14  \n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964899679,
+              "ran": 1795964900298,
+              "completed": 1795964901191
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "4a5a03e9177ff09f71101ba73a7578f0785080f9",
+          "end": "86ad7d1ba2138381d99d6f80b2bc04010721bbbd",
+          "files": [
+            "packages/knip/fixtures/re-exports/destructure-spread/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0069578999999999995,
+        "tokens": {
+          "input": 2,
+          "output": 188,
+          "reasoning": 210,
+          "cache": {
+            "read": 18714,
+            "write": 441
+          }
+        }
+      },
+      {
+        "id": "msg_227d997e1001XPM3952QzLczIa",
+        "time": {
+          "created": 1795964901348,
+          "firstToken": 1795964902773,
+          "streamed": 1795964904192,
+          "completed": 1795964904308
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Fails without the fix, passes with it. Now update the test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Q3TeR7MyXYoLiafjcPsdjK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip; python3 - <<'EOF'\np='test/re-exports/destructure-spread.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  assert(issues.exports['animal.ts']['fly']);\n\"\"\",\"\"\"  assert(issues.exports['animal.ts']['fly']);\n  assert(!issues.exports['bird.ts']);\n\"\"\").replace(\"processed: 4,\\n    total: 4,\",\"processed: 5,\\n    total: 5,\")\nopen(p,'w').write(s)\nEOF\nbun test test/re-exports/destructure-spread.test.ts 2>&1 | tail -8; git status --short; cd ../..; pnpm run ci 2>&1 | tail -8"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964902781,
+              "ran": 1795964904190,
+              "completed": 1795964904197
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "86ad7d1ba2138381d99d6f80b2bc04010721bbbd",
+          "end": "86ad7d1ba2138381d99d6f80b2bc04010721bbbd",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0061495,
+        "tokens": {
+          "input": 2,
+          "output": 304,
+          "reasoning": 0,
+          "cache": {
+            "read": 19155,
+            "write": 476
+          }
+        }
+      },
+      {
+        "id": "msg_227d9a37a001dxSS9cUjzEVRUT",
+        "time": {
+          "created": 1795964904316,
+          "firstToken": 1795964905716,
+          "streamed": 1795964906708,
+          "completed": 1795964907145
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01E5mJWhnvGwQcvXXmya4u7A",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='test/re-exports/destructure-spread.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  assert(issues.exports['animal.ts']['fly']);\n\"\"\",\"\"\"  assert(issues.exports['animal.ts']['fly']);\n  assert(!issues.exports['bird.ts']);\n\"\"\").replace(\"processed: 4,\\n    total: 4,\",\"processed: 5,\\n    total: 5,\")\nopen(p,'w').write(s)\nEOF\nbun test test/re-exports/destructure-spread.test.ts 2>&1 | tail -8; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [150.00ms]\n M fixtures/re-exports/destructure-spread/animals.ts\n M fixtures/re-exports/destructure-spread/farm.ts\n M fixtures/re-exports/destructure-spread/index.ts\n M src/typescript/visitors/exports.ts\n M test/re-exports/destructure-spread.test.ts\n?? fixtures/re-exports/destructure-spread/bird.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964905719,
+              "ran": 1795964906703,
+              "completed": 1795964907023
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "86ad7d1ba2138381d99d6f80b2bc04010721bbbd",
+          "end": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "files": [
+            "packages/knip/test/re-exports/destructure-spread.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0054371,
+        "tokens": {
+          "input": 2,
+          "output": 259,
+          "reasoning": 0,
+          "cache": {
+            "read": 19631,
+            "write": 352
+          }
+        }
+      },
+      {
+        "id": "msg_227d9ae8f001zvtz8WPf56RuTD",
+        "time": {
+          "created": 1795964907153,
+          "firstToken": 1795964908479,
+          "streamed": 1795964908694,
+          "completed": 1795964908819
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GRS33ABHhTB9WF8ozzgbp1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm run ci 2>&1 | tail -12"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964908481,
+              "ran": 1795964908690,
+              "completed": 1795964908715
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "end": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0037648,
+        "tokens": {
+          "input": 2,
+          "output": 63,
+          "reasoning": 0,
+          "cache": {
+            "read": 19983,
+            "write": 453
+          }
+        }
+      },
+      {
+        "id": "msg_227d9b519001IwpINAflP6latQ",
+        "time": {
+          "created": 1795964908827,
+          "firstToken": 1795964910229,
+          "streamed": 1795964910662,
+          "completed": 1795964915234
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01ExFeVnxgp9H7jgtY27DgqU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && npx tsc --noEmit -p . 2>&1 | tail -5; npx biome check src/typescript/visitors/exports.ts 2>&1 | tail -15"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964910231,
+              "ran": 1795964910658,
+              "completed": 1795964915116
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "end": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0033451,
+        "tokens": {
+          "input": 2,
+          "output": 109,
+          "reasoning": 0,
+          "cache": {
+            "read": 20436,
+            "write": 83
+          }
+        }
+      },
+      {
+        "id": "msg_227d9ce29001AUrwcV4RDQ7TH0",
+        "time": {
+          "created": 1795964915244,
+          "firstToken": 1795964916557,
+          "streamed": 1795964918156,
+          "completed": 1795964918551
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQStQgKEAgUGAI4AUIIdGhpbmtpbmcSDB3r7IsgGXdDtDOoOBoMDn8UEkrX2jhJghmzIjDKEl1gL0IaSI9HEZHtA4ZAwTHiEL0eq/xAGavjQ302RyfRgYQGwqsgIpNd4NpCMWAq0gcbUQTAEm/T1CD2/4K2n6x/YBrJpgP9kqAd69tVjriMqeIJmGpk3nQmXv1dembJSrBp6cB8syBFJDCuyrgZ8VBt3qO430SwXpsO0qar6bpVSEg691FGebCfbpXmDahCZmnhv/tn2FPY7wbn7gBFyGtokc/bAoD4S0dLFuU1ZnMgDuwdMJoaNQev8VUOHdR4nk3vI53VsnN6GYjd8wStRIq1Z/57UsvbGy8g9wNB8BnLWHzWn0TJUGqVX4SwCnjINHYuY6KQMQVUg752VIAPuTo5o8e+eR1qQuvCDZ1fUPRHk3cFEHXcMp7xJm/Qu5jVcdU277TN6JNvv6rLsBRBXK3uMMUSi1nM2UMuaefGodwweZGuDRWJS0GyFCTVwYsSPcfZ0fe4WKGIdWaaqadat/uYTEH3MlYA+trq1Nai3QGbMD1mfVfdgxbSOruyroQS80ZCmfz8M0h/Ufx0jYRn02GUjlcj6XHzmuq8nJ6tH9B789t3812Gne09LZUgJJv+e3PKtCj9g+tKz92z9VLFmEiUWiLVhjKdew1tZLhi5g6gHXl0qrs+/I30Vzlz7fzEeAomxXMbgXLSlgbQc9UXvYdNm65rr74lUP8sgKZYG/qcZxMGv14XDV9aZzKQ1lKRSb2RGrKVdpQbn6fu2+QIyWnw01GaUx6YVcNdfzrM/IPXABAO/RzfICBGjLqhkYe4OwZoPflmTaQkEmf8sxrI6SxiU2HM8uLt4jpTxtiHos6yMy1cP8cUEoZ9UPIqgsuriOb6cPbN+Vj+EwGQx0laqYD2AsTI8/d9s0AdP/WCLw/X2iMalHYt6yVEICxem7VSh8qJmgIOTxp1RCtxkq1rAZi38mVNo1BNBsyRb6T49JBnXzA6PWI/tPWZtipbKxb81aqlgiGQknfq/r+GpANkZB2eGJpSV78PxtlFH3Aj6qWIXzcPJDkLhFgdAqoOwB8Oqurlo8vHyQrman/8zRw6IHylnzGWdA78HmbpMQhC6jp4rfylkHf4ZxDOd4xlYYG511SpLSScF/nz/eNp8321GTRqtaR4yWyjZ5i2u4CZTz7N0BldcaNkjps9Zvh67od6VVI0mjgHc2JjfQnguptNYOdcnpusLYXhnj5tFjW7ASP29t1zeQCAp6aeRNr2U3Ps6FeqqQp1jgE9ieMV/MaNWsyIZgRGrUSVxwm7W2jCScNY6bF2oSgU1tG5BH8lIUl2F9N5BzZb8gt7VheThK5yb4qheoJQNpGhu69qh6HXYF0b1RGU0CW1R+iCy71UC9GixaKz8eGQrzZHKE9+EQghZewsJVQYAQ=="
+            },
+            "time": {
+              "created": 1795964916559,
+              "completed": 1795964917384
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BNPQ3TWLDw9Qg9HYPtPLWk",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "packages/knip/src/typescript/visitors/exports.ts",
+                "oldString": "                } else if (\n                  prop.type === 'Property' &&\n                  prop.value?.type === 'ObjectExpression'\n                ) {",
+                "newString": "                } else if (prop.type === 'Property' && prop.value?.type === 'ObjectExpression') {"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/visitors/exports.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/visitors/exports.ts",
+                    "patch": "Index: packages/knip/src/typescript/visitors/exports.ts\n===================================================================\n--- packages/knip/src/typescript/visitors/exports.ts\n+++ packages/knip/src/typescript/visitors/exports.ts\n@@ -145,12 +145,9 @@\n                       addNsValue(internalImport.reExportAs, prop.argument.name, path.join('.'), s.filePath);\n                     }\n                     s.accessedAliases.add(name);\n                   }\n-                } else if (\n-                  prop.type === 'Property' &&\n-                  prop.value?.type === 'ObjectExpression'\n-                ) {\n+                } else if (prop.type === 'Property' && prop.value?.type === 'ObjectExpression') {\n                   if (prop.key?.type === 'Identifier') {\n                     findSpreads(prop.value, [...path, prop.key.name]);\n                   } else if (prop.key?.type === 'Literal' && typeof prop.key.value === 'string') {\n                     findSpreads(prop.value, [...path, prop.key.value]);\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 4
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964917388,
+              "ran": 1795964917860,
+              "completed": 1795964917867
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013m2nsEVdwCfWKvYitfxVHe",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && bun test test/re-exports 2>&1 | tail -6"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 25 pass\n 0 fail\nRan 25 tests across 21 files. [246.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964917861,
+              "ran": 1795964918151,
+              "completed": 1795964918429
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d92aea293e68adedb97a4ffbe5a7f7b46eea22a2",
+          "end": "73d59a8bf02ea57e41041cea734e94935a44a3ad",
+          "files": [
+            "packages/knip/src/typescript/visitors/exports.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006143399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 261,
+          "reasoning": 94,
+          "cache": {
+            "read": 20519,
+            "write": 215
+          }
+        }
+      },
+      {
+        "id": "msg_227d9db1c001aIENLLAiGCANK0",
+        "time": {
+          "created": 1795964918558,
+          "firstToken": 1795964923356,
+          "streamed": 1795964923366,
+          "completed": 1795964923477
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Knip now follows a namespace spread nested under a string-literal key, like `{ 'my-queue': { handlers: { ...ns } } }`. The `test/re-exports` tests pass (25 of 25), and the new case fails without the fix. I couldn't run `pnpm run ci`, `tsc` or `biome`: `pnpm` isn't on the path and `npx` couldn't find them. So type-checking and lint haven't been run.\n\nThe fix is in `findSpreads` in `packages/knip/src/typescript/visitors/exports.ts`. It now also descends into properties whose key is a string `Literal`, using the literal's value as the path segment. Your suggested patch was right.\n\nI extended the existing `fixtures/re-exports/destructure-spread` fixture instead of making a new one:\n- **Fixture:** a new `bird.ts` with `owl` and `hawk`, a `birds` namespace re-export in `animals.ts`, and `export const aviary = { 'tall-nest': { ...birds } }` in `farm.ts`.\n- **Entry:** `index.ts` re-exports `aviary`, which matches your repro where the entry exports the object.\n- **Test:** `destructure-spread.test.ts` asserts that `bird.ts` has no unused exports, and the counters go from 4 to 5 processed files.\n\nReading through a quoted key, like `const { owl } = aviary['tall-nest']`, still reports `owl` as unused when `aviary` is imported rather than exported from the entry. The import side only records the path `aviary.tall-nest` and doesn't resolve the members behind it. I left that alone because it's separate from the spread-tracking bug in your issue."
+          }
+        ],
+        "snapshot": {
+          "start": "73d59a8bf02ea57e41041cea734e94935a44a3ad",
+          "end": "73d59a8bf02ea57e41041cea734e94935a44a3ad",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.008877399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 557,
+          "reasoning": 0,
+          "cache": {
+            "read": 20734,
+            "write": 492
+          }
+        }
+      },
+      {
+        "id": "msg_227d9ee58001fO38BuAyJ2awRg",
+        "time": {
+          "created": 1795964923480
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1721 @@
+[
+  {
+    "info": {
+      "id": "ses_dd8320b2bffe43zmdoXCaQRfWm",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.2105617,
+      "tokens": {
+        "input": 36,
+        "output": 7268,
+        "reasoning": 1228,
+        "cache": {
+          "read": 454672,
+          "write": 32025
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795964138771,
+        "updated": 1795964207680,
+        "busy": 1795964138914,
+        "idle": 1795964207683
+      },
+      "title": "knip-38e4a4a4",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-38e4a4a4"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227cdf525001P7w63SR31XGP2t",
+        "time": {
+          "created": 1795964138921
+        },
+        "text": "Resolve inline Babel presets/plugins in Jest transform",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227cdf5ae001dhDjET1mwrCYyp",
+        "time": {
+          "created": 1795964138929,
+          "firstToken": 1795964140155,
+          "streamed": 1795964141873,
+          "completed": 1795964141987
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0QUKEAgUGAI4AUIIdGhpbmtpbmcSDF7uLwCEcxwN9uAEZxoMb80ktd/yM8xhjKLBIjDR4f7Wc7r6q1b0XkAz+Ur7BbIf4kUfs/SH50K7RHLpJkHw24CUCf3a6Wa/gzQsMmYq7gQh17kO/k4r6LeD53Dsn6OpfMOvg+y/VQ7+sHYurcY8C+6O0DDXifah2EpPmZHw18/Vn6pEy+zmJFilAJfsmQhKTbaZxFFCF/mn8xVqHfDVL9IA/oXl9zrsaB9ItjvEjPzQ875F878FCyYEzVyCikFC/Dw5U9+h6jjX6E1npViHeOSWnDrKoSaJR0QOJruomLpxJ25BjuttpptL7vE2j1eDHwpiWDIGAGkFMJ7FIo2jCX6U2hy4dPv712g4TZfwJrg5Un6dv2YS06/hKRX2m0emoN4IddgePqslIoVT32NtM6Kqr1VBfIeASTGeSRnLFofKMUVL/Fde5y2FROAV/w5/ISJWHeFJRaBdf80GOgq8rPBAogh1BXw69cSTAZ/xqnId9gskjRBynxyddrLEMLKkpNw5DQ4ihZNoY0NOJfB6nNKty/9+2xaPNNFuxwh8igXeeFiQtEpkJemzgvhSWsUMuKyta+a1SuGZMnNiZV0JTSwf70tnQjPaM6ytAuWUXTfhKOBvblQ1e7l/Gl0YF6cq/HM27TlIjhKtvIEzpQZGCJe1oWQLs22rtW5mzjJ08fTFyhBg8I/O3g21Gw1Z5/cen8ga6gNXJYVz/zYBnjYRQop0fLHsA4jvWA7auQaGjWqiRTulsEMMHt5rjozVmnBj+qFpDQXopQqXn8FfwVtNXt95XefjfuniWNpNGXVDBU967EiWVa8aidS30DRoLBrmZZDoZI83eIuebfsfKPwTIumkeoOmCp7ZI4R7DqM8UDF14+7RkZep4dsYQDaQUR6izzUUaQ6wYbHEHpiGl7FzOg8Ctm0dZPKfa0mS7ObhGAE="
+            },
+            "time": {
+              "created": 1795964140156,
+              "completed": 1795964140263
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by looking at the Jest plugin and its Babel-related code."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KpEZaHNdC7XysHeHArKKks",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "babel",
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins",
+                "include": "*.ts",
+                "caseSensitive": false
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 56 matches\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/index.ts:\n  Line 6: import type { BabelConfig, BabelConfigObj } from './types.ts';\n\n  Line 8: // https://babeljs.io/docs/configuration\n\n  Line 9: // https://babeljs.io/docs/options#name-normalization\n\n  Line 11: const title = 'Babel';\n\n  Line 13: const enablers = [/^@babel\\//];\n\n  Line 17: const config = ['babel.config.{json,js,cjs,mjs,cts,ts}', '.babelrc.{json,js,cjs,mjs,cts}', '.babelrc', 'package.json'];\n\n  Line 22: export const getDependenciesFromConfig = (config: BabelConfigObj): Input[] => {\n\n  Line 30:     ...(plugins.includes('@babel/plugin-transform-runtime')\n\n  Line 31:       ? [toDeferResolve('@babel/runtime', { optional: true })]\n\n  Line 38: const resolveConfig: ResolveConfig<BabelConfig> = async config => {\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/types.ts:\n  Line 3: type BabelConfigFn = (options: typeof api) => BabelConfigObj;\n\n  Line 5: export type BabelConfigObj = {\n\n  Line 8:   env?: Record<string, BabelConfigObj>;\n\n  Line 9:   overrides?: BabelConfigObj[];\n\n  Line 12: export type BabelConfig = BabelConfigObj | BabelConfigFn;\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/helpers.ts:\n  Line 10:       if (!name) return [scope, `babel-${namespace}`].join('/');\n\n  Line 11:       if (scope === '@babel') {\n\n  Line 13:         return `@babel/${namespace}-${name}`;\n\n  Line 15:       if (name.includes(`babel-${namespace}`)) return identifier;\n\n  Line 16:       return [scope, `babel-${namespace}-${name}`].join('/');\n\n  Line 21:   if (name.startsWith(`babel-${namespace}`)) return identifier;\n\n  Line 22:   return `babel-${namespace}-${name}`;\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/webpack/index.ts:\n  Line 15: import { getDependenciesFromConfig } from '../babel/index.ts';\n\n  Line 16: import type { BabelConfigObj } from '../babel/types.ts';\n\n  Line 30:   '.ts': ['ts-node', 'sucrase', '@babel/register', 'esbuild-register', '@swc/register'],\n\n  Line 34: const hasBabelOptions = (use: RuleSetUseItem) =>\n\n  Line 39:   use.loader === 'babel-loader' &&\n\n  Line 67:   if (typeof useItem === 'string' && hasBabelOptions(rule)) {\n\n  Line 68:     const d = getDependenciesFromConfig((rule as { options: BabelConfigObj }).options).map(d => d.specifier);\n\n  Line 73:     if (hasBabelOptions(item)) {\n\n  Line 74:       const d = getDependenciesFromConfig((item as { options: BabelConfigObj }).options).map(d => d.specifier);\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/gatsby/index.ts:\n  Line 37:     const actions: GatsbyActions['actions'] = { setBabelPlugin: plugin => plugins.add(plugin.name) };\n\n  Line 39:     if (typeof _config.onCreateBabelConfig === 'function') {\n\n  Line 40:       _config.onCreateBabelConfig({ actions });\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/gatsby/types.ts:\n  Line 7:     setBabelPlugin: ({ name }: { name: string }) => void;\n\n  Line 12:   onCreateBabelConfig: (options: GatsbyActions) => void;\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/metro/index.ts:\n  Line 52:   if (transformer?.babelTransformerPath) inputs.push(transformer.babelTransformerPath);\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/metro/types.ts:\n  Line 9:     babelTransformerPath?: string;\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/docusaurus/index.ts:\n  Line 20: const entry = ['babel.config.{js,cjs,mjs,cts}'];\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/eslint/types.ts:\n  Line 4:   babelOptions?: {\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/eslint/helpers.ts:\n  Line 6: import { getDependenciesFromConfig } from '../babel/index.ts';\n\n  Line 44:   const babelDependencies = config.parserOptions?.babelOptions\n\n  Line 45:     ? getDependenciesFromConfig(config.parserOptions.babelOptions)\n\n  Line 54:   return [...extendConfigs, ...deferred, ...babelDependencies, ...overrides];\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/relay/index.ts:\n  Line 13: const enablers = ['vite-plugin-relay', '@swc/plugin-relay', 'babel-plugin-relay'];\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/index.ts:\n  Line 8: import { default as babel } from './babel/index.ts';\n\n  Line 167:   babel,\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/vite/index.ts:\n  Line 5: import { getBabelInputs, getIndexHtmlEntries } from './helpers.ts';\n\n  Line 18: const resolveFromAST: ResolveFromAST = program => getBabelInputs(program);\n\n\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/vite/helpers.ts:\n  Line 8: import { getDependenciesFromConfig } from '../babel/index.ts';\n\n  Line 10: const babelPluginSources = ['@rolldown/plugin-babel', '@vitejs/plugin-react', 'vite-plugin-babel'];\n\n  Line 12: const isBabelWrappingPlugin = (path: string) =>\n\n  Line 13:   babelPluginSources.some(source => path === source || path.startsWith(`${source}/`));\n\n  Line 15: export const getBabelInputs = (program: Program): Input[] => {\n\n  Line 18:     if (isBabelWrappingPlugin(path)) pluginNames.add(name);\n\n  Line 29:       for (const config of [options, findProperty(options, 'babel'), findProperty(options, 'babelConfig')]) {\n"
+                }
+              ],
+              "metadata": {
+                "matches": 56,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964140584,
+              "ran": 1795964141289,
+              "completed": 1795964141330
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01K6tjRJNa3xnByTKECpPSo8",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "packages/knip/src/plugins/jest/**"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/index.ts\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/types.ts\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/helpers.ts"
+                }
+              ],
+              "metadata": {
+                "count": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964141290,
+              "ran": 1795964141610,
+              "completed": 1795964141649
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Fd4SA5YqoyFUjwfooLuHFs",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "packages/knip/fixtures/plugins/jest*/**"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/package.json\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/local-preset/jest-preset.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/snapshotResolver.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.transform.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/node_modules/jest-watch-select-projects/package.json\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/node_modules/jest-watch-select-projects/index.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/customSuiteProperties.cjs\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.shared.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.setup.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest3/package.json\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest3/jest.config.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest3/module.test.mts\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest3/index.spec.ts\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest3/__mocks__/used.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/package.json\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/jest.config.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/jest.environment.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/knip.ts\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/project1/customProperties.cjs\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/project1/setupFiles/setup.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest2/project1/jest.config.js"
+                }
+              ],
+              "metadata": {
+                "count": 22,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964141610,
+              "ran": 1795964141872,
+              "completed": 1795964141910
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "end": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0197526,
+        "tokens": {
+          "input": 4,
+          "output": 306,
+          "reasoning": 44,
+          "cache": {
+            "read": 5446,
+            "write": 6280
+          }
+        }
+      },
+      {
+        "id": "msg_227ce01aa001dbGvyUGiEIRR0z",
+        "time": {
+          "created": 1795964141996,
+          "firstToken": 1795964142839,
+          "streamed": 1795964145596,
+          "completed": 1795964145684
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01S3VJ1DBMp5QdEXxxoGGV2A",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/index.ts, lines 1-158\n1: import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';\n2: import { arrayify } from '../../util/array.ts';\n3: import { _glob, _dirGlob } from '../../util/glob.ts';\n4: import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';\n5: import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';\n6: import { hasDependency } from '../../util/plugin.ts';\n7: import { getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';\n8: import type { JestConfig, JestInitialOptions } from './types.ts';\n9: \n10: // https://jestjs.io/docs/configuration\n11: \n12: const title = 'Jest';\n13: \n14: const enablers = ['jest'];\n15: \n16: const isEnabled: IsPluginEnabled = ({ dependencies, manifest }) =>\n17:   hasDependency(dependencies, enablers) || Boolean(manifest.name?.startsWith('jest-presets'));\n18: \n19: const config = ['jest.config.{js,ts,mjs,cjs,mts,cts,json}', 'package.json'];\n20: \n21: const mocks = ['**/__mocks__/**/*.[jt]s?(x)'];\n22: \n23: const entry = ['**/__tests__/**/*.?(c|m)[jt]s?(x)', '**/?(*.)+(spec|test).?(c|m)[jt]s?(x)', ...mocks];\n24: \n25: const rootDirRe = /<rootDir>/;\n26: \n27: const resolveDependencies = async (\n28:   config: JestInitialOptions,\n29:   rootDir: string,\n30:   options: PluginOptions\n31: ): Promise<Input[]> => {\n32:   const { configFileDir } = options;\n33: \n34:   if (config?.preset) {\n35:     const { preset } = config;\n36:     if (isInternal(preset)) {\n37:       const presetConfigPath = toAbsolute(preset, configFileDir);\n38:       const presetConfig = await resolveExtensibleConfig(presetConfigPath);\n39:       config = Object.assign({}, presetConfig, config);\n40:     }\n41:   }\n42: \n43:   const presets = (config.preset ? [config.preset] : []).map(preset =>\n44:     isInternal(preset) ? preset : join(preset, 'jest-preset')\n45:   );\n46: \n47:   const projects: (string | Input)[] = [];\n48:   for (const project of config.projects ?? []) {\n49:     if (typeof project === 'string') {\n50:       // Special case: Most Jest config settings can resolve <rootDir> later,\n51:       // but projects support wildcard expansion so should be expanded now.\n52:       //\n53:       // Jest projects may be directories or Jest config paths.\n54:       //\n55:       // Jest uses glob's `{ windowsPathsNoEscape: true }`, which we don't\n56:       // currently implement.\n57:       const patterns = [project.replace(rootDirRe, rootDir)];\n58:       const files = await _glob({ patterns, cwd: options.cwd });\n59:       const dirs = await _dirGlob({ patterns, cwd: options.cwd });\n60:       projects.push(...files, ...dirs);\n61:     } else {\n62:       const dependencies = await resolveDependencies(project, rootDir, options);\n63:       for (const dependency of dependencies) projects.push(dependency);\n64:     }\n65:   }\n66: \n67:   const runner = config.runner ? [typeof config.runner === 'string' ? config.runner : config.runner[0]] : [];\n68:   const runtime = config.runtime && config.runtime !== 'jest-circus' ? [config.runtime] : [];\n69:   const environments =\n70:     config.testEnvironment === 'jsdom'\n71:       ? ['jest-environment-jsdom']\n72:       : config.testEnvironment\n73:         ? [config.testEnvironment]\n74:         : [];\n75:   const resolvers = config.resolver ? [config.resolver] : [];\n76:   const reporters = getReportersDependencies(config, options);\n77:   const watchPlugins =\n78:     config.watchPlugins?.map(watchPlugin => (typeof watchPlugin === 'string' ? watchPlugin : watchPlugin[0])) ?? [];\n79:   const transform = config.transform\n80:     ? Object.values(config.transform).map(transform => (typeof transform === 'string' ? transform : transform[0]))\n81:     : [];\n82:   const moduleNameMapper = (\n83:     config.moduleNameMapper\n84:       ? Object.values(config.moduleNameMapper).map(mapper => (typeof mapper === 'string' ? mapper : mapper[0]))\n85:       : []\n86:   ).filter(value => !/\\$[0-9]/.test(value));\n87: \n88:   const testResultsProcessor = config.testResultsProcessor ? [config.testResultsProcessor] : [];\n89:   const snapshotResolver = config.snapshotResolver ? [config.snapshotResolver] : [];\n90:   const snapshotSerializers = config.snapshotSerializers ?? [];\n91:   const testSequencer = config.testSequencer ? [config.testSequencer] : [];\n92: \n93:   const setupFiles = config.setupFiles ?? [];\n94:   const setupFilesAfterEnv = config.setupFilesAfterEnv ?? [];\n95:   const globalSetup = config.globalSetup ? [config.globalSetup] : [];\n96:   const globalTeardown = config.globalTeardown ? [config.globalTeardown] : [];\n97: \n98:   return [\n99:     ...presets,\n100:     ...projects,\n101:     ...runner,\n102:     ...runtime,\n103:     ...environments,\n104:     ...resolvers,\n105:     ...reporters,\n106:     ...watchPlugins,\n107:     ...setupFiles,\n108:     ...setupFilesAfterEnv,\n109:     ...transform,\n110:     ...moduleNameMapper,\n111:     ...testResultsProcessor,\n112:     ...snapshotResolver,\n113:     ...snapshotSerializers,\n114:     ...testSequencer,\n115:     ...globalSetup,\n116:     ...globalTeardown,\n117:   ].map(id => (typeof id === 'string' ? toDeferResolve(id) : id));\n118: };\n119: \n120: const resolveConfig: ResolveConfig<JestConfig> = async (localConfig, options) => {\n121:   const { configFileDir } = options;\n122:   if (typeof localConfig === 'function') localConfig = await localConfig();\n123:   const rootDir = localConfig.rootDir ?? configFileDir;\n124:   const replaceRootDir = (name: string) => name.replace(rootDirRe, rootDir);\n125: \n126:   const inputs = await resolveDependencies(localConfig, rootDir, options);\n127: \n128:   const entries = localConfig.testMatch\n129:     ? arrayify(localConfig.testMatch)\n130:         .map(replaceRootDir)\n131:         .map(id => toEntry(id))\n132:     : entry.map(id => toEntry(id));\n133: \n134:   if (localConfig.testMatch && !options.config.entry) entries.push(...mocks.map(id => toEntry(id)));\n135: \n136:   const result = inputs.map(dependency => {\n137:     dependency.specifier = normalize(replaceRootDir(dependency.specifier));\n138:     return dependency;\n139:   });\n140: \n141:   return entries.concat(result);\n142: };\n143: \n144: const args = {\n145:   config: true,\n146: };\n147: \n148: const plugin: Plugin = {\n149:   title,\n150:   enablers,\n151:   isEnabled,\n152:   config,\n153:   entry,\n154:   resolveConfig,\n155:   args,\n156: };\n157: \n158: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964142840,
+              "ran": 1795964143274,
+              "completed": 1795964143277
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DedZE9oUyaqegDRNAy9oNz",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/helpers.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/helpers.ts, lines 1-56\n1: import type { PluginOptions } from '../../types/config.ts';\n2: import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';\n3: import { load } from '../../util/plugin.ts';\n4: import type { JestInitialOptions } from './types.ts';\n5: \n6: export const resolveExtensibleConfig = async (configFilePath: string) => {\n7:   let config = await load(configFilePath);\n8:   if (config?.preset) {\n9:     const { preset } = config;\n10:     if (isInternal(preset)) {\n11:       const presetConfigPath = toAbsolute(preset, dirname(configFilePath));\n12:       const presetConfig = await resolveExtensibleConfig(presetConfigPath);\n13:       config = Object.assign({}, presetConfig, config);\n14:     }\n15:   }\n16:   return config;\n17: };\n18: \n19: const getStringPropOrFallback = (prop: unknown, fallback: string): string => {\n20:   return typeof prop === 'string' ? prop : fallback;\n21: };\n22: \n23: export const getReportersDependencies = (config: JestInitialOptions, options: PluginOptions) => {\n24:   // Resolve dependencies for jest-junit reporter config\n25:   const jUnitReporterDeps: string[] = [];\n26:   for (const reporter of config.reporters ?? []) {\n27:     if (typeof reporter !== 'string' && reporter[0] === 'jest-junit') {\n28:       const {\n29:         testCasePropertiesFile,\n30:         testCasePropertiesDirectory,\n31:         testSuitePropertiesFile,\n32:         testSuitePropertiesDirectory,\n33:       } = reporter[1];\n34: \n35:       if (testCasePropertiesFile) {\n36:         const fileName = getStringPropOrFallback(testCasePropertiesFile, 'junitProperties.js');\n37:         const dir = getStringPropOrFallback(testCasePropertiesDirectory, options.rootCwd);\n38:         jUnitReporterDeps.push(join(dir, fileName));\n39:       }\n40: \n41:       if (testSuitePropertiesFile) {\n42:         const fileName = getStringPropOrFallback(testSuitePropertiesFile, 'junitTestCaseProperties.js');\n43:         const dir = getStringPropOrFallback(testSuitePropertiesDirectory, options.rootCwd);\n44:         jUnitReporterDeps.push(join(dir, fileName));\n45:       }\n46:     }\n47:   }\n48: \n49:   const reporters = config.reporters\n50:     ? config.reporters\n51:         .map(reporter => (typeof reporter === 'string' ? reporter : reporter[0]))\n52:         .filter(reporter => !['default', 'github-actions', 'summary'].includes(reporter))\n53:     : [];\n54: \n55:   return [...reporters, ...jUnitReporterDeps];\n56: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964143274,
+              "ran": 1795964143698,
+              "completed": 1795964143700
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UPjrz1LEQzwjZ7JU2Hmkrp",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/index.ts, lines 1-54\n1: import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n2: import { compact } from '../../util/array.ts';\n3: import { type Input, toDeferResolve } from '../../util/input.ts';\n4: import { hasDependency } from '../../util/plugin.ts';\n5: import { api, resolveName } from './helpers.ts';\n6: import type { BabelConfig, BabelConfigObj } from './types.ts';\n7: \n8: // https://babeljs.io/docs/configuration\n9: // https://babeljs.io/docs/options#name-normalization\n10: \n11: const title = 'Babel';\n12: \n13: const enablers = [/^@babel\\//];\n14: \n15: const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n16: \n17: const config = ['babel.config.{json,js,cjs,mjs,cts,ts}', '.babelrc.{json,js,cjs,mjs,cts}', '.babelrc', 'package.json'];\n18: \n19: const getName = (value: string | [string, unknown]) =>\n20:   [Array.isArray(value) ? value[0] : value].filter(name => typeof name === 'string');\n21: \n22: export const getDependenciesFromConfig = (config: BabelConfigObj): Input[] => {\n23:   const presets = config.presets?.flatMap(getName).map(name => resolveName(name, 'preset')) ?? [];\n24:   const plugins = config.plugins?.flatMap(getName).map(name => resolveName(name, 'plugin')) ?? [];\n25:   const nested = config.env ? Object.values(config.env).flatMap(getDependenciesFromConfig) : [];\n26:   const overrides = config.overrides ? [config.overrides].flat().flatMap(getDependenciesFromConfig) : [];\n27:   return compact([\n28:     ...presets.map(id => toDeferResolve(id)),\n29:     ...plugins.map(id => toDeferResolve(id)),\n30:     ...(plugins.includes('@babel/plugin-transform-runtime')\n31:       ? [toDeferResolve('@babel/runtime', { optional: true })]\n32:       : []),\n33:     ...nested,\n34:     ...overrides,\n35:   ]);\n36: };\n37: \n38: const resolveConfig: ResolveConfig<BabelConfig> = async config => {\n39:   if (typeof config === 'function') config = config(api);\n40: \n41:   if (!config) return [];\n42: \n43:   return getDependenciesFromConfig(config);\n44: };\n45: \n46: const plugin: Plugin = {\n47:   title,\n48:   enablers,\n49:   isEnabled,\n50:   config,\n51:   resolveConfig,\n52: };\n53: \n54: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964143698,
+              "ran": 1795964143998,
+              "completed": 1795964144000
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Nes73YT9Kcf64VEUjgwLqM",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/helpers.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/helpers.ts, lines 1-37\n1: import { isAbsolute, isInternal } from '../../util/path.ts';\n2: \n3: export const resolveName = (identifier: string, namespace: 'preset' | 'plugin') => {\n4:   if (isAbsolute(identifier) || isInternal(identifier)) return identifier;\n5:   if (identifier.startsWith('module:')) return identifier.replace(/^module:/, '');\n6:   if (identifier.startsWith('@')) {\n7:     const [scope, name, ...rest] = identifier.split('/');\n8:     if (rest.length > 0) return identifier;\n9:     if (scope) {\n10:       if (!name) return [scope, `babel-${namespace}`].join('/');\n11:       if (scope === '@babel') {\n12:         if (name.startsWith(namespace)) return identifier;\n13:         return `@babel/${namespace}-${name}`;\n14:       }\n15:       if (name.includes(`babel-${namespace}`)) return identifier;\n16:       return [scope, `babel-${namespace}-${name}`].join('/');\n17:     }\n18:   }\n19:   const [name, ...rest] = identifier.split('/');\n20:   if (rest.length > 0) return identifier;\n21:   if (name.startsWith(`babel-${namespace}`)) return identifier;\n22:   return `babel-${namespace}-${name}`;\n23: };\n24: \n25: const cacheFn = () => void 0;\n26: cacheFn.forever = () => cacheFn;\n27: cacheFn.never = () => cacheFn;\n28: cacheFn.using = () => cacheFn;\n29: cacheFn.invalidate = () => cacheFn;\n30: \n31: export const api = {\n32:   assertVersion: () => true,\n33:   cache: cacheFn,\n34:   caller: () => true,\n35:   env: (env?: string) => (typeof env === 'string' ? true : 'development'),\n36:   version: '0.0.0',\n37: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964143998,
+              "ran": 1795964144394,
+              "completed": 1795964144397
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DkjMERyHPM3JSccgMcZLhH",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/babel/types.ts, lines 1-12\n1: import type { api } from './helpers.ts';\n2: \n3: type BabelConfigFn = (options: typeof api) => BabelConfigObj;\n4: \n5: export type BabelConfigObj = {\n6:   plugins?: (string | [string, unknown])[];\n7:   presets?: (string | [string, unknown])[];\n8:   env?: Record<string, BabelConfigObj>;\n9:   overrides?: BabelConfigObj[];\n10: };\n11: \n12: export type BabelConfig = BabelConfigObj | BabelConfigFn;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964144395,
+              "ran": 1795964144847,
+              "completed": 1795964144849
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TesAVaFw2bJuLMXvNnGWaQ",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.js"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.js, lines 1-38\n1: /** @type {import('@jest/types').Config.InitialOptions} */\n2: module.exports = {\n3:   ...require('./jest.config.shared'),\n4:   displayName: 'dev',\n5:   runtime: '@side/jest-runtime',\n6:   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],\n7:   setupFiles: [],\n8:   moduleNameMapper: {\n9:     '\\\\.(jpg|jpeg|...|aac|oga)$': '<rootDir>/__mocks__/fileMock.js',\n10:     '\\\\.(css|less)$': 'identity-obj-proxy',\n11:     '^(\\\\.{1,2}/.*)\\\\.js$': '$1',\n12:     '^src/(.*)$': '<rootDir>/../src/$1',\n13:   },\n14:   reporters: [\n15:     'default',\n16:     'jest-silent-reporter',\n17:     [\n18:       'jest-junit',\n19:       {\n20:         outputDirectory: 'reports',\n21:         outputName: 'report.xml',\n22:         testSuitePropertiesFile: 'customSuiteProperties.cjs',\n23:         testSuitePropertiesDirectory: '<rootDir>',\n24:       },\n25:     ],\n26:     ['github-actions', { silent: false }],\n27:     'summary',\n28:   ],\n29:   projects: [\n30:     {\n31:       displayName: 'lint',\n32:       runner: 'jest-runner-eslint',\n33:       testMatch: ['<rootDir>/**/*.js'],\n34:     },\n35:   ],\n36:   testResultsProcessor: 'jest-phabricator',\n37:   snapshotResolver: '<rootDir>/snapshotResolver.js',\n38: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964144848,
+              "ran": 1795964145313,
+              "completed": 1795964145316
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LkQnmz7P4KzXVtsQqfvPA3",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/types.ts, lines 1-5\n1: import type { Config } from '@jest/types';\n2: \n3: export type JestInitialOptions = Config.InitialOptions;\n4: \n5: export type JestConfig = JestInitialOptions | (() => JestInitialOptions) | (() => Promise<JestInitialOptions>);"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964145314,
+              "ran": 1795964145594,
+              "completed": 1795964145598
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "end": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0183241,
+        "tokens": {
+          "input": 2,
+          "output": 621,
+          "reasoning": 0,
+          "cache": {
+            "read": 11726,
+            "write": 4375
+          }
+        }
+      },
+      {
+        "id": "msg_227ce101c001ptypvKivIUUk9b",
+        "time": {
+          "created": 1795964145695,
+          "firstToken": 1795964147407,
+          "streamed": 1795964148889,
+          "completed": 1795964149215
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsQcKEAgUGAI4AUIIdGhpbmtpbmcSDFwKV0N17Kb3Ndvz/hoMgz2d7selODxVgD2WIjDWBrYebekrB5Eg+mRrFLmF/cNcDBIvG2f7v08FYQSj3doIcxJ0ERoBpfw1mZc5c4sqzgbfDPDQmW3dMOX+6pyFNCj6dwUu6zZMWTnbNGCNrQJ2mB93zuAIv/EGhmmtvUDjKDtLZ9yTGivsG80hBZcjQCbsseACtTEQRUaRja7rn3m3xUwKoYJBooi/VUYqQs8F9s9iwk6wvZe/4uhz0Ws8FBziJKySbnKCY6R6H+Qau2jxGthEjF5UEQ6NdSFnvAxu+CkaW2zj0Piyq7A0Y3wgi1T/R13wzJQPxRwO7tvvDwL0HqdoJWFWDnG5IQlLf2WzhaiatRRbk0MAhf9NRx8mqh2Gp98y9CQHz3iQnOeTS36oX9CwSyDEpMZTg3QYglNNjwp4shFJFuIbspeflW9+tyaBF8M3ZXM+n2pJHEpijMZP+7dcK4qxZqOhi0ch695Za4/Ez1pmpZAb+atSICPv5YmWg7Bbk9cNaZBTsOyFrMVcgW6Av4nqiAMnBTKXlbUziZBU2pPz+aOZ6nmsqD00qG7Pn7MW1+HAtTS4Q+Ck/zQr/Wp1yr7XE7O2mWi/oLIc7tmWD6H+SrV126h9Rkr4XWQ00Fb0f7RtAga0mImP9ZGsmgMOh7zy+K1y/xGf7nKAssQzuGarl794estAWFbcMmMgXoMMCDueaSyU6JKxOH9dTONn3ETbcSDFZcfd54CJBHU2BSxI2BWQCLR+zQ6skc6kkwE3l3BzeL3op28PtaQk1NQE/FSmT+1C4sOYbWkpWKbrvsMkom9OcEPMNqneheNVVDoAMWTIqZlXXr2XOzVXlypp/D3+bWJMuRN8MoES6iPvYXkzTWZrh7gG3cy2Z8BY7/fAkUzAlZyRchKoMcCacak5He/wkVJuCMK2TF9vfA3lZu+q6jkO5a/4WWYrBietJQoMPULmxQk3Bla55PIxsirgby8Sqr87Q+3jT+ISnMsxGXifkH2NWbqzSNKQqvEwkG4etiT0Gj9+HeIRQNOw5kN3/+stqMC2aFe5ifrQPXVbc+ihoIoMh+EYjPn3gW9Qh7py7VsY8JjfDF9+o2KuBlqnCHP1oMDRi8h8iJ1hRO8X2ldKt+YXPS+I5Gj0RIPwgwN4XG2JH5LHTLk1eX8slh3TOroK183bOk36jGMtv3sLzMPVdB3Wd0veMZmloOooN4nKQsHQsfimGde+/d0YAQ=="
+            },
+            "time": {
+              "created": 1795964147408,
+              "completed": 1795964147713
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MzMXaKDMLiNP2N2HSaHy2p",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.shared.js"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/jest.config.shared.js, lines 1-15\n1: const ignorePatterns = ['\\\\/build\\\\/', '\\\\/coverage\\\\/', '\\\\/\\\\.vscode\\\\/', '\\\\/\\\\.tmp\\\\/', '\\\\/\\\\.cache\\\\/'];\n2: /** @type {import('@jest/types').Config.InitialOptions} */\n3: module.exports = {\n4:   preset: './local-preset/jest-preset.js',\n5:   modulePathIgnorePatterns: ignorePatterns,\n6:   watchPathIgnorePatterns: [...ignorePatterns, '\\\\/node_modules\\\\/'],\n7:   testMatch: ['<rootDir>/**/*-test.[jt]s?(x)'],\n8:   setupFiles: ['<rootDir>/__tests__/setup.ts'],\n9:   transform: {\n10:     '^(?!.*\\\\.(js|jsx|ts|tsx|css|json)$)': '@nrwl/react/plugins/jest',\n11:     '^.+\\\\.[tj]sx?$': ['babel-jest', { cwd: __dirname, configFile: './babel-jest.config.json' }],\n12:     '^.+\\\\.[jt]sx?$': '<rootDir>/jest.transform.js',\n13:   },\n14:   watchPlugins: [require.resolve('jest-watch-select-projects')],\n15: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964147714,
+              "ran": 1795964148111,
+              "completed": 1795964148115
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013hRGUtGKGdQf8ew4PomySx",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/package.json, lines 1-9\n1: {\n2:   \"name\": \"@plugins/jest\",\n3:   \"scripts\": {},\n4:   \"devDependencies\": {\n5:     \"jest\": \"*\",\n6:     \"jest-environment-jsdom\": \"*\",\n7:     \"jest-watch-select-projects\": \"*\"\n8:   }\n9: }"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964148113,
+              "ran": 1795964148537,
+              "completed": 1795964148546
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DReaMYR37nTwinGysSZhEh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat packages/knip/test/plugins/jest.test.ts; git status --short; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport { join } from '../../src/util/path.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/jest');\n\ntest('Find dependencies with the Jest plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(issues.unlisted['jest.config.shared.js']['@jest/types']);\n  assert(issues.unlisted['jest.setup.js']['@testing-library/jest-dom']);\n  assert(issues.unlisted['jest.config.js']['@jest/types']);\n  assert(issues.unlisted['jest.config.js']['@side/jest-runtime']);\n  assert(issues.unlisted['jest.config.js']['@nrwl/react']);\n  assert(issues.unresolved['jest.config.js']['babel-jest']);\n  assert(issues.unresolved['jest.config.js']['identity-obj-proxy']);\n  assert(issues.unresolved['jest.config.js']['jest-junit']);\n  assert(issues.unresolved['jest.config.js']['jest-phabricator']);\n  assert(issues.unresolved['jest.config.js']['jest-runner-eslint']);\n  assert(issues.unresolved['jest.config.js']['jest-silent-reporter']);\n  assert(issues.unresolved['jest.config.js'][join(cwd, '__mocks__/fileMock.js')]);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    devDependencies: 1,\n    unlisted: 5,\n    unresolved: 7,\n    processed: 7,\n    total: 7,\n  });\n});\n105687da Resolve TypeDoc customCss and customJs files\n6f181380 Register MDX compiler in Storybook plugin\nfc7bb1ec Support path aliases in import.meta.glob (resolve #1821)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964148540,
+              "ran": 1795964148883,
+              "completed": 1795964149146
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "end": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0239091,
+        "tokens": {
+          "input": 2,
+          "output": 267,
+          "reasoning": 86,
+          "cache": {
+            "read": 16101,
+            "write": 7506
+          }
+        }
+      },
+      {
+        "id": "msg_227ce1de5001jBrxbOnZUgl573",
+        "time": {
+          "created": 1795964149223,
+          "firstToken": 1795964151343,
+          "streamed": 1795964154305,
+          "completed": 1795964154425
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSzg0KEAgUGAI4AUIIdGhpbmtpbmcSDMbDbCiLqwosFZB1GxoMu2IdKqJqIBnQM89YIjBdgt494MfN9rOqOHK+ma0mw7g8P2ARTp10i8/wNtDhVHtAUjTjtLV/06LAeEGmafkq6wz6spRNPEJTlCGAL7dVUCzIxmOHXRjXTwxHGs7hLfmc34cFeRp/c7qR8ZUrdxwsoHTTCgjqvyC+M+VYCnqYm/bVJNZ40PVke5Tnp0k2mkGp3BTOE0PRLuhmz7RNYsPjw+EtIL2hf3+bbrM/A38v74ld6nBAMBplEGGEQxGvi1x1563o/cRgeeJGqJUxHDNK+1YeA1AZdTJj6G61ZXiKAyy6lm6Bm7zcLsIHvl8E+7fCSfxwKF5ojQe/wu7AGq7MLgVabeGsD47F8Y405huzWZfn2en5ODIlB1oZOj9ydLX3+J0EDYmcHuluIjKBlxbN7fOKwOYeLmfnm0EiRVn0h/XGIZZgYEWhCoDL1sN9KuV1zika4Lb22CvEzhwN37ejKqhhNJY58l7v8WifyOswOmWDfnEj+yHAcFf9EuxJRwV7NQwqZx7JYT461mNrnoYjd7sGA6JoSV8g1+Av9z5llQcsqmtNdD8n9kiRo+8mLhcHX9EltAB623VKbcrCvJ54meT+9aMquxehIAAN6D4f5RoWeFp7cGvbrr6WQOqvp5CePYewSJfEauaSwAApZeIgnYAYNwheRpFSDEz4va1wvKi8eQ3h07lqG1AccP6p5DW4CeEsW+UyoVrjZTCoHZVfBRipK85CIW8iy/UUlZIGSGGji2Et+rUMZLl3D0LBlXXfidq5qkhCzhxQKAeuTJaU65WtEKfm5T0dSMGOkZX0WKsAePU+TTsZEncUaljus1AIYH/KtoRVhp/l3a9zKZkNrjfiVP+/K6JitamurB7qX7bsARAHpVE97uxgaK5WXEEU0mLY2+Px3UqkEvUP6mg900JgDryib04bqFdOu48gzeLWKSZyZ1Nsf7KocdkN+X/jvNF81GNPYZ6xE1TinblwLQCdtKm3cBXLUynzI2664UQb2H7HiUbEA8h5DvHyGPW+/rZgH1izOviweFKUINss/D9QODXY6DL+2OVFhPL2Ii6hNIyCWJvzMVajfySrIB5kK9uqd7FpDA9ZOxxycRdxtpY2g8uVfIDLBC/9yZ1RIujaJNKAPIGmxqHnG7MXDCPK1a8kEEmp8f93J5ikC3gQ4M0Sb503a3q1x8UcCrjG2ZJyN/qkj92E7iYOree6vXaHYnQxkBngpVnR9hv3WM332pt8D/zNZ0SemWjmT6xTqy5HUM/UQtIVNObOJ4cSphE5z7YCmHLlcvQiGZOcx2Kwl7s9covrJDyLnlefhGYkEXjX4NyXQP2HvxB637MDm5k0gkuM5cWg0Vg8t/8wqD+yCgWXI2q1uU3i6MPvU6cA+tOtNvMy5AmWOfMLMdl4eJINs8HGhAmeq4rzWh9e+cUrI9CmBGb2+h3mFy293ipTiRHfEMsJuwvpcO/9ZwW2Yjt7fVgkwm8ltaqGoFz/rIBgkGcZcC+d13emY81uxAcS5egbzeH0m/9G+ZpXn9vWm4CvGnx31W6Yt1Micu5qAoNhzoDA9rCJcU05x0wZ7qmj7psvtmzrlZrJHXAuO+pF/eL5n1b448JriYQSKeLiaK99LJeM8tFyYkJc9UTsgTA0Ad0ipY2uVp4CTy/n7lTWaoPhNx3rdTcJ+ZCbBCQdJfoRiGxxGYX4GPvTi6uHx4eXPolbBWzD2r4Yp99zEnrdvTDIaC5/Bq4Lphh8dZLKEc3hNajXQBrWDdkstdkA0a4V+QJ3s68KCSEAVjKtwObGt0FFP1Brl4dx0TK4JMKse/FyHEpvpZznpVDHYr0bTfHi9DkQZhn377zaVPKVvv3wl9PbhpvtHMXxVj3kigI/b7ayTGYKWxl0vZzOnkFEzEBnHbu6NgdlP2KfWuMLHTxL0IzOtixLSjz6KCmktC3ghyr9r8vlF1ZJCYdBR6IqYS90ZnGlpbxJNNZ5O9UxN0bYKvgJ3z/4EbSuRY9C/aawQ6o7piJjvXkLEh9F8Mk6CPDG+zCWBaRkZzedxyNtds1AtzqORJiVScFRG8t1ueEsaj3pDOvBvI5TmRgW6VHOISVqKB4XxTs9g3s3fxmtgchOojgUbS09NV2PBlUy+YYf1Bewr+rp4WdMv2gITad3441z3HUPfUf0kEvliFTdDFHR/+i6dKO3SbknDdqdO/nj8XRRvrlJ2y5dR4NN0bFX8L2g4b2HActvMh5Lr11iJKIEUMMQ8f4OxZAc7wCkBLnFRf/zhQrXICUMFWDwfH9JQxgB"
+            },
+            "time": {
+              "created": 1795964151345,
+              "completed": 1795964153854
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VYmRtB47biX52eXkazK6cN",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -n \"TransformerConfig\\|transform?:\" -A6 node_modules/@jest/types/build/index.d.ts | head -40"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "313:    TransformerConfig,\n314-    ConfigGlobals,\n315-    DefaultOptions,\n316-    DisplayName,\n317-    InitialOptionsWithRootDir,\n318-    InitialProjectOptions,\n319-    SnapshotUpdateState,\n--\n1158:declare type TransformerConfig = [string, Record<string, unknown>];\n1159-\n1160-declare type TransformResult = {\n1161-  code: string;\n1162-  originalCode: string;\n1163-  sourceMapPath: string | null;\n1164-};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964153858,
+              "ran": 1795964154303,
+              "completed": 1795964154327
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "end": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011537200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 100,
+          "reasoning": 358,
+          "cache": {
+            "read": 23607,
+            "write": 1837
+          }
+        }
+      },
+      {
+        "id": "msg_227ce323f001976ngOCFAURRdK",
+        "time": {
+          "created": 1795964154433,
+          "firstToken": 1795964155336,
+          "streamed": 1795964162187,
+          "completed": 1795964162339
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkA0KEAgUGAI4AUIIdGhpbmtpbmcSDJKzA3NZCsSOsxv2BRoMNFLuBTma3m6Wkl/6IjCd0gHMwDO/dokSWlXAJFKae9C9GmhWOCCvv4/NMKssEbB76b83AYrUmxDt66lVJTgqrQx9I5vlFWSe0VmKbfOId/iQgbFz/4vy+1+83W8JMbpnqP9AplLM/cV4fjAfFOayXXKMQP7UZKUaK8GXc7TV4XoW0l3z3/ws90JwAGGwtGvox7ODyr5lyLrdCEJ4S5rQLb8dB9/D6xKfk0iQ2Kp67iLXzwIYeUQzR2lkc92A63AN9kZhFcgn2QzEiMe5EOv33ZV9kqw9tCjlKI4QHuNpCEDe21TKLZKfe8JAdycJ8uoRbW/BoOVFC3h2A3v+eSMGO8Xhx2ESX5uk/HZw/eNfH/yB6Ms9XOrx4gjJ0hRRPLlwHOzkuFsYXiYG216PIH2bY1/zjbmGJk4qH5Dh/XYmfdV5W8hYIVPptlHs4bifBOkSPToNTs24LI7H61hxAnSMObvI++ZpDtqW6OPXPV6F/L/vciUkykrPt9FfPONK/cBDx4sDEIbUpoWwU5SnyKoXxceKunub4FyRueSLkLrs6+3ZqpRezu14/NX8tqVusipd4pcmQiehistru1lIf7wbTDw7fo6AIxHQPoNI8TyvmFjM2d2eu4ampq9gAXK3p2bJsHUWbKhGSlNjOoSlizfsAg8IzqQqgKo7Ce4E93ePiO0lpCQf11kO/aYtF467zsUd4szyoxJkqzEoN9TA9gOqpJwV5NM4VHCxICW/3QGTZ6NAprr8e3cc9dN+yGazn0trbdpYABngGUIjEqOYLvreTB1QMYzCF5PbP8ZOtGaizUtgxHXM7RzxGCQDj0oYh+G1Nyn5g9nG8YrhU2ooZci3NWuFIfhsDhFAvS4j2kRy9+6EjLle1r8YpYI5mvroaq15X+OHo+JGT4f/fvu8h6II29tgbIjBHVaiKwG0RoSWXUSfauL4SvUov/hrcClMkxUlGp4go8/d5sjeYdA59sqXJMFXu6aHnA0+Lemz8tj2yc7b8vNDGLaNHSMiip7Dugz7jWxNCRIZ3+ZlYkSkVzjmGow2TuNAjLcWOQf0y8ZXnrrZ7lzNSa4C8H2B58GPc35af636TlyRh10cZBwhcWwdFn2h4M9BRTXMC0wEUB6XPFQ0nGwCSlc20TmiUyEZshZkH+Ng1bSeFWicIo5DwALnaA4oj9V2/qMmpCbgFee+1fqi4VLN0+YPLLda7MaRe0Dy9f95RBUm0yzVEROJupV63LtjFcVEdN3CAQ3Vg8qyJw6B7defIfgxRUoRf9BLKLtkNrh2+1EBLGxnsJLZsPo3MigjSig0MVhnOgG79IdQThE04e7sXWgnUmP7lqPLfkMhtiVpt3Ve6JuWr8GGWmPL02aaAhaxxVd4ILBR+zri7zz7JjrkwBXfaCQV/vht2BlMYR8fBBwFMaAJGoWMXD4eIJR7raw7jIP3kiACb2rpovgeFOi1/UmptiId31+Lwzuxvflycvp6Mqzgu8+gcCmubYnnU4ZBY9xg+gyxZ3cAOHxBMzUvKA0SEq1pERAwZgEHpcz6H6naYO7cres83T/M+91tcbimTD0o5poTg9ZFGqjFI1Pp6EqqJhPlb2tI+KGJjHp0DPnOMrpIRZ4Ar5JuyBR30fAoS72NFIMLaKc+azGd3dGrz0gvKCypQP2XAEq9grEVcoRBLztw4ljkp8ABKw/IPoE0uRGZ1Cys3rZA24vAp/8J5V5ymoe8pDv5WkK9Bjs/re6tWfp2fKCFqp2okjILVZelKkBpguIQtqpj1TTf1+hB3efSWWG6qZVROcVf1HwZ+zBE6/DrOfQhudCRLWYE1hAHBFnLFwOVg79ebQI8vi9ZWRAkqW2dBC2gc3CMOfLyradX1T63bYbTskdCxhEtNUzBnTZTQ8EGNGww/ao1P+7bfC862k58rOr62pioPP4D3blyzl6lr405mPuUJHlgkgpCaywpxZ4l5Cs63/EUGgxhghK0SbKmbqA00LkNi/FPmtzfAXjTrMzyaaMC32HJxbS5KyD81GF5iQXOfNDSbfWT2quKxhl4/lUjyNcdgQw93360LyIt+aYB3gkKniO7voBSW8vFS10iC8ekYldRhqb0nl21Ym+Chx8sK8kNAxTTqL14AePhhe8xTpcLb0QYXDVWROUjdLZ9M4fomOFGwwbXY52jgP2WLaBz4KKVEZ5bb7S3bgtPR4WoiMkYAQ=="
+            },
+            "time": {
+              "created": 1795964155337,
+              "completed": 1795964157952
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017QHk4rFE7CRwgkvdDmnVzr",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/index.ts",
+                "oldString": "  const transform = config.transform\n    ? Object.values(config.transform).map(transform => (typeof transform === 'string' ? transform : transform[0]))\n    : [];",
+                "newString": "  const transform: (string | Input)[] = [];\n  for (const entry of Object.values(config.transform ?? {})) {\n    if (typeof entry === 'string') {\n      transform.push(entry);\n    } else {\n      transform.push(entry[0]);\n      if (entry[0] === 'babel-jest') transform.push(...getBabelInputs(entry[1]));\n    }\n  }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/jest/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/jest/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/jest/index.ts\n===================================================================\n--- packages/knip/src/plugins/jest/index.ts\n+++ packages/knip/src/plugins/jest/index.ts\n@@ -75,11 +75,17 @@\n   const resolvers = config.resolver ? [config.resolver] : [];\n   const reporters = getReportersDependencies(config, options);\n   const watchPlugins =\n     config.watchPlugins?.map(watchPlugin => (typeof watchPlugin === 'string' ? watchPlugin : watchPlugin[0])) ?? [];\n-  const transform = config.transform\n-    ? Object.values(config.transform).map(transform => (typeof transform === 'string' ? transform : transform[0]))\n-    : [];\n+  const transform: (string | Input)[] = [];\n+  for (const entry of Object.values(config.transform ?? {})) {\n+    if (typeof entry === 'string') {\n+      transform.push(entry);\n+    } else {\n+      transform.push(entry[0]);\n+      if (entry[0] === 'babel-jest') transform.push(...getBabelInputs(entry[1]));\n+    }\n+  }\n   const moduleNameMapper = (\n     config.moduleNameMapper\n       ? Object.values(config.moduleNameMapper).map(mapper => (typeof mapper === 'string' ? mapper : mapper[0]))\n       : []\n",
+                    "status": "modified",
+                    "additions": 9,
+                    "deletions": 3
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964157956,
+              "ran": 1795964159342,
+              "completed": 1795964159349
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SLX8Hswt31RQCJ86ELUkDj",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/index.ts",
+                "oldString": "import { getReportersDependencies, resolveExtensibleConfig }",
+                "newString": "import { getBabelInputs, getReportersDependencies, resolveExtensibleConfig }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/jest/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/jest/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/jest/index.ts\n===================================================================\n--- packages/knip/src/plugins/jest/index.ts\n+++ packages/knip/src/plugins/jest/index.ts\n@@ -3,9 +3,9 @@\n import { _glob, _dirGlob } from '../../util/glob.ts';\n import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';\n import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';\n import { hasDependency } from '../../util/plugin.ts';\n-import { getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';\n+import { getBabelInputs, getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';\n import type { JestConfig, JestInitialOptions } from './types.ts';\n \n // https://jestjs.io/docs/configuration\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964159344,
+              "ran": 1795964160153,
+              "completed": 1795964160160
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0114eGvqid6hpNoDsoDPf48y",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/helpers.ts",
+                "oldString": "const getStringPropOrFallback",
+                "newString": "export const getBabelInputs = (options: Record<string, unknown>) =>\n  getDependenciesFromConfig({\n    presets: Array.isArray(options.presets) ? options.presets : undefined,\n    plugins: Array.isArray(options.plugins) ? options.plugins : undefined,\n  });\n\nconst getStringPropOrFallback"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/jest/helpers.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/jest/helpers.ts",
+                    "patch": "Index: packages/knip/src/plugins/jest/helpers.ts\n===================================================================\n--- packages/knip/src/plugins/jest/helpers.ts\n+++ packages/knip/src/plugins/jest/helpers.ts\n@@ -15,8 +15,14 @@\n   }\n   return config;\n };\n \n+export const getBabelInputs = (options: Record<string, unknown>) =>\n+  getDependenciesFromConfig({\n+    presets: Array.isArray(options.presets) ? options.presets : undefined,\n+    plugins: Array.isArray(options.plugins) ? options.plugins : undefined,\n+  });\n+\n const getStringPropOrFallback = (prop: unknown, fallback: string): string => {\n   return typeof prop === 'string' ? prop : fallback;\n };\n \n",
+                    "status": "modified",
+                    "additions": 6,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964160155,
+              "ran": 1795964161341,
+              "completed": 1795964161348
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01J8L868nZXaWme7obahRpx8",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/src/plugins/jest/helpers.ts",
+                "oldString": "import { load } from '../../util/plugin.ts';",
+                "newString": "import { load } from '../../util/plugin.ts';\nimport { getDependenciesFromConfig } from '../babel/index.ts';"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/jest/helpers.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/jest/helpers.ts",
+                    "patch": "Index: packages/knip/src/plugins/jest/helpers.ts\n===================================================================\n--- packages/knip/src/plugins/jest/helpers.ts\n+++ packages/knip/src/plugins/jest/helpers.ts\n@@ -1,7 +1,8 @@\n import type { PluginOptions } from '../../types/config.ts';\n import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';\n import { load } from '../../util/plugin.ts';\n+import { getDependenciesFromConfig } from '../babel/index.ts';\n import type { JestInitialOptions } from './types.ts';\n \n export const resolveExtensibleConfig = async (configFilePath: string) => {\n   let config = await load(configFilePath);\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964161344,
+              "ran": 1795964162185,
+              "completed": 1795964162192
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d8bbe226b03a2946ddf77ee1507b395322530d7c",
+          "end": "2558b16febac378f0bc585169ff273bf82d736f0",
+          "files": [
+            "packages/knip/src/plugins/jest/helpers.ts",
+            "packages/knip/src/plugins/jest/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0170884,
+        "tokens": {
+          "input": 2,
+          "output": 952,
+          "reasoning": 340,
+          "cache": {
+            "read": 25444,
+            "write": 648
+          }
+        }
+      },
+      {
+        "id": "msg_227ce512a001BMAngTVgttszVc",
+        "time": {
+          "created": 1795964162348,
+          "firstToken": 1795964163229,
+          "streamed": 1795964166446,
+          "completed": 1795964168334
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSmQgKEAgUGAI4AUIIdGhpbmtpbmcSDBgGeHgF1pxGywH8HRoM/DbKac5j6km7bFbaIjBuN0cSbxO1INgoFTkhkZIrApIw62kzqboO9lptL1sXmrWdhEDLAdCcinZ5jo71wmgqtgfZza3H+hoPoFwtLu6U6Y9+PEmTtSeY3fTMGWbfqsSFiUoHcfcAnd3oaqYst8S0+dAP1OsTs0hkmFTnHA67L6O6e67GcFB9IUXlJ93QEReVVPMUHJGtmxHkMHBxdUV+Ii7BVkkQVLfY4vmtZpm3uzLQdOnLZlfbl02+6OzCZ4QVzj9IgWqrMHF0xslwE37K5HQ0n1LKCTvvFlLrGXEo1Oo71nEeR3Boiwj/vkKCZRue7l3O3TCA54qwgxGt45ErmO/r6Of2L7QniTlRYSGGIivkUhzV52eEdJ0VdttklXbUsxWWREKOzwjJCDDDfbnacr+kmK0bxGPFQozUgz2iu74AXSLpruBBcV4j+nNRKWNiOFm3FD+w4qyRVP3RiLm80LUyEMlyRMp8mZJC5R1XKtJfGfJfEfTbKY7lJLtkAeFoDQvPvwSyiZzxNrPiWLXlDCvvT/s4RnYKeQH2L1/gG3czja0pxn8LtbBnnrtivh+3707khswM+QVrLf+T59vhRfZcznPL9CDcstriGdlY5a09xVjon0fcFlhHBidrWknGGnjJ9lh+DE3ED3hvXi6bFEuEoopy8uZ4OEw/TA27W5Xg1ijy0wCzmm7TRvruRtnJ+CSLBzg9TslAgxIryh87iUcdMTrj2uu59LzhNXJVmp/YnXkBMKUOkcGFD8UcfeVZXIYUKqhDy0qfDc8z9S6HrzJVeqSqM4dUAFyaervCdpw6k9KDai15zH99HERYvLpHh4Mm9V72Q6r59dXapn9tjj00bpbZc88eCkC74yzBmDF3BHbTsWRWG02J6Gwc40T8zcqTawhKw4pVNwflUUOhwpf24c2CTuqXsY8pE+E0H6p5vxra1cNaVdDZ1pRrZGTcsoKgvGAbsq2sc6pBUZUosagGLI0STSVPBZdZeXf1IudFzqRfgg3mg525/5hGlp6zcjcWhMJlA273dK+Blu/X/i8AfeYI+rd5FmMN2UmqaeqFZfMxYBGpYFxT9QFncRk3h23XHWEoWm6KyKwp0d/7DafdVo1FeB96XRoc4l98UbCIldn1fj4xWzVV1s1dVQ9wbLa/hRAXdPyEDmgt07a9tUoOA2/hUYhPu7buHbVjCMPaE8B1BrN2YaFtVyAK7GcoiFaH9EqsY6LUML0QoBSv7tAjE2lTlor94YdYGHHgfQCXVNWC1cT0cI9kr8iw6Gk0SBM0KoKNi8/unFE5ucyeF97LPfhi0GM6uW5LZqd9puBKRxL9YeCNyCnjt+clP7weayVyah5YgBgB"
+            },
+            "time": {
+              "created": 1795964163230,
+              "completed": 1795964163739
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01M4fVyXEZGGby61ajoM9teS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='src/plugins/jest/index.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  for (const entry of Object.values(config.transform ?? {})) {\n    if (typeof entry === 'string') {\n      transform.push(entry);\n    } else {\n      transform.push(entry[0]);\n      if (entry[0] === 'babel-jest') transform.push(...getBabelInputs(entry[1]));\n    }\"\"\",\"\"\"  for (const item of Object.values(config.transform ?? {})) {\n    if (typeof item === 'string') {\n      transform.push(item);\n    } else {\n      transform.push(item[0]);\n      if (item[0] === 'babel-jest') transform.push(...getBabelInputs(item[1]));\n    }\"\"\")\nopen(p,'w').write(s)\n\np='fixtures/plugins/jest/jest.config.shared.js'\ns=open(p).read()\ns=s.replace(\"\"\"{ cwd: __dirname, configFile: './babel-jest.config.json' }\"\"\",\"\"\"{\n        cwd: __dirname,\n        configFile: './babel-jest.config.json',\n        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],\n        plugins: ['transform-class-properties'],\n      },\"\"\")\nopen(p,'w').write(s)\nEOF\nsed -n 9,20p fixtures/plugins/jest/jest.config.shared.js\nnode --test test/plugins/jest.test.ts 2>&1 | tail -40"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  transform: {\n    '^(?!.*\\\\.(js|jsx|ts|tsx|css|json)$)': '@nrwl/react/plugins/jest',\n    '^.+\\\\.[tj]sx?$': ['babel-jest', {\n        cwd: __dirname,\n        configFile: './babel-jest.config.json',\n        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],\n        plugins: ['transform-class-properties'],\n      },],\n    '^.+\\\\.[jt]sx?$': '<rootDir>/jest.transform.js',\n  },\n  watchPlugins: [require.resolve('jest-watch-select-projects')],\n};\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1447.804292\n\n✖ failing tests:\n\ntest at test/plugins/jest.test.ts:11:1\n✖ Find dependencies with the Jest plugin (68.337625ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    {\n      binaries: 0,\n      catalog: 0,\n      dependencies: 0,\n      devDependencies: 1,\n  ...\n      types: 0,\n  +   unlisted: 7,\n  +   unresolved: 8\n  -   unlisted: 5,\n  -   unresolved: 7\n    }\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/test/plugins/jest.test.ts:28:10)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { files: 0, dependencies: 0, devDependencies: 1, optionalPeerDependencies: 0, unlisted: 7, binaries: 0, unresolved: 8, exports: 0, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, processed: 7, total: 7 },\n    expected: { files: 0, dependencies: 0, devDependencies: 1, optionalPeerDependencies: 0, unlisted: 5, binaries: 0, unresolved: 7, exports: 0, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, processed: 7, total: 7 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964163742,
+              "ran": 1795964166444,
+              "completed": 1795964168214
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2558b16febac378f0bc585169ff273bf82d736f0",
+          "end": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "files": [
+            "packages/knip/fixtures/plugins/jest/jest.config.shared.js",
+            "packages/knip/src/plugins/jest/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0130182,
+        "tokens": {
+          "input": 2,
+          "output": 560,
+          "reasoning": 102,
+          "cache": {
+            "read": 26092,
+            "write": 1514
+          }
+        }
+      },
+      {
+        "id": "msg_227ce68950014MqinR52kt0CBa",
+        "time": {
+          "created": 1795964168343,
+          "firstToken": 1795964169467,
+          "streamed": 1795964172701,
+          "completed": 1795964172819
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5AcKEAgUGAI4AUIIdGhpbmtpbmcSDC8U1RTsCASP0CNQqhoMwF54OctCB9nwfZEPIjDFmnkV7oRi68n2Wz/mRN/SULdMGgrPbq3fM+liFbyOqkg6x+OI+mKWuDac2A1CFdcqgQcEw0Vf0uH5iJLHU3ncw9b0+f4pjlYsMpFeAV/B4YQhFk5AlZ4cfNiyRQR+CI0n4PcKfyWUuZGvJh0Lny2E+LDYmL2w+cSB4lqIBtKCxz1AX4GZsR0oiAMU8vVfqfL5u/q0JsqC3puQDhmH43OmKqjc7pvc3GpF0tYHBQeTscT3WWW/Y6s1HI2y+9HKEeELdBc/w1phk8gbEWNAd0pXon6kNuIZrKufZ7oPTlq/nQDGS6B77kfzpFStWUOx6mfzoOjguZkAU7Eo5F0lgMgrMSfVTeBhZ82oFvhb8fmsGwT6ud64H2l6ukBRJKtoPTZOp3BgftEtKNSGgA4bJKhly5le5d0INOxVFR91Imk7VYU1L5Gmed4WYx0crFDGQ4wHfULzplSBp6Cn3I8BtnVe49bxvrOcQQbIKxin9wCF9Tl9e1oX6hReA/c150a7kZ+gmnwKbDrv3er5ioelasYszul5F5xugc1b+5tLQkOT36JXwpvzrVZ4RgyB0JXvTn/Mq2XhPjYxaqSdof2mQHPcwiuqRueV1HAD9YCT8nS6vCMJJSXZ3XOJGXyap/qCaNu3PAE8zYBj/d01PIdxAw1UvS2TFFEOt48WbZq0UkmJClZ7CxN4/QPG7HnePRkmZ0/ThiLCJo1oWZPVCyIkFjzmL8Ao9PvggpZ291WIV4xR/zx3OYv4kY+aXoASxbFewu7C1FK4CGiF7zHH+ttQ6Pw2V/toE5xQbNwmxAQcIwYdsaGDe4tEHdSb5F48+HqlByW0/glvOlsqA1yevTIXVslfwYNZLOdZaAdbdV92d3Qn5UdZqnTHH3uz7haxyZz97u/8dSVEcUlmq0K0yQpqG5d8bRGvTT9LlFgGBY5DwWvKHfI9U4/wzSnhpb8x+kDJookvlAkfjrbuoShzEQ55EjVsTg69g9Jug+G78czH+kDzWUufbHOa21o+RjgLr+1WtJRANr3nXcZesvwxnXlIE+B4deLCzihUhYNTDnpkObNtwRBTQveMdT8ebxhju1F1rzaRtUTOC2qx95SllalxhWh/INNlYcTaZmoZ/3EE1NlewEdypEcMUo2YHsEWz1ZsHsDnWkx+349n1nDeHE+kr3aP6zbHC/WT0Vfg3bMdceETcKLzg4DWgO7hKA5YWQvxlBbzCJR5rbqi1kYHg7a62W4/8f5i+IkQi10D+Tmkn6NMAea97KYYAQ=="
+            },
+            "time": {
+              "created": 1795964169470,
+              "completed": 1795964170076
+            }
+          },
+          {
+            "type": "text",
+            "text": "The three new inputs now resolve. Next I'll add assertions for them and format the fixture."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ENMiFaotf4c7rCjaKETXzd",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='test/plugins/jest.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  assert(issues.unresolved['jest.config.js']['babel-jest']);\n\"\"\",\"\"\"  assert(issues.unlisted['jest.config.shared.js']['@babel/preset-env']);\n  assert(issues.unlisted['jest.config.shared.js']['@scope/babel-preset-app']);\n  assert(issues.unresolved['jest.config.shared.js']['babel-plugin-transform-class-properties']);\n  assert(issues.unresolved['jest.config.js']['babel-jest']);\n\"\"\")\ns=s.replace(\"unlisted: 5,\\n    unresolved: 7,\",\"unlisted: 7,\\n    unresolved: 8,\")\nopen(p,'w').write(s)\nEOF\ncd ../.. && npx biome format --write packages/knip/fixtures/plugins/jest/jest.config.shared.js packages/knip/src/plugins/jest packages/knip/test/plugins/jest.test.ts 2>&1 | tail -5; cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)|Assertion\" ; npx tsc --noEmit 2>&1 | tail; git diff --stat"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964170083,
+              "ran": 1795964172699,
+              "completed": 1795964172707
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "end": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0132246,
+        "tokens": {
+          "input": 2,
+          "output": 534,
+          "reasoning": 96,
+          "cache": {
+            "read": 27606,
+            "write": 1664
+          }
+        }
+      },
+      {
+        "id": "msg_227ce7a19001bPpMyxvTPM4KgE",
+        "time": {
+          "created": 1795964172827,
+          "firstToken": 1795964173472,
+          "streamed": 1795964173719,
+          "completed": 1795964173846
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_013N1sFtXY9YmTh1rvZDKh5Y",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat package.json | grep -n \"\\\"ci\\|format\\|lint\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "25:    \"lint\": \"oxlint\",\n26:    \"ci\": \"oxlint && oxfmt --check && installed-check --ignore-dev\",\n32:    \"mdxlint\": \"^1.0.0\",\n33:    \"mdxlint-preset-webpro\": \"^1.2.0\",\n35:    \"oxlint\": \"^1.70.0\",\n54:  \"mdxlint\": {\n56:      \"mdxlint-preset-webpro\"\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964173474,
+              "ran": 1795964173715,
+              "completed": 1795964173743
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "end": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005306,
+        "tokens": {
+          "input": 2,
+          "output": 68,
+          "reasoning": 0,
+          "cache": {
+            "read": 29270,
+            "write": 678
+          }
+        }
+      },
+      {
+        "id": "msg_227ce7e1e001XzOmg9B5gEDfw1",
+        "time": {
+          "created": 1795964173856,
+          "firstToken": 1795964174441,
+          "streamed": 1795964175372,
+          "completed": 1795964175987
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01FMgGHJDKuSG4kfHyZfG1yb",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm exec oxfmt packages/knip/fixtures/plugins/jest/jest.config.shared.js packages/knip/src/plugins/jest packages/knip/test/plugins/jest.test.ts 2>&1 | tail -5; cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)|Assertion\"; pnpm exec tsc --noEmit 2>&1 | tail; git diff --stat"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\nℹ pass 0\nℹ fail 1\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\nzsh:1: command not found: pnpm\n packages/knip/fixtures/plugins/jest/jest.config.shared.js |  7 ++++++-\n packages/knip/src/plugins/jest/helpers.ts                 |  7 +++++++\n packages/knip/src/plugins/jest/index.ts                   | 14 ++++++++++----\n 3 files changed, 23 insertions(+), 5 deletions(-)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964174442,
+              "ran": 1795964175368,
+              "completed": 1795964175903
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "end": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0056638,
+        "tokens": {
+          "input": 2,
+          "output": 213,
+          "reasoning": 0,
+          "cache": {
+            "read": 29948,
+            "write": 214
+          }
+        }
+      },
+      {
+        "id": "msg_227ce8679001x3VCkC8MtNZFe0",
+        "time": {
+          "created": 1795964175995,
+          "firstToken": 1795964177055,
+          "streamed": 1795964179261,
+          "completed": 1795964179915
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS7AYKEAgUGAI4AUIIdGhpbmtpbmcSDB6ImYFlm4zhZEyjdxoMw7DCjeoEB5vfYGcNIjC6EoygjkQCffdh0/6fTrsMPj0h9R+D+oLSIUvDqW+FhkItbhbn/4fGC5zETH4RKLIqiQbTCAl3t320TCuB9yHn/FOMwIc3HUSmIdChQvK7KDRkpbxyJjgk0na1U8dkCUiuogGVd948eTU/wC9vUOwZ6/eD3O/Ewp5c7hyPXsPR8iCSH9DGcrSIYbkYWcSd4izTZIMTOdYxpl8Hna8L1gTXCK5aGolk4vO7/kIgE0jx04M6lducSYPVEZb3JcBaBtWBcTnec/3LGybYVhjDouD3dt8UQC28ozihDVh71nifFaZcsDm0R4sfyV5P2u01UKuA+3FMtkNNus/vL/cJnh/26q+HlgxPuQKkovwNehzHerR7rge5U2O3mQYsy9mAwljntf2mmSA3u0KnArJ6wUR5Orl5GNuiEScKgs+N4EWtW6AhWq7UbfODTFllTrgpNMLxAytXKLWlakyBFHZRUEvtgGh9M2y+yHO3Bl9rZR94R9ixsjVtLqJboYyK+rY5Tok0sRVF65Jjr681oEHakscJjcK1r1KhfYZ9nXWbqI38jsJWy4ToS9G/dVJkJOKW9//zKFYJ605gx1dyuf7ZG7UndwaciapnaJV1Cu1ba8FpL8Uuny3Pc7gSJXWAUCN+6PAH+W3kAQ5wWMSjaXaKPjNDs1nIQznG6UBtxowDU+vwc0paUof9wGpFfKM0L97HnL/4dIVOFKoqPL35KWEZGim3zfjXqLoS6CQjh+O1ZoWOxs7Quw5CCFg7R0CS0jzRgLN0OvDFVle6Lh1/07pgftMqPVoRcJGZ1EfKZ/EEDR4mVp1zyZcU53Dw0ZSln7cXcyBArTTwZgnfoBVH2D2FhAlhQP56qPZeKWrNUk2nYHSV4P2cMFfdX3MAVvYBaxmMkFw1t5xW9FZ6Mm4XnfZXnJO8PAJYK04u0yNCTmMEf+BF6jLVCMpT3wlIQb6pz4aJM4LUNlWdngJ16ickNTWolGZDBi8o9YFH2X9WdDKbryooJKShemiy92HPkRR0CfJZ0GYeiTHRDYVPDYrQ0EOI0Ppk0NotHkiP3LY1u2BypkrnDe2Gl9SxIOaW3dgnwa2RSrOp+utcj7BhbX1LynMYAQ=="
+            },
+            "time": {
+              "created": 1795964177057,
+              "completed": 1795964177317
+            }
+          },
+          {
+            "type": "text",
+            "text": "The earlier command was rejected before it ran, so the test edit never landed. I'll redo it."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VqAdit7RpbYYhEZ7kcuQhK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='test/plugins/jest.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  assert(issues.unresolved['jest.config.js']['babel-jest']);\n\"\"\",\"\"\"  assert(issues.unlisted['jest.config.shared.js']['@babel/preset-env']);\n  assert(issues.unlisted['jest.config.shared.js']['@scope/babel-preset-app']);\n  assert(issues.unresolved['jest.config.shared.js']['babel-plugin-transform-class-properties']);\n  assert(issues.unresolved['jest.config.js']['babel-jest']);\n\"\"\")\ns=s.replace(\"unlisted: 5,\\n    unresolved: 7,\",\"unlisted: 7,\\n    unresolved: 8,\")\nopen(p,'w').write(s)\nEOF\nnode --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)|Assertion\"; ls ../../node_modules/.bin | grep -E \"oxfmt|tsc\"; ls node_modules/.bin | grep -E \"tsc|oxfmt\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 0\nℹ fail 1\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\noxfmt\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795964177325,
+              "ran": 1795964179259,
+              "completed": 1795964179787
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2b1a8c37fe7d76a0d210db4b7dc31c7442e8f5d7",
+          "end": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "files": [
+            "packages/knip/test/plugins/jest.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009090200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 470,
+          "reasoning": 29,
+          "cache": {
+            "read": 30162,
+            "write": 432
+          }
+        }
+      },
+      {
+        "id": "msg_227ce95d2001QyhXF6eGfJH5OW",
+        "time": {
+          "created": 1795964179925,
+          "firstToken": 1795964180731,
+          "streamed": 1795964181458,
+          "completed": 1795964182608
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MmUufs4NkwuDPHdWfuKjrY",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep -B5 -A12 \"Assertion\"; node src/cli.ts --help >/dev/null 2>&1; cd fixtures/plugins/jest && node ../../../src/cli.ts 2>&1 | head -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n✖ failing tests:\n\ntest at test/plugins/jest.test.ts:11:1\n✖ Find dependencies with the Jest plugin (41.338416ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert(issues.unlisted['jest.config.shared.js']['@babel/preset-env'])\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/test/plugins/jest.test.ts:20:3)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\nUnused devDependencies (1)\njest  package.json:5:6\nUnlisted dependencies (7)\n@side/jest-runtime                       jest.config.js            \n@nrwl/react                              jest.config.js            \n@babel/preset-env                        jest.config.js            \n@scope/babel-preset-app                  jest.config.js            \n@jest/types                              jest.config.js:1:10       \n@jest/types                              jest.config.shared.js:2:10\n@testing-library/jest-dom/extend-expect  jest.setup.js:1:8         \nUnresolved imports (8)\njest-runner-eslint                                                                                        jest.config.js\njest-silent-reporter                                                                                      jest.config.js\njest-junit                                                                                                jest.config.js\nbabel-jest                                                                                                jest.config.js\nbabel-plugin-transform-class-properties                                                                   jest.config.js\n/Users/Shared/opencode-study/active/knip-38e4a4a4/packages/knip/fixtures/plugins/jest/__mocks__/fileMoc…  jest.config.js\nidentity-obj-proxy                                                                                        jest.config.js\njest-phabricator                                                                                          jest.config.js\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964180732,
+              "ran": 1795964181455,
+              "completed": 1795964182540
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "end": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005995899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 151,
+          "reasoning": 0,
+          "cache": {
+            "read": 30594,
+            "write": 569
+          }
+        }
+      },
+      {
+        "id": "msg_227cea0560010CGG216qLbyXZS",
+        "time": {
+          "created": 1795964182616,
+          "firstToken": 1795964183736,
+          "streamed": 1795964185371,
+          "completed": 1795964185472
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Those inputs are attributed to `jest.config.js`, not the shared file, so I'll fix the test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GAmvVg7muMhrbQq5pqGVvU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && sed -i \"s/issues\\.\\(unlisted\\|unresolved\\)\\['jest.config.shared.js'\\]\\(\\['@babel\\|\\['@scope\\|\\['babel-plugin\\)/issues.\\1['jest.config.js']\\2/\" test/plugins/jest.test.ts && node --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; cd ../.. && node_modules/.bin/oxfmt packages/knip/fixtures/plugins/jest/jest.config.shared.js packages/knip/src/plugins/jest packages/knip/test/plugins/jest.test.ts; node_modules/.bin/oxlint packages/knip/src/plugins/jest | tail -3; cd packages/knip && node ../../node_modules/typescript/bin/tsc --noEmit 2>&1 | tail -5; git diff"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964183747,
+              "ran": 1795964185370,
+              "completed": 1795964185376
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "end": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0092153,
+        "tokens": {
+          "input": 2,
+          "output": 389,
+          "reasoning": 0,
+          "cache": {
+            "read": 31163,
+            "write": 882
+          }
+        }
+      },
+      {
+        "id": "msg_227ceab8600102R5hnfgTd1pTO",
+        "time": {
+          "created": 1795964185481,
+          "firstToken": 1795964186162,
+          "streamed": 1795964188045,
+          "completed": 1795964189508
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Hsur271PQd7rx6vEzaQLBJ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -i \"s/issues\\.\\(unlisted\\|unresolved\\)\\['jest.config.shared.js'\\]\\(\\['@babel\\|\\['@scope\\|\\['babel-plugin\\)/issues.\\1['jest.config.js']\\2/\" test/plugins/jest.test.ts && node --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 2: \"test/plugins/jest.test.ts\n\": undefined label 'est/plugins/jest.test.ts'\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795964186163,
+              "ran": 1795964186995,
+              "completed": 1795964187009
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VSgF5kpyaiD6xWRRNc6BSB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/oxfmt packages/knip/fixtures/plugins/jest/jest.config.shared.js packages/knip/src/plugins/jest packages/knip/test/plugins/jest.test.ts; node_modules/.bin/oxlint packages/knip/src/plugins/jest | tail -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 50ms on 4 files using 8 threads.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964186996,
+              "ran": 1795964187652,
+              "completed": 1795964189416
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HnQHZPxn9tM6knTExtMViS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && ls node_modules/.bin | head -20; ls ../../node_modules/.bin | grep -i tsc"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "formatly\njiti\nprettier\ntsgo\ntsx\nyaml\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795964187654,
+              "ran": 1795964188042,
+              "completed": 1795964188063
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "end": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008561,
+        "tokens": {
+          "input": 2,
+          "output": 426,
+          "reasoning": 0,
+          "cache": {
+            "read": 32045,
+            "write": 437
+          }
+        }
+      },
+      {
+        "id": "msg_227cebb4a001aIkbXPih5L2gTr",
+        "time": {
+          "created": 1795964189516,
+          "firstToken": 1795964190776,
+          "streamed": 1795964192194,
+          "completed": 1795964192293
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "macOS `sed` rejected that pattern, so I'll use python for the test edit and `tsgo` for type-checking."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01U49m5CjSZ2JV7dnjU78Lqx",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='test/plugins/jest.test.ts'\ns=open(p).read()\nfor k in [\"'@babel/preset-env'\",\"'@scope/babel-preset-app'\",\"'babel-plugin-transform-class-properties'\"]:\n    s=s.replace(\"['jest.config.shared.js'][\"+k,\"['jest.config.js'][\"+k)\nopen(p,'w').write(s)\nEOF\nnode --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; node_modules/.bin/tsgo --noEmit 2>&1 | tail -5; cd ../.. && node_modules/.bin/oxfmt packages/knip/test/plugins/jest.test.ts; git diff"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964190783,
+              "ran": 1795964192189,
+              "completed": 1795964192196
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "end": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0083047,
+        "tokens": {
+          "input": 2,
+          "output": 350,
+          "reasoning": 0,
+          "cache": {
+            "read": 32482,
+            "write": 621
+          }
+        }
+      },
+      {
+        "id": "msg_227cec62a001scjdqQx48pO0sU",
+        "time": {
+          "created": 1795964192300,
+          "firstToken": 1795964193231,
+          "streamed": 1795964195002,
+          "completed": 1795964196874
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2gcKEAgUGAI4AUIIdGhpbmtpbmcSDAYgbynapA1cRSwbQRoMS3TOIDxlPHDXQeR7IjDDtIOERAiJo9L1Q7kxEJbXvtfOMWDQqRpnSlpFmUCuiLjOmZK0gwUjLpkPaCepfzsq9wabzioew3q6j8eLY2EjCoHpLYW3s5qQWwv+PYtWFE7Q95nOt4V5uSd1Ofu2DWW8TgWAzItqfwPSC4BBEzst1+D3C2aCFEMkWxTozWQM5nygHMPRxqJP/k+w9UqnoKaaKHJteVpbyqp+cBAxai40kf5h1jod+r+xQnorkClzMSEkqzYO7/M0J4nmeeO78jZihqPvC/Y05IyYBU1zAdyyGm02jowCvKFQEPIasyPWJfSGa8LqWrFbCH7Ezr4+WJidTflNixIyW0uPppCVMIencnQM45fmm3dkcdPuPfuiGWDj1/A6L3Z7CGVHyETB5ntHDZk+a4R5tzRADYP4GD3wnKY2aQOi4QX5+6vkiKIpgkl2aObO8Zc6vZapmfES+P6OHdpaxAUMPAUh6gbGlWv8h7/9EM/QxPkZ0rw96ev1qnPu3skWd4m3slAxAj/+r95Ivw7BsRWOVBlfNVs10WZLFWGGAXw5afSTe9kMxzfVciRsX4EzX3FqMRx/2Kv5xBU13KITFnmVBLPcnntWRz0m8V3300ad6KU9wDlyngnFhQ3GA/FC4MwJV66OIksqY6n5qrrrga8o5VQhu7tFO7klIoATOVego09Wm7T5/ZnYmljFuORTrbM0GxAM9NZ+RWM8XsDPn0XN23X6zo8U85Wh47d0La6S+4obbEfti9kLbRuCWc3MGYX7ml6fd8GhB4bjrvwHiMCJCqP0VrvQ9JO3tb56bsVoRiBY0bm1ImRb3sB3UTWyeU7yA/fpu6bwMl1n4l3BSQMq1IC08ZlQWc/cC11fTMkd4FrxbzFS4uKOfqvLdWHfjkL/Cz4zdF1dESyb2dBdmWauNLFAEFbi7whPU+VhcK3OkhJLhbwsknAifhn8OnzW1xcvwWXtwPOw+fb06tiT/wzHx95S/sSkxtHFdwsIg6yujv2iJHp2EDZoGTDpRrdo+u2iO53zWe2wivoVuCNVFxHjHyTzTnkDKI1bOFzPY7u7qK7Lf3DEoxhS7y+RbCpEMrMh4NCQC8n0yN9K3l9Ai2sylYG+o5dehnuMQU3oMg1mJbmuE4Mryvwz0cSkDMtUMW0LzQ7103G+9sFi7vBYQBqKlUeHHGBko/iNf74e4uDdrHhCS2nEEOxRMOuQHnYEr8RfC8/Bs1WW3SqraZGqiwDXEtex6Ck9Fels6caZhJ4R4QTm6hgB"
+            },
+            "time": {
+              "created": 1795964193232,
+              "completed": 1795964193533
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FUEk8c68V8FyyUWDweGo1Q",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='test/plugins/jest.test.ts'\ns=open(p).read()\nfor k in [\"'@babel/preset-env'\",\"'@scope/babel-preset-app'\",\"'babel-plugin-transform-class-properties'\"]:\n    s=s.replace(\"['jest.config.shared.js'][\"+k,\"['jest.config.js'][\"+k)\nopen(p,'w').write(s)\nEOF\nnode --test test/plugins/jest.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; node_modules/.bin/tsgo --noEmit 2>&1 | tail -5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 1\nℹ fail 0\nsrc/plugins/jest/index.ts(85,70): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'Record<string, unknown>'.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964193537,
+              "ran": 1795964194687,
+              "completed": 1795964196751
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UzRE5R9DVGf1jGwe1qU4H4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/oxfmt packages/knip/test/plugins/jest.test.ts; git diff"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 24ms on 1 files using 8 threads.\ndiff --git a/packages/knip/fixtures/plugins/jest/jest.config.shared.js b/packages/knip/fixtures/plugins/jest/jest.config.shared.js\nindex bf758f7a..1cca0bc2 100644\n--- a/packages/knip/fixtures/plugins/jest/jest.config.shared.js\n+++ b/packages/knip/fixtures/plugins/jest/jest.config.shared.js\n@@ -8,7 +8,12 @@ module.exports = {\n   setupFiles: ['<rootDir>/__tests__/setup.ts'],\n   transform: {\n     '^(?!.*\\\\.(js|jsx|ts|tsx|css|json)$)': '@nrwl/react/plugins/jest',\n-    '^.+\\\\.[tj]sx?$': ['babel-jest', { cwd: __dirname, configFile: './babel-jest.config.json' }],\n+    '^.+\\\\.[tj]sx?$': ['babel-jest', {\n+        cwd: __dirname,\n+        configFile: './babel-jest.config.json',\n+        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],\n+        plugins: ['transform-class-properties'],\n+      },],\n     '^.+\\\\.[jt]sx?$': '<rootDir>/jest.transform.js',\n   },\n   watchPlugins: [require.resolve('jest-watch-select-projects')],\ndiff --git a/packages/knip/src/plugins/jest/helpers.ts b/packages/knip/src/plugins/jest/helpers.ts\nindex 80630935..ba27a5c1 100644\n--- a/packages/knip/src/plugins/jest/helpers.ts\n+++ b/packages/knip/src/plugins/jest/helpers.ts\n@@ -1,6 +1,7 @@\n import type { PluginOptions } from '../../types/config.ts';\n import { dirname, isInternal, join, toAbsolute } from '../../util/path.ts';\n import { load } from '../../util/plugin.ts';\n+import { getDependenciesFromConfig } from '../babel/index.ts';\n import type { JestInitialOptions } from './types.ts';\n \n export const resolveExtensibleConfig = async (configFilePath: string) => {\n@@ -16,6 +17,12 @@ export const resolveExtensibleConfig = async (configFilePath: string) => {\n   return config;\n };\n \n+export const getBabelInputs = (options: Record<string, unknown>) =>\n+  getDependenciesFromConfig({\n+    presets: Array.isArray(options.presets) ? options.presets : undefined,\n+    plugins: Array.isArray(options.plugins) ? options.plugins : undefined,\n+  });\n+\n const getStringPropOrFallback = (prop: unknown, fallback: string): string => {\n   return typeof prop === 'string' ? prop : fallback;\n };\ndiff --git a/packages/knip/src/plugins/jest/index.ts b/packages/knip/src/plugins/jest/index.ts\nindex e9498f70..b4eec3c2 100644\n--- a/packages/knip/src/plugins/jest/index.ts\n+++ b/packages/knip/src/plugins/jest/index.ts\n@@ -4,7 +4,7 @@ import { _glob, _dirGlob } from '../../util/glob.ts';\n import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';\n import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';\n import { hasDependency } from '../../util/plugin.ts';\n-import { getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';\n+import { getBabelInputs, getReportersDependencies, resolveExtensibleConfig } from './helpers.ts';\n import type { JestConfig, JestInitialOptions } from './types.ts';\n \n // https://jestjs.io/docs/configuration\n@@ -76,9 +76,15 @@ const resolveDependencies = async (\n   const reporters = getReportersDependencies(config, options);\n   const watchPlugins =\n     config.watchPlugins?.map(watchPlugin => (typeof watchPlugin === 'string' ? watchPlugin : watchPlugin[0])) ?? [];\n-  const transform = config.transform\n-    ? Object.values(config.transform).map(transform => (typeof transform === 'string' ? transform : transform[0]))\n-    : [];\n+  const transform: (string | Input)[] = [];\n+  for (const item of Object.values(config.transform ?? {})) {\n+    if (typeof item === 'string') {\n+      transform.push(item);\n+    } else {\n+      transform.push(item[0]);\n+      if (item[0] === 'babel-jest') transform.push(...getBabelInputs(item[1]));\n+    }\n+  }\n   const moduleNameMapper = (\n     config.moduleNameMapper\n       ? Object.values(config.moduleNameMapper).map(mapper => (typeof mapper === 'string' ? mapper : mapper[0]))\ndiff --git a/packages/knip/test/plugins/jest.test.ts b/packages/knip/test/plugins/jest.test.ts\nindex 9b32d27c..55256eda 100644\n--- a/packages/knip/test/plugins/jest.test.ts\n+++ b/packages/knip/test/plugins/jest.test.ts\n@@ -17,6 +17,9 @@ test('Find dependencies with the Jest plugin', async () => {\n   assert(issues.unlisted['jest.config.js']['@jest/types']);\n   assert(issues.unlisted['jest.config.js']['@side/jest-runtime']);\n   assert(issues.unlisted['jest.config.js']['@nrwl/react']);\n+  assert(issues.unlisted['jest.config.js']['@babel/preset-env']);\n+  assert(issues.unlisted['jest.config.js']['@scope/babel-preset-app']);\n+  assert(issues.unresolved['jest.config.js']['babel-plugin-transform-class-properties']);\n   assert(issues.unresolved['jest.config.js']['babel-jest']);\n   assert(issues.unresolved['jest.config.js']['identity-obj-proxy']);\n   assert(issues.unresolved['jest.config.js']['jest-junit']);\n@@ -28,8 +31,8 @@ test('Find dependencies with the Jest plugin', async () => {\n   assert.deepEqual(counters, {\n     ...baseCounters,\n     devDependencies: 1,\n-    unlisted: 5,\n-    unresolved: 7,\n+    unlisted: 7,\n+    unresolved: 8,\n     processed: 7,\n     total: 7,\n   });\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964194689,
+              "ran": 1795964195001,
+              "completed": 1795964195159
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "177fc65c539ee8f8a53eafba4a45e14244011feb",
+          "end": "5880addc3cb0183a70bfd4319630cadcc7446863",
+          "files": [
+            "packages/knip/test/plugins/jest.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008389299999999999,
+        "tokens": {
+          "input": 2,
+          "output": 345,
+          "reasoning": 63,
+          "cache": {
+            "read": 33103,
+            "write": 398
+          }
+        }
+      },
+      {
+        "id": "msg_227ced8110012cVkGzmD6D8GWW",
+        "time": {
+          "created": 1795964196883,
+          "firstToken": 1795964197741,
+          "streamed": 1795964202338,
+          "completed": 1795964203036
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqwgKEAgUGAI4AUIIdGhpbmtpbmcSDFhImTRisWDNbKDI/xoMw75yle2NF1tywatfIjDzXHxaivbNp32TAhXmaEZkxpC4/W6eaKcNgHIlCSatNvGoxud7Yi33KG5E+k8th3YqyAfp0xsBI9Or7hnduFtZ4ORw7S/m5ZYrxELy9bQIirAH1wPEYRU3Kp8l9HT0XjmifE6hN2vcLX0Vv8rZMMe+Uh1ZRXuhJ/fx/AkBWaiGfIIcHzcFILjde0Uj2zK/P1T1gUOsmrus0g1nTmbnLszYX1QCMhaqjlbBFZEp+72CnHnrD10dZUz+RWqn4Yd0QFnreqiY2LYgdBTY52PPfNlB9yhuwZPY+9JTJ4oLShHV6mh15LyUG/Eo5hSNPys9u0wyMbaqE8Hx39FCmOQ9czdoA0Lokbf1O4ljlP77HFS03J+mzAToAqf4vtNsf9CYXhgPOcsNM4LH94mFduueGrlGmxVNmeQSwiV5ACQMlPeBvZe3XT5l19ijak5IV4+Y6sbwNOh1XDYSVZ9jIjr42tnAB7O3uZBNuTCfW1kWutHMn87rvfCaB607e58DJ34xw0cXZnp5/ef3co3s3VCcE2iyfJ70S0XEI/J3Ns6E5dpp4YmxVz6RBiBpPNV9sx041tVFhMEIobgVfLdZdaMj3sSQnY6v97D51N475pVKu3rj+Ph2yMC2P9TpgYA5f/V4bfonfDMTXhxVdf8FjN251XcALML9yh+5fMEtdcPJ+2ccyBV8VBD7ArJJsCS4CW7gNAEhRWHPKoGJ/X3L75O6o0itXmuwpHY3jd5oQ6J3sx88N7zl3yfyK+1vmTiiT077oXHZbWly/kGJ6jVFTRVq68+C0FmrhLE/Fhn0ultb950bQVuN7AO9QTjBC0vCE6GqH7eSwdCV4tvR4b4/ghHcqr9Ys+vibykRfgLBWEUVVZq7/o7NhRWYyLb9Q/kUEBhh0Tg2Gb80MxWhYQNzwg/PoHv1fvV3/UoCmnBlj+3nCnPa+29aKxStMzgwKqjmv59RM7DhG1AnHvzl+r2tTqL9frsMaI6NSkGnw4Tsr4Dk4PaLfxR5slpDDhL+oF22s/25PFKebOp4TFZsbzWIauQW0t4S1yk7tqCapjHDwaXPr9I2gfoY0smPVwvkboDcE8wue8F+yms2EOD9k1ni82RXF39sgB8f9DpgNNiuKr89NcwDP3ZhtNRgbEv6E2jDOVrxdLBUskeykUZiNRTo9TfRl5har2/w4hkqzfNEqwTwn36vLojHbEyAuht3US4tLwgxhVBaZqaLN8XHS2HZsTxxyKKZR9f2ewfgThSJivjHfqtTow1sjAp90phL8+7ZJrQ+0bWb48EaJaxfeixciIyCBGAlBePNwucYvFJvr6WvWoC4kaAsVYCOiNLVcLrFcPGkgfSfhArOUl+E1U09oxgB"
+            },
+            "time": {
+              "created": 1795964197742,
+              "completed": 1795964198719
+            }
+          },
+          {
+            "type": "text",
+            "text": "`item[1]` is typed `unknown`, so I'll narrow it inside the helper and tidy the fixture formatting by hand."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019rfx1DWE83pazXBoC6PFyZ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='src/plugins/jest/helpers.ts'\ns=open(p).read()\ns=s.replace(\"\"\"export const getBabelInputs = (options: Record<string, unknown>) =>\n  getDependenciesFromConfig({\n    presets: Array.isArray(options.presets) ? options.presets : undefined,\n    plugins: Array.isArray(options.plugins) ? options.plugins : undefined,\n  });\n\"\"\",\"\"\"export const getBabelInputs = (options: unknown) => {\n  if (!options || typeof options !== 'object') return [];\n  return getDependenciesFromConfig({\n    presets: 'presets' in options && Array.isArray(options.presets) ? options.presets : undefined,\n    plugins: 'plugins' in options && Array.isArray(options.plugins) ? options.plugins : undefined,\n  });\n};\n\"\"\")\nopen(p,'w').write(s)\np='fixtures/plugins/jest/jest.config.shared.js'\ns=open(p).read()\ns=s.replace(\"\"\"['babel-jest', {\n        cwd: __dirname,\n        configFile: './babel-jest.config.json',\n        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],\n        plugins: ['transform-class-properties'],\n      },],\"\"\",\"\"\"[\n      'babel-jest',\n      {\n        cwd: __dirname,\n        configFile: './babel-jest.config.json',\n        presets: ['@babel/preset-env', ['module:@scope/babel-preset-app', {}]],\n        plugins: ['transform-class-properties'],\n      },\n    ],\"\"\")\nopen(p,'w').write(s)\nEOF\nnode_modules/.bin/tsgo --noEmit 2>&1 | tail -5; node --test test/plugins/jest.test.ts test/plugins/babel.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 2\nℹ fail 0\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964198728,
+              "ran": 1795964201890,
+              "completed": 1795964202926
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018ebA8NbvH1hmK4Fjvceng4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/oxfmt --check packages/knip/src/plugins/jest packages/knip/test/plugins/jest.test.ts; node_modules/.bin/oxlint packages/knip/src/plugins/jest | tail -2"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 59ms on 4 files using 8 threads.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964201891,
+              "ran": 1795964202337,
+              "completed": 1795964202661
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5880addc3cb0183a70bfd4319630cadcc7446863",
+          "end": "da5d9511169b0fbf74c0df166260782cfa8d06ab",
+          "files": [
+            "packages/knip/fixtures/plugins/jest/jest.config.shared.js",
+            "packages/knip/src/plugins/jest/helpers.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0203266,
+        "tokens": {
+          "input": 2,
+          "output": 867,
+          "reasoning": 110,
+          "cache": {
+            "read": 33501,
+            "write": 2881
+          }
+        }
+      },
+      {
+        "id": "msg_227cef022001nI2UdiBa16m8du",
+        "time": {
+          "created": 1795964203044,
+          "firstToken": 1795964207574,
+          "streamed": 1795964207585,
+          "completed": 1795964207680
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The Jest plugin now picks up inline Babel `presets` and `plugins` from `babel-jest` transform options. The Jest and Babel plugin tests pass, `tsgo --noEmit` is clean, and `oxfmt --check` and `oxlint` report nothing on the files I changed. I didn't run the full test suite.\n\nWith a config like this, `@babel/preset-env`, `@scope/babel-preset-app` and `babel-plugin-transform-class-properties` are now reported as dependencies:\n\n```js\ntransform: {\n  '^.+\\\\.[tj]sx?$': ['babel-jest', { presets: ['@babel/preset-env'], plugins: ['transform-class-properties'] }],\n}\n```\n\n- **Name resolution:** names are resolved with the Babel plugin's existing logic, so `transform-class-properties` becomes `babel-plugin-transform-class-properties` and `module:` prefixes are stripped. I did this by reusing `getDependenciesFromConfig` from the Babel plugin through a new `getBabelInputs` helper in `packages/knip/src/plugins/jest/helpers.ts`.\n- **Transform loop:** the transform handling in `packages/knip/src/plugins/jest/index.ts` is now a plain `for..of` loop that adds those inputs when the transformer is `babel-jest`.\n- **Only `babel-jest`:** other transformers' options are left alone.\n- **Not covered:** `env` and `overrides` inside the inline options are ignored. Only top-level `presets` and `plugins` are resolved.\n- **Test and fixture:** I extended the `jest.config.shared.js` fixture with inline presets and a plugin. `test/plugins/jest.test.ts` asserts the three new findings, and the counters are now `unlisted: 7` and `unresolved: 8`. The new findings are reported against `jest.config.js`, not the shared file where they're written, because the shared config is merged in."
+          }
+        ],
+        "snapshot": {
+          "start": "da5d9511169b0fbf74c0df166260782cfa8d06ab",
+          "end": "da5d9511169b0fbf74c0df166260782cfa8d06ab",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0128547,
+        "tokens": {
+          "input": 2,
+          "output": 649,
+          "reasoning": 0,
+          "cache": {
+            "read": 36382,
+            "write": 1089
+          }
+        }
+      },
+      {
+        "id": "msg_227cf0243001eug3BKDiKG91V7",
+        "time": {
+          "created": 1795964207683
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

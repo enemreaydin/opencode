@@ -1,0 +1,227 @@
+diff --git a/packages/docs/src/content/docs/features/monorepos-and-workspaces.md b/packages/docs/src/content/docs/features/monorepos-and-workspaces.md
+index 1006692f..dc2425ad 100644
+--- a/packages/docs/src/content/docs/features/monorepos-and-workspaces.md
++++ b/packages/docs/src/content/docs/features/monorepos-and-workspaces.md
+@@ -124,12 +124,14 @@ knip --workspace @myorg/* --workspace '!@myorg/legacy'
+ knip --workspace './apps/*' --workspace '@shared/utils'
+ ```
+ 
+-This will include the target workspace(s), but also ancestor and dependent
+-workspaces. For two reasons:
++This will include the target workspace(s), but also ancestor, dependent and
++dependency workspaces. For three reasons:
+ 
+ - Ancestor workspaces may list dependencies in `package.json` the linted
+   workspace uses.
+ - Dependent workspaces may reference exports from the linted workspace.
++- Dependency workspaces may contain configuration (such as a shared `tsconfig`
++  that is extended) that references dependencies the linted workspace lists.
+ 
+ To lint the workspace in isolation, there are two options:
+ 
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/node_modules/@fixtures/tsconfig-base b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/node_modules/@fixtures/tsconfig-base
+new file mode 120000
+index 00000000..e1bd491b
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/node_modules/@fixtures/tsconfig-base
+@@ -0,0 +1 @@
++../../packages/tsconfig-base
+\ No newline at end of file
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/package.json b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/package.json
+new file mode 100644
+index 00000000..a8afeaf4
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@fixtures/workspaces-workspace-dependencies-tsconfig",
++  "private": true,
++  "workspaces": ["packages/*"]
++}
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/package.json b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/package.json
+new file mode 100644
+index 00000000..5c09e5d4
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/tsconfig-base",
++  "devDependencies": {
++    "typescript": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/tsconfig.react.json b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/tsconfig.react.json
+new file mode 100644
+index 00000000..95efe2dd
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/tsconfig-base/tsconfig.react.json
+@@ -0,0 +1,5 @@
++{
++  "compilerOptions": {
++    "types": ["@testing-library/jest-dom"]
++  }
++}
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/index.ts b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/index.ts
+new file mode 100644
+index 00000000..20568bbd
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/index.ts
+@@ -0,0 +1 @@
++export const app = 1;
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/package.json b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/package.json
+new file mode 100644
+index 00000000..191c3af6
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "@fixtures/web-app",
++  "devDependencies": {
++    "@fixtures/tsconfig-base": "*",
++    "@testing-library/jest-dom": "*",
++    "typescript": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/tsconfig.json b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/tsconfig.json
+new file mode 100644
+index 00000000..59a74bc6
+--- /dev/null
++++ b/packages/knip/fixtures/workspaces/workspace-dependencies-tsconfig/packages/web-app/tsconfig.json
+@@ -0,0 +1 @@
++{"extends": "@fixtures/tsconfig-base/tsconfig.react.json"}
+diff --git a/packages/knip/src/ConfigurationChief.ts b/packages/knip/src/ConfigurationChief.ts
+index 81ab0f2b..d99babd7 100644
+--- a/packages/knip/src/ConfigurationChief.ts
++++ b/packages/knip/src/ConfigurationChief.ts
+@@ -309,6 +309,18 @@ export class ConfigurationChief {
+           for (const dir of dirs) if (!seen.has(dir)) addDependents(dir);
+         };
+         for (const dir of this.availableWorkspaceDirs) addDependents(dir);
++        const seenDependencies = new Set<string>();
++        const addDependencies = (dir: string) => {
++          const dirs = graph.get(dir);
++          if (!dirs) return;
++          for (const d of dirs) {
++            if (seenDependencies.has(d)) continue;
++            seenDependencies.add(d);
++            workspaceDirsWithDependents.add(d);
++            addDependencies(d);
++          }
++        };
++        for (const dir of initialWorkspaces) addDependencies(dir);
+         for (const dir of workspaceDirsWithDependents) ws.add(relative(this.cwd, dir));
+       }
+     } else {
+diff --git a/packages/knip/test/workspaces/workspace-dependencies-tsconfig.test.ts b/packages/knip/test/workspaces/workspace-dependencies-tsconfig.test.ts
+new file mode 100644
+index 00000000..ca494962
+--- /dev/null
++++ b/packages/knip/test/workspaces/workspace-dependencies-tsconfig.test.ts
+@@ -0,0 +1,30 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import { join } from '../../src/util/path.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/workspaces/workspace-dependencies-tsconfig');
++
++test('Include dependencies of selected workspace (tsconfig extends)', async () => {
++  const options = await createOptions({ cwd, workspace: '@fixtures/web-app' });
++  const { counters, includedWorkspaceDirs, selectedWorkspaces } = await main(options);
++
++  assert(includedWorkspaceDirs.includes(join(cwd, 'packages/tsconfig-base')));
++  assert.deepEqual(selectedWorkspaces, ['packages/web-app']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 1,
++    total: 1,
++  });
++});
++
++test('Do not include dependencies of selected workspace in strict mode', async () => {
++  const options = await createOptions({ cwd, workspace: '@fixtures/web-app', isStrict: true });
++  const { includedWorkspaceDirs } = await main(options);
++
++  assert(!includedWorkspaceDirs.includes(join(cwd, 'packages/tsconfig-base')));
++});
+diff --git a/packages/knip/test/workspaces/workspace-selectors.test.ts b/packages/knip/test/workspaces/workspace-selectors.test.ts
+index dd8c661c..dc53562c 100644
+--- a/packages/knip/test/workspaces/workspace-selectors.test.ts
++++ b/packages/knip/test/workspaces/workspace-selectors.test.ts
+@@ -14,7 +14,7 @@ test('Select workspace by package name', async () => {
+ 
+   assert(issues.types['packages/shared/types.ts']['UnusedEnum']);
+ 
+-  assert.equal(includedWorkspaceDirs.length, 4);
++  assert.equal(includedWorkspaceDirs.length, 5);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+@@ -37,8 +37,8 @@ test('Select workspaces by package name glob with brace expansion', async () =>
+     types: 1,
+     dependencies: 2,
+     unlisted: 2,
+-    processed: 4,
+-    total: 4,
++    processed: 6,
++    total: 6,
+   });
+ });
+ 
+@@ -77,8 +77,8 @@ test('Select workspaces by directory glob pattern', async () => {
+     ...baseCounters,
+     dependencies: 2,
+     unlisted: 3,
+-    processed: 2,
+-    total: 2,
++    processed: 6,
++    total: 6,
+   });
+ });
+ 
+@@ -88,7 +88,7 @@ test('Exclude workspace by package name', async () => {
+ 
+   assert('docs/dangling.ts' in issues.files);
+   assert(issues.types['packages/shared/types.ts']['UnusedEnum']);
+-  assert(!includedWorkspaceDirs.includes(join(cwd, 'packages/tools')));
++  assert(includedWorkspaceDirs.includes(join(cwd, 'packages/tools')));
+   assert(!selectedWorkspaces?.includes('packages/tools'));
+   assert(selectedWorkspaces?.includes('apps/frontend'));
+   assert(selectedWorkspaces?.includes('apps/backend'));
+@@ -99,8 +99,8 @@ test('Exclude workspace by package name', async () => {
+     dependencies: 2,
+     unlisted: 3,
+     types: 1,
+-    processed: 5,
+-    total: 5,
++    processed: 7,
++    total: 7,
+   });
+ });
+ 
+@@ -182,8 +182,8 @@ test('Multiple workspace selectors union', async () => {
+     types: 1,
+     dependencies: 2,
+     unlisted: 2,
+-    processed: 4,
+-    total: 4,
++    processed: 6,
++    total: 6,
+   });
+ });
+ 
+@@ -198,8 +198,8 @@ test('Mixed directory and package name selectors', async () => {
+     ...baseCounters,
+     types: 1,
+     unlisted: 1,
+-    processed: 4,
+-    total: 4,
++    processed: 6,
++    total: 6,
+   });
+ });
+ 

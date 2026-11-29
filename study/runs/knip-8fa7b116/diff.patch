@@ -1,0 +1,85 @@
+diff --git a/packages/knip/fixtures/plugins/nuxt-config/nuxt.config.ts b/packages/knip/fixtures/plugins/nuxt-config/nuxt.config.ts
+index e15a35c5..42fe45d8 100644
+--- a/packages/knip/fixtures/plugins/nuxt-config/nuxt.config.ts
++++ b/packages/knip/fixtures/plugins/nuxt-config/nuxt.config.ts
+@@ -1,6 +1,11 @@
+ export default defineNuxtConfig({
+   extends: ['~~/some-layer', 'a-nuxt-theme'],
+-  modules: ['a-module', '~~/local-module'],
++  modules: ['a-module', '~~/local-module', '@vite-pwa/nuxt'],
++  pwa: {
++    strategies: 'injectManifest',
++    srcDir: 'service-worker',
++    filename: 'sw.ts',
++  },
+   dir: {
+     plugins: 'my-plugins',
+   },
+diff --git a/packages/knip/fixtures/plugins/nuxt-config/package.json b/packages/knip/fixtures/plugins/nuxt-config/package.json
+index 6df414cf..c500ea3f 100644
+--- a/packages/knip/fixtures/plugins/nuxt-config/package.json
++++ b/packages/knip/fixtures/plugins/nuxt-config/package.json
+@@ -6,6 +6,7 @@
+   "dependencies": {
+     "nuxt": "*",
+     "a-module": "*",
++    "@vite-pwa/nuxt": "*",
+     "a-nuxt-theme": "*"
+   }
+ }
+diff --git a/packages/knip/fixtures/plugins/nuxt-config/service-worker/sw.ts b/packages/knip/fixtures/plugins/nuxt-config/service-worker/sw.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/src/plugins/nuxt/index.ts b/packages/knip/src/plugins/nuxt/index.ts
+index 4ba7d7a5..483d7170 100644
+--- a/packages/knip/src/plugins/nuxt/index.ts
++++ b/packages/knip/src/plugins/nuxt/index.ts
+@@ -113,9 +113,18 @@ const resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) =>
+   const serverDir = localConfig.serverDir ?? 'server';
+   const inputs: Input[] = [];
+ 
++  let hasVitePwa = false;
++
+   for (const id of localConfig.modules ?? []) {
+-    if (Array.isArray(id) && typeof id[0] === 'string') inputs.push(toDependency(id[0]));
+-    if (typeof id === 'string') inputs.push(toDependency(id));
++    const name = Array.isArray(id) ? id[0] : id;
++    if (typeof name !== 'string') continue;
++    inputs.push(toDependency(name));
++    if (name === '@vite-pwa/nuxt') hasVitePwa = true;
++  }
++
++  const pwa = localConfig.pwa;
++  if (hasVitePwa && pwa?.strategies === 'injectManifest') {
++    inputs.push(toProductionEntry(join(srcDir, pwa.srcDir ?? 'public', pwa.filename ?? 'sw.js')));
+   }
+ 
+   addAppEntries(inputs, srcDir, serverDir, localConfig, cwd);
+diff --git a/packages/knip/src/plugins/nuxt/types.ts b/packages/knip/src/plugins/nuxt/types.ts
+index 5af3ffbf..f5a5f147 100644
+--- a/packages/knip/src/plugins/nuxt/types.ts
++++ b/packages/knip/src/plugins/nuxt/types.ts
+@@ -18,4 +18,9 @@ export interface NuxtConfig {
+   components?: Array<string | { path: string }> | { dirs?: Array<string | { path: string }> };
+   css?: string[];
+   alias?: Record<string, string>;
++  pwa?: {
++    strategies?: string;
++    srcDir?: string;
++    filename?: string;
++  };
+ }
+diff --git a/packages/knip/test/plugins/nuxt-config.test.ts b/packages/knip/test/plugins/nuxt-config.test.ts
+index 14b6e43a..d767ab8f 100644
+--- a/packages/knip/test/plugins/nuxt-config.test.ts
++++ b/packages/knip/test/plugins/nuxt-config.test.ts
+@@ -13,7 +13,7 @@ test('Find dependencies with the nuxt plugin (config options)', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    processed: 8,
+-    total: 8,
++    processed: 9,
++    total: 9,
+   });
+ });

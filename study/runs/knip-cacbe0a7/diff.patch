@@ -1,0 +1,78 @@
+diff --git a/packages/knip/src/plugins/eslint/helpers.ts b/packages/knip/src/plugins/eslint/helpers.ts
+index d6488f408..10e7a751a 100644
+--- a/packages/knip/src/plugins/eslint/helpers.ts
++++ b/packages/knip/src/plugins/eslint/helpers.ts
+@@ -51,8 +51,9 @@ const getInputsDeprecated = (
+   // const rules = getDependenciesFromRules(config.rules); // TODO enable in next major? Unexpected/breaking in certain cases w/ eslint v8
+   const rules = getDependenciesFromRules({});
+   const overrides = config.overrides ? [config.overrides].flat().flatMap(d => getInputsDeprecated(d, options)) : [];
+-  const deferred = compact([...extendsSpecifiers, ...plugins, ...settings, ...rules]).map(id => toDeferResolve(id));
+-  return [...extendConfigs, ...deferred, ...parsers, ...babelDependencies, ...overrides];
++  const dependencies = compact([...extendsSpecifiers, ...plugins, ...rules]).map(id => toDependency(id));
++  const deferred = compact(settings).map(id => toDeferResolve(id));
++  return [...extendConfigs, ...dependencies, ...deferred, ...parsers, ...babelDependencies, ...overrides];
+ };
+ 
+ const isParserObject = (value: Record<string, unknown>) =>
+diff --git a/packages/knip/test/plugins/eslint.test.ts b/packages/knip/test/plugins/eslint.test.ts
+index 16094e155..da90e8f35 100644
+--- a/packages/knip/test/plugins/eslint.test.ts
++++ b/packages/knip/test/plugins/eslint.test.ts
+@@ -24,25 +24,25 @@ test('Find dependencies with the ESLint plugin (deprecated/1)', async () => {
+   assert(issues.unlisted['.eslintrc.yml']['@sinonjs/eslint-config']);
+   assert(issues.unlisted['.eslintrc.yml']['@sinonjs/eslint-plugin-no-prototype-methods']);
+   assert(issues.unlisted['base.eslint.js']['@babel/eslint-parser']);
++  assert(issues.unlisted['.eslintrc.cjs']['eslint-config-next']);
++  assert(issues.unlisted['.eslintrc.cjs']['eslint-plugin-import']);
++  assert(issues.unlisted['.eslintrc.js']['eslint-config-next']);
++  assert(issues.unlisted['.eslintrc.js']['eslint-plugin-cypress']);
++  assert(issues.unlisted['.eslintrc.js']['eslint-plugin-eslint-comments']);
++  assert(issues.unlisted['.eslintrc.js']['eslint-plugin-eslint-plugin']);
++  assert(issues.unlisted['base.eslint.json']['eslint-plugin-import']);
+   assert(issues.unlisted['.eslintrc.cjs']['eslint-config-airbnb']);
+   assert(issues.unlisted['.eslintrc.js']['eslint-config-airbnb']);
+   assert(issues.unlisted['.eslintrc.json']['eslint-config-airbnb']);
+ 
+-  assert(issues.unresolved['.eslintrc.cjs']['eslint-config-next']);
+-  assert(issues.unresolved['.eslintrc.cjs']['eslint-plugin-import']);
+   assert(issues.unresolved['.eslintrc.cjs']['eslint-import-resolver-webpack']);
+-  assert(issues.unresolved['.eslintrc.js']['eslint-config-next']);
+   assert(issues.unresolved['.eslintrc.js']['eslint-import-resolver-exports']);
+   assert(issues.unresolved['.eslintrc.js']['eslint-import-resolver-typescript']);
+-  assert(issues.unresolved['.eslintrc.js']['eslint-plugin-cypress']);
+-  assert(issues.unresolved['.eslintrc.js']['eslint-plugin-eslint-comments']);
+-  assert(issues.unresolved['.eslintrc.js']['eslint-plugin-eslint-plugin']);
+-  assert(issues.unresolved['base.eslint.json']['eslint-plugin-import']);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    unlisted: 16,
+-    unresolved: 10,
++    unlisted: 23,
++    unresolved: 3,
+     processed: 4,
+     total: 4,
+   });
+diff --git a/packages/knip/test/plugins/xo-0.test.ts b/packages/knip/test/plugins/xo-0.test.ts
+index 4cc9a20e2..3a91b7e40 100644
+--- a/packages/knip/test/plugins/xo-0.test.ts
++++ b/packages/knip/test/plugins/xo-0.test.ts
+@@ -11,15 +11,14 @@ test('Find dependencies with the xo plugin', async () => {
+   const options = await createOptions({ cwd });
+   const { issues, counters } = await main(options);
+ 
+-  assert(issues.unresolved['.xo-config.js']['eslint-plugin-unused-imports']);
++  assert(issues.unlisted['.xo-config.js']['eslint-plugin-unused-imports']);
+   assert(issues.unlisted['xo.config.cjs']['my-shared-config']);
+-  assert(issues.unresolved['package.json']['eslint-plugin-eslint-comments']);
++  assert(issues.unlisted['package.json']['eslint-plugin-eslint-comments']);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+     processed: 2,
+-    unlisted: 1,
+-    unresolved: 2,
++    unlisted: 3,
+     total: 2,
+   });
+ });

@@ -1,0 +1,42 @@
+Keep a production entry that is also listed without the production marker
+
+Issue: 🐛 The same entry path with and without ! is no longer a production entry
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://gist.github.com/cr101/414368b9b73cb9d28d72ad2e99286f70
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+When `entry` lists the same path twice, once with the production marker and once without, the file stops being a production entry. Order does not matter, and knip prints no configuration hint:
+
+```json
+{
+  "entry": ["main.ts!", "main.ts"],
+  "project": ["*.ts!"]
+}
+```
+
+`main.ts` imports `lib.ts`. In the gist (knip 6.45.1):
+
+- `npx knip`: exit 0.
+- `npx knip --production`: exit 1, with `lib.ts` reported as an unused file.
+- With `"entry": ["main.ts!"]` only, `npx knip --production` exits 0.
+
+A glob that overlaps a production entry, such as `["main.ts!", "*.ts"]`, works correctly. Only the exact same path triggers this.
+
+Expected: the file stays a production entry when any of its `entry` patterns marks it with `!`. Alternatively, knip prints a configuration hint that the plain pattern is redundant, or that it overrides the production marker. Today the result is a production-mode report that blames the files the entry imports, not the config.
+
+We hit this while adding the files that `package.json` scripts run to `entry`, so that `includeEntryExports` covers them, as the docs suggest. Four of those files were already listed with `!` as production entries. Listing them again without `!` made `--production` report 4 unused files and 5 unused exports in the modules they import.

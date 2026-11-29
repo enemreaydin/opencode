@@ -1,0 +1,38 @@
+Use files from tsconfig references with --use-tsconfig-files
+
+Issue: 🐛 `--use-tsconfig-files` finds no files with a solution-style tsconfig
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/drewbitt/knip-repros/tree/main/tsconfig-references
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+```jsonc
+// tsconfig.json
+{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }
+
+// tsconfig.app.json
+{ "include": ["src"] }
+```
+
+- `knip` reports `src/orphan.ts`
+- `knip --use-tsconfig-files` prints nothing and exits 0
+
+This is the "solution" layout the [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/project-references.html#overall-structure) suggests, and what [`create-vite`](https://github.com/vitejs/vite/blob/10033218d239c927cdc375970b5741cce408e81b/packages/create-vite/template-react-ts/tsconfig.json) generates.
+
+knip [falls back](https://knip.dev/reference/cli#--use-tsconfig-files) to `project` patterns only when there's no `tsconfig.json`. Here the file exists but lists no files. Falling back on 0 files would fix it. So would collecting files from `references`, which knip already walks for `paths`.
+
+knip 6.39.0

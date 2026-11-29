@@ -1,0 +1,52 @@
+Track catalog references across scoped runs
+
+Issue: 🐛 Knip reports false unused catalog entries when running with --workspace .
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/maxpatiiuk/knip-root-catalog-unused-bug
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+If running knip with `--workspace .`, unused catalogs are reported when they shouldn't be.
+
+## Reproduction
+
+1. Clone this repository
+
+   ```sh
+   git clone https://github.com/maxpatiiuk/knip-root-catalog-unused-bug
+   cd knip-root-catalog-unused-bug
+   ```
+
+2. Install dependencies
+
+   ```sh
+   pnpm install
+   ```
+
+3. See Knip reporting false error:
+
+   ```sh
+   pnpm knip --workspace .
+   ```
+
+   ```yaml
+   Unused catalog entries (1)
+   picocolors  default  pnpm-workspace.yaml:5:3
+   ```
+
+Did not expect to see unused catalog report if running Knip with a `--workspace` flag.
+This flag inherently implies not all workspaces will be seen, so Knip should automatically silence unused catalogs reports

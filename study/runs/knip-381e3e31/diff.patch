@@ -1,0 +1,46 @@
+diff --git a/packages/knip/fixtures/plugins/mcp/.mcp.json b/packages/knip/fixtures/plugins/mcp/.mcp.json
+index 733d47736..abaa1d22e 100644
+--- a/packages/knip/fixtures/plugins/mcp/.mcp.json
++++ b/packages/knip/fixtures/plugins/mcp/.mcp.json
+@@ -15,6 +15,11 @@
+     "claude": {
+       "command": "node",
+       "args": ["${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts"]
++    },
++    "bun": {
++      "command": "bun",
++      "args": ["server.ts"],
++      "cwd": "tools/bun"
+     }
+   }
+ }
+diff --git a/packages/knip/fixtures/plugins/mcp/tools/bun/server.ts b/packages/knip/fixtures/plugins/mcp/tools/bun/server.ts
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/src/plugins/mcp/index.ts b/packages/knip/src/plugins/mcp/index.ts
+index d5d066d5b..d653568f8 100644
+--- a/packages/knip/src/plugins/mcp/index.ts
++++ b/packages/knip/src/plugins/mcp/index.ts
+@@ -32,7 +32,7 @@ const resolveConfig: ResolveConfig<MCPConfig> = async (localConfig, options) =>
+     if (typeof server?.command !== 'string') continue;
+     const script = [server.command, ...(server.args ?? [])].join(' ').replace(PROJECT_DIR_VAR, '.');
+     const dir = server.cwd ? toAbsolute(server.cwd.replace(PROJECT_DIR_VAR, '.'), cwd) : cwd;
+-    for (const input of getInputsFromScripts(script, { optionalBinaries: true })) {
++    for (const input of getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })) {
+       input.dir = dir;
+       inputs.push(input);
+     }
+diff --git a/packages/knip/test/plugins/mcp.test.ts b/packages/knip/test/plugins/mcp.test.ts
+index f1ba9ad45..1257dec90 100644
+--- a/packages/knip/test/plugins/mcp.test.ts
++++ b/packages/knip/test/plugins/mcp.test.ts
+@@ -13,7 +13,7 @@ test('Find dependencies with the MCP plugin', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    processed: 6,
+-    total: 6,
++    processed: 7,
++    total: 7,
+   });
+ });

@@ -1,0 +1,53 @@
+diff --git a/packages/knip/src/binaries/resolvers/index.ts b/packages/knip/src/binaries/resolvers/index.ts
+index 4011b4c22..77ec66e42 100644
+--- a/packages/knip/src/binaries/resolvers/index.ts
++++ b/packages/knip/src/binaries/resolvers/index.ts
+@@ -6,6 +6,7 @@ import * as npx from './npx.ts';
+ import * as nub from './nub.ts';
+ import * as pnpm from './pnpm.ts';
+ import * as pnpx from './pnpx.ts';
++import * as vp from './vp.ts';
+ import * as yarn from './yarn.ts';
+ 
+ const packageManagerResolvers = {
+@@ -24,4 +25,4 @@ const packageManagerResolvers = {
+ 
+ export const isPackageManager = (binary: string) => binary in packageManagerResolvers;
+ 
+-export default { ...packageManagerResolvers, find: find.resolve };
++export default { ...packageManagerResolvers, vp: vp.resolve, find: find.resolve };
+diff --git a/packages/knip/src/binaries/resolvers/vp.ts b/packages/knip/src/binaries/resolvers/vp.ts
+new file mode 100644
+index 000000000..097cb19ab
+--- /dev/null
++++ b/packages/knip/src/binaries/resolvers/vp.ts
+@@ -0,0 +1,10 @@
++import parseArgs from '../../util/parse-args.ts';
++import type { BinaryResolver } from '../../types/config.ts';
++import { argsAfter, toCommandBinary } from '../util.ts';
++
++export const resolve: BinaryResolver = (_binary, words, options) => {
++  const binary = toCommandBinary(_binary, options);
++  const [command] = parseArgs(words)._;
++  if (command === 'exec') return [binary, ...options.fromArgs(argsAfter(words, 'exec'))];
++  return [binary];
++};
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index bc569ab40..67ed86177 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -267,6 +267,14 @@ test('getInputsFromScripts (bun)', () => {
+   t('bun custom-tool --cwd packages/x build', [toBinary('bun'), toBinary('custom-tool')]);
+ });
+ 
++test('getInputsFromScripts (vp)', () => {
++  t('vp exec node ./script.js', [toBinary('vp'), toBinary('node'), js]);
++  t('vp exec eslint .', [toBinary('vp'), toBinary('eslint')]);
++  t('vp run build', [toBinary('vp')]);
++  t('vp dlx pkg', [toBinary('vp')]);
++  t('vp exec', [toBinary('vp')]);
++});
++
+ test('getInputsFromScripts (nub)', () => {
+   t('nubx eslint . --fix', [toBinary('eslint', opt)]);
+   t('nubx cowsay@1.5.0', [toDependency('cowsay', opt)]);

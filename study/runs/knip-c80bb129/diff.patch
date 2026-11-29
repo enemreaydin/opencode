@@ -1,0 +1,81 @@
+diff --git a/packages/knip/src/plugins/nyc/index.ts b/packages/knip/src/plugins/nyc/index.ts
+index cdf55dfb3..5bad2c791 100644
+--- a/packages/knip/src/plugins/nyc/index.ts
++++ b/packages/knip/src/plugins/nyc/index.ts
+@@ -1,3 +1,5 @@
++import { spawningArgs } from '../../binaries/util.ts';
++import type { Args } from '../../types/args.ts';
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+ import { toModule } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+@@ -19,12 +21,41 @@ const resolveConfig: ResolveConfig<NycConfig> = config => {
+   return [extend, requires].flat().map(id => toModule(id));
+ };
+ 
++const commands = new Set(['check-coverage', 'instrument', 'merge', 'report']);
++
++const args: Args = {
++  boolean: [
++    'all',
++    'babel-cache',
++    'cache',
++    'check-coverage',
++    'clean',
++    'eager',
++    'exclude-after-remap',
++    'exclude-node-modules',
++    'hook-require',
++    'hook-run-in-context',
++    'hook-run-in-this-context',
++    'instrument',
++    'per-file',
++    'show-process-tree',
++    'silent',
++    'skip-empty',
++    'skip-full',
++    'source-map',
++    'use-spawn-wrap',
++  ],
++  alias: { all: ['a'], cache: ['c'], silent: ['s'] },
++  fromArgs: (parsed, args) => (commands.has(parsed._[0]) ? [] : spawningArgs(parsed, args)),
++};
++
+ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
+   config,
+   resolveConfig,
++  args,
+ };
+ 
+ export default plugin;
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index cb6def80a..678960382 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -543,6 +543,24 @@ test('getInputsFromScripts (c8)', () => {
+   t('c8 --100 node --test', [toBinary('c8'), toBinary('node')]);
+ });
+ 
++test('getInputsFromScripts (nyc)', () => {
++  t('nyc program', [toBinary('nyc'), toBinary('program')], forwardedArgs);
++  t('nyc node ./script.js', [toBinary('nyc'), toBinary('node'), js]);
++  t('nyc node -r ./require.js ./script.js', [toBinary('nyc'), toBinary('node'), js, req]);
++  t('nyc -- node ./script.js', [toBinary('nyc'), toBinary('node'), js]);
++  t('nyc npm test', [toBinary('nyc')]);
++  t('nyc report', [toBinary('nyc')]);
++  t('nyc report --reporter=lcov', [toBinary('nyc')]);
++  t('nyc check-coverage --lines 95 --per-file', [toBinary('nyc')]);
++  t('nyc merge .nyc_output coverage.json', [toBinary('nyc')]);
++  t('nyc instrument src dist', [toBinary('nyc')]);
++  t("nyc --reporter=lcov --reporter text mocha 'test/**/*.spec.js'", [toBinary('nyc'), toBinary('mocha'), toEntry('test/**/*.spec.js')]);
++  t('nyc --silent --all mocha ./script.js', [toBinary('nyc'), toBinary('mocha'), toEntry('./script.js')]);
++  t('nyc -s -a mocha ./script.js', [toBinary('nyc'), toBinary('mocha'), toEntry('./script.js')]);
++  t('nyc --no-clean node ./script.js', [toBinary('nyc'), toBinary('node'), js]);
++  t('nyc --reporter=lcov node --test --test-reporter=@org/rep', [toBinary('nyc'), toBinary('node'), toModule('@org/rep')]);
++});
++
+ test('getInputsFromScripts (nodemon)', () => {
+   t('nodemon --require dotenv/config ./script.js --watch ./script.js', [toBinary('nodemon'), toModule('dotenv/config')]);
+   t("nodemon --exec 'ts-node --esm' ./main.ts | pino-pretty", [toBinary('nodemon'), toBinary('ts-node'), toBinary('pino-pretty')]);

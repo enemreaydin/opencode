@@ -1,0 +1,135 @@
+diff --git a/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/index.ts b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/index.ts
+new file mode 100644
+index 00000000..c642b497
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/index.ts
+@@ -0,0 +1,6 @@
++import { Season, Weather } from './weather.js';
++
++Season.winter;
++Season.summer;
++Weather.rain;
++Weather.snow;
+diff --git a/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/knip.json b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/knip.json
+new file mode 100644
+index 00000000..10d9cc59
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/knip.json
+@@ -0,0 +1,3 @@
++{
++  "tags": ["-knipignore"]
++}
+diff --git a/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/package.json b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/package.json
+new file mode 100644
+index 00000000..d860a9a6
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@fixtures/tag-on-member-in-tagged-export"
++}
+diff --git a/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/weather.ts b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/weather.ts
+new file mode 100644
+index 00000000..6e1bf1b4
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/tag-on-member-in-tagged-export/weather.ts
+@@ -0,0 +1,15 @@
++/** @knipignore */
++export enum Season {
++  /** @knipignore */
++  winter = 'winter',
++  summer = 'summer',
++  autumn = 'autumn',
++}
++
++/** @knipignore */
++export namespace Weather {
++  /** @knipignore */
++  export const rain = 1;
++  export const snow = 2;
++  export const fog = 3;
++}
+diff --git a/packages/knip/src/graph/analyze.ts b/packages/knip/src/graph/analyze.ts
+index 511f26bb..b502f556 100644
+--- a/packages/knip/src/graph/analyze.ts
++++ b/packages/knip/src/graph/analyze.ts
+@@ -143,6 +143,17 @@ export const analyze = async ({
+     return { issueType, unusedMembers, ignoredMembers };
+   };
+ 
++  const addMemberTagHints = (filePath: string, identifier: string, ignoredMembers: ExportMember[]) => {
++    for (const member of ignoredMembers) {
++      const id = `${identifier}.${member.identifier}`;
++      for (const tagName of member.jsDocTags) {
++        if (options.tags[1].includes(tagName)) {
++          collector.addTagHint({ type: 'tag', filePath, identifier: id, tagName });
++        }
++      }
++    }
++  };
++
+   const analyzeGraph = async () => {
+     if (options.isReportValues || options.isReportTypes) {
+       streamer.cast('Connecting the dots');
+@@ -187,6 +198,8 @@ export const analyze = async ({
+                     ? getMemberIssues(exportedItem, filePath, identifier, workspace, importsForExport)
+                     : undefined;
+ 
++                  if (memberIssues) addMemberTagHints(filePath, identifier, memberIssues.ignoredMembers);
++
+                   if (!memberIssues || memberIssues.unusedMembers.length === 0) {
+                     for (const tagName of exportedItem.jsDocTags) {
+                       if (options.tags[1].includes(tagName) || (isInternalProd && tagName === INTERNAL_TAG)) {
+@@ -228,14 +241,7 @@ export const analyze = async ({
+                     });
+                   }
+ 
+-                  for (const member of memberIssues.ignoredMembers) {
+-                    const id = `${identifier}.${member.identifier}`;
+-                    for (const tagName of member.jsDocTags) {
+-                      if (options.tags[1].includes(tagName)) {
+-                        collector.addTagHint({ type: 'tag', filePath, identifier: id, tagName });
+-                      }
+-                    }
+-                  }
++                  addMemberTagHints(filePath, identifier, memberIssues.ignoredMembers);
+                 }
+ 
+                 // This id was imported, so we bail out early
+diff --git a/packages/knip/test/tags-hints/tag-on-member-in-tagged-export.test.ts b/packages/knip/test/tags-hints/tag-on-member-in-tagged-export.test.ts
+new file mode 100644
+index 00000000..17c2b828
+--- /dev/null
++++ b/packages/knip/test/tags-hints/tag-on-member-in-tagged-export.test.ts
+@@ -0,0 +1,31 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import { join } from '../../src/util/path.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/tags-hints/tag-on-member-in-tagged-export');
++
++test('Flag a tag on a referenced member of a tagged enum or namespace', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, tagHints, counters } = await main(options);
++
++  assert.deepEqual(
++    tagHints,
++    new Set([
++      { type: 'tag', filePath: join(cwd, 'weather.ts'), identifier: 'Season.winter', tagName: '@knipignore' },
++      { type: 'tag', filePath: join(cwd, 'weather.ts'), identifier: 'Weather.rain', tagName: '@knipignore' },
++    ])
++  );
++
++  assert.equal(Object.keys(issues.enumMembers).length, 0);
++  assert.equal(Object.keys(issues.namespaceMembers).length, 0);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 2,
++    total: 2,
++  });
++});

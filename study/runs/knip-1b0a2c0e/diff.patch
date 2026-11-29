@@ -1,0 +1,750 @@
+diff --git a/packages/docs/src/content/docs/reference/configuration.md b/packages/docs/src/content/docs/reference/configuration.md
+index d062615b..b698f136 100644
+--- a/packages/docs/src/content/docs/reference/configuration.md
++++ b/packages/docs/src/content/docs/reference/configuration.md
+@@ -86,6 +86,37 @@ TypeScript semantics:
+ - Path values are an array of relative paths.
+ - Paths without an `*` are exact matches.
+ 
++### `conditions`
++
++Source-first monorepos may expose sources to repository tooling through a
++project-defined condition in `exports`:
++
++```json title="package.json"
++{
++  "exports": {
++    ".": {
++      "monorepo": "./src/index.ts",
++      "types": "./dist/index.d.ts",
++      "import": "./dist/index.js",
++      "default": "./dist/index.js"
++    }
++  }
++}
++```
++
++Configure the condition names to resolve `exports` and `imports` in
++package.json files:
++
++```json title="knip.json"
++{
++  "conditions": ["monorepo", "require", "import", "node", "default"]
++}
++```
++
++The array replaces the built-in condition names of all module resolvers. When
++omitted, Knip uses `require`, `import`, `node` and `default`, with a fallback to
++`require`, `import`, `browser` and `default`.
++
+ ## Workspaces
+ 
+ ### `workspaces`
+diff --git a/packages/knip/fixtures/resolution/package-conditions/knip.json b/packages/knip/fixtures/resolution/package-conditions/knip.json
+new file mode 100644
+index 00000000..bf503351
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/knip.json
+@@ -0,0 +1,4 @@
++{
++  "conditions": ["monorepo", "require", "import", "node", "default"],
++  "includeEntryExports": true
++}
+diff --git a/packages/knip/fixtures/resolution/package-conditions/package.json b/packages/knip/fixtures/resolution/package-conditions/package.json
+new file mode 100644
+index 00000000..9e19d795
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@fixtures/package-conditions",
++  "private": true,
++  "workspaces": ["packages/*"]
++}
+diff --git a/packages/knip/fixtures/resolution/package-conditions/packages/app/package.json b/packages/knip/fixtures/resolution/package-conditions/packages/app/package.json
+new file mode 100644
+index 00000000..847ac688
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/packages/app/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "@fixtures/package-conditions-app",
++  "private": true,
++  "main": "src/index.ts",
++  "dependencies": {
++    "@fixtures/package-conditions-lib": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/resolution/package-conditions/packages/app/src/index.ts b/packages/knip/fixtures/resolution/package-conditions/packages/app/src/index.ts
+new file mode 100644
+index 00000000..2d0a6313
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/packages/app/src/index.ts
+@@ -0,0 +1,4 @@
++import { apple } from '@fixtures/package-conditions-lib';
++import { red } from '@fixtures/package-conditions-lib/palette';
++
++console.log(apple, red);
+diff --git a/packages/knip/fixtures/resolution/package-conditions/packages/lib/package.json b/packages/knip/fixtures/resolution/package-conditions/packages/lib/package.json
+new file mode 100644
+index 00000000..54239405
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/packages/lib/package.json
+@@ -0,0 +1,18 @@
++{
++  "name": "@fixtures/package-conditions-lib",
++  "type": "module",
++  "exports": {
++    ".": {
++      "monorepo": "./src/index.ts",
++      "types": "./dist/index.d.ts",
++      "import": "./dist/index.js",
++      "default": "./dist/index.js"
++    },
++    "./palette": {
++      "monorepo": "./src/palette.ts",
++      "types": "./dist/palette.d.ts",
++      "import": "./dist/palette.js",
++      "default": "./dist/palette.js"
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/index.ts b/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/index.ts
+new file mode 100644
+index 00000000..d12d6277
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/index.ts
+@@ -0,0 +1,2 @@
++export const apple = 'apple';
++export const pear = 'pear';
+diff --git a/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/palette.ts b/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/palette.ts
+new file mode 100644
+index 00000000..e3bf7cd7
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/package-conditions/packages/lib/src/palette.ts
+@@ -0,0 +1 @@
++export const red = 'red';
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/knip.json b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/knip.json
+new file mode 100644
+index 00000000..5ab480fc
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/knip.json
+@@ -0,0 +1,3 @@
++{
++  "includeEntryExports": true
++}
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/package.json b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/package.json
+new file mode 100644
+index 00000000..f0858fbf
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@fixtures/workspace-exports-unbuilt",
++  "private": true,
++  "workspaces": ["packages/*"]
++}
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/package.json b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/package.json
+new file mode 100644
+index 00000000..c1ca99ac
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "@fixtures/workspace-exports-unbuilt-app",
++  "private": true,
++  "main": "src/index.ts",
++  "dependencies": {
++    "@fixtures/workspace-exports-unbuilt-lib": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/src/index.ts b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/src/index.ts
+new file mode 100644
+index 00000000..399aaaa2
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/app/src/index.ts
+@@ -0,0 +1,4 @@
++import { apple } from '@fixtures/workspace-exports-unbuilt-lib';
++import { red } from '@fixtures/workspace-exports-unbuilt-lib/palette';
++
++console.log(apple, red);
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/package.json b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/package.json
+new file mode 100644
+index 00000000..91c327da
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/package.json
+@@ -0,0 +1,14 @@
++{
++  "name": "@fixtures/workspace-exports-unbuilt-lib",
++  "type": "module",
++  "exports": {
++    ".": {
++      "types": "./dist/index.d.ts",
++      "import": "./dist/index.js"
++    },
++    "./*": {
++      "types": "./dist/*.d.ts",
++      "import": "./dist/*.js"
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/index.ts b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/index.ts
+new file mode 100644
+index 00000000..d12d6277
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/index.ts
+@@ -0,0 +1,2 @@
++export const apple = 'apple';
++export const pear = 'pear';
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/palette.ts b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/palette.ts
+new file mode 100644
+index 00000000..e3bf7cd7
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/src/palette.ts
+@@ -0,0 +1 @@
++export const red = 'red';
+diff --git a/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/tsconfig.json b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/tsconfig.json
+new file mode 100644
+index 00000000..362944db
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/workspace-exports-unbuilt/packages/lib/tsconfig.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "rootDir": "./src",
++    "outDir": "./dist"
++  }
++}
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index ebf8ecc6..bcf7bdc9 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -97,6 +97,11 @@
+     "includeEntryExports": {
+       "$ref": "#/definitions/includeEntryExports"
+     },
++    "conditions": {
++      "title": "Condition names to resolve package.json exports and imports, replacing the built-in condition names",
++      "examples": ["monorepo", "require", "import", "node", "default"],
++      "$ref": "#/definitions/list"
++    },
+     "tags": {
+       "title": "Exclude (-) or include (+) exports with the specified JSDoc/TSDoc tags",
+       "examples": ["+custom", "-lintignore", "-@internal"],
+diff --git a/packages/knip/src/ProjectPrincipal.ts b/packages/knip/src/ProjectPrincipal.ts
+index 777f429e..ac0a6a6d 100644
+--- a/packages/knip/src/ProjectPrincipal.ts
++++ b/packages/knip/src/ProjectPrincipal.ts
+@@ -24,7 +24,7 @@ import { compact } from './util/array.ts';
+ import type { MainOptions } from './util/create-options.ts';
+ import { timerify } from './util/Performance.ts';
+ import { extname, isInNodeModules, toAbsolute } from './util/path.ts';
+-import type { ToSourceFilePath, WorkspaceManifestHandler } from './util/to-source-path.ts';
++import type { ToSourceFilePath, WorkspaceManifestHandler, WorkspacePackageHandler } from './util/to-source-path.ts';
+ 
+ export class ProjectPrincipal {
+   entryPaths = new Set<string>();
+@@ -54,6 +54,7 @@ export class ProjectPrincipal {
+   cache: CacheConsultant<FileNode>;
+   toSourceFilePath: ToSourceFilePath;
+   private findWorkspaceManifestImports: WorkspaceManifestHandler | undefined;
++  private findWorkspacePackage: WorkspacePackageHandler | undefined;
+ 
+   fileManager: SourceFileManager;
+   private resolveModule: ResolveModule = () => undefined;
+@@ -66,11 +67,13 @@ export class ProjectPrincipal {
+   constructor(
+     options: MainOptions,
+     toSourceFilePath: ToSourceFilePath,
+-    findWorkspaceManifestImports?: WorkspaceManifestHandler
++    findWorkspaceManifestImports?: WorkspaceManifestHandler,
++    findWorkspacePackage?: WorkspacePackageHandler
+   ) {
+     this.cache = new CacheConsultant('root', options);
+     this.toSourceFilePath = toSourceFilePath;
+     this.findWorkspaceManifestImports = findWorkspaceManifestImports;
++    this.findWorkspacePackage = findWorkspacePackage;
+     this.tsConfigFile = options.tsConfigFile ? toAbsolute(options.tsConfigFile, options.cwd) : undefined;
+     this.pluginVisitorObjects.push(createBunShellVisitor(this.pluginCtx));
+     this.fileManager = new SourceFileManager({
+@@ -125,6 +128,7 @@ export class ProjectPrincipal {
+       customCompilerExtensions,
+       this.toSourceFilePath,
+       this.findWorkspaceManifestImports,
++      this.findWorkspacePackage,
+       this.tsConfigFile
+     );
+     this.resolveGlobPattern = createGlobAliasResolver(scopedPaths);
+diff --git a/packages/knip/src/run.ts b/packages/knip/src/run.ts
+index 66c4d85e..402182c1 100644
+--- a/packages/knip/src/run.ts
++++ b/packages/knip/src/run.ts
+@@ -13,7 +13,12 @@ import { debugLogObject } from './util/debug.ts';
+ import { flushGitignoreCache, initGitignoreCache } from './util/gitignore-cache.ts';
+ import { flushGlobCache, initGlobCache } from './util/glob-cache.ts';
+ import { getGitIgnoredHandler } from './util/glob-core.ts';
+-import { getModuleSourcePathHandler, getWorkspaceManifestHandler } from './util/to-source-path.ts';
++import { setResolverConditions } from './util/resolve.ts';
++import {
++  getModuleSourcePathHandler,
++  getWorkspaceManifestHandler,
++  getWorkspacePackageHandler,
++} from './util/to-source-path.ts';
+ import { getSessionHandler, type OnFileChange, type SessionHandler } from './util/watch.ts';
+ 
+ export type Results = Awaited<ReturnType<typeof run>>['results'];
+@@ -27,6 +32,8 @@ export const run = async (options: MainOptions) => {
+     initGitignoreCache(options.cacheLocation);
+   }
+ 
++  setResolverConditions(options.parsedConfig?.conditions);
++
+   const chief = new ConfigurationChief(options);
+   const deputy = new DependencyDeputy(options);
+   const streamer = new ConsoleStreamer(options);
+@@ -40,7 +47,8 @@ export const run = async (options: MainOptions) => {
+ 
+   const toSourceFilePath = getModuleSourcePathHandler(chief);
+   const findWorkspaceManifestImports = getWorkspaceManifestHandler(chief);
+-  const principal = new ProjectPrincipal(options, toSourceFilePath, findWorkspaceManifestImports);
++  const findWorkspacePackage = getWorkspacePackageHandler(chief);
++  const principal = new ProjectPrincipal(options, toSourceFilePath, findWorkspaceManifestImports, findWorkspacePackage);
+ 
+   collector.setWorkspaceFilter(chief.workspaceFilePathFilter);
+   collector.setSelectedWorkspaces(chief.selectedWorkspaces);
+diff --git a/packages/knip/src/schema/configuration.ts b/packages/knip/src/schema/configuration.ts
+index 4a9187f3..a8060261 100644
+--- a/packages/knip/src/schema/configuration.ts
++++ b/packages/knip/src/schema/configuration.ts
+@@ -134,6 +134,24 @@ const rootConfigurationSchema = z.object({
+    *
+    */
+   paths: z.optional(pathsSchema),
++  /**
++   * Condition names used to resolve `exports` and `imports` in package.json.
++   * Source-first monorepos can expose sources through a project-defined
++   * condition:
++   *
++   * @example
++   * ```json title="knip.json"
++   * {
++   *   "conditions": ["monorepo", "require", "import", "node", "default"]
++   * }
++   * ```
++   *
++   * @remarks
++   * The array replaces the built-in condition names of all module resolvers.
++   * When omitted, Knip uses `require`, `import`, `node` and `default`, with a
++   * fallback to `require`, `import`, `browser` and `default`.
++   */
++  conditions: z.optional(z.array(z.string())),
+   /**
+    * :::tip
+    *
+diff --git a/packages/knip/src/typescript/resolve-module-names.ts b/packages/knip/src/typescript/resolve-module-names.ts
+index 13b38586..c582335b 100644
+--- a/packages/knip/src/typescript/resolve-module-names.ts
++++ b/packages/knip/src/typescript/resolve-module-names.ts
+@@ -1,27 +1,15 @@
+ import { existsSync } from 'node:fs';
+ import { isBuiltin } from 'node:module';
+ import { DEFAULT_EXTENSIONS, DTS_EXTENSIONS } from '../constants.ts';
+-import { sanitizeSpecifier } from '../util/modules.ts';
++import { isFile } from '../util/fs.ts';
++import { getPackageNameFromModuleSpecifier, isStartsLikePackageName, sanitizeSpecifier } from '../util/modules.ts';
++import { getPackageMapTarget, resolvePackageMapTarget } from '../util/package-json.ts';
+ import { timerify } from '../util/Performance.ts';
+ import { dirname, extname, isAbsolute, isInNodeModules, join, toPosix } from '../util/path.ts';
+-import { _createSyncModuleResolver, _resolveModuleSync } from '../util/resolve.ts';
+-import type { ToSourceFilePath, WorkspaceManifestHandler } from '../util/to-source-path.ts';
++import { _createSyncModuleResolver, _resolveModuleSync, getResolverConditions } from '../util/resolve.ts';
++import type { ToSourceFilePath, WorkspaceManifestHandler, WorkspacePackageHandler } from '../util/to-source-path.ts';
+ import type { ResolveModule, ResolvedModule } from './ast-nodes.ts';
+ 
+-function pickStringTarget(value: unknown): string | undefined {
+-  if (typeof value === 'string') return value;
+-  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+-  const obj = value as Record<string, unknown>;
+-  for (const key of ['default', 'node', 'import', 'require']) {
+-    const v = pickStringTarget(obj[key]);
+-    if (v) return v;
+-  }
+-  for (const v of Object.values(obj)) {
+-    const s = pickStringTarget(v);
+-    if (s) return s;
+-  }
+-}
+-
+ type ScopedPaths = Array<{ scope: string; paths: Record<string, string[]> }>;
+ type ScopedRootDirs = Array<{ scope: string; rootDirs: string[] }>;
+ 
+@@ -106,6 +94,7 @@ export function createCustomModuleResolver(
+   customCompilerExtensions: string[],
+   toSourceFilePath: ToSourceFilePath,
+   findWorkspaceManifestImports?: WorkspaceManifestHandler,
++  findWorkspacePackage?: WorkspacePackageHandler,
+   tsConfigFile?: string
+ ): ResolveModule {
+   const customCompilerExtensionsSet = new Set(customCompilerExtensions);
+@@ -123,6 +112,16 @@ export function createCustomModuleResolver(
+     return resolvedFileName;
+   }
+ 
++  function resolveFromPackageMap(map: unknown, key: string, dir: string): ResolvedModule | undefined {
++    const found = getPackageMapTarget(map, key);
++    if (!found) return;
++    const target = resolvePackageMapTarget(found.target, getResolverConditions(), found.patternMatch);
++    if (!target?.startsWith('.')) return;
++    const filePath = join(dir, target);
++    const sourcePath = toSourceFilePath(filePath) ?? (isFile(filePath) ? filePath : undefined);
++    if (sourcePath) return toResult(sourcePath);
++  }
++
+   function toResult(resolvedFileName: string): ResolvedModule {
+     const mapped = toSourcePath(resolvedFileName);
+     return {
+@@ -191,16 +190,20 @@ export function createCustomModuleResolver(
+       }
+     }
+ 
+-    // Fallback for `#`-imports whose package.json target points to a build artifact:
++    // Fallback for `#`-imports and workspace package exports whose package.json target points to a build artifact:
+     // try the source-mapped equivalent so users don't have to pre-build or list it in `ignoreUnresolved`.
+-    if (specifier.startsWith('#') && findWorkspaceManifestImports) {
+-      const ws = findWorkspaceManifestImports(containingFile);
++    if (specifier.charCodeAt(0) === 35) {
++      const ws = findWorkspaceManifestImports?.(containingFile);
+       if (ws) {
+-        const target = pickStringTarget((ws.imports as Record<string, unknown>)[specifier]);
+-        if (target?.startsWith('.')) {
+-          const sourcePath = toSourceFilePath(join(ws.dir, target));
+-          if (sourcePath) return toResult(sourcePath);
+-        }
++        const resolved = resolveFromPackageMap(ws.imports, specifier, ws.dir);
++        if (resolved) return resolved;
++      }
++    } else if (findWorkspacePackage && isStartsLikePackageName(specifier)) {
++      const packageName = getPackageNameFromModuleSpecifier(specifier);
++      const pkg = packageName && findWorkspacePackage(packageName);
++      if (pkg) {
++        const resolved = resolveFromPackageMap(pkg.exports, `.${specifier.slice(packageName.length)}`, pkg.dir);
++        if (resolved) return resolved;
+       }
+     }
+ 
+diff --git a/packages/knip/src/util/package-json.ts b/packages/knip/src/util/package-json.ts
+index 41ef9a3a..26ada9c9 100644
+--- a/packages/knip/src/util/package-json.ts
++++ b/packages/knip/src/util/package-json.ts
+@@ -43,6 +43,56 @@ const getEntriesFromExports = (obj: any): string[] => {
+   return values;
+ };
+ 
++const DEFAULT_CONDITIONS = ['require', 'import', 'node', 'browser'];
++
++export const getPackageMapTarget = (
++  map: unknown,
++  key: string
++): { target: unknown; patternMatch?: string } | undefined => {
++  if (!map || typeof map !== 'object' || Array.isArray(map)) return;
++  if (!key.includes('*') && Object.hasOwn(map, key)) return { target: Reflect.get(map, key) };
++  let bestKey = '';
++  let bestStar = -1;
++  for (const patternKey of Object.keys(map)) {
++    const star = patternKey.indexOf('*');
++    if (star === -1 || star !== patternKey.lastIndexOf('*') || key.length < patternKey.length) continue;
++    if (!key.startsWith(patternKey.slice(0, star)) || !key.endsWith(patternKey.slice(star + 1))) continue;
++    if (star > bestStar || (star === bestStar && patternKey.length > bestKey.length)) {
++      bestKey = patternKey;
++      bestStar = star;
++    }
++  }
++  if (bestStar === -1) return;
++  const patternMatch = key.slice(bestStar, key.length - (bestKey.length - bestStar - 1));
++  return { target: Reflect.get(map, bestKey), patternMatch };
++};
++
++export const resolvePackageMapTarget = (
++  target: unknown,
++  conditions: string[] = DEFAULT_CONDITIONS,
++  patternMatch?: string
++): string | undefined => {
++  if (typeof target === 'string') return patternMatch === undefined ? target : target.replaceAll('*', patternMatch);
++  if (!target || typeof target !== 'object') return;
++  if (Array.isArray(target)) {
++    for (const item of target) {
++      const resolved = resolvePackageMapTarget(item, conditions, patternMatch);
++      if (resolved) return resolved;
++    }
++    return;
++  }
++  for (const condition of Object.keys(target)) {
++    if (condition !== 'default' && !conditions.includes(condition)) continue;
++    const resolved = resolvePackageMapTarget(Reflect.get(target, condition), conditions, patternMatch);
++    if (resolved) return resolved;
++  }
++};
++
++export const toExportsMap = (exports: unknown) => {
++  if (!exports || typeof exports !== 'object' || Array.isArray(exports)) return { '.': exports };
++  for (const key in exports) return key.startsWith('.') ? exports : { '.': exports };
++};
++
+ export const load = async (filePath: string) => {
+   const file = await readFile(filePath, 'utf8');
+   return parseJson(file);
+diff --git a/packages/knip/src/util/resolve.ts b/packages/knip/src/util/resolve.ts
+index 63337a03..82bfbda0 100644
+--- a/packages/knip/src/util/resolve.ts
++++ b/packages/knip/src/util/resolve.ts
+@@ -10,37 +10,56 @@ const extensionAlias = {
+   '.cjs': ['.cjs', '.cts', '.d.cts'],
+ };
+ 
++const NODE_CONDITIONS = ['require', 'import', 'node', 'default'];
++const BROWSER_CONDITIONS = ['require', 'import', 'browser', 'default'];
++
+ const resolverInstances: ResolverFactory[] = [];
+ 
++let customConditions: string[] | undefined;
++let defaultModuleResolver: ReturnType<typeof createSyncModuleResolver> | undefined;
++let defaultResolver: ReturnType<typeof createSyncResolver> | undefined;
++
++export const setResolverConditions = (conditions?: string[]) => {
++  if (customConditions?.join() === conditions?.join()) return;
++  customConditions = conditions;
++  defaultModuleResolver = undefined;
++  defaultResolver = undefined;
++};
++
++export const getResolverConditions = () => customConditions;
++
+ const createSyncModuleResolver = (extensions: string[], tsConfigFile?: string) => {
+   const baseOptions = {
+     extensions,
+     extensionAlias,
+-    conditionNames: ['require', 'import', 'node', 'default'],
++    conditionNames: customConditions ?? NODE_CONDITIONS,
+     nodePath: false,
+   };
+   const resolver = new ResolverFactory({
+     tsconfig: tsConfigFile ? { configFile: tsConfigFile, references: 'auto' } : 'auto',
+     ...baseOptions,
+   });
+-  const fallbackResolver = new ResolverFactory({
+-    ...baseOptions,
+-    conditionNames: ['require', 'import', 'browser', 'default'],
+-  });
++  const fallbackResolver = customConditions
++    ? undefined
++    : new ResolverFactory({ ...baseOptions, conditionNames: BROWSER_CONDITIONS });
+ 
+-  resolverInstances.push(resolver, fallbackResolver);
++  resolverInstances.push(resolver);
++  if (fallbackResolver) resolverInstances.push(fallbackResolver);
+ 
+   return function resolveSync(specifier: string, basePath: string) {
+     const resolved = resolver.resolveFileSync(basePath, specifier);
+     if (resolved.path) return toPosix(resolved.path);
+-    if (resolved.error) {
++    if (fallbackResolver && resolved.error) {
+       const fallback = fallbackResolver.resolveFileSync(basePath, specifier);
+       if (fallback.path) return toPosix(fallback.path);
+     }
+   };
+ };
+ 
+-const resolveModuleSync = createSyncModuleResolver([...DEFAULT_EXTENSIONS, ...DTS_EXTENSIONS, '.json', '.jsonc']);
++const resolveModuleSync = (specifier: string, basePath: string) => {
++  defaultModuleResolver ??= createSyncModuleResolver([...DEFAULT_EXTENSIONS, ...DTS_EXTENSIONS, '.json', '.jsonc']);
++  return defaultModuleResolver(specifier, basePath);
++};
+ 
+ /**
+  * Default module resolver (no custom extensions or path aliases).
+@@ -53,7 +72,7 @@ export const _createSyncModuleResolver = (extensions: string[], tsConfigFile?: s
+ const createSyncResolver = (extensions: string[]) => {
+   const resolver = new ResolverFactory({
+     extensions,
+-    conditionNames: ['require', 'import', 'node', 'default'],
++    conditionNames: customConditions ?? NODE_CONDITIONS,
+     nodePath: false,
+   });
+ 
+@@ -69,7 +88,10 @@ export function clearResolverCache() {
+   for (const resolver of resolverInstances) resolver.clearCache();
+ }
+ 
+-const resolveSync = createSyncResolver([...DEFAULT_EXTENSIONS, '.json', '.jsonc']);
++const resolveSync = (specifier: string, baseDir: string) => {
++  defaultResolver ??= createSyncResolver([...DEFAULT_EXTENSIONS, '.json', '.jsonc']);
++  return defaultResolver(specifier, baseDir);
++};
+ 
+ /**
+  * Resolver for everything outside the realm of TS module resolution.
+diff --git a/packages/knip/src/util/to-source-path.ts b/packages/knip/src/util/to-source-path.ts
+index bc837a0e..6c2cdf97 100644
+--- a/packages/knip/src/util/to-source-path.ts
++++ b/packages/knip/src/util/to-source-path.ts
+@@ -5,6 +5,7 @@ import { DEFAULT_EXTENSIONS } from '../constants.ts';
+ import { debugLog, debugLogArray } from './debug.ts';
+ import { findFileWithExtensions, isDirectory } from './fs.ts';
+ import { _glob, prependDirToPattern } from './glob.ts';
++import { toExportsMap } from './package-json.ts';
+ import { isAbsolute, isInternal, join, toRelative } from './path.ts';
+ 
+ const defaultExtensions = `.{${[...DEFAULT_EXTENSIONS].map(ext => ext.slice(1)).join(',')}}`;
+@@ -65,6 +66,22 @@ export const getWorkspaceManifestHandler = (chief: ConfigurationChief): Workspac
+   };
+ };
+ 
++export type WorkspacePackageHandler = (packageName: string) => { dir: string; exports: unknown } | undefined;
++
++export const getWorkspacePackageHandler = (chief: ConfigurationChief): WorkspacePackageHandler => {
++  let byPkgName: Map<string, { dir: string; exports: unknown }> | undefined;
++  return (packageName: string) => {
++    if (!byPkgName) {
++      byPkgName = new Map();
++      for (const { pkgName, dir, manifest } of chief.workspacePackages.values()) {
++        if (pkgName && manifest.exports !== undefined)
++          byPkgName.set(pkgName, { dir, exports: toExportsMap(manifest.exports) });
++      }
++    }
++    return byPkgName.get(packageName);
++  };
++};
++
+ export const getModuleSourcePathHandler = (chief: ConfigurationChief) => {
+   const toSourceMapCache = new Map<string, string | undefined>();
+ 
+diff --git a/packages/knip/test/resolution/package-conditions.test.ts b/packages/knip/test/resolution/package-conditions.test.ts
+new file mode 100644
+index 00000000..f3f4b85d
+--- /dev/null
++++ b/packages/knip/test/resolution/package-conditions.test.ts
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/resolution/package-conditions');
++
++test('Resolve package exports with project-defined conditions', async () => {
++  const options = await createOptions({ cwd });
++  const { counters, issues } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.exports), ['packages/lib/src/index.ts']);
++  assert.deepEqual(Object.keys(issues.exports['packages/lib/src/index.ts']), ['pear']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 1,
++    processed: 3,
++    total: 3,
++  });
++});
+diff --git a/packages/knip/test/resolution/workspace-exports-unbuilt.test.ts b/packages/knip/test/resolution/workspace-exports-unbuilt.test.ts
+new file mode 100644
+index 00000000..5e608621
+--- /dev/null
++++ b/packages/knip/test/resolution/workspace-exports-unbuilt.test.ts
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/resolution/workspace-exports-unbuilt');
++
++test('Resolve unbuilt workspace package exports via source map', async () => {
++  const options = await createOptions({ cwd });
++  const { counters, issues } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.exports), ['packages/lib/src/index.ts']);
++  assert.deepEqual(Object.keys(issues.exports['packages/lib/src/index.ts']), ['pear']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 1,
++    processed: 3,
++    total: 3,
++  });
++});
+diff --git a/packages/knip/test/util/package-json.test.ts b/packages/knip/test/util/package-json.test.ts
+new file mode 100644
+index 00000000..44552c32
+--- /dev/null
++++ b/packages/knip/test/util/package-json.test.ts
+@@ -0,0 +1,66 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { getPackageMapTarget, resolvePackageMapTarget, toExportsMap } from '../../src/util/package-json.ts';
++
++test('getPackageMapTarget (exact keys)', () => {
++  const map = { '.': './index.js', './feature': { import: './feature.js' }, './internal': null };
++  assert.deepEqual(getPackageMapTarget(map, '.'), { target: './index.js' });
++  assert.deepEqual(getPackageMapTarget(map, './feature'), { target: { import: './feature.js' } });
++  assert.deepEqual(getPackageMapTarget(map, './internal'), { target: null });
++  assert.equal(getPackageMapTarget(map, './missing'), undefined);
++  assert.equal(getPackageMapTarget(map, '*'), undefined);
++});
++
++test('getPackageMapTarget (patterns)', () => {
++  const map = {
++    './*': './dist/*.js',
++    './features/*': './dist/features/*.js',
++    './features/*.js': './dist/features/*.mjs',
++    '#internal/*': './src/*.ts',
++  };
++  assert.deepEqual(getPackageMapTarget(map, './util'), { target: './dist/*.js', patternMatch: 'util' });
++  assert.deepEqual(getPackageMapTarget(map, './features/a/b'), {
++    target: './dist/features/*.js',
++    patternMatch: 'a/b',
++  });
++  assert.deepEqual(getPackageMapTarget(map, './features/a.js'), {
++    target: './dist/features/*.mjs',
++    patternMatch: 'a',
++  });
++  assert.deepEqual(getPackageMapTarget(map, '#internal/a'), { target: './src/*.ts', patternMatch: 'a' });
++  assert.equal(getPackageMapTarget(map, '#other'), undefined);
++});
++
++test('getPackageMapTarget (invalid maps)', () => {
++  assert.equal(getPackageMapTarget(undefined, '.'), undefined);
++  assert.equal(getPackageMapTarget('./index.js', '.'), undefined);
++  assert.equal(getPackageMapTarget(['./index.js'], '.'), undefined);
++});
++
++test('resolvePackageMapTarget', () => {
++  const target = {
++    monorepo: './src/index.ts',
++    types: './dist/index.d.ts',
++    import: './dist/index.js',
++    default: './d.js',
++  };
++  assert.equal(resolvePackageMapTarget(target), './dist/index.js');
++  assert.equal(resolvePackageMapTarget(target, ['monorepo']), './src/index.ts');
++  assert.equal(resolvePackageMapTarget(target, ['require']), './d.js');
++  assert.equal(resolvePackageMapTarget({ types: './index.d.ts' }, ['import']), undefined);
++  assert.equal(resolvePackageMapTarget({ browser: './browser.js' }), './browser.js');
++  assert.equal(resolvePackageMapTarget({ node: { import: './a.js' } }), './a.js');
++  assert.equal(resolvePackageMapTarget([{ types: './a.d.ts' }, './b.js']), './b.js');
++  assert.equal(resolvePackageMapTarget(null), undefined);
++});
++
++test('resolvePackageMapTarget (pattern)', () => {
++  assert.equal(resolvePackageMapTarget({ import: './dist/*.js' }, undefined, 'a/b'), './dist/a/b.js');
++  assert.equal(resolvePackageMapTarget('./dist/*/*.js', undefined, 'x'), './dist/x/x.js');
++});
++
++test('toExportsMap', () => {
++  assert.deepEqual(toExportsMap('./index.js'), { '.': './index.js' });
++  assert.deepEqual(toExportsMap({ import: './index.js' }), { '.': { import: './index.js' } });
++  assert.deepEqual(toExportsMap({ '.': './index.js' }), { '.': './index.js' });
++});

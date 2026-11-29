@@ -1,0 +1,61 @@
+diff --git a/packages/knip/src/WorkspaceWorker.ts b/packages/knip/src/WorkspaceWorker.ts
+index 08ea35329..a23fd3470 100644
+--- a/packages/knip/src/WorkspaceWorker.ts
++++ b/packages/knip/src/WorkspaceWorker.ts
+@@ -239,10 +239,19 @@ export class WorkspaceWorker {
+     return [patterns, negateWorkspaces, ignoredWorkspaces.map(negate)].flat();
+   }
+ 
++  private getNegatedNonProductionEntryPatterns() {
++    const { entry } = this.config;
++    const negated: string[] = [];
++    for (const pattern of entry) {
++      if (hasNoProductionSuffix(pattern) && !entry.includes(`${pattern}!`)) negated.push(negate(pattern));
++    }
++    return negated;
++  }
++
+   getProductionEntryFilePatterns() {
+     const entry = this.config.entry.filter(hasProductionSuffix);
+     if (entry.length === 0) return [];
+-    const negatedEntryFiles = this.config.entry.filter(hasNoProductionSuffix).map(negate);
++    const negatedEntryFiles = this.getNegatedNonProductionEntryPatterns();
+     return [entry, negatedEntryFiles, this.negatedWorkspacePatterns].flat();
+   }
+ 
+@@ -250,10 +259,10 @@ export class WorkspaceWorker {
+     const project = this.config.project;
+     if (project.length === 0) return this.getProductionEntryFilePatterns();
+     const _project = this.config.project.map(pattern => {
+-      if (!(pattern.endsWith('!') || pattern.startsWith('!'))) return negate(pattern);
++      if (!(pattern.endsWith('!') || pattern.startsWith('!')) && !project.includes(`${pattern}!`)) return negate(pattern);
+       return pattern;
+     });
+-    const negatedEntryFiles = this.config.entry.filter(hasNoProductionSuffix).map(negate);
++    const negatedEntryFiles = this.getNegatedNonProductionEntryPatterns();
+     const negatedPluginConfigPatterns = this.getPluginConfigPatterns().map(negate);
+     const negatedPluginProjectFilePatterns = this.getPluginProjectFilePatterns().map(negate);
+ 
+diff --git a/packages/knip/test/tags-hints/configuration-hints.test.ts b/packages/knip/test/tags-hints/configuration-hints.test.ts
+index 0fb11c2c7..82e469720 100644
+--- a/packages/knip/test/tags-hints/configuration-hints.test.ts
++++ b/packages/knip/test/tags-hints/configuration-hints.test.ts
+@@ -62,6 +62,18 @@ test('Provide configuration hints for plain patterns that repeat a production pa
+   });
+ });
+ 
++test('Keep production entry that is also listed without production marker', async () => {
++  const cwd = resolve('fixtures/tags-hints/configuration-hints-production-duplicate');
++  const options = await createOptions({ cwd, isProduction: true });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 2,
++    total: 2,
++  });
++});
++
+ test('No hints when user overrides plugin entry config', async () => {
+   const cwd = resolve('fixtures/tags-hints/configuration-hints-plugin-override');
+   const options = await createOptions({ cwd });

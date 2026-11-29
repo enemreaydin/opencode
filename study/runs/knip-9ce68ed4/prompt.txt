@@ -1,0 +1,93 @@
+fix: track spreads under string-literal keys
+
+Issue: Nested namespace spread under a string-literal key reports all exports as unused (follow-up to #1669)
+
+### Prerequisites
+
+- [x] I'm using the latest version (6.34.0)
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://gist.github.com/atheer-alhamami/e7793e475da8f531b2305724eb9646f7
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+Follow-up to #1669, which fixed namespace imports used as object property values. That fix handles a nested spread when the enclosing property key is an **identifier**, but not when it is a **string literal**. The two are semantically identical references, so per the [Namespace Imports guide](https://knip.dev/guides/namespace-imports) (`const spread = { ...NS }` → all exports used) both should count as used.
+
+| Key | Value |
+| --- | --- |
+| Knip version | 6.34.0 (also reproduced on 6.32.2) |
+| Node.js | v24 |
+| OS | macOS |
+
+#### Reproduction
+
+`index.ts` — the two objects differ only in the quoting of one key:
+
+```ts
+import * as identNs from './identKey';
+import * as literalNs from './literalKey';
+
+// Identifier key: the nested spread is found, identAlpha counts as used.
+export const withIdentifierKey = { queue: { handlers: { ...identNs } } };
+
+// String-literal key: the nested spread is never visited, so literalAlpha
+// is reported as an unused export even though the reference is identical.
+export const withLiteralKey = { 'my-queue': { handlers: { ...literalNs } } };
+```
+
+`npx knip` reports:
+
+```
+Unused exports (1)
+literalAlpha  literalNs  function  literalKey.ts:1:17
+```
+
+`identAlpha` is correctly treated as used. `literalAlpha` is not.
+
+`--trace-export literalAlpha` shows the reference being resolved and then rejected:
+
+```
+literalKey.ts:literalAlpha
+└── index.ts:importNS[literalNs.literalAlpha] ✗
+```
+
+#### Likely cause
+
+`packages/knip/src/typescript/visitors/exports.ts`, in the `findSpreads` helper (~line 137). The recursive branch only descends into properties whose key is an `Identifier`:
+
+```ts
+} else if (
+  prop.type === 'Property' &&
+  prop.value?.type === 'ObjectExpression' &&
+  prop.key?.type === 'Identifier'      // string-literal keys are never recursed
+) {
+  findSpreads(prop.value, [...path, prop.key.name]);
+}
+```
+
+With a quoted key the walk stops one level above the `SpreadElement`, so the spread is never registered. Accepting a `Literal`/`StringLiteral` key here (using its `value` for the path segment) would appear to cover it, though I have not tested a patch.
+
+#### Why it matters in practice
+
+This shows up wherever a registry object is keyed by strings that are not valid identifiers. In our case it is a Temporal worker registry keyed by task-queue names:
+
+```ts
+export const workerConfigs: Record<string, WorkerQueueConfig> = {
+  'outbound-calls': {
+    activities: { ...callActivities, ...telemetryRecordActivities },
+    // ...
+  },
+  'qa-generation': { /* ... */ },
+};
+```
+
+Every hyphenated queue name is a string literal, so every activity spread beneath one reports as unused. Renaming the keys is not an option — they are the queue identifiers the workers register under — so the only workaround we found is declaring the module as an `entry`, which then suppresses genuinely dead exports in it too.

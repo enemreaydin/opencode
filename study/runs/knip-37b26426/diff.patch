@@ -1,0 +1,164 @@
+diff --git a/packages/docs/src/content/docs/reference/cli.md b/packages/docs/src/content/docs/reference/cli.md
+index 035fbe5b..82a3ed4e 100644
+--- a/packages/docs/src/content/docs/reference/cli.md
++++ b/packages/docs/src/content/docs/reference/cli.md
+@@ -396,11 +396,11 @@ Always exit with code zero (`0`), even when there are lint issues.
+ 
+ The default exit codes:
+ 
+-| Code | Description                                                      |
+-| :--: | :--------------------------------------------------------------- |
+-| `0`  | Knip ran successfully, no lint issues                            |
+-| `1`  | Knip ran successfully, but there is at least one lint issue      |
+-| `2`  | Knip did not run successfully due to bad input or internal error |
++| Code | Description                                                                                 |
++| :--: | :------------------------------------------------------------------------------------------ |
++| `0`  | Knip ran successfully, no lint issues                                                       |
++| `1`  | Knip ran successfully, but there is at least one lint issue                                 |
++| `2`  | Knip did not run successfully due to bad input, internal error or a failed config file load |
+ 
+ ## Troubleshooting
+ 
+diff --git a/packages/docs/src/content/docs/reference/known-issues.md b/packages/docs/src/content/docs/reference/known-issues.md
+index aed45b66..34f0a67d 100644
+--- a/packages/docs/src/content/docs/reference/known-issues.md
++++ b/packages/docs/src/content/docs/reference/known-issues.md
+@@ -17,6 +17,9 @@ $ knip
+ ERROR: Error loading vite.config.ts
+ ```
+ 
++Knip completes the run and reports the remaining issues, but exits with code `2`
++(unless `--no-exit-code` is used).
++
+ Knip may load such files differently, in a different environment, with missing
+ environment variables, missing path aliases, etcetera. Use `--debug` to locate
+ the cause of the issue with more details.
+diff --git a/packages/knip/src/WorkspaceWorker.ts b/packages/knip/src/WorkspaceWorker.ts
+index f03e797e..4206877e 100644
+--- a/packages/knip/src/WorkspaceWorker.ts
++++ b/packages/knip/src/WorkspaceWorker.ts
+@@ -94,6 +94,8 @@ export class WorkspaceWorker {
+   enabledPlugins: PluginName[] = [];
+   enabledPluginsInAncestors: string[];
+ 
++  hasConfigLoadError = false;
++
+   cache: CacheConsultant<CacheItem>;
+ 
+   configFilesMap: Map<string, Map<PluginName, Set<string>>>;
+@@ -475,6 +477,7 @@ export class WorkspaceWorker {
+               } catch (error) {
+                 if (!(error instanceof Error)) throw error;
+                 hasLoadConfigError = true;
++                this.hasConfigLoadError = true;
+                 const relPath = toRelative(configFilePath, this.options.cwd);
+                 const cause = formatCauseMessage(error, this.options.cwd);
+                 logError(`Error loading ${relPath} (${cause})`);
+diff --git a/packages/knip/src/cli.ts b/packages/knip/src/cli.ts
+index 80511ff2..5d0f3228 100644
+--- a/packages/knip/src/cli.ts
++++ b/packages/knip/src/cli.ts
+@@ -45,7 +45,7 @@ const main = async () => {
+ 
+     const options = await createOptions({ args });
+ 
+-    const { results } = await run(options);
++    const { results, hasConfigLoadError } = await run(options);
+ 
+     // These modes have their own reporting mechanism
+     if (options.isWatch || options.isTrace) return;
+@@ -72,6 +72,11 @@ const main = async () => {
+       perfObserver.reset();
+     }
+ 
++    if (!args['no-exit-code'] && hasConfigLoadError) {
++      process.exitCode = 2;
++      return;
++    }
++
+     if (
+       !args['no-exit-code'] &&
+       (totalErrorCount > options.maxIssues ||
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index 9010c9cd..df86846f 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -78,6 +78,7 @@ export async function build({
+ 
+   const enabledPluginsStore = new Map<string, string[]>();
+   const registeredVisitorPlugins = new Set<string>();
++  let hasConfigLoadError = false;
+ 
+   const toSourceFilePaths = getToSourcePathsHandler(chief);
+ 
+@@ -265,6 +266,7 @@ export async function build({
+     const inputsFromPlugins = await worker.runPlugins();
+     for (const id of inputsFromPlugins) inputs.add(Object.assign(id, { skipExportsAnalysis: !id.allowIncludeExports }));
+     enabledPluginsStore.set(name, worker.enabledPlugins);
++    if (worker.hasConfigLoadError) hasConfigLoadError = true;
+ 
+     worker.registerVisitors({
+       ctx: principal.pluginCtx,
+@@ -629,5 +631,6 @@ export async function build({
+       analyzeSourceFile(filePath, sourceText);
+     },
+     enabledPluginsStore,
++    hasConfigLoadError,
+   };
+ }
+diff --git a/packages/knip/src/run.ts b/packages/knip/src/run.ts
+index 3a417aa2..4e02c347 100644
+--- a/packages/knip/src/run.ts
++++ b/packages/knip/src/run.ts
+@@ -85,7 +85,15 @@ export const run = async (options: MainOptions) => {
+     workspaces.map(w => ({ pkgName: w.pkgName, name: w.name, config: w.config, ancestors: w.ancestors }))
+   );
+ 
+-  const { graph, entryPaths, analyzedFiles, unreferencedFiles, analyzeSourceFile, enabledPluginsStore } = await build({
++  const {
++    graph,
++    entryPaths,
++    analyzedFiles,
++    unreferencedFiles,
++    analyzeSourceFile,
++    enabledPluginsStore,
++    hasConfigLoadError,
++  } = await build({
+     chief,
+     collector,
+     counselor,
+@@ -161,5 +169,6 @@ export const run = async (options: MainOptions) => {
+     },
+     session,
+     streamer,
++    hasConfigLoadError,
+   };
+ };
+diff --git a/packages/knip/test/plugin-config/load-error.test.ts b/packages/knip/test/plugin-config/load-error.test.ts
+index ce8fdabb..671fd5b4 100644
+--- a/packages/knip/test/plugin-config/load-error.test.ts
++++ b/packages/knip/test/plugin-config/load-error.test.ts
+@@ -17,10 +17,10 @@ test('Plugin config that throws on load should not be fatal', async () => {
+   assert.equal(counters.processed, 2);
+ });
+ 
+-test('Plugin config that throws on load exits non-zero via CLI', () => {
++test('Plugin config that throws on load exits with code 2 via CLI', () => {
+   const result = exec('knip --no-progress', { cwd });
+   assert.match(result.stderr, /^ERROR: Error loading vite\.config\.ts /m);
+-  assert.equal(result.status, 1);
++  assert.equal(result.status, 2);
+ });
+ 
+ test('Plugin config that throws on load exits zero with --no-exit-code', () => {
+@@ -41,8 +41,8 @@ test('Plugin config load errors are not cached, and recovery is cached', () => {
+     const warm = exec(command, { cwd: fixtureCopy });
+     assert.match(cold.stderr, /^ERROR: Error loading vite\.config\.ts /m);
+     assert.match(warm.stderr, /^ERROR: Error loading vite\.config\.ts /m);
+-    assert.equal(cold.status, 1);
+-    assert.equal(warm.status, 1);
++    assert.equal(cold.status, 2);
++    assert.equal(warm.status, 2);
+ 
+     writeFileSync(join(fixtureCopy, 'missing-bootstrap-output.js'), "process.stderr.write('bootstrap-loaded\\n');\n");
+ 

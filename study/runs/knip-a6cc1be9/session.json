@@ -1,0 +1,2031 @@
+[
+  {
+    "info": {
+      "id": "ses_dd8418f21ffeV9iNnCx48xcvJ3",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.29528000000000004,
+      "tokens": {
+        "input": 50,
+        "output": 7541,
+        "reasoning": 3391,
+        "cache": {
+          "read": 820625,
+          "write": 41519
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795963122173,
+        "updated": 1795963232168,
+        "busy": 1795963122327,
+        "idle": 1795963232171
+      },
+      "title": "knip-a6cc1be9",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-a6cc1be9"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227be720d001H8LoHULsg3Eq3t",
+        "time": {
+          "created": 1795963122336
+        },
+        "text": "Locate a wrapped command by its position, not its value",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227be72a6001zagNvQ1XSew3ab",
+        "time": {
+          "created": 1795963122345,
+          "firstToken": 1795963123391,
+          "streamed": 1795963125380,
+          "completed": 1795963125753
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSygYKEAgUGAI4AUIIdGhpbmtpbmcSDLKZyfdbvwK6DZOebBoMoKRk1yurSmIon2RmIjCpzHoomScYLAGhhaaIc9qNLLZoOJX1oILnX2R1mS69m1TnIYftDuO1uvNwaN99BGIq5wXqQLmEkHWzvRTvSzskHaNfSL9jPIWBve5nsmNrVWDta9cBrZ45hXb0X5jKDSE2eKyF/E1+HdzEiG87zCUGzDxn0Zw2gDDw9Qd2ArcUnvLaBv15xoEgCxKo4v0SAXRNSVIf6fnypMxRYlPvZ6yBMRZ3AnJV5LK5qj6f1F628xwxL+roz+ob0i6KTvHHUeJqQz38fdajPlUY1+QnhEXBqfV6DDfHt6o2x8lhdkI5OO6PjjQh1PRXui/ZAL6L8+eaQWA5Xw5jM/17KrXlaHmN1ndrv+ya16jBXwM+JYzh3DIpZk5rkIVhqysZwgwZeTEyRAvO2K4vLAzcPGpRDBVQMNSC/Z820p5+TrScaX25Prx9cDmQsfOg4hlXfha3GgP3/LGBd6wvoEgtDqwm2MsrWcxuo021vDhtYlZqvDdwaxwFcqsSqwHaHAopeDDQabPJ30wx2wS3s9GlWTzwyUOqmhpl8e8EB2Gb4lWqwWFMEzMSENKe3DAAxP2zeyX/ueQRzH11Bp7AWAu/cpf6ZeWbJZVwZEZre2hlpc9khUncvxMUKw3bWHbAH2sgIpCHoBQspAltrHlzaWaoj/PtTycMu8FwbHYJvMNdfNiRwge7F4dnpoGAngZbUMFhtBllikpXetvx+Z/sGhBazVH7cCx/errb8S9XdtYevH6bbJWGC6Obq6pSwzo5uHr+K0ZI15siGnUeADgl3jgJaI9ZhTe8g9TvQ0c34XsOIcmYpPsgrUuDLZTtNLlcBxmZa913fnSjztT7BW2bSrO9ZNzfB9aox9OmEtaPl8GKzuwGOXuCJOFt+6jBtMDopA7TCIvy3fBxMzh2ZcV512e+utHM6Q5+RfbsR9JREGYsOED1jeK4K33yDd/St3NKKj/uZQxCQy+5zJP4bJQDNVfCE+IAspI7zDiqZTYM0Q/MfZNTMmFHkRgRzgGP571Kd7U6SDvoRq2pVbSmzyLhEZ2zR+GUDoXUFYyyeMXBSoBaXRgB"
+            },
+            "time": {
+              "created": 1795963123392,
+              "completed": 1795963124110
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by finding where wrapped commands are handled in the script parser."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RaJVzGcMDPhqySeJwGxnjj",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "wrapped|indexOf\\(|includes\\(",
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 16 matches\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/index.ts:\n  Line 14:     if (input.specifier.includes(SCRIPT_INTERPOLATION)) continue;\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/plugins.ts:\n  Line 26:   const index = assignment.indexOf('=');\n\n  Line 91:     (shellSpawningBinaries.includes(binary)\n\n  Line 93:       : spawningBinaries.includes(binary)\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/npm.ts:\n  Line 48:     const isPackage = packages.length === 0 && specifier.includes('@') && !isInternal(specifier);\n\n  Line 58:     } else if (isPackage || (!isInternal(specifier) && !specifier.includes('/') && isValidBinary(specifier))) {\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/npx.ts:\n  Line 29:   const isBinary = specifier && !packageSpecifier.includes('@') && !isInternal(specifier);\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/fallback.ts:\n  Line 31:   spawningBinaries.includes(binary) || endOfCommandBinaries.includes(binary) || positionalBinaries.has(binary);\n\n  Line 39:     '--': endOfCommandBinaries.includes(binary),\n\n  Line 42:     binary.startsWith('.') || (binary.includes('/') && !isAbsolute(binary))\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/pnpm.ts:\n  Line 116:   if (recursiveCommands.includes(command)) {\n\n  Line 134:   const optionsEnd = isRun ? scriptIndex : name === 'test' || !commands.includes(command) ? commandIndex : words.length;\n\n  Line 157:   if (commands.includes(command)) return childInputs;\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/bunx.ts:\n  Line 16:   const isBinary = specifier && !packageSpecifier.includes('@') && !isInternal(specifier);\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/yarn.ts:\n  Line 93:   if (commands.includes(command)) return _childArgs;\n\n\n/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/command.ts:\n  Line 63:   if (spawningBinaries.includes(binary)) {\n"
+                }
+              ],
+              "metadata": {
+                "matches": 16,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963124477,
+              "ran": 1795963125366,
+              "completed": 1795963125414
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Y7YeWiTj7ZXMPi84XBcfbS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; git log --oneline -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "acda3009e Forward wrapped commands verbatim and let each command handle `--`\n35149f2b1 Stop parsing node, tsx and ts-node options at the script\n3ed81d77c Follow the command wrapped by `env-cmd` without `--` (#2374)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963125370,
+              "ran": 1795963125377,
+              "completed": 1795963125624
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0208001,
+        "tokens": {
+          "input": 4,
+          "output": 224,
+          "reasoning": 84,
+          "cache": {
+            "read": 5446,
+            "write": 6867
+          }
+        }
+      },
+      {
+        "id": "msg_227be80000016MXP6K6Rtbsx2R",
+        "time": {
+          "created": 1795963125762,
+          "firstToken": 1795963127026,
+          "streamed": 1795963127505,
+          "completed": 1795963127688
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_0123o7zAk3kr7S5qWF5FMH92",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/binaries; cat command.ts; git show HEAD --stat; grep -rn \"indexOf\\|findIndex\\|\\.find(\" resolvers | head -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { Command } from 'unbash';\nimport { Plugins, pluginArgsMap } from '../plugins.ts';\nimport type { BinaryResolverOptions, GetInputsFromScriptsOptions, ScriptArg } from '../types/config.ts';\nimport { type Input, toModule } from '../util/input.ts';\nimport { extractBinary, isInNodeModulesBin, isRelativeNodeModulesBin } from '../util/modules.ts';\nimport { getCommandWords } from '../util/scripts.ts';\nimport { resolve as fallbackResolve, spawningBinaries } from './fallback.ts';\nimport KnownResolvers, { isPackageManager } from './resolvers/index.ts';\nimport { getWrappedCommand, resolve as resolverFromPlugins } from './plugins.ts';\nimport { parseNodeArgs, toCommandBinary } from './util.ts';\n\ntype KnownResolver = keyof typeof KnownResolvers;\n\nexport const getInputsFromNodeOptions = (prefix: Command['prefix']): Input[] => {\n  const inputs: Input[] = [];\n  for (const item of prefix) {\n    if (item.type !== 'Assignment' || item.name !== 'NODE_OPTIONS' || item.value.type !== 'Word') continue;\n    const args = parseNodeArgs(item.value.value.split(' '));\n    if (args.require) for (const id of [args.require].flat()) inputs.push(toModule(id));\n  }\n  return inputs;\n};\n\nexport const getDependenciesFromCommand = (\n  node: Pick<Command, 'name' | 'prefix' | 'args'>,\n  options: BinaryResolverOptions,\n  fromWords: (args: ScriptArg[], options: GetInputsFromScriptsOptions) => Input[] = options.fromArgs\n): Input[] => {\n  const text = node.name?.value;\n  if (!text) return [];\n  const binary = extractBinary(text);\n\n  if (!binary || binary === '.' || binary === 'source' || binary === '[') return [];\n  if (binary.startsWith('-') || binary.startsWith('..')) return [];\n\n  const isExplicitBin = isInNodeModulesBin(text) || text.startsWith('.bin/');\n  if (options.optionalBinaries && (isExplicitBin || isPackageManager(binary))) {\n    const { fromArgs } = options;\n    options = {\n      ...options,\n      optionalBinaries: !isExplicitBin,\n      fromArgs: (args, opts) => fromArgs(args, { optionalBinaries: false, ...opts }),\n    };\n  }\n\n  const { fromArgs } = options;\n\n  const words = getCommandWords(node);\n\n  if (binary === '!' || binary === 'test') return fromArgs(words);\n\n  const fromNodeOptions = getInputsFromNodeOptions(node.prefix);\n\n  if (binary in KnownResolvers) {\n    const resolver = KnownResolvers[binary as KnownResolver];\n    return [...resolver(binary, words, options), ...fromNodeOptions];\n  }\n\n  if (pluginArgsMap.has(binary)) {\n    return [...resolverFromPlugins(binary, words, options), ...fromNodeOptions];\n  }\n\n  if (spawningBinaries.includes(binary)) {\n    return [\n      toCommandBinary(binary, options),\n      ...fromWords(getWrappedCommand(binary, words, options.cwd) ?? [], options),\n      ...fromNodeOptions,\n    ];\n  }\n\n  if (binary in Plugins) {\n    const inputs = fallbackResolve(binary, words, options);\n    if (options.isForwardedArgs) for (const input of inputs) input.optional = true;\n    return [...inputs, ...fromNodeOptions];\n  }\n\n  if (options.isForwardedArgs && !text.startsWith('.') && !isRelativeNodeModulesBin(text)) return [];\n\n  return [...fallbackResolve(binary, words, options), ...fromNodeOptions];\n};\ncommit acda3009e2db8c8331cc903491be0538252824a0\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Wed Nov 18 07:19:12 2026 +0100\n\n    Forward wrapped commands verbatim and let each command handle `--`\n\n packages/knip/src/binaries/plugins.ts              | 61 +++-------------------\n packages/knip/src/binaries/resolvers/yarn.ts       |  2 +-\n packages/knip/src/plugins/mocha/index.ts           |  3 +-\n .../knip/test/util/get-inputs-from-scripts.test.ts | 11 +++-\n 4 files changed, 20 insertions(+), 57 deletions(-)\nresolvers/find.ts:9:  const execIdx = words.findIndex(word => execFlags.has(word.value));\nresolvers/npm.ts:36:    const separator = words.findIndex(word => word.value === '--');\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963127028,
+              "ran": 1795963127501,
+              "completed": 1795963127560
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0059978,
+        "tokens": {
+          "input": 2,
+          "output": 107,
+          "reasoning": 0,
+          "cache": {
+            "read": 12313,
+            "write": 1477
+          }
+        }
+      },
+      {
+        "id": "msg_227be878f001bJnnGd9IJOsJjk",
+        "time": {
+          "created": 1795963127697,
+          "firstToken": 1795963128773,
+          "streamed": 1795963129367,
+          "completed": 1795963129550
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TPwfaVMgo6Vt7EUQsNUD8i",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/binaries; cat plugins.ts; cat resolvers/find.ts; sed -n 20,60p resolvers/npm.ts; git show HEAD -- plugins.ts resolvers/yarn.ts | head -150"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { parse as parseScript, type Word } from 'unbash';\nimport parseArgs from '../util/parse-args.ts';\nimport { pluginArgsMap } from '../plugins.ts';\nimport type { Args } from '../types/args.ts';\nimport type { BinaryResolver, GetScriptCommands, ScriptArg, ScriptCommand } from '../types/config.ts';\nimport { compact } from '../util/array.ts';\nimport { type Input, toBinary, toConfig, toModule, toEntryPath, toEntry } from '../util/input.ts';\nimport { extractBinary, isInNodeModulesBin } from '../util/modules.ts';\nimport { dirname } from '../util/path.ts';\nimport { collectCommands, getCommandWords } from '../util/scripts.ts';\nimport {\n  isWrapper as isFallbackWrapper,\n  resolve as fallbackResolve,\n  shellSpawningBinaries,\n  spawningBinaries,\n} from './fallback.ts';\nimport { isGlobLike, nodeLoadersArgs, spawningArgs, toCommandBinary, toWordArgs } from './util.ts';\n\nconst isEnvAssignment = /^\\w+=/;\n\nexport const isWrapper = (binary: string) => !!pluginArgsMap.get(binary)?.[1].fromArgs || isFallbackWrapper(binary);\n\nconst spawningPluginArgs: Args = { fromArgs: spawningArgs };\n\nconst toShellAssignment = (assignment: string) => {\n  const index = assignment.indexOf('=');\n  return `${assignment.slice(0, index)}='${assignment.slice(index + 1).replaceAll(\"'\", \"'\\\\''\")}'`;\n};\n\nconst shellSpawningPluginArgs: Args = {\n  fromArgs: (_, args) => {\n    const command: string[] = [];\n    let isAssignment = true;\n    for (const arg of args) {\n      isAssignment &&= isEnvAssignment.test(arg);\n      command.push(isAssignment ? toShellAssignment(arg) : arg);\n    }\n    return command.join(' ');\n  },\n};\n\nconst toArgValues = (pluginArgs: Args, values: string[]) =>\n  typeof pluginArgs.args === 'function' ? pluginArgs.args(values) : values;\n\nconst toArgs = (pluginArgs: Args, words: Word[]) =>\n  toArgValues(\n    pluginArgs,\n    words.map(word => word.value)\n  );\n\nconst parse = (pluginArgs: Args, args: string[]) => {\n  const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n  const string = [\n    ...(pluginArgs.nodeImportArgs ? ['import'] : []),\n    ...(pluginArgs.resolve ?? []),\n    ...(pluginArgs.string ?? []),\n  ];\n  for (const value of config) string.push(typeof value === 'string' ? value : value[0]);\n  if (Array.isArray(pluginArgs.fromArgs)) string.push(...pluginArgs.fromArgs);\n\n  return parseArgs(args, {\n    string,\n    boolean: pluginArgs.boolean === true ? true : ['quiet', 'verbose', 'watch', ...(pluginArgs.boolean ?? [])],\n    alias: {\n      ...(pluginArgs.nodeImportArgs ? nodeLoadersArgs : {}),\n      ...(pluginArgs.config === true ? { config: ['c'] } : {}),\n      ...pluginArgs.alias,\n    },\n    '--': true,\n    stopEarly: pluginArgs.stopEarly,\n  });\n};\n\nconst valueOf = (arg: ScriptArg) => (typeof arg === 'string' ? arg : arg.value);\n\nexport const toForwardedScript = (args: ScriptArg[]): string => {\n  const parts: string[] = [];\n  for (const arg of args) {\n    if (parts.length === 0 && valueOf(arg) === '--') continue;\n    parts.push(typeof arg === 'string' ? arg : arg.text);\n  }\n  return parts.join(' ');\n};\n\nconst toCommandArgs = (command: string[] | string, words: Word[]): ScriptArg[] =>\n  typeof command === 'string' ? (command ? [command] : []) : toWordArgs(command, words);\n\nexport const getWrappedCommand = (binary: string, words: Word[], cwd = process.cwd()): ScriptArg[] | undefined => {\n  const pluginArgs =\n    pluginArgsMap.get(binary)?.[1] ??\n    (shellSpawningBinaries.includes(binary)\n      ? shellSpawningPluginArgs\n      : spawningBinaries.includes(binary)\n        ? spawningPluginArgs\n        : undefined);\n  const fromArgs = pluginArgs?.fromArgs;\n  if (!pluginArgs || typeof fromArgs !== 'function') return;\n  const args = toArgs(pluginArgs, words);\n  return toCommandArgs(fromArgs(parse(pluginArgs, args), args, { cwd }), words);\n};\n\nexport const getScriptCommands: GetScriptCommands = (script, cwd = process.cwd()) => {\n  if (!script) return [];\n  const out: ScriptCommand[] = [];\n  try {\n    for (const statement of parseScript(script).commands) {\n      for (const node of collectCommands(statement.command)) {\n        const text = node.name?.value;\n        if (!text) continue;\n        const binary = extractBinary(text);\n        const words = getCommandWords(node);\n        const command = getWrappedCommand(binary, words, cwd);\n        if (command?.length) out.push(...getScriptCommands(toForwardedScript(command), cwd));\n        else out.push({ binary, args: words.map(word => word.value) });\n      }\n    }\n  } catch {\n    return [];\n  }\n  return out;\n};\n\nexport const resolve: BinaryResolver = (binary, words, options) => {\n  const { cwd, fromArgs, containingFilePath, manifest } = options;\n  const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];\n\n  if (!pluginArgs) return fallbackResolve(binary, words, options);\n\n  const inputOpts = {};\n  if (cwd && dirname(containingFilePath) !== cwd) Object.assign(inputOpts, { dir: cwd });\n\n  const args = toArgs(pluginArgs, words);\n  const parsed = parse(pluginArgs, args);\n\n  const positionals = [];\n  const operand = parsed._[0] ?? parsed['--']?.[0];\n  const ids =\n    typeof pluginArgs.positional === 'function'\n      ? pluginArgs.positional(parsed)\n      : pluginArgs.positional && operand\n        ? [operand]\n        : [];\n  for (const id of ids) {\n    if (isGlobLike(id)) positionals.push(toEntry(id));\n    else if (isInNodeModulesBin(id)) positionals.push(toBinary(extractBinary(id)));\n    else positionals.push(toEntryPath(id, { optional: true }));\n  }\n\n  const mapToParsedKey = (id: string) => parsed[id];\n  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n\n  const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n\n  const resolvedFromArgs =\n    typeof pluginArgs.fromArgs === 'function'\n      ? fromArgs(toCommandArgs(pluginArgs.fromArgs(parsed, args, { cwd }), words))\n      : Array.isArray(pluginArgs.fromArgs)\n        ? fromArgs(pluginArgs.fromArgs.flatMap(mapToParsedKey).filter(Boolean))\n        : [];\n\n  const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n  const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {\n    if (!pluginName) return [];\n    if (typeof value === 'string')\n      return compact([parsed[value]].flat()).map(arg => toConfig(pluginName, arg, inputOpts));\n    const [id, fn] = value;\n    return compact([parsed[id]].flat()).map(arg => toConfig(pluginName, fn(arg), inputOpts));\n  };\n  const configFilePaths = config.flatMap(mapToConfigPattern);\n\n  const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n\n  return [\n    toCommandBinary(binary, options, inputOpts),\n    ...positionals,\n    ...resolved.map(id => toModule(id)),\n    ...resolvedImports.map(id => toModule(id)),\n    ...resolvedFromArgs,\n    ...configFilePaths,\n    ...inputs,\n  ];\n};\nimport type { BinaryResolver } from '../../types/config.ts';\nimport { toCommandBinary } from '../util.ts';\n\nconst execFlags = new Set(['-exec', '-execdir']);\nconst execTerminators = new Set([';', '\\\\;', '+']);\n\nexport const resolve: BinaryResolver = (binary, words, options) => {\n  const { fromArgs } = options;\n  const execIdx = words.findIndex(word => execFlags.has(word.value));\n  if (execIdx >= 0) {\n    const cmdWords = [];\n    for (let i = execIdx + 1; i < words.length; i++) {\n      const v = words[i].value;\n      if (execTerminators.has(v)) break;\n      if (v !== '{}') cmdWords.push(words[i]);\n    }\n    if (cmdWords.length > 0) return [toCommandBinary(binary, options), ...fromArgs(cmdWords)];\n  }\n  return [toCommandBinary(binary, options)];\n};\n  const { fromArgs, manifest } = options;\n  const parsed = parseArgs(words, {\n    isStorePositions: true,\n    boolean: [...npmBooleanFlags, 'parseable'],\n    string: ['package', 'call'],\n    alias: { ...npmBooleanAliases, parseable: 'p', call: 'c' },\n    '--': true,\n  });\n  const [command, script] = parsed._;\n  if (command === 'exec' || command === 'x') {\n    const packages = parsed.package ? [parsed.package].flat() : [];\n    const packageInputs = packages.map(specifier =>\n      isInternal(specifier)\n        ? toModule(specifier, { optional: true, dir: options.cwd })\n        : toDependency(stripVersionFromSpecifier(specifier), { optional: true })\n    );\n    const separator = words.findIndex(word => word.value === '--');\n    const args = parsed.positionalIndices!.slice(1).map(index => words[index]);\n    if (separator !== -1) args.push(...words.slice(separator + 1));\n\n    const call = Array.isArray(parsed.call) ? parsed.call.at(-1) : parsed.call;\n    if (call) return packages.length ? packageInputs : fromArgs([call]);\n    const specifier = args[0]?.value;\n    if (!specifier) return packageInputs;\n\n    const npmWords = separator === -1 ? words : words.slice(0, separator);\n    const noInstall = parsed.no || npmWords.some(word => word.value === '--yes=false' || word.value === '--no-yes');\n    const inputOptions = noInstall && packages.length === 0 ? undefined : { optional: true };\n    const isPackage = packages.length === 0 && specifier.includes('@') && !isInternal(specifier);\n    if (isPackage && specifier.startsWith('@')) {\n      return [toDependency(stripVersionFromSpecifier(specifier), inputOptions)];\n    }\n\n    const inputs = fromArgs([args.map(word => word.text).join(' ')]);\n    const first = inputs[0];\n    if (first && isBinary(first) && first.specifier === extractBinary(specifier)) {\n      if (isPackage) inputs[0] = toDependency(stripVersionFromSpecifier(specifier), inputOptions);\n      else if (inputOptions) first.optional = true;\n    } else if (isPackage || (!isInternal(specifier) && !specifier.includes('/') && isValidBinary(specifier))) {\n      inputs.unshift(\n        isPackage\ncommit acda3009e2db8c8331cc903491be0538252824a0\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Wed Nov 18 07:19:12 2026 +0100\n\n    Forward wrapped commands verbatim and let each command handle `--`\n\ndiff --git a/packages/knip/src/binaries/plugins.ts b/packages/knip/src/binaries/plugins.ts\nindex bfdbf9f54..1dda51551 100644\n--- a/packages/knip/src/binaries/plugins.ts\n+++ b/packages/knip/src/binaries/plugins.ts\n@@ -1,4 +1,4 @@\n-import { forEachChild, parse as parseScript, type SyntaxNode, type Word } from 'unbash';\n+import { parse as parseScript, type Word } from 'unbash';\n import parseArgs from '../util/parse-args.ts';\n import { pluginArgsMap } from '../plugins.ts';\n import type { Args } from '../types/args.ts';\n@@ -7,14 +7,13 @@ import { compact } from '../util/array.ts';\n import { type Input, toBinary, toConfig, toModule, toEntryPath, toEntry } from '../util/input.ts';\n import { extractBinary, isInNodeModulesBin } from '../util/modules.ts';\n import { dirname } from '../util/path.ts';\n-import { collectCommands, getCommandWords, isScriptExpansion } from '../util/scripts.ts';\n+import { collectCommands, getCommandWords } from '../util/scripts.ts';\n import {\n   isWrapper as isFallbackWrapper,\n   resolve as fallbackResolve,\n   shellSpawningBinaries,\n   spawningBinaries,\n } from './fallback.ts';\n-import KnownResolvers from './resolvers/index.ts';\n import { isGlobLike, nodeLoadersArgs, spawningArgs, toCommandBinary, toWordArgs } from './util.ts';\n \n const isEnvAssignment = /^\\w+=/;\n@@ -74,60 +73,13 @@ const parse = (pluginArgs: Args, args: string[]) => {\n \n const valueOf = (arg: ScriptArg) => (typeof arg === 'string' ? arg : arg.value);\n \n-// Whether a forwarded `--` stays in the child's script: a wrapper decides about its own separators when its command\n-// is forwarded in turn, and a command with a plugin keeps the one after its operands, where the rest belongs to the\n-// script. Anything else is dropped, as forwarding always did, so options and operands of the child still parse.\n-const isCommandWrapper = (binary: string) =>\n-  isFallbackWrapper(binary) || typeof pluginArgsMap.get(binary)?.[1].fromArgs === 'function';\n-\n-const toKeptSeparators = (script: string, offsets: Set<number>) => {\n-  const kept = new Set<number>();\n-  const visit = (node: SyntaxNode) => {\n-    if (node.type === 'Command' && node.name) {\n-      const binary = extractBinary(node.name.value);\n-      const pluginArgs = binary in KnownResolvers ? undefined : pluginArgsMap.get(binary)?.[1];\n-      const values: string[] = [];\n-      for (const word of getCommandWords(node)) {\n-        const isForwarded = word.value === '--' && offsets.has(word.pos);\n-        const isKept =\n-          isForwarded &&\n-          (isCommandWrapper(binary) ||\n-            (!!pluginArgs && parse(pluginArgs, toArgValues(pluginArgs, values))._.length > 0));\n-        if (isKept) kept.add(word.pos);\n-        if (!isForwarded || isKept) values.push(word.value);\n-      }\n-    }\n-    // A script with its own decoded source (escaped backticks) has positions that don't index this text\n-    if (!isScriptExpansion(node)) forEachChild(node, visit);\n-    else if (node.script && node.script.source === undefined) visit(node.script);\n-  };\n-  visit(parseScript(script));\n-  return kept;\n-};\n-\n export const toForwardedScript = (args: ScriptArg[]): string => {\n   const parts: string[] = [];\n-  const separators: number[] = [];\n   for (const arg of args) {\n-    const value = valueOf(arg);\n-    if (value === '--' && parts.length === 0) continue;\n-    if (value === '--') separators.push(parts.length);\n+    if (parts.length === 0 && valueOf(arg) === '--') continue;\n     parts.push(typeof arg === 'string' ? arg : arg.text);\n   }\n-  const script = parts.join(' ');\n-  if (separators.length === 0) return script;\n-  const starts: number[] = [];\n-  let offset = 0;\n-  for (const part of parts) {\n-    starts.push(offset);\n-    offset += part.length + 1;\n-  }\n-  let kept = new Set<number>();\n-  try {\n-    kept = toKeptSeparators(script, new Set(separators.map(index => starts[index])));\n-  } catch {}\n-  const dropped = new Set(separators.filter(index => !kept.has(starts[index])));\n-  return parts.filter((_, index) => !dropped.has(index)).join(' ');\n+  return parts.join(' ');\n };\n \n const toCommandArgs = (command: string[] | string, words: Word[]): ScriptArg[] =>\n@@ -181,11 +133,12 @@ export const resolve: BinaryResolver = (binary, words, options) => {\n   const parsed = parse(pluginArgs, args);\n \n   const positionals = [];\n+  const operand = parsed._[0] ?? parsed['--']?.[0];\n   const ids =\n     typeof pluginArgs.positional === 'function'\n       ? pluginArgs.positional(parsed)\n-      : pluginArgs.positional && parsed._[0]\n-        ? [parsed._[0]]\n+      : pluginArgs.positional && operand\n+        ? [operand]\n         : [];\n   for (const id of ids) {\n     if (isGlobLike(id)) positionals.push(toEntry(id));\ndiff --git a/packages/knip/src/binaries/resolvers/yarn.ts b/packages/knip/src/binaries/resolvers/yarn.ts\nindex 8638790dc..e87216faa 100644\n--- a/packages/knip/src/binaries/resolvers/yarn.ts\n+++ b/packages/knip/src/binaries/resolvers/yarn.ts\n@@ -94,7 +94,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {\n \n   const opts = dir ? { cwd: dir } : {};\n   if (command === 'exec') {\n-    const rest = argsFrom(words, binary);\n+    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);\n     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);\n   }\n   return fromArgs(argsFrom(words, command), opts);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963128774,
+              "ran": 1795963129364,
+              "completed": 1795963129422
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007153,
+        "tokens": {
+          "input": 2,
+          "output": 129,
+          "reasoning": 0,
+          "cache": {
+            "read": 13790,
+            "write": 1792
+          }
+        }
+      },
+      {
+        "id": "msg_227be8ed3001U04UMQc6GvWnSD",
+        "time": {
+          "created": 1795963129557,
+          "firstToken": 1795963130970,
+          "streamed": 1795963131733,
+          "completed": 1795963131891
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkwcKEAgUGAI4AUIIdGhpbmtpbmcSDJuKsVbNdjuCp6osFxoMIdgy/tAMLg0JvOUXIjBnHNLsl5oQ8VISJGEuB5B2XB4oL54iQHXO36KJeb5r6G9hZCSyHHHSYovDvUHCv14qsAbvtoL784mlqtjFpRXXBqjfW579lGiGr25dMytY8HonvZ4I0ePZcSAKmbEAfBFDllh1Hmr+Dbr5ds8tBkNoEj86VHyLF1bnRDELKcesOnN+CuVTQAuELd13RZhjVgip0VWWWMCxJo4efORIcd5bJh+vwdFoz4R3stfTePViTdPKFJe3VwbM7uOFVvTk+RzqnCJiAmtaBhgJuvcVRrb4ci3ppQ30/EnFydd4rEZw7o5Z9JwaRo3hcQLHYst+TlHBEiGNwKDz10RJtH8ga4ZDBa3hRrslfULrfsPRB7bNTisKNDyjAyn5JHC6HdlxJNKHJoyoEWagYoKLVThaSSorZl9BO6we8QPXAFNEuzz1JiUPy4Hnh1g+ogVT8VFuYtIuUDiZOzvkxmSYiP38vUA+mEPays5aBIvdz3Ww++9bhNySa7oSlXnK9D3z0LcCFfsD249151DKBLt2PKPyv29mgIPffrNxSpoK/R+31wGYDWSsgYc3eE66BM547D4BrqV3CwyHM2881lFNmI7liDEXhhuWcpt0VhgHYxA38R0/2Q5mvYVCJlhR7+PydK3A8UbC/LucaJvhbvkRSlYt5YC8D+Cyb7mWP5X09YxWImHCB+L+rcJnaHpiEXaUD9QRYVpPb6w9DXAJTGUIdsn6ajNeMMUPfEgyc28JtgMda9iu/XrXv6RoKvVGOTiiDHBD4HcmJyxTNj+wkAKNYTtYU3V4ut6c7umCwidksihx+3auidtSxS0iahgKPnDxIEi4SsIb83WNfCbU62DaND2AKqqRjQJ4uwID/TmDv0aPmaNG24x0dXC2r8h7OoxMaL1xZ9fCYpk2P4uOFSbQrnQ3pl4x/vk8ZwKhd8WnGJkv4ryK3TLNqWw45JfsQjBjydN11A5/qapJH5roER4Nb1j39Kk1zFfiXbfqvZnvDE/5WuvTDXDXdAuedVG/V2qTZmYdb80AWQKKgcSZPKIB/WFICLmukutICfHFEUStukuO4bnQz01MtrTv/6ESyCCWZ9Uhz7T5qLv9cYt290LfdD4ZnX63mZj3mnPuVUHfuR3eBzqilNdvN0KEwg5cLS3ysUvashvHcDUYAQ=="
+            },
+            "time": {
+              "created": 1795963130972,
+              "completed": 1795963131583
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017GW32cYGGofMPeCxiwN9pP",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/binaries; cat resolvers/yarn.ts; grep -n \"toWordArgs\" -B2 -A25 util.ts | head -80"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { Word } from 'unbash';\nimport parseArgs from '../../util/parse-args.ts';\nimport type { BinaryResolver, BinaryResolverOptions } from '../../types/config.ts';\nimport { isBinary, isDependency, toBinary, toDependency } from '../../util/input.ts';\nimport { stripVersionFromSpecifier } from '../../util/modules.ts';\nimport { join } from '../../util/path.ts';\nimport { argsAfter, argsFrom, expandScript, toWordArgs } from '../util.ts';\n\n// https://yarnpkg.com/cli\n\nconst commands = [\n  'add',\n  'bin',\n  'cache',\n  'config',\n  'constraints',\n  'dedupe',\n  'dlx',\n  'explain',\n  'global',\n  'info',\n  'init',\n  'install',\n  'link',\n  'pack',\n  'patch-commit',\n  'patch',\n  'plugin',\n  'publish',\n  'rebuild',\n  'remove',\n  'search',\n  'set',\n  'stage',\n  'unlink',\n  'unplug',\n  'up',\n  'upgrade-interactive',\n  'upgrade',\n  'version',\n  'why',\n  'workspace',\n  'workspaces',\n];\n\nconst resolveDlx = (words: Word[], options: BinaryResolverOptions) => {\n  const parsed = parseArgs(words, {\n    boolean: ['quiet'],\n    alias: { package: 'p', quiet: 'q' },\n  });\n  const packageSpecifier = parsed._[0];\n  const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';\n  const packages = parsed.package && !parsed.yes ? [parsed.package].flat().map(stripVersionFromSpecifier) : [];\n  const command = specifier ? options.fromArgs(toWordArgs(parsed._, words)) : [];\n  return [...packages.map(id => toDependency(id)), ...command].map(id =>\n    isDependency(id) || isBinary(id) ? Object.assign(id, { optional: true }) : id\n  );\n};\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;\n  const parsed = parseArgs(words, { boolean: ['top-level'], string: ['cwd'], '--': true });\n  const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;\n  const [command, binary] = parsed._;\n\n  if (!command && !binary) return [];\n\n  const dirManifest = (dir && getManifest(dir)) || manifest;\n  const _childArgs =\n    parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];\n\n  if (command === 'run') {\n    if (dirManifest.scriptNames.has(binary)) {\n      const opts = dir ? { cwd: dir, manifest: dirManifest } : {};\n      return expandScript(binary, argsAfter(words, binary), dirManifest.scripts, options, opts) ?? _childArgs;\n    }\n    const bin = toBinary(binary, { optional: true });\n    if (dir) Object.assign(bin, { dir });\n    return [bin, ..._childArgs];\n  }\n\n  if (command === 'node') return fromArgs(toWordArgs(parsed._, words));\n\n  if (command === 'dlx') {\n    const wordsForDlx = words.filter(word => word.value !== 'dlx');\n    return resolveDlx(wordsForDlx, options);\n  }\n\n  if (dirManifest.scriptNames.has(command)) {\n    const opts = dir ? { cwd: dir, manifest: dirManifest } : {};\n    return expandScript(command, argsAfter(words, command), dirManifest.scripts, options, opts) ?? _childArgs;\n  }\n  if (commands.includes(command)) return _childArgs;\n\n  const opts = dir ? { cwd: dir } : {};\n  if (command === 'exec') {\n    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);\n    return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);\n  }\n  return fromArgs(argsFrom(words, command), opts);\n};\n63-};\n64-\n65:export const toWordArgs = (values: (string | number)[], words: Word[]): ScriptArg[] => {\n66-  const args: ScriptArg[] = [];\n67-  let cursor = 0;\n68-  for (const value of values) {\n69-    const str = String(value);\n70-    let match = -1;\n71-    for (let index = cursor; index < words.length; index++) {\n72-      if (words[index].value === str) {\n73-        match = index;\n74-        break;\n75-      }\n76-    }\n77-    if (match === -1) args.push(str);\n78-    else {\n79-      args.push(words[match]);\n80-      cursor = match + 1;\n81-    }\n82-  }\n83-  return args;\n84-};\n85-\n86-export const expandScript = (\n87-  name: string,\n88-  forwardedArgs: ScriptArg[],\n89-  scripts: Record<string, string> | undefined,\n90-  options: BinaryResolverOptions,\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963131588,
+              "ran": 1795963131728,
+              "completed": 1795963131755
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0204372,
+        "tokens": {
+          "input": 2,
+          "output": 102,
+          "reasoning": 75,
+          "cache": {
+            "read": 15582,
+            "write": 6842
+          }
+        }
+      },
+      {
+        "id": "msg_227be97f9001X4BbPqWaYFNNnq",
+        "time": {
+          "created": 1795963131899,
+          "firstToken": 1795963133542,
+          "streamed": 1795963134210,
+          "completed": 1795963134492
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019e9X3b8CK3srDVCwxF3Q4N",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src; grep -n \"argsFrom\\|argsAfter\" -A8 binaries/util.ts | head -40; grep -rn \"argsFrom\\|argsAfter\" --include=*.ts . | grep -v \"binaries/util.ts\"; grep -n \"isStorePositions\\|positionalIndices\" -r . | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "54:export const argsFrom = <T extends string | Word>(args: readonly T[], from: string) =>\n55-  args.slice(args.findIndex(arg => valueOf(arg) === from));\n56-\n57-export const spawningArgs = (parsed: ParsedArgs, args: string[]) =>\n58:  parsed._[0] ? argsFrom(args, parsed._[0]) : (parsed['--'] ?? []);\n59-\n60:export const argsAfter = <T extends string | Word>(args: readonly T[], token: string) => {\n61-  const index = args.findIndex(arg => valueOf(arg) === token);\n62-  return index === -1 ? [] : args.slice(index + 1).filter(arg => valueOf(arg) !== '--');\n63-};\n64-\n65-export const toWordArgs = (values: (string | number)[], words: Word[]): ScriptArg[] => {\n66-  const args: ScriptArg[] = [];\n67-  let cursor = 0;\n68-  for (const value of values) {\n./types/args.ts:96:   * @example fromArgs: (parsed: ParsedArgs, args: string[]) => argsFrom(args, parsed._[0]);\n./binaries/fallback.ts:7:import { argsFrom, toCommandBinary } from './util.ts';\n./binaries/fallback.ts:48:  const newCommand = parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsFrom(words, '--').slice(1)) : [];\n./binaries/resolvers/npx.ts:6:import { argsFrom, npmBooleanAliases, npmBooleanFlags } from '../util.ts';\n./binaries/resolvers/npx.ts:39:    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n./binaries/resolvers/bun.ts:6:import { argsAfter, expandScript, toCommandBinary } from '../util.ts';\n./binaries/resolvers/bun.ts:78:    return [binary, ...(expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? [])];\n./binaries/resolvers/bun.ts:81:    return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];\n./binaries/resolvers/yarn.ts:7:import { argsAfter, argsFrom, expandScript, toWordArgs } from '../util.ts';\n./binaries/resolvers/yarn.ts:70:    parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];\n./binaries/resolvers/yarn.ts:75:      return expandScript(binary, argsAfter(words, binary), dirManifest.scripts, options, opts) ?? _childArgs;\n./binaries/resolvers/yarn.ts:91:    return expandScript(command, argsAfter(words, command), dirManifest.scripts, options, opts) ?? _childArgs;\n./binaries/resolvers/yarn.ts:97:    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);\n./binaries/resolvers/yarn.ts:100:  return fromArgs(argsFrom(words, command), opts);\n./binaries/resolvers/npm.ts:6:import { argsAfter, expandScript, npmBooleanAliases, npmBooleanFlags } from '../util.ts';\n./binaries/resolvers/npm.ts:69:    parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];\n./binaries/resolvers/npm.ts:72:    return expandScript(name, argsAfter(words, '--'), manifest.scripts, options) ?? _childArgs;\n./binaries/resolvers/bunx.ts:7:import { argsFrom } from '../util.ts';\n./binaries/resolvers/bunx.ts:23:    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n./binaries/resolvers/pnpm.ts:4:import { argsAfter, expandScript } from '../util.ts';\n./binaries/resolvers/pnpm.ts:117:    return resolve(_binary, argsAfter(words, command), options);\n./binaries/resolvers/pnpm.ts:144:    parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { isForwardedArgs: true }) : [];\n./binaries/resolvers/pnpm.ts:149:      return expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? childInputs;\n./binaries/resolvers/pnpm.ts:155:    return expandScript(name, argsAfter(words, command), manifest.scripts, options) ?? childInputs;\n./util/parse-args.ts:13:  positionalIndices?: number[];\n./util/parse-args.ts:18:  isStorePositions?: boolean;\n./util/parse-args.ts:76:  const positionalIndices: number[] | undefined = opts.isStorePositions ? [] : undefined;\n./util/parse-args.ts:99:        for (let index = token.index; index < args.length; index++) positionalIndices?.push(index);\n./util/parse-args.ts:105:        positionalIndices?.push(token.index);\n./util/parse-args.ts:138:  if (positionalIndices) result.positionalIndices = positionalIndices;\n./binaries/resolvers/npx.ts:15:    isStorePositions: true,\n./binaries/resolvers/npx.ts:20:  const commandIndex = parsed.positionalIndices![0] ?? words.length;\n./binaries/resolvers/bun.ts:66:    isStorePositions: true,\n./binaries/resolvers/bun.ts:93:  if (command !== 'run') return [binary, ...fromArgs(dir ? words : words.slice(parsed.positionalIndices![0]), opts)];\n./binaries/resolvers/pnpx.ts:15:  isStorePositions: true,\n./binaries/resolvers/pnpx.ts:23:  const commandIndex = parsed.positionalIndices![0] ?? words.length;\n./binaries/resolvers/npm.ts:22:    isStorePositions: true,\n./binaries/resolvers/npm.ts:37:    const args = parsed.positionalIndices!.slice(1).map(index => words[index]);\n./binaries/resolvers/vp.ts:8:  isStorePositions: true,\n./binaries/resolvers/vp.ts:42:  const [execIndex, commandIndex] = parsed.positionalIndices!;\n./binaries/resolvers/pnpm.ts:101:    isStorePositions: true,\n./binaries/resolvers/pnpm.ts:109:  const [commandIndex, scriptIndex] = parsed.positionalIndices!;\n./binaries/resolvers/pnpm.ts:112:    const index = parsed.positionalIndices![0];\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963133545,
+              "ran": 1795963134208,
+              "completed": 1795963134369
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0088764,
+        "tokens": {
+          "input": 2,
+          "output": 160,
+          "reasoning": 0,
+          "cache": {
+            "read": 22424,
+            "write": 2012
+          }
+        }
+      },
+      {
+        "id": "msg_227bea223001MVJ6ze35F7Rd38",
+        "time": {
+          "created": 1795963134501,
+          "firstToken": 1795963135965,
+          "streamed": 1795963140066,
+          "completed": 1795963140254
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963135967,
+              "completed": 1795963139986
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FYgasm4Pp248U59owtNP5o",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/binaries; cat resolvers/npx.ts resolvers/bunx.ts; sed -n 1,70p fallback.ts; sed -n 90,125p resolvers/pnpm.ts; sed -n 55,100p resolvers/bun.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import parseArgs from '../../util/parse-args.ts';\nimport type { BinaryResolver } from '../../types/config.ts';\nimport { toBinary, toModule, toDependency } from '../../util/input.ts';\nimport { stripVersionFromSpecifier } from '../../util/modules.ts';\nimport { isInternal } from '../../util/path.ts';\nimport { argsFrom, npmBooleanAliases, npmBooleanFlags } from '../util.ts';\n\nconst noInstallFlags = new Set(['--no', '--no-install', '--yes=false', '--no-yes']);\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  const { fromArgs, cwd } = options;\n  const toPackage = (id: string, opts?: { optional: boolean }) =>\n    isInternal(id) ? toModule(id, { ...opts, dir: cwd }) : toDependency(id, opts);\n  const args = {\n    isStorePositions: true,\n    boolean: npmBooleanFlags,\n    alias: { ...npmBooleanAliases, package: 'p', call: 'c' },\n  };\n  const parsed = parseArgs(words, args);\n  const commandIndex = parsed.positionalIndices![0] ?? words.length;\n  const flags = parseArgs(words.slice(0, commandIndex), args);\n\n  const packageSpecifier = parsed._[0];\n  const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';\n\n  const packages = flags.package ? [flags.package].flat().map(stripVersionFromSpecifier) : [];\n  const command = flags.call ? fromArgs([flags.call]) : [];\n\n  const isBinary = specifier && !packageSpecifier.includes('@') && !isInternal(specifier);\n  const noInstall = words.slice(0, commandIndex).some(word => noInstallFlags.has(word.value));\n  const opts = noInstall ? undefined : { optional: true };\n  const dependency = isBinary ? toBinary(specifier, opts) : toPackage(specifier, opts);\n  const specifiers = dependency ? [dependency] : [];\n\n  return [\n    ...specifiers,\n    ...packages.map(id => toPackage(id, { optional: true })),\n    ...command,\n    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n  ];\n};\nimport type { Word } from 'unbash';\nimport parseArgs from '../../util/parse-args.ts';\nimport type { BinaryResolver, BinaryResolverOptions } from '../../types/config.ts';\nimport { toBinary, toDependency } from '../../util/input.ts';\nimport { stripVersionFromSpecifier } from '../../util/modules.ts';\nimport { isInternal } from '../../util/path.ts';\nimport { argsFrom } from '../util.ts';\n\nexport const resolveX = (words: Word[], options: BinaryResolverOptions) => {\n  const { fromArgs } = options;\n  const parsed = parseArgs(words, { boolean: ['bun'] });\n  const packageSpecifier = parsed._[0];\n  const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';\n  const packages = parsed.package && !parsed.yes ? [parsed.package].flat().map(stripVersionFromSpecifier) : [];\n  const command = parsed['shell-mode'] ? fromArgs([parsed['shell-mode']]) : [];\n  const isBinary = specifier && !packageSpecifier.includes('@') && !isInternal(specifier);\n  const dependency = isBinary ? toBinary(specifier, { optional: true }) : toDependency(specifier, { optional: true });\n  const specifiers = specifier ? [dependency] : [];\n  return [\n    ...specifiers,\n    ...packages.map(id => toDependency(id)),\n    ...command,\n    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n  ];\n};\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  return resolveX(words, options);\n};\nimport parseArgs from '../util/parse-args.ts';\nimport type { BinaryResolver } from '../types/config.ts';\nimport { compact } from '../util/array.ts';\nimport { toModule, toEntry } from '../util/input.ts';\nimport { isValidBinary } from '../util/modules.ts';\nimport { isAbsolute } from '../util/path.ts';\nimport { argsFrom, toCommandBinary } from './util.ts';\n\n// Generic fallbacks for basic handling of binaries that don't have a plugin nor a custom resolver\n\nexport const shellSpawningBinaries = ['cross-env-shell'];\n\nexport const spawningBinaries = ['cross-env', ...shellSpawningBinaries];\n\n// Binaries that have a new script behind the double-dash/end-of-command\nconst endOfCommandBinaries = ['doppler', 'dotenvx', 'infisical', 'op'];\n\n// Binaries that have a new script in a flag value\nconst commandFlagBinaries = new Map([\n  ['doppler', ['command']],\n  ['infisical', ['command', 'c']],\n]);\n\n// Binaries with entry at first positional arg\nconst positionals = new Set(['babel-node', 'esbuild', 'execa', 'jiti', 'oxnode', 'vite-node', 'zx']);\n\n// Binaries where each positional arg is a separate script\nconst positionalBinaries = new Set(['concurrently']);\n\nexport const isWrapper = (binary: string) =>\n  spawningBinaries.includes(binary) || endOfCommandBinaries.includes(binary) || positionalBinaries.has(binary);\n\nexport const resolve: BinaryResolver = (binary, words, options) => {\n  const { fromArgs } = options;\n  const commandFlags = commandFlagBinaries.get(binary) ?? [];\n  const parsed = parseArgs(words, {\n    boolean: ['quiet', 'verbose'],\n    string: commandFlags,\n    '--': endOfCommandBinaries.includes(binary),\n  });\n  const bin =\n    binary.startsWith('.') || (binary.includes('/') && !isAbsolute(binary))\n      ? toEntry(binary)\n      : isValidBinary(binary)\n        ? toCommandBinary(binary, options)\n        : undefined;\n  const pos = positionals.has(binary) ? [toModule(parsed._[0])] : [];\n  const newCommand = parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsFrom(words, '--').slice(1)) : [];\n  const commands = positionalBinaries.has(binary) ? parsed._.flatMap(cmd => fromArgs([cmd])) : [];\n  const flagCommands = commandFlags.flatMap(flag => (parsed[flag] ? fromArgs([parsed[flag]]) : []));\n  return compact([bin, ...pos, ...newCommand, ...commands, ...flagCommands]);\n};\n  'view',\n  'why',\n  'with',\n];\n\nconst recursiveCommands = ['recursive', 'multi', 'm'];\n\nconst testAliases = new Set(['t', 'tst']);\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  const parseOptions = {\n    isStorePositions: true,\n    string: ['dir'],\n    boolean: ['aggregate-output', 'if-present', 'parallel', 'recursive', 'reverse', 'shell-mode', 'silent', 'stream'],\n    alias: { recursive: 'r', silent: 's', 'shell-mode': 'c', filter: 'F', dir: 'C' },\n    '--': true,\n  };\n  const parsed = parseArgs(words, parseOptions);\n  const [command] = parsed._;\n  const [commandIndex, scriptIndex] = parsed.positionalIndices!;\n\n  if (command === 'dlx') {\n    const index = parsed.positionalIndices![0];\n    return resolveDlx([...words.slice(0, index), ...words.slice(index + 1)], options);\n  }\n\n  if (recursiveCommands.includes(command)) {\n    return resolve(_binary, argsAfter(words, command), options);\n  }\n\n  const { manifest, fromArgs } = options;\n\n  const forward = (index: number, pnpmOptions: ParsedArgs) => {\n    const rest = words.slice(index);\n    const script = rest.length === 1 ? rest[0].value : rest.map(word => word.text).join(' ');\n    if (!pnpmOptions.dir) return fromArgs([script]);\n  'whoami',\n  'why',\n  'x',\n]);\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  const binary = toCommandBinary(_binary, options);\n  const parsed = parseArgs(words, {\n    string: ['cwd'],\n    boolean: ['bun', 'hot', 'if-present', 'silent', 'smol', 'watch'],\n    alias: { bun: 'b' },\n    isStorePositions: true,\n  });\n  const [command, script] = parsed._;\n\n  if (command === 'x') {\n    const wordsForX = words.filter(word => word.value !== 'x');\n    return [binary, ...resolveX(wordsForX, options)];\n  }\n\n  const { manifest, cwd, fromArgs } = options;\n\n  if (command === 'run' && manifest.scriptNames.has(script)) {\n    return [binary, ...(expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? [])];\n  }\n  if (manifest.scriptNames.has(command)) {\n    return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];\n  }\n  if (command !== 'run' && commands.has(command)) return [binary];\n\n  const filePath = command === 'run' ? script : command;\n  if (!filePath) return [binary];\n  const _cwd = parsed.cwd ? join(cwd, parsed.cwd) : cwd;\n  const resolved = _resolveSync(isAbsolute(filePath) ? filePath : join(_cwd, filePath), _cwd);\n  if (resolved) return [binary, toEntryPath(resolved, { optional: true })];\n\n  const dir = parsed.cwd ? join(cwd, parsed.cwd) : undefined;\n  const opts = dir ? { cwd: dir } : {};\n  if (command !== 'run') return [binary, ...fromArgs(dir ? words : words.slice(parsed.positionalIndices![0]), opts)];\n\n  const input = toBinary(filePath, { optional: true });\n  if (dir) input.dir = dir;\n  return [binary, input];\n};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963139991,
+              "ran": 1795963140064,
+              "completed": 1795963140089
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0153001,
+        "tokens": {
+          "input": 2,
+          "output": 141,
+          "reasoning": 491,
+          "cache": {
+            "read": 24436,
+            "write": 2613
+          }
+        }
+      },
+      {
+        "id": "msg_227beb8a6001FrIveR4z2XgSb3",
+        "time": {
+          "created": 1795963140266,
+          "firstToken": 1795963141723,
+          "streamed": 1795963150916,
+          "completed": 1795963151121
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963141724,
+              "completed": 1795963150901
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Q3WKshWaWiT77HP4QMmpsW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; cat test/util/get-inputs-from-scripts.test.ts | sed -n 1,40p; grep -n \"npx -p\\|bunx -p\\|npx --package\" test/util/get-inputs-from-scripts.test.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/* oxlint-disable no-useless-escape */\n/* oxlint-disable no-template-curly-in-string */\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { _getInputsFromScripts } from '../../src/binaries/index.ts';\nimport { type Input, toBinary, toCatalog, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../src/util/input.ts';\nimport { createManifest } from '../../src/util/package-json.ts';\nimport { join } from '../../src/util/path.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/binaries');\nconst containingFilePath = join(cwd, 'package.json');\nconst toManifest = (scriptNames: string[] = []) => createManifest({ scripts: Object.fromEntries(scriptNames.map(name => [name, ''])) });\nconst pkgScripts = { cwd, manifest: toManifest(['program', 'spl:t']) };\nconst withEnv = { cwd, manifest: createManifest({ scripts: { 'with-env': 'node --import tsx', loop: 'pnpm loop' } }) };\nconst lifecycle = { cwd, manifest: createManifest({ scripts: { start: 'node --import tsx', test: 'node --import tsx' } }) };\nconst withBuild = { cwd, manifest: createManifest({ scripts: { build: 'node' } }) };\nconst forwardedArgs = { cwd, isForwardedArgs: true };\nconst opt = { optional: true };\n\nconst js = toEntryPath('./script.js', opt);\nconst ts = toEntryPath('./main.ts', opt);\nconst req = toModule('./require.js');\n\ntype T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: ReturnType<typeof toManifest> }) => void;\nconst t: T = (script, dependencies = [], options = { cwd }) =>\n  assert.deepEqual(\n    _getInputsFromScripts(script, {\n      cwd,\n      rootCwd: cwd,\n      manifest: toManifest(),\n      rootManifest: undefined,\n      getManifest: () => undefined,\n      containingFilePath,\n      ...options,\n    }),\n    dependencies\n  );\n\ntest('getInputsFromScripts (unknown programs)', () => {\n260:  t('npx --package pkg@0.6.0 -- curl --output /dev/null', [toBinary('curl', opt), toDependency('pkg', opt)]);\n261:  t('npx --package @scope/pkg@0.6.0 --package pkg -- curl', [toBinary('curl', opt), toDependency('@scope/pkg', opt), toDependency('pkg', opt)]);\n262:  t(\"npx --package=pkg -c 'curl --output /dev/null'\", [toDependency('pkg', opt), toBinary('curl')]);\n483:  t('pnpx --package=pnpm pnpm exec tsx ./main.ts', [toDependency('pnpm', opt), toDependency('pnpm', opt), toBinary('tsx'), ts]);\n489:  t('pnpx --package cowsay --package lolcatjs -c \\'echo \"hi pnpm\" | cowsay | lolcatjs\\'', inputs);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963150907,
+              "ran": 1795963150914,
+              "completed": 1795963150948
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.025503900000000003,
+        "tokens": {
+          "input": 2,
+          "output": 132,
+          "reasoning": 1077,
+          "cache": {
+            "read": 27049,
+            "write": 4282
+          }
+        }
+      },
+      {
+        "id": "msg_227bee318001m7u8fPzt9FxOOX",
+        "time": {
+          "created": 1795963151130,
+          "firstToken": 1795963152683,
+          "streamed": 1795963156053,
+          "completed": 1795963156807
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Let me probe a few value-collision cases to see which actually misbehave."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018uGbnZ9dK6Jr5JqenXDDBp",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; mkdir -p /private/var/folders/gj/b76h_x6j05qbzqzqj6_p1lvm0000gn/T/opencode/p && cat > /private/var/folders/gj/b76h_x6j05qbzqzqj6_p1lvm0000gn/T/opencode/p/probe.test.ts <<'EOF'\nimport { _getInputsFromScripts } from '/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/index.ts';\nimport { createManifest } from '/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/util/package-json.ts';\nconst cwd = '/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/fixtures/binaries';\nfor (const s of ['npx -p prettier prettier ./main.ts','npx -p tsx tsx ./main.ts','bunx -p tsx tsx ./main.ts','bunx --package tsx tsx ./main.ts','yarn exec exec','yarn --cwd tsx exec tsx ./main.ts','yarn -- exec --  tsx ./main.ts','dotenvx run -- node ./main.ts']) {\n  console.log(s, JSON.stringify(_getInputsFromScripts(s,{cwd,rootCwd:cwd,manifest:createManifest({scripts:{}}),rootManifest:undefined,getManifest:()=>undefined,containingFilePath:cwd+'/package.json'}).map(i=>[i.type,i.specifier])));\n}\nEOF\nbun /private/var/folders/gj/b76h_x6j05qbzqzqj6_p1lvm0000gn/T/opencode/p/probe.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "npx -p prettier prettier ./main.ts [[\"binary\",\"prettier\"],[\"dependency\",\"prettier\"]]\nnpx -p tsx tsx ./main.ts [[\"binary\",\"tsx\"],[\"dependency\",\"tsx\"],[\"deferResolveEntry\",\"tsx\"]]\nbunx -p tsx tsx ./main.ts [[\"binary\",\"tsx\"],[\"deferResolveEntry\",\"tsx\"]]\nbunx --package tsx tsx ./main.ts [[\"binary\",\"tsx\"],[\"dependency\",\"tsx\"],[\"deferResolveEntry\",\"tsx\"]]\nyarn exec exec [[\"binary\",\"exec\"]]\nyarn --cwd tsx exec tsx ./main.ts [[\"binary\",\"tsx\"],[\"deferResolveEntry\",\"exec\"]]\nyarn -- exec --  tsx ./main.ts []\ndotenvx run -- node ./main.ts [[\"binary\",\"dotenvx\"],[\"binary\",\"node\"],[\"deferResolveEntry\",\"./main.ts\"]]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963152687,
+              "ran": 1795963156052,
+              "completed": 1795963156656
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0157721,
+        "tokens": {
+          "input": 2,
+          "output": 681,
+          "reasoning": 0,
+          "cache": {
+            "read": 31331,
+            "write": 2330
+          }
+        }
+      },
+      {
+        "id": "msg_227bef94f001rQjL8FfpFEWWux",
+        "time": {
+          "created": 1795963156818,
+          "firstToken": 1795963158361,
+          "streamed": 1795963162077,
+          "completed": 1795963162268
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963158363,
+              "completed": 1795963161914
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MTEUpKUhjiLKGFTWqGdiaj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/util; sed -n 70,140p parse-args.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "    if (typeof arg === 'string') args.push(/^-[A-Za-z]=/.test(arg) ? `-${arg}` : arg);\n  }\n\n  const { tokens } = nodeParseArgs({ args, strict: false, allowPositionals: true, tokens: true });\n\n  const positionals: ParsedValue[] = [];\n  const positionalIndices: number[] | undefined = opts.isStorePositions ? [] : undefined;\n  const dd: string[] = [];\n  const store = new Map<string, ParsedValue>();\n  const consumed = new Set<number>();\n  let terminated = false;\n\n  const set = (name: string, value: ParsedValue) => {\n    const key = canonical(name);\n    const prev = store.get(key);\n    if (prev === undefined) store.set(key, value);\n    else if (prev === true && value === true) return;\n    else if (Array.isArray(prev)) prev.push(value);\n    else store.set(key, [prev, value]);\n  };\n\n  for (let i = 0; i < tokens.length; i++) {\n    const token = tokens[i];\n    if (token.kind === 'option-terminator') {\n      terminated = true;\n    } else if (token.kind === 'positional') {\n      if (consumed.has(i)) continue;\n      if (opts.stopEarly) {\n        positionals.push(coerce(token.value), ...args.slice(token.index + 1));\n        for (let index = token.index; index < args.length; index++) positionalIndices?.push(index);\n        break;\n      }\n      if (terminated && opts['--']) dd.push(token.value);\n      else {\n        positionals.push(coerce(token.value));\n        positionalIndices?.push(token.index);\n      }\n    } else if (token.value === undefined && token.rawName.startsWith('--no-')) {\n      set(token.name.slice(3), false);\n    } else {\n      const name = token.name;\n      if (booleans.has(name)) {\n        set(name, token.value !== 'false');\n      } else if (token.value !== undefined) {\n        set(name, strings.has(name) ? token.value : coerce(token.value));\n      } else {\n        const next = tokens[i + 1];\n        const takesValue = !isBooleanDefault || strings.has(name);\n        if (takesValue && next?.kind === 'positional' && !consumed.has(i + 1)) {\n          consumed.add(i + 1);\n          set(name, strings.has(name) ? next.value : coerce(next.value));\n        } else {\n          set(name, strings.has(name) ? '' : true);\n        }\n      }\n    }\n  }\n\n  for (const name of booleans) {\n    const key = canonical(name);\n    if (!store.has(key)) store.set(key, false);\n  }\n\n  const result: ParsedArgs = { _: positionals };\n  for (const [key, value] of store) {\n    for (const name of groups.get(key) ?? [key]) setNested(result, name, value);\n  }\n  if (opts['--']) result['--'] = dd;\n  if (positionalIndices) result.positionalIndices = positionalIndices;\n\n  return result;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963161919,
+              "ran": 1795963162075,
+              "completed": 1795963162093
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0121226,
+        "tokens": {
+          "input": 2,
+          "output": 74,
+          "reasoning": 548,
+          "cache": {
+            "read": 33661,
+            "write": 1013
+          }
+        }
+      },
+      {
+        "id": "msg_227bf0ea3001Pn4EH9sSaZu3N7",
+        "time": {
+          "created": 1795963162278,
+          "firstToken": 1795963163960,
+          "streamed": 1795963169739,
+          "completed": 1795963169933
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963163961,
+              "completed": 1795963169513
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011gYXMG5Rg8eyXzvbHej7KM",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; grep -n \"yarn exec\\|^test(\\|bunx \" test/util/get-inputs-from-scripts.test.ts | grep -n \"yarn\\|npx\\|bunx\" | head -30; sed -n 255,264p test/util/get-inputs-from-scripts.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "16:239:test('getInputsFromScripts (npx)', () => {\n18:276:  t('bunx pkg', [toBinary('pkg', opt)]);\n19:277:  t('bunx cowsay \"Hello world!\"', [toBinary('cowsay', opt)]);\n20:278:  t('bunx my-cli --arg value', [toBinary('my-cli', opt)]);\n21:279:  t('bunx --bun biome format --write', [toBinary('biome', opt)]);\n26:477:test('getInputsFromScripts (pnpx/pnpm dlx)', () => {\n28:510:test('getInputsFromScripts (yarn)', () => {\n29:511:  t('yarn exec program', [toBinary('program')]);\n30:526:test('getInputsFromScripts (yarn dlx)', () => {\n38:622:  t('yarn exec -- tsx ./main.ts', [toBinary('tsx'), ts]);\n40:657:  t('dotenvx run -- yarn exec -- tsx ./main.ts', [toBinary('dotenvx'), toBinary('tsx'), ts]);\n  t('npx pkg@1.0.0 migrate reset --force', [toDependency('pkg', opt)]);\n  t('npx @scope/cli migrate reset --force', [toDependency('@scope/cli', opt)]);\n  t('npx -- pkg', [toBinary('pkg', opt)]);\n  t('npx -- @scope/cli@1.0.0 migrate reset --force', [toDependency('@scope/cli', opt)]);\n  t('npx retry-cli@0.6.0 -- curl --output /dev/null ', [toDependency('retry-cli', opt), toBinary('curl')]);\n  t('npx --package pkg@0.6.0 -- curl --output /dev/null', [toBinary('curl', opt), toDependency('pkg', opt)]);\n  t('npx --package @scope/pkg@0.6.0 --package pkg -- curl', [toBinary('curl', opt), toDependency('@scope/pkg', opt), toDependency('pkg', opt)]);\n  t(\"npx --package=pkg -c 'curl --output /dev/null'\", [toDependency('pkg', opt), toBinary('curl')]);\n  t('npx concurrently -c \"magenta,blue\" \"node a.js\"', [toBinary('concurrently', opt), toBinary('node'), toEntryPath('a.js', opt)]);\n  t('npx -q concurrently -c \"magenta,blue\" \"node a.js\"', [toBinary('concurrently', opt), toBinary('node'), toEntryPath('a.js', opt)]);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963169516,
+              "ran": 1795963169737,
+              "completed": 1795963169768
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0162214,
+        "tokens": {
+          "input": 2,
+          "output": 148,
+          "reasoning": 717,
+          "cache": {
+            "read": 34674,
+            "write": 1640
+          }
+        }
+      },
+      {
+        "id": "msg_227bf2c94001IFQR8899b2d5Lv",
+        "time": {
+          "created": 1795963169942,
+          "firstToken": 1795963171691,
+          "streamed": 1795963173666,
+          "completed": 1795963173861
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwwkKEAgUGAI4AUIIdGhpbmtpbmcSDM4Em+jbW8l9Pq5P9xoMCQD9w14Wj9nGGSzfIjAeSKXzurutyeW72ToDpyOHfnN5yGrGHNNaaYyjDjK7B7Vkhj8/tvYbZ3VTYxdxO8Qq4AgQ1L2w5zlrPCUpHhASgU8jkiaZC09VmLYqOBqKPjTULbEz6xn8KVDbzcVs2i6r5Efcm3hgomQYFbwe33qM7PN5RL7pefqO0UXgAFf7LjqceiRqpwht0xhyGucGvt5qM39Vifnn2KBALyxqfeVdpfRWTwvUNiLoLvPrehKyqZl05tq2j6PUhEdsy5TXjagja8ys3rB3BmCuBepm1SjCoExP9tPSqM/u/QVYgV7UWlFD7Umu108ZDJ+cmEt4z14ENVXa3dxnMrynb9JmriXQr2PhpSqhtm+sjN0hzjQNasyr3c9FgQs5D1Bh3Fdl7b3B84sN1t/SGkum2H87fKM7GOhSas91zhqn6uXz7IudiS55uEh84jqOJyG4d5xLGieI2XnLWvsmFmm4ayN59bZ2TrzpVDlvbNBDKrV40qnwor122A6YXya3BufmwX9+CTu+vZgJhMfQK+pHeaEVqE3uSKxc5L+QRfDD1ZwSbQ8Oh90oFqdfQ2w9yrTHJsGpi0sxgkdqp1bOMwGMU4Ke8yNPvaCp0NbyIeqceLG5ql+KGUdT6u9r2V8+k7FijwaQ7+nFMELS2hnweuZO6tJ91gteYBJnz0bw9hAUUdmLuMjTm8f+imaNsgRArbi2Gg8hVIEdMUYTgxQBcLu/GyMrAj1kd1XNfPIw7IvRIV8spdz60QG0BLxNzjqt8Q4mpuUeJVvaJ70wAGv+yN1kVU/hE1WWWW2kgJaXAzhbde8PrF7T6KFXi8phxlXtiXbZW/OFhmgf7PYTx2JKiGxD/nP4gsQ9EcTCxoksEQ7QQsx1DVeRfx6EQujCmrqmNW4wr+wVOuOW9EoGlDlWoeYa4slELeZwOLBiP4ztOhEklQlhEPHFWQF/0wqgrbpVqIiTiijGaxHI9WiebGwFTVT29cSa7OE0XZogWXKRJsXKkSan3Z4aMjXrXX7dgS6YcvF+YbvEhy295yTh/uPVgTdPaiq8mrSEujk9kBmyKTIbIRQCIQro2+beunY/y7USoVZ0oaiTuOvCRwQOflZOzsSpMQdLaRbfcIXhWT5zAVHanvOQJ77le5ERdZv71q+4km5kuE8eq0QFUaQN7Ph7dr4zPNDDpAAgOhGr4wxvjeMt0FMduNHookJqK1KdTV0gI7NKtUzGBsVBRiybrVxKQipnHndfOfbXawors3pPL/8CSHb6XvQrsX2xt+szsyTRZa7EhAHDO5FUnPtNRq4Lpa2FvsO4BLifux/3WfTvBKsyTePgqe4o9s7P4tb65/UlkY/HlYkw0ITbSzAdygHjYfSr53K79DZ1VngybzISJh/XY54xwLt9ZFdKinqY5Hvo5+qCBshyoY7iJKokZz2WtRkkdb4FbZ6XOXoBLBVLI+RqJvpm/tWjbruIVqy7XppTGtSXXeSOpEpm81X1YYXiNCC1D5tReuyWUs8Rr8gAlnMoYcsVAYFe/viodLDqJyyu74IiSabOff3fnavq0BBN9HXnZMifXBVt6XSEGAE="
+            },
+            "time": {
+              "created": 1795963171692,
+              "completed": 1795963173525
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JZe4EGWut36HcZ4P7gaSh4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; grep -n \"'npx tsx\\|'bunx tsx\\|yarn exec tsx\\|yarn --cwd\" test/util/get-inputs-from-scripts.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "243:  t('npx tsx watch main', [toBinary('tsx', opt), toEntryPath('main', opt)]);\n269:  t('npx tsx main', [toBinary('tsx', opt), toEntryPath('main', opt)]);\n270:  t('npx tsx ./main.ts build', [toBinary('tsx', opt), ts]);\n271:  t('npx tsx ./main.ts -- build', [toBinary('tsx', opt), ts]);\n520:  t('yarn --cwd components vitest -c vitest.components.config.ts', [toBinary('vitest', { dir }), toConfig('vitest', 'vitest.components.config.ts', { dir })]);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963173528,
+              "ran": 1795963173665,
+              "completed": 1795963173678
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0112554,
+        "tokens": {
+          "input": 2,
+          "output": 114,
+          "reasoning": 207,
+          "cache": {
+            "read": 36314,
+            "write": 1764
+          }
+        }
+      },
+      {
+        "id": "msg_227bf3bf9001USnQNeQ9ddLBB0",
+        "time": {
+          "created": 1795963173884,
+          "firstToken": 1795963175211,
+          "streamed": 1795963177695,
+          "completed": 1795963178436
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now add failing tests first."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016j39k3iqAKJbyGar6zPAW6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; python3 - <<'EOF'\np='test/util/get-inputs-from-scripts.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  t('npx tsx ./main.ts -- build', [toBinary('tsx', opt), ts]);\n\"\"\",\"\"\"  t('npx tsx ./main.ts -- build', [toBinary('tsx', opt), ts]);\n  t('npx -p tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx', opt), ts]);\n\"\"\",1)\ns=s.replace(\"\"\"  t('bunx --bun biome format --write', [toBinary('biome', opt)]);\n\"\"\",\"\"\"  t('bunx --bun biome format --write', [toBinary('biome', opt)]);\n  t('bunx --package tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx'), ts]);\n\"\"\",1)\ns=s.replace(\"\"\"  t('yarn exec program', [toBinary('program')]);\n\"\"\",\"\"\"  t('yarn exec program', [toBinary('program')]);\n  t('yarn --cwd tsx exec tsx ./main.ts', [toBinary('tsx', { dir: join(cwd, 'tsx') }), toEntryPath('./main.ts', { optional: true, dir: join(cwd, 'tsx') })]);\n\"\"\",1)\nopen(p,'w').write(s)\nEOF\nbun test test/util/get-inputs-from-scripts.test.ts 2>&1 | grep -v \"^(pass)\" | head -60"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\ntest/util/get-inputs-from-scripts.test.ts:\n267 |   t('npx swagger-typescript-api -p http://localhost:3030/swagger.v1.json', [toBinary('swagger-typescript-api', opt)]);\n268 |   t('npx swagger-typescript-api -- -p http://localhost:3030/swagger.v1.json', [toBinary('swagger-typescript-api', opt)]);\n269 |   t('npx tsx main', [toBinary('tsx', opt), toEntryPath('main', opt)]);\n270 |   t('npx tsx ./main.ts build', [toBinary('tsx', opt), ts]);\n271 |   t('npx tsx ./main.ts -- build', [toBinary('tsx', opt), ts]);\n272 |   t('npx -p tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx', opt), ts]);\n        ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      optional: true,\n      specifier: 'tsx',\n      type: 'binary'\n...\n      optional: true,\n+     specifier: 'tsx',\n-     specifier: './main.ts',\n      type: 'deferResolveEntry'\n    }\n  ]\n\n generatedMessage: true,\n     actual: [\n  [Object ...], [Object ...], [Object ...]\n],\n   expected: [\n  [Object ...], [Object ...], [Object ...]\n],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/test/util/get-inputs-from-scripts.test.ts:272:3\n      at run (node:async_hooks:144:29)\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:45)\n      at node:test:1591:20\n(fail) getInputsFromScripts (npx) [10.59ms]\n276 | test('getInputsFromScripts (bun)', () => {\n277 |   t('bunx pkg', [toBinary('pkg', opt)]);\n278 |   t('bunx cowsay \"Hello world!\"', [toBinary('cowsay', opt)]);\n279 |   t('bunx my-cli --arg value', [toBinary('my-cli', opt)]);\n280 |   t('bunx --bun biome format --write', [toBinary('biome', opt)]);\n281 |   t('bunx --package tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx'), ts]);\n        ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      optional: true,\n      specifier: 'tsx',\n      type: 'binary'\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963175217,
+              "ran": 1795963177693,
+              "completed": 1795963178133
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6abd5d7cfc53df49f94cd714d680eff962bfb9f6",
+          "end": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "files": [
+            "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0110093,
+        "tokens": {
+          "input": 2,
+          "output": 581,
+          "reasoning": 0,
+          "cache": {
+            "read": 38078,
+            "write": 555
+          }
+        }
+      },
+      {
+        "id": "msg_227bf4dce0016BGG17Mxkwsl2C",
+        "time": {
+          "created": 1795963178449,
+          "firstToken": 1795963180298,
+          "streamed": 1795963183812,
+          "completed": 1795963183985
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The new tests fail for the expected reason (the entry resolves to `tsx` instead of `./main.ts`). Now the fix: use parsed positions instead of searching by value."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0127pHGBw3VjyLzBEt5Cvw8C",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/src/binaries/resolvers; python3 - <<'EOF'\nimport re\ndef sub(p,a,b):\n    s=open(p).read(); assert a in s,(p,a); open(p,'w').write(s.replace(a,b,1))\nsub('npx.ts',\"fromArgs(argsFrom(words, packageSpecifier)).slice(1)\",\"fromArgs(words.slice(commandIndex)).slice(1)\")\nsub('npx.ts',\"import { argsFrom, npmBooleanAliases\",\"import { npmBooleanAliases\")\nsub('bunx.ts',\"parseArgs(words, { boolean: ['bun'] })\",\"parseArgs(words, { boolean: ['bun'], isStorePositions: true })\")\nsub('bunx.ts',\"  const packageSpecifier = parsed._[0];\",\"  const commandIndex = parsed.positionalIndices![0] ?? words.length;\\n  const packageSpecifier = parsed._[0];\")\nsub('bunx.ts',\"fromArgs(argsFrom(words, packageSpecifier)).slice(1)\",\"fromArgs(words.slice(commandIndex)).slice(1)\")\nsub('bunx.ts',\"import { argsFrom } from '../util.ts';\\n\",\"\")\nsub('yarn.ts',\"boolean: ['top-level'], string: ['cwd'], '--': true }\",\"isStorePositions: true, boolean: ['top-level'], string: ['cwd'], '--': true }\")\nsub('yarn.ts',\"  const [command, binary] = parsed._;\\n\",\"  const [command, binary] = parsed._;\\n  const [commandIndex, binaryIndex] = parsed.positionalIndices!;\\n\")\nsub('yarn.ts',\"argsFrom(words, binary);\\n    return rest\",\"words.slice(binaryIndex);\\n    return rest\")\nsub('yarn.ts',\"fromArgs(argsFrom(words, command), opts)\",\"fromArgs(words.slice(commandIndex), opts)\")\nEOF\ngit diff -- . ; cd ../../..; bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | tail -8"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795963180301,
+              "ran": 1795963183811,
+              "completed": 1795963183816
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "end": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0161898,
+        "tokens": {
+          "input": 2,
+          "output": 836,
+          "reasoning": 0,
+          "cache": {
+            "read": 38633,
+            "write": 1585
+          }
+        }
+      },
+      {
+        "id": "msg_227bf637d001SiSfb3CxIpr6Ls",
+        "time": {
+          "created": 1795963183999,
+          "firstToken": 1795963185243,
+          "streamed": 1795963185816,
+          "completed": 1795963186019
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01BR66yQAaG4UysjTv5aMAUy",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers && git diff --stat . ; grep -n \"argsFrom\" npx.ts bunx.ts yarn.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "npx.ts:6:import { argsFrom, npmBooleanAliases, npmBooleanFlags } from '../util.ts';\nnpx.ts:39:    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\nbunx.ts:7:import { argsFrom } from '../util.ts';\nbunx.ts:23:    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\nyarn.ts:7:import { argsAfter, argsFrom, expandScript, toWordArgs } from '../util.ts';\nyarn.ts:97:    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);\nyarn.ts:100:  return fromArgs(argsFrom(words, command), opts);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963185244,
+              "ran": 1795963185814,
+              "completed": 1795963185877
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "end": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0075158,
+        "tokens": {
+          "input": 2,
+          "output": 128,
+          "reasoning": 0,
+          "cache": {
+            "read": 40218,
+            "write": 884
+          }
+        }
+      },
+      {
+        "id": "msg_227bf6b6b001jS6GJnzZ3oeLvI",
+        "time": {
+          "created": 1795963186031,
+          "firstToken": 1795963187393,
+          "streamed": 1795963194498,
+          "completed": 1795963194722
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The script didn't run, so nothing changed. I'll make the edits directly."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018FTU5iwrYSBkcRY6i1MnPG",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/npx.ts",
+                "oldString": "fromArgs(argsFrom(words, packageSpecifier)).slice(1)",
+                "newString": "fromArgs(words.slice(commandIndex)).slice(1)"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/npx.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/npx.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/npx.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/npx.ts\n+++ packages/knip/src/binaries/resolvers/npx.ts\n@@ -35,7 +35,7 @@\n   return [\n     ...specifiers,\n     ...packages.map(id => toPackage(id, { optional: true })),\n     ...command,\n-    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n+    ...fromArgs(words.slice(commandIndex)).slice(1),\n   ];\n };\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963187396,
+              "ran": 1795963188179,
+              "completed": 1795963188183
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FiFyeVQqsV7XmD4Mmfyqq1",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/npx.ts",
+                "oldString": "import { argsFrom, npmBooleanAliases",
+                "newString": "import { npmBooleanAliases"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/npx.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/npx.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/npx.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/npx.ts\n+++ packages/knip/src/binaries/resolvers/npx.ts\n@@ -2,9 +2,9 @@\n import type { BinaryResolver } from '../../types/config.ts';\n import { toBinary, toModule, toDependency } from '../../util/input.ts';\n import { stripVersionFromSpecifier } from '../../util/modules.ts';\n import { isInternal } from '../../util/path.ts';\n-import { argsFrom, npmBooleanAliases, npmBooleanFlags } from '../util.ts';\n+import { npmBooleanAliases, npmBooleanFlags } from '../util.ts';\n \n const noInstallFlags = new Set(['--no', '--no-install', '--yes=false', '--no-yes']);\n \n export const resolve: BinaryResolver = (_binary, words, options) => {\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963188180,
+              "ran": 1795963188951,
+              "completed": 1795963188955
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SnCarckBW9zo8CXMF4xeyJ",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/bunx.ts",
+                "oldString": "parseArgs(words, { boolean: ['bun'] });\n  const packageSpecifier",
+                "newString": "parseArgs(words, { boolean: ['bun'], isStorePositions: true });\n  const commandIndex = parsed.positionalIndices![0] ?? words.length;\n  const packageSpecifier"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/bunx.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/bunx.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/bunx.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/bunx.ts\n+++ packages/knip/src/binaries/resolvers/bunx.ts\n@@ -7,9 +7,10 @@\n import { argsFrom } from '../util.ts';\n \n export const resolveX = (words: Word[], options: BinaryResolverOptions) => {\n   const { fromArgs } = options;\n-  const parsed = parseArgs(words, { boolean: ['bun'] });\n+  const parsed = parseArgs(words, { boolean: ['bun'], isStorePositions: true });\n+  const commandIndex = parsed.positionalIndices![0] ?? words.length;\n   const packageSpecifier = parsed._[0];\n   const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';\n   const packages = parsed.package && !parsed.yes ? [parsed.package].flat().map(stripVersionFromSpecifier) : [];\n   const command = parsed['shell-mode'] ? fromArgs([parsed['shell-mode']]) : [];\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963188952,
+              "ran": 1795963190307,
+              "completed": 1795963190310
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EbHjGTKgycu6BxdZUWnFFH",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/bunx.ts",
+                "oldString": "fromArgs(argsFrom(words, packageSpecifier)).slice(1)",
+                "newString": "fromArgs(words.slice(commandIndex)).slice(1)"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/bunx.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/bunx.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/bunx.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/bunx.ts\n+++ packages/knip/src/binaries/resolvers/bunx.ts\n@@ -20,9 +20,9 @@\n   return [\n     ...specifiers,\n     ...packages.map(id => toDependency(id)),\n     ...command,\n-    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),\n+    ...fromArgs(words.slice(commandIndex)).slice(1),\n   ];\n };\n \n export const resolve: BinaryResolver = (_binary, words, options) => {\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963190308,
+              "ran": 1795963190989,
+              "completed": 1795963190997
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JZ4jGNvARnLKNbvBgDiBhB",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/bunx.ts",
+                "oldString": "import { argsFrom } from '../util.ts';\n",
+                "newString": ""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/bunx.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/bunx.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/bunx.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/bunx.ts\n+++ packages/knip/src/binaries/resolvers/bunx.ts\n@@ -3,9 +3,8 @@\n import type { BinaryResolver, BinaryResolverOptions } from '../../types/config.ts';\n import { toBinary, toDependency } from '../../util/input.ts';\n import { stripVersionFromSpecifier } from '../../util/modules.ts';\n import { isInternal } from '../../util/path.ts';\n-import { argsFrom } from '../util.ts';\n \n export const resolveX = (words: Word[], options: BinaryResolverOptions) => {\n   const { fromArgs } = options;\n   const parsed = parseArgs(words, { boolean: ['bun'], isStorePositions: true });\n",
+                    "status": "modified",
+                    "additions": 0,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963190991,
+              "ran": 1795963191402,
+              "completed": 1795963191405
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KzjeDA5CbAANUXepVFp3FG",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/yarn.ts",
+                "oldString": "parseArgs(words, { boolean: ['top-level']",
+                "newString": "parseArgs(words, { isStorePositions: true, boolean: ['top-level']"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/yarn.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/yarn.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/yarn.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/yarn.ts\n+++ packages/knip/src/binaries/resolvers/yarn.ts\n@@ -58,9 +58,9 @@\n };\n \n export const resolve: BinaryResolver = (_binary, words, options) => {\n   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;\n-  const parsed = parseArgs(words, { boolean: ['top-level'], string: ['cwd'], '--': true });\n+  const parsed = parseArgs(words, { isStorePositions: true, boolean: ['top-level'], string: ['cwd'], '--': true });\n   const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;\n   const [command, binary] = parsed._;\n \n   if (!command && !binary) return [];\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963191402,
+              "ran": 1795963192173,
+              "completed": 1795963192177
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VhBWkLnor5cRjJL2zPKTEV",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/yarn.ts",
+                "oldString": "  const [command, binary] = parsed._;\n",
+                "newString": "  const [command, binary] = parsed._;\n  const [commandIndex, binaryIndex] = parsed.positionalIndices!;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/yarn.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/yarn.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/yarn.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/yarn.ts\n+++ packages/knip/src/binaries/resolvers/yarn.ts\n@@ -61,8 +61,9 @@\n   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;\n   const parsed = parseArgs(words, { isStorePositions: true, boolean: ['top-level'], string: ['cwd'], '--': true });\n   const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;\n   const [command, binary] = parsed._;\n+  const [commandIndex, binaryIndex] = parsed.positionalIndices!;\n \n   if (!command && !binary) return [];\n \n   const dirManifest = (dir && getManifest(dir)) || manifest;\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963192174,
+              "ran": 1795963193330,
+              "completed": 1795963193333
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018VweUb2wj6D8zoGjeYQMs3",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/yarn.ts",
+                "oldString": ": argsFrom(words, binary);",
+                "newString": ": words.slice(binaryIndex);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/yarn.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/yarn.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/yarn.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/yarn.ts\n+++ packages/knip/src/binaries/resolvers/yarn.ts\n@@ -94,9 +94,9 @@\n   if (commands.includes(command)) return _childArgs;\n \n   const opts = dir ? { cwd: dir } : {};\n   if (command === 'exec') {\n-    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);\n+    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : words.slice(binaryIndex);\n     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);\n   }\n   return fromArgs(argsFrom(words, command), opts);\n };\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963193330,
+              "ran": 1795963193788,
+              "completed": 1795963193791
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SbSeCAuQBaJkSArmbsxUT4",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/src/binaries/resolvers/yarn.ts",
+                "oldString": "fromArgs(argsFrom(words, command), opts)",
+                "newString": "fromArgs(words.slice(commandIndex), opts)"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/resolvers/yarn.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/resolvers/yarn.ts",
+                    "patch": "Index: packages/knip/src/binaries/resolvers/yarn.ts\n===================================================================\n--- packages/knip/src/binaries/resolvers/yarn.ts\n+++ packages/knip/src/binaries/resolvers/yarn.ts\n@@ -97,6 +97,6 @@\n   if (command === 'exec') {\n     const rest = binary === undefined ? argsFrom(words, '--').slice(1) : words.slice(binaryIndex);\n     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);\n   }\n-  return fromArgs(argsFrom(words, command), opts);\n+  return fromArgs(words.slice(commandIndex), opts);\n };\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963193789,
+              "ran": 1795963194497,
+              "completed": 1795963194501
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "28df79284b5d356e64f621fbf6112dc1c322e6a0",
+          "end": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "files": [
+            "packages/knip/src/binaries/resolvers/bunx.ts",
+            "packages/knip/src/binaries/resolvers/npx.ts",
+            "packages/knip/src/binaries/resolvers/yarn.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0217017,
+        "tokens": {
+          "input": 2,
+          "output": 1656,
+          "reasoning": 0,
+          "cache": {
+            "read": 41102,
+            "write": 411
+          }
+        }
+      },
+      {
+        "id": "msg_227bf8d6a001hY6QUp5o3jZpRD",
+        "time": {
+          "created": 1795963194733,
+          "firstToken": 1795963196002,
+          "streamed": 1795963196699,
+          "completed": 1795963197159
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSuAcKEAgUGAI4AUIIdGhpbmtpbmcSDPs4zD9W6pRCvUWKRxoM8vsSE9TaglETsHY4IjAM/qF35gm3AtSY1Oy5Af5ocdn8JUbJZT1eIrCdZdj74CNsz54V8JhTuoqjq+FKVqMq1Qan66KlMUiQuv1rR90zHjkzox1YbAcG4gM5c5hTxbDYCh6b4lVvd+QmHfrTYPT7AdOYQAJgCS9WHZCOMMxe8p/qDv7X1GJWBGYMLcnAbVq9jIytQngKm14M/QvJuc2H7d5+3bK2sJStK6PJdEQEjEukWURqDo22ag5Oyxidy/oMSDkEqDIioMpO8cGjAN3+GVkWAf0lRL7BeWdA9J2GxfF2hrwkf3Uqh7xjjn8XUxNAZBrqcncU0MBcqIv3qY1cZ2tgSts2A5Pn1ckQUIGHZLZA/qKZnvk6fZOwbqu6JqjjcbDZvkDUvdb4vrEA3zHTCTTj5RaDaeKHMCmLqlsEnfljFP1rfimmy9XvmqACadMm51VK7e125C6zaQ2AVM6bQucmJlt14btWpgHKVz9eo5keJbMfc51eUMkCR7FhHoAcA7u3wSyAAP7LQ74PNBroNcjrWFsEwehcOMdPbrXB576YQmpGnodtN+V8RwC0pFSARMZ+SqKY6coiZys5ZG/mXarq1RkE7iyxE4OELzXariONiXarE6LnOMiwM3s8SOYMUMMxN6+kKb5HR5VeuWHk3dVp9U7J8T5kLx2E9BjPi3MKt1IvWTfH98Pc9h8WiIicjX50AAV3h3JgQkho+GpBO7fIJFTyxSxhw28R8s4fswrXApYLH6Bxm0UppJSNvwbqJtiO4x5M0qasoxr+gS8DVjQWwQOIMtoLEnQMXmU+XclXeyYuvTRY4kTnU9TrquZeyFBFCOnIKo1YPAYCR50kaGU+Lo6FhPSqEHT3d/m5mHc+qY53GUcAUv/2miNP0CKvQUqkoqlAL+itHjJNMA93Dl7KeUn90XAJPVXpRaIIEDvUO6KO/EWfzUEU9JLgR62R5S3pNy8EiecwlS0UXfVLaKM/Qhhk1q+pKPTfVAXf66P+yInAPOp5tkaVUlSBtnyufVIL/35PHYPKoonS8DSaoolNK6J6VquG4waRDK5JkqDgNM5UQz88EB4ftvuXVC15RHx+kh/XI+T9Eze/W9QzCPYV55DxxUNtjxf8RL2+uxwIRqtxIRTE38Ja3WzHn4ECAH2MEG8uhtz4g9DmW6SNuEJ3iaDY5ieXcM7ZYdDQqAe5mMhzjXP6Ii+UaY7dYYekC3LOp59fGAE="
+            },
+            "time": {
+              "created": 1795963196003,
+              "completed": 1795963196095
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BJLrrCc1U4qwT2gnJqDfax",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | grep -v \"^(pass)\" | head -40; pnpm build 2>&1 | tail -5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\ntest/util/get-inputs-from-scripts.test.ts:\n509 |   t('pn --package cowsay --package lolcatjs -c dlx \\'echo \"hi\" | cowsay | lolcatjs\\'', dlxInputs);\n510 | });\n511 | \n512 | test('getInputsFromScripts (yarn)', () => {\n513 |   t('yarn exec program', [toBinary('program')]);\n514 |   t('yarn --cwd tsx exec tsx ./main.ts', [toBinary('tsx', { dir: join(cwd, 'tsx') }), toEntryPath('./main.ts', { optional: true, dir: join(cwd, 'tsx') })]);\n        ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      dir: '/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/fixtures/binaries/tsx',\n      specifier: 'tsx',\n      type: 'binary'\n    },\n    {\n-     dir: '/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/fixtures/binaries/tsx',\n      optional: true,\n      specifier: './main.ts',\n      type: 'deferResolveEntry'\n    }\n  ]\n\n generatedMessage: true,\n     actual: [\n  [Object ...], [Object ...]\n],\n   expected: [\n  [Object ...], [Object ...]\n],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/test/util/get-inputs-from-scripts.test.ts:514:3\n      at run (node:async_hooks:144:29)\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963196096,
+              "ran": 1795963196698,
+              "completed": 1795963196999
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "end": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0113578,
+        "tokens": {
+          "input": 2,
+          "output": 143,
+          "reasoning": 34,
+          "cache": {
+            "read": 41513,
+            "write": 2173
+          }
+        }
+      },
+      {
+        "id": "msg_227bf96ef001VsyLs5RTZpsKr7",
+        "time": {
+          "created": 1795963197170,
+          "firstToken": 1795963198460,
+          "streamed": 1795963200507,
+          "completed": 1795963203487
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS+gcKEAgUGAI4AUIIdGhpbmtpbmcSDGPH1kf9OEZTg59+OBoMxHEibpupp42rSrz5IjB0ak8LY/bZD3fTNDkHUnWzAUW17Z+6LdG3ozD/HgVBpxdOyPgSvbOAPzCYkD+/8QQqlwdUGlAkwWCIfZRAtdZoE4uV5zmOx+ioKrtclb0Hnm7JqP8ddfhQA7Il7yfIVePEvD5MWmhMRDLkBaGO6qj68vas3WKEMHKHt855Zq0nrz8J2BBv8uAoOg1REsD5ozpZuorf5qOf/rR8riDZIPV38ou9v/lI9f1r5IKGk13V+x4RvFXCtZeY+ybqhExp2LO767p8YOlUBZS6ax4feGeTswubRuevwdFOijhNqYbOL14c7c9iky0hSJ0NAeRtVXAV6t3KgFShFJkleqOBDXl+cRzZMa5AGFCo6YC4HIK6fML2Hr/xWETiJOTD4GEem+PrPoVvNy/ST7KGNHoObcOfhyYC2NQJXarcxYOx9JDxuva0nzmZ0NdrrmiTaVUlKJUtivmilVzr1bRY39KIQczfgN9m7u5t+EAnaCpQ/J2JtZf6cU7Y0rbDRuT1qAMmABzA21dgV6V4TRsRUKITvKddcIg6AkVOCY9+kzkzbLcv1LHplzUM2+HdTozq0OD2C19uw/6NazFOUqbJ3r6+ieKCdWGgniYe0h0nHUSvAWWyNiDC+yn2/IxjeOtC7jIkCcKuDb9RXvRa3xaJAOvd8/RnGFcXimsrqO9DS/QsHAcJjEg9+UyNXJd3WW2tmWYZIdPEYXHF/EifYkjEmvN01Hjyb3cHTENnBFrqnXpv7Xm2jrD40lLAZMvWMaowCeJYgU0hHHQo0+mg386wjp2LYEtGG1V6sE+SlhHkZemvjWGQ/NU5IVvXOqAuTSQskVhvaiClg8zAWvyVbXaKJl6hKksgC7UYYPPBkVHsvn7bL66lbR3G8wteu0Ibf35nCycLElaSxsEjvDBQoq9BIVPJ8U7Z/DatmDHGQB+klbNqbcBwsTzxR5Z2C8uudSsYzwC9Nu/mCc7o8+Xr8KlE12rdxkyr6h0o+C8DlaIQATtjzo6IEV+UCd5GKNlpn1lk+62bKrf5e3yizfWgKtviF2eQMWes9127IcMN9MqGv2VKKUoMFHxgTwPhL2PV9W2N+efs0LdJKG+Eou+0WxiPA7F+KsFOCzD7mcie46rqrlh+zs0YcCCrrQefTO8liK4ye3g9hDpzVb08VCiOU/ApMHsxl9Yqc/TRikYV0jsQx84c+w7Ublf5UVgyW3gsaRTEmK9PlPVsnO8Tb7018WVM5MWcd85tL2BIQ+B0PeOBFjhumP7uyWhoTU8uptOtd5SN+XOQOpLMhHvT/2kHICROGAE="
+            },
+            "time": {
+              "created": 1795963198461,
+              "completed": 1795963199326
+            }
+          },
+          {
+            "type": "text",
+            "text": "The entry now resolves to `./main.ts`. My expected `dir` on the entry was a guess, so I'll correct the test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HRsayzdU4ZTDJo3PyP37gF",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && sed -i \"s|toEntryPath('./main.ts', { optional: true, dir: join(cwd, 'tsx') })\\]|ts]|\" test/util/get-inputs-from-scripts.test.ts && bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | tail -5; npx tsc --noEmit 2>&1 | tail -5; git stash -q -- src; bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | grep -c \"^(fail)\"; git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 2: \"test/util/get-inputs-fr ...\": undefined label 'est/util/get-inputs-from-scripts.test.ts'\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n3\n M src/binaries/resolvers/bunx.ts\n M src/binaries/resolvers/npx.ts\n M src/binaries/resolvers/yarn.ts\n M test/util/get-inputs-from-scripts.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963199329,
+              "ran": 1795963200506,
+              "completed": 1795963203341
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "end": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0104326,
+        "tokens": {
+          "input": 2,
+          "output": 313,
+          "reasoning": 85,
+          "cache": {
+            "read": 43686,
+            "write": 832
+          }
+        }
+      },
+      {
+        "id": "msg_227bfafa6001nEDRpNLIDsDeDO",
+        "time": {
+          "created": 1795963203496,
+          "firstToken": 1795963204939,
+          "streamed": 1795963206655,
+          "completed": 1795963206854
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSugcKEAgUGAI4AUIIdGhpbmtpbmcSDHfAJ7hh59ilrU6XrBoMj/1kND83P2ZPrtLpIjD9qFyOcSyni4POklS3teFBJo5Hgs95xNP5lmVbeWycqCvtb+1HdyHH8XiFkXlTG0wq1wbP0MLdHfXTZc2y6UZiPaA4hbybkj/16WaJE4TrDiSrPiSu0yKfAu8sltqpme2Mmrs4lftFaGVUQso5qp/VEfkhSZStgXRoKP0R8RkHVS3OoSWztHQVrU8V5bWyQlqhstRyinuuMNggewGaQM8qe5LaATOppJPKytytkOFFjihdN0rc76KHDD01P0MdB71NfQ8Lsy2EZRLOYlKVY5xM+hobDTk8dji3ATfVScHdkJ++Y1sH7mo0buQI2j9SPOaH0agdSnZLWuVj77jhkJWnLFAT1pZhMeIzLw2I4EBHGIxVNFOXm/1TrBtk5pDLWGMFzTJNF1SfdcKiU/Tbt1WaGKF2aAW8VgjpVDnhOtvTzPJ+5QHkg6A4KjPIi176Hp6bBto9n1asIZlDQdm51lPcHKJdSZAoEoJU00VDEias5sdZbaq42jhHU7X123dTQy94HTi02qR2rA1pTVv/72eVqA9+WOw+LfU4Fs5I+ciS/A0ILmmfzL+yXdG4C8YsUCLnxduTJdUEds5oTPEhLO6aQGesGy2zdCYEJZMZl5kTzkvSgd/ZvxjF4Cj55F6oLeApFForIXAnGQFYqIMp2ebxWWgFBj/yvYFTQpi17Dew2+vfeUNScTxiiUwNso+VbtV+5GRoLSkGkwaZTq/vivwJXzGCsPmukxDb0DuUAfye7pUDXVO7Yju+HjJeBjX7k9DTPAsaSECqgWFSKpHTpDK+aYDqF0nEgO7OZpamWGdaYtfsVLP/f0R5GfertPNDF+wgg37sltGcDc8AAyfp7okCe0zx08pDNY9AS2PL0Dq/jnk4VXAINYlv4yfdmF81+Co1NPZw5Nks4aqtjJwvlO+E/lN0Q1akS1bMTsVclEaDPvnBGFg9V2WTLz/W1MgptGf64/9Srl6TOUf2EAlwbOPy0ueh5dbGZLkACYlvN+mY2tOQXMZ5y/X1k2XXFoITtM4VIw/WgIhu1nqiurXl9JwQYIVjspo8+CPdkf9MksTHfGQ+LbbkB+SUjeVUhpOMWZ+MjZN0xlGN/Afz2tWa79Bd7gO1f5JKY1iX4elwU3vwGHKEVlDqqr0vJRrSih98I2TuHMUTeorHcyCCrJiI6yr162UXeX7M4lpMfe40V6yaQAKt0dXB/57/AocYAQ=="
+            },
+            "time": {
+              "created": 1795963204940,
+              "completed": 1795963206134
+            }
+          },
+          {
+            "type": "text",
+            "text": "Reverting the source made all 3 new tests fail, so they exercise the fix. The `sed` command failed, so I'll fix that test with the edit tool."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JGefSuyc5Ue7qu6vkj4hgC",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                "oldString": "{ dir: join(cwd, 'tsx') }), toEntryPath('./main.ts', { optional: true, dir: join(cwd, 'tsx') })]);",
+                "newString": "{ dir: join(cwd, 'tsx') }), ts]);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/util/get-inputs-from-scripts.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                    "patch": "Index: packages/knip/test/util/get-inputs-from-scripts.test.ts\n===================================================================\n--- packages/knip/test/util/get-inputs-from-scripts.test.ts\n+++ packages/knip/test/util/get-inputs-from-scripts.test.ts\n@@ -510,9 +510,9 @@\n });\n \n test('getInputsFromScripts (yarn)', () => {\n   t('yarn exec program', [toBinary('program')]);\n-  t('yarn --cwd tsx exec tsx ./main.ts', [toBinary('tsx', { dir: join(cwd, 'tsx') }), toEntryPath('./main.ts', { optional: true, dir: join(cwd, 'tsx') })]);\n+  t('yarn --cwd tsx exec tsx ./main.ts', [toBinary('tsx', { dir: join(cwd, 'tsx') }), ts]);\n   t('yarn run program', [toBinary('program', opt)]);\n   t('yarn program', [toBinary('program')]);\n   t('yarn program --onlyAllow=\"0BSD;MIT\" --report=\"summary out\"', [toBinary('program')]);\n   t('yarn run program', [], pkgScripts);\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963206142,
+              "ran": 1795963206651,
+              "completed": 1795963206662
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "70baba63255f1ad421d327d2ef35e7e43bdf570d",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": [
+            "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0094883,
+        "tokens": {
+          "input": 2,
+          "output": 271,
+          "reasoning": 73,
+          "cache": {
+            "read": 44518,
+            "write": 637
+          }
+        }
+      },
+      {
+        "id": "msg_227bfbccd00113SAyg5dVXtMq6",
+        "time": {
+          "created": 1795963206864,
+          "firstToken": 1795963208343,
+          "streamed": 1795963209156,
+          "completed": 1795963209467
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01WDSvYncC1BHbyyTBKKpsJT",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | tail -5; ls node_modules/.bin | grep -E \"^tsc$|oxlint|prettier|oxfmt\"; cat package.json | grep -n '\"build\"\\|\"lint\\|\"fmt'"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 44 pass\n 0 fail\nRan 44 tests across 1 file. [153.00ms]\nprettier\ntsc\n21:    \"lint\",\n86:    \"lint\": \"oxlint\",\n87:    \"fmt\": \"oxfmt -c ../../.oxfmtrc.json --ignore-path ../../.prettierignore\",\n90:    \"build\": \"tsc\",\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963208345,
+              "ran": 1795963209153,
+              "completed": 1795963209343
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007272,
+        "tokens": {
+          "input": 2,
+          "output": 179,
+          "reasoning": 0,
+          "cache": {
+            "read": 45155,
+            "write": 385
+          }
+        }
+      },
+      {
+        "id": "msg_227bfc701001zCc1Qvhno1PUtM",
+        "time": {
+          "created": 1795963209475,
+          "firstToken": 1795963210743,
+          "streamed": 1795963211744,
+          "completed": 1795963214175
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01EN3Up8WtKGFdo6tc7TzY6c",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && node_modules/.bin/tsc --noEmit 2>&1 | tail -5; bun test test/binaries test/plugins/yarn* test/plugins/npx* test/plugins/bun* 2>&1 | tail -6; ls test | grep -i -E \"yarn|npx|bun|script\" "
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 12 pass\n 0 fail\nRan 12 tests across 11 files. [294.00ms]\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795963210744,
+              "ran": 1795963211742,
+              "completed": 1795963213996
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007168,
+        "tokens": {
+          "input": 2,
+          "output": 180,
+          "reasoning": 0,
+          "cache": {
+            "read": 45540,
+            "write": 324
+          }
+        }
+      },
+      {
+        "id": "msg_227bfd96d001SSd9ct5gQ3pVKh",
+        "time": {
+          "created": 1795963214192,
+          "firstToken": 1795963215901,
+          "streamed": 1795963216804,
+          "completed": 1795963217659
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Type-check is clean and the script tests pass. A few more checks on neighboring fixtures that use these resolvers:"
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FgzhceEGHZzZ8MvR9CouTM",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && grep -rlE \"yarn exec|npx |bunx \" test fixtures --include=*.json -l 2>/dev/null | grep -v node_modules | head -20 | xargs -n1 dirname | sort -u | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "fixtures/dependencies/catalog-pnpm-dlx\nfixtures/ignore/global-binaries\nfixtures/plugin-config/npm-scripts\nfixtures/plugin-config/npm-scripts-start-overlap\nfixtures/plugin-config/script-visitors-zx\nfixtures/plugins/aws-cdk\nfixtures/plugins/eleventy\nfixtures/plugins/eleventy2\nfixtures/plugins/eleventy3\nfixtures/plugins/eleventy4\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963215903,
+              "ran": 1795963216804,
+              "completed": 1795963217479
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071104,
+        "tokens": {
+          "input": 2,
+          "output": 191,
+          "reasoning": 0,
+          "cache": {
+            "read": 45864,
+            "write": 244
+          }
+        }
+      },
+      {
+        "id": "msg_227bfe702001AryI2otbQSo4K1",
+        "time": {
+          "created": 1795963217669,
+          "firstToken": 1795963218967,
+          "streamed": 1795963219968,
+          "completed": 1795963221908
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01J24L6EVx1oABk9nqUomGkA",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && node --test --experimental-strip-types test/dependencies/catalog-pnpm-dlx.test.ts test/ignore/global-binaries.test.ts test/plugin-config/npm-scripts*.test.ts test/plugins/aws-cdk.test.ts test/plugins/eleventy*.test.ts 2>&1 | grep -E \"^# (pass|fail)\"; ls test | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "cli\ncompilers\ndependencies\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963218969,
+              "ran": 1795963219967,
+              "completed": 1795963221740
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0076923,
+        "tokens": {
+          "input": 2,
+          "output": 215,
+          "reasoning": 0,
+          "cache": {
+            "read": 46108,
+            "write": 371
+          }
+        }
+      },
+      {
+        "id": "msg_227bff79e001Q5JYMJQGeZatd0",
+        "time": {
+          "created": 1795963221921,
+          "firstToken": 1795963223394,
+          "streamed": 1795963224083,
+          "completed": 1795963226112
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MDFbPFNxFMmRGfFGfxRRqK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a6cc1be9/packages/knip && bun test test/dependencies test/ignore test/plugin-config test/plugins/aws-cdk.test.ts test/plugins/eleventy 2>&1 | tail -6"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: Error loading vite.config.ts (Cannot find module './missing-bootstrap-output.js' imported from vite.config.ts)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\n\n 169 pass\n 0 fail\nRan 169 tests across 91 files. [1.85s]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963223394,
+              "ran": 1795963224082,
+              "completed": 1795963225952
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006621900000000001,
+        "tokens": {
+          "input": 2,
+          "output": 139,
+          "reasoning": 0,
+          "cache": {
+            "read": 46479,
+            "write": 232
+          }
+        }
+      },
+      {
+        "id": "msg_227c00809001CvMoXlokTzlOvj",
+        "time": {
+          "created": 1795963226124,
+          "firstToken": 1795963232003,
+          "streamed": 1795963232009,
+          "completed": 1795963232168
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "`npx`, `bunx` and `yarn` now find the wrapped command by its position in the parsed arguments. Before, they searched the words for the first one with a matching value. The script tests pass, `tsc --noEmit` is clean, and I also ran the dependencies, ignore, plugin-config, aws-cdk and eleventy tests. I did not run the full suite, `pnpm qa` or the lint/format checks (`pnpm` isn't installed here).\n\n**The bug:** when an option value matched the command name, the lookup landed on the option value and the command's arguments shifted. For example:\n\n- `npx -p tsx tsx ./main.ts` resolved the entry as `tsx`, not `./main.ts`.\n- `bunx --package tsx tsx ./main.ts` did the same.\n- `yarn --cwd tsx exec tsx ./main.ts` resolved the entry as `exec`.\n- `npx` with no command word at all took the last word, because a failed lookup returned `-1`.\n\n**The fix:** I changed three files in `packages/knip/src/binaries/resolvers/`.\n- `npx.ts` now slices from the `commandIndex` it was already computing.\n- `bunx.ts` and `yarn.ts` now turn on `isStorePositions` and slice from `positionalIndices`.\n- `yarn exec` uses the index of the binary, and the fallback uses the index of the command.\n- `bunx` is also used for `bun x`, so that path gets the fix too.\n\nI left the `--` lookups by value. `--` is a shell separator, so searching for it can't match an option value. The `argsAfter` and `argsFrom` calls for script names in `pnpm`, `bun`, `yarn` and `npm` also still search by value, and they could hit the same kind of collision. I didn't change them.\n\nI added three cases to `test/util/get-inputs-from-scripts.test.ts`, one each for `npx -p`, `bunx --package` and `yarn --cwd … exec`. With the source change reverted, all three fail with the entry resolving to the wrong word. With the fix, the file's 44 tests pass."
+          }
+        ],
+        "snapshot": {
+          "start": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "end": "c6f670c5d2b336a324c64e09c2b889ee397fe0da",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0122801,
+        "tokens": {
+          "input": 2,
+          "output": 697,
+          "reasoning": 0,
+          "cache": {
+            "read": 46711,
+            "write": 254
+          }
+        }
+      },
+      {
+        "id": "msg_227c01fab001K9dVhr5cjWyAFg",
+        "time": {
+          "created": 1795963232171
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

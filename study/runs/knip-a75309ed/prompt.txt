@@ -1,0 +1,27 @@
+Include workspace dependencies in scoped runs
+
+Issue: 🐛 `--workspace` flag doesn't follow tsconfig extends chain
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/Netail/repro-knip-unused-devDependency
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+When `@testing-library/jest-dom` (or any package) is referenced only via a **`types` entry in an extended tsconfig** that lives in a separate workspace package, Knip correctly recognises it as used when run globally (`pnpm knip`) but incorrectly reports it as an **unused devDependency** when scoped with `--workspace=<name>`.
+
+We use a package with a default config which initializes `@testing-library/jest-dom`. However to get the types we also need to specify it in the tsconfig types
+
+Small disclaimer: The repro is AI generated, but seems valid

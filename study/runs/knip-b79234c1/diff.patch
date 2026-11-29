@@ -1,0 +1,86 @@
+diff --git a/packages/knip/src/plugins/ava/index.ts b/packages/knip/src/plugins/ava/index.ts
+index d6021019..86498539 100644
+--- a/packages/knip/src/plugins/ava/index.ts
++++ b/packages/knip/src/plugins/ava/index.ts
+@@ -1,6 +1,7 @@
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+ import { toEntry } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
++import { toShellCommand } from '../../util/scripts.ts';
+ import type { AvaConfig } from './types.ts';
+ 
+ // https://github.com/avajs/ava/blob/main/docs/06-configuration.md
+@@ -30,9 +31,9 @@ const resolveConfig: ResolveConfig<AvaConfig> = async (localConfig, options) =>
+   if (typeof localConfig === 'function') localConfig = localConfig();
+ 
+   const files = (localConfig?.files ?? entry).map(id => toEntry(id));
+-  const nodeArgs = localConfig.nodeArguments ?? [];
+-  const requireArgs = (localConfig.require ?? []).map(require => `--require ${require}`);
+-  const fakeCommand = `node ${nodeArgs.join(' ')} ${requireArgs.join(' ')}`;
++  const argv = ['node', ...(localConfig.nodeArguments ?? [])];
++  for (const require of localConfig.require ?? []) argv.push('--require', require);
++  const fakeCommand = toShellCommand(argv);
+ 
+   return files.concat(options.getInputsFromScripts(fakeCommand, { knownBinsOnly: true }));
+ };
+diff --git a/packages/knip/src/plugins/dotenv/index.ts b/packages/knip/src/plugins/dotenv/index.ts
+index fa11ce4a..db49a6f1 100644
+--- a/packages/knip/src/plugins/dotenv/index.ts
++++ b/packages/knip/src/plugins/dotenv/index.ts
+@@ -1,6 +1,7 @@
+ import type { ParsedArgs } from '../../util/parse-args.ts';
+ import { argsFrom } from '../../binaries/util.ts';
+ import type { Plugin } from '../../types/config.ts';
++import { toShellCommand } from '../../util/scripts.ts';
+ 
+ // https://www.npmx.dev/package/dotenv
+ 
+@@ -10,8 +11,7 @@ const args = {
+   fromArgs: (parsed: ParsedArgs, args: string[]) => {
+     if (parsed._[0]) return argsFrom(args, parsed._[0]);
+     if (!parsed['--'] || parsed['--'].length === 0) return [];
+-    const script = parsed['--'].map(arg => (arg.includes(' ') ? `"${arg}"` : arg)).join(' ');
+-    return [script];
++    return [toShellCommand(parsed['--'])];
+   },
+ };
+ 
+diff --git a/packages/knip/src/plugins/moonrepo/index.ts b/packages/knip/src/plugins/moonrepo/index.ts
+index a9ecafc4..d396e41b 100644
+--- a/packages/knip/src/plugins/moonrepo/index.ts
++++ b/packages/knip/src/plugins/moonrepo/index.ts
+@@ -1,5 +1,6 @@
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+ import { hasDependency } from '../../util/plugin.ts';
++import { toShellCommand } from '../../util/scripts.ts';
+ import type { MoonConfiguration } from './types.ts';
+ 
+ // https://moonrepo.dev/docs
+@@ -16,12 +17,12 @@ const config = ['moon.yml', '.moon/tasks.yml', '.moon/tasks/*.yml'];
+ 
+ const resolveConfig: ResolveConfig<MoonConfiguration> = async (config, options) => {
+   const tasks = config.tasks ? Object.values(config.tasks) : [];
++  const replaceVars = (value: string) =>
++    value.replace('$workspaceRoot', options.rootCwd).replace('$projectRoot', options.cwd);
+   const inputs = tasks
+     .map(task => task.command)
+     .filter(command => command)
+-    .map(command => (Array.isArray(command) ? command.join(' ') : command))
+-    .map(command => command.replace('$workspaceRoot', options.rootCwd))
+-    .map(command => command.replace('$projectRoot', options.cwd))
++    .map(command => (Array.isArray(command) ? toShellCommand(command.map(replaceVars)) : replaceVars(command)))
+     .flatMap(command => options.getInputsFromScripts(command));
+   return [...inputs];
+ };
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index 3bfbce84..3d4dcb11 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -112,6 +112,7 @@ test('getInputsFromScripts (dotenv)', () => {
+   t('dotenv -e .env3 -v VARIABLE=somevalue program -- exit', [toBinary('dotenv'), toBinary('program')]);
+   t('dotenv -- mvn exec:java -Dexec.args="-g -f"', [toBinary('dotenv'), toBinary('mvn')]);
+   t('dotenv -- concurrently "npm ci"', [toBinary('dotenv'), toBinary('concurrently')]);
++  t('dotenv -- sh -c "echo $HOME > out.txt; rm -rf dist"', [toBinary('dotenv'), toBinary('sh')]);
+   t('dotenv -- concurrently "next dev" "prisma generate"', [toBinary('dotenv'), toBinary('concurrently'), toBinary('next'), toBinary('prisma')]);
+ });
+ 

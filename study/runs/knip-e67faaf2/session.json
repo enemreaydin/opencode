@@ -1,0 +1,1257 @@
+[
+  {
+    "info": {
+      "id": "ses_dd83816d5ffeUeUe37Jn3M4192",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.21121770000000004,
+      "tokens": {
+        "input": 28,
+        "output": 5049,
+        "reasoning": 2397,
+        "cache": {
+          "read": 405667,
+          "write": 38454
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795963742570,
+        "updated": 1795963806277,
+        "busy": 1795963742726,
+        "idle": 1795963806281
+      },
+      "title": "knip-e67faaf2",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-e67faaf2"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227c7e986001C0zGwwRef0HpY0",
+        "time": {
+          "created": 1795963742736
+        },
+        "text": "Read the projects passed to `tsc --build`",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227c7ea16001hC1Bxk3yN0ySSh",
+        "time": {
+          "created": 1795963742748,
+          "firstToken": 1795963743807,
+          "streamed": 1795963745702,
+          "completed": 1795963745857
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwgYKEAgUGAI4AUIIdGhpbmtpbmcSDEFI5eJymEzdu3bsNRoM8cJln7Ok3ULinmEZIjBwgboF4+qX/0ygYNnP7h5jlvCkrjXdCLpP9ZommPX09+6jFpTndwOqV7L/1hFeshkq3wWBhL53PkzpXwerZvy3e7igJA9UeghivhSkKsp9Q9GhY9UFeSNwGIKY3DdtzEt31MMdVhdYPLwEv6MnKVpODSsZcU3ScbTLHhKL0zRaxHI0cIfhDHoLOw8/Duhyw6EKXRENNh3TPXPJkdU+3+tZGDd4FoPRGnGpBYpPvVPieqpy0Z8Lk67dSZafA0hJ1iNLxxgN91D0mIYs9hDVvNjLoKqO1IAxMN+mdGshzsMd2XuesPu8urA1nzeSMGS80xpxvDHYDat6TsQtM9sqbqt0HZtNWAiFeNUXv4PKT0yC9VNkxUgBZtkOIHVyQxeCYHDyIntjRyVdJChEQeSCW1vocXr9hZcq+BprnG2L57+4Y6IvQ0/itUTRhChHOKQhBPFZNWEdGEuGBFiBoP23Kwj/eEQVnk857R6Soudp1JwPVNdBeE72Jx3Hfw2I8TD1/aGbg+fEsLO2h7GiR9A1kmBEpQNgPXQDYNmQPICeabP6F+f6/I4Yib88+tLGqeJJDtWj96AwPlw0lNFnDu6BlDiYr7FDrRxuEo2qbEsHO2nuK723boRyCX+cCVu8TztOYBGv2naHREILh1ojTl8UvDexGNiGnb3Y+qapUFTarQjvfy3McSEgPssE6EBggKXmqmMlJ4VfwUXALdMOUdsLb03JgVdYm+RB5gPBSOpko+01UPCHVIIC+r7N1MWJC/NUOCVOtuzYagdJiNw/tN0u20f7P9ouq2AEwzypcCwHHc13jAks4xuUWE4wwU/P/5KetFIi9FhNYhiuD+0x3uAE8yDGWEQzWVl9OeZBXlII/wnRgSaslCUl/af1i8QTGnOu/vq1RBknQq0urPbs8Y39hCArl/pZPXjZNieELaEHHhjZ4KtxtUzr/QrDkl1QMmhZKJWC/ko+J0ICtWeB2HLVZhPxgHXxzhexj4i67M8qltR+9/N5OJzqxM8JznrCBchxDSCu2Ww3MvUucQbB5efmJrz8KyEYAQ=="
+            },
+            "time": {
+              "created": 1795963743808,
+              "completed": 1795963744307
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by looking at how Knip currently handles `tsc` in scripts."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QNRAwkBr4RfjntgSCUSbSY",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "tsc",
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src",
+                "include": "*.ts",
+                "limit": 60
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 46 matches\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/graph/build.ts:\n  Line 48: import { loadTSConfig } from '../util/load-tsconfig.ts';\n\n  Line 162:     const tsConfigFilePath = join(dir, options.tsConfigFile ?? 'tsconfig.json');\n\n  Line 174:     const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n\n  Line 444:       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);\n\n  Line 445:       for (const tscPath of tscSourcePaths) {\n\n  Line 446:         const filePath = tryRealpath(tscPath);\n\n  Line 454:         // include/exclude are relative to the tsconfig dir, which may differ from the workspace dir (--tsConfig)\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/types/args.ts:\n  Line 9:    * Default executables for the dependency (e.g. typescript has `[\"tsc\"]`)\n\n  Line 74:    * @example `config: [\"p\"]` for e.g. `tsc -p tsconfig.lib.json`\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/jiti.ts:\n  Line 13:   tsconfigPaths: true,\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/create-options.ts:\n  Line 218:     isUseTscFiles: options.isUseTscFiles ?? args['use-tsconfig-files'] ?? (options.isSession && !configFilePath),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/resolve.ts:\n  Line 55:     tsconfig: tsConfigFile ? { configFile: tsConfigFile, references: 'auto' } : 'auto',\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/to-source-path.ts:\n  Line 19: const tsconfigSourceMap = (dir: string, compilerOptions: CompilerOptions): SourceMap => {\n\n  Line 32:   const all = compilerOptions ? [...pluginSourceMaps, tsconfigSourceMap(dir, compilerOptions)] : pluginSourceMaps;\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/load-tsconfig.ts:\n  Line 1: import { parseTsconfig, type TsConfigJsonResolved } from 'get-tsconfig';\n\n  Line 16: // Relative to the tsconfig dir, so the glob layer doesn't strip the dir again\n\n  Line 88:   const withTsconfig = join(abs, 'tsconfig.json');\n\n  Line 156:     const tsconfigPaths: Record<string, string[]> = {};\n\n  Line 157:     collectPaths(tsconfigPaths, compilerOptions.paths, pathsBaseDir(compilerOptions, dir));\n\n  Line 167:         tsconfigPaths\n\n  Line 184:     const paths = Object.keys(tsconfigPaths).length > 0 ? tsconfigPaths : undefined;\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/cli-arguments.ts:\n  Line 14:       --use-tsconfig-files     Use tsconfig.json to define project files (override \\`project\\` patterns)\n\n  Line 15:   -t, --tsConfig [file]        TypeScript configuration path (default: tsconfig.json)\n\n  Line 146:       'use-tsconfig-files': { type: 'boolean' },\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/tsx/index.ts:\n  Line 40:   string: [...nodeArgs.string, 'exclude', 'ignore', 'include', 'tsconfig'],\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/mdx/index.ts:\n  Line 13: const config = ['tsconfig.json'];\n\n  Line 46:   if (configFileName === 'tsconfig.json' && 'mdx' in config) return takeDependencies(config.mdx.plugins);\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/vitest/index.ts:\n  Line 310:       inputs.push(toDependency(parsed['typecheck'].checker === 'tsc' ? 'typescript' : parsed['typecheck'].checker));\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/typescript/resolve-module-names.ts:\n  Line 192:     // Fallback for knip.json#paths not in tsconfig.json#compilerOptions.paths, scoped per workspace\n\n  Line 209:     // Fallback for tsconfig#compilerOptions.rootDirs (e.g. SvelteKit `$types`), scoped per workspace.\n\n  Line 210:     // oxc-resolver doesn't apply a nested tsconfig's rootDirs when an ancestor tsconfig.json exists.\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/angular/types.ts:\n  Line 895:    * Do not update \"tsconfig.json\" to add a path mapping for the new library. The path mapping is needed to use the library in an app, but can be disabled here to simplify development.\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts:\n  Line 3: import type { TsConfigJson } from '../../types/tsconfig-json.ts';\n\n  Line 10: // https://www.typescriptlang.org/tsconfig\n\n  Line 18: export const config = ['tsconfig.json'];\n\n  Line 41:         path.endsWith('.json') ? path : toAbsolute(join(path, 'tsconfig.json'), options.configFileDir)\n\n  Line 71:   binaries: ['tsc', 'tsgo'],\n\n  Line 74:   config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,\n\n  Line 77: const note = `[What's up with that configurable tsconfig.json location?](/reference/faq#whats-up-with-that-configurable-tsconfigjson-location)`;\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/stencil/resolveFromAST.ts:\n  Line 34:   for (const tsconfig of collectPropertyValues(program, 'tsconfig')) {\n\n  Line 35:     inputs.push(toConfig('typescript', tsconfig));\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typedoc/index.ts:\n  Line 26:   'tsconfig.json',\n\n  Line 32:   const cfg = 'typedocOptions' in config ? config.typedocOptions : config; // exception for `tsconfig.json`\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/nuxt/index.ts:\n  Line 6: import { loadTSConfig } from '../../util/load-tsconfig.ts';\n\n  Line 68: // Nuxt aliases are unavailable until `nuxt prepare` generates `.nuxt/tsconfig.json`.\n\n  Line 197:   const tsConfig = await loadTSConfig(join(dir, 'tsconfig.json'));\n"
+                }
+              ],
+              "metadata": {
+                "matches": 46,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963744530,
+              "ran": 1795963745248,
+              "completed": 1795963745280
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ChN8GC8MhZwUXvd2T3117U",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/.agents/SCRIPT-PARSING.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/.agents/SCRIPT-PARSING.md, lines 1-63\n1: # Script and argument parsing\n2: \n3: Read this when changing or reviewing script discovery, command forwarding,\n4: `Plugin.args`, or the shared argument parser. Knip needs to discover what real\n5: projects use; matching every syntax a CLI accepts is not the goal.\n6: \n7: ## Start with real scripts\n8: \n9: - Start with a script from a real project's manifest, config, or CI. Record its\n10:   source and tool version, and reproduce the missed or incorrectly credited\n11:   dependency or entry on main.\n12: - Run that tool version and inspect its source. Native acceptance establishes\n13:   validity, not practical need. Synthetic cases can isolate demonstrated\n14:   failures; invented syntax combinations do not justify extra logic or a merge\n15:   blocker by themselves.\n16: - Preserve common usage across versions. Modeling an obscure newer grammar can\n17:   break widely used older forms. Check whether the existing parser covers\n18:   observed usage before adding special cases.\n19: \n20: ## Use the existing parsing layers\n21: \n22: Put tool-specific behavior in [Plugin.args][1]. Core owns shell parsing,\n23: argument parsing, recursive discovery, and module resolution. Don't walk\n24: `manifest.scripts` manually or branch on a tool in shared code.\n25: \n26: Prefer declarative options and existing hooks and helpers. Add a scanner or\n27: second parse only for a real script they cannot handle. Pass commands from tool\n28: configs, with their cwd, to `options.getInputsFromScripts`. See the [argument\n29: types][2] and [shared plugin handling][3] for the contracts.\n30: \n31: ## Keep shell text and argv distinct\n32: \n33: A `fromArgs` function returns argument values or shell text. Preserve what the\n34: tool executes:\n35: \n36: - For forwarded argv, return the selected values; core retains matching original\n37:   words and quoting.\n38: - For a shell-script operand, return the original string. Don't invent argument\n39:   boundaries with `split(' ')` or a regex. Join arguments into shell text only\n40:   when the tool itself does.\n41: - Establish which command owns each `--` and where option parsing stops.\n42:   Preserve child arguments and environment assignments that affect discovery.\n43: \n44: ## Test the discovery contract\n45: \n46: Test the sourced script and a few controls, asserting literal inputs and items\n47: that must remain unused. Compare wrapped commands with the same child command\n48: run directly. Confirm the regression test fails without the fix.\n49: \n50: Run the focused tests from `packages/knip`:\n51: \n52: ```sh\n53: bun test test/util/get-inputs-from-scripts.test.ts test/util/scripts.test.ts\n54: ```\n55: \n56: For shared parsing changes, check dependency discovery and `getScriptCommands`,\n57: and compare results on representative real scripts before and after. Follow\n58: [TESTS.md][4] for fixtures and broader checks.\n59: \n60: [1]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md\n61: [2]: ../packages/knip/src/types/args.ts\n62: [3]: ../packages/knip/src/binaries/plugins.ts\n63: [4]: ./TESTS.md"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963745249,
+              "ran": 1795963745701,
+              "completed": 1795963745704
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.021285099999999998,
+        "tokens": {
+          "input": 4,
+          "output": 260,
+          "reasoning": 81,
+          "cache": {
+            "read": 5446,
+            "write": 6929
+          }
+        }
+      },
+      {
+        "id": "msg_227c7f6470014k41fWlcLmxj0d",
+        "time": {
+          "created": 1795963745866,
+          "firstToken": 1795963746753,
+          "streamed": 1795963748125,
+          "completed": 1795963748317
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GatKAe7i9FMouGDxiwxJjW",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts, lines 1-91\n1: import type { ConfigArg } from '../../types/args.ts';\n2: import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n3: import type { TsConfigJson } from '../../types/tsconfig-json.ts';\n4: import { compact } from '../../util/array.ts';\n5: import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';\n6: import { join, toAbsolute } from '../../util/path.ts';\n7: import { hasDependency } from '../../util/plugin.ts';\n8: import { contentMapperResolvers } from './content-mappers.ts';\n9: \n10: // https://www.typescriptlang.org/tsconfig\n11: \n12: const title = 'TypeScript';\n13: \n14: const enablers = ['typescript', '@typescript/native', '@typescript/native-preview'];\n15: \n16: const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n17: \n18: export const config = ['tsconfig.json'];\n19: \n20: const resolveContentMappers = (localConfig: TsConfigJson, dir: string) => {\n21:   const inputs: Input[] = [];\n22:   for (const { package: name, options } of localConfig.contentMappers ?? []) {\n23:     inputs.push(toDependency(name));\n24:     const resolveOptions = contentMapperResolvers.get(name);\n25:     if (resolveOptions && options) inputs.push(...resolveOptions(options, dir));\n26:   }\n27:   return inputs;\n28: };\n29: \n30: export const resolveConfig: ResolveConfig<TsConfigJson> = (localConfig, options) => {\n31:   const { compilerOptions } = localConfig;\n32: \n33:   const extend = localConfig.extends\n34:     ? [localConfig.extends].flat().map(specifier => toConfig(options.pluginName, specifier))\n35:     : [];\n36: \n37:   const references =\n38:     localConfig.references?.map(({ path }) =>\n39:       toConfig(\n40:         options.pluginName,\n41:         path.endsWith('.json') ? path : toAbsolute(join(path, 'tsconfig.json'), options.configFileDir)\n42:       )\n43:     ) ?? [];\n44: \n45:   const contentMappers = resolveContentMappers(localConfig, options.configFileDir);\n46: \n47:   if (!(compilerOptions && localConfig)) return compact([...contentMappers, ...extend, ...references]);\n48: \n49:   const jsx = (compilerOptions?.jsxImportSource ? [compilerOptions.jsxImportSource] : []).map(id =>\n50:     toDependency(id, { production: true, dir: options.cwd, alsoReferenceOwner: true })\n51:   );\n52: \n53:   const types = compilerOptions.types ?? [];\n54:   const plugins = Array.isArray(compilerOptions?.plugins)\n55:     ? compilerOptions.plugins.map(plugin => (typeof plugin === 'object' && 'name' in plugin ? plugin.name : ''))\n56:     : [];\n57:   const importHelpers = compilerOptions?.importHelpers ? ['tslib'] : [];\n58: \n59:   return compact([\n60:     ...contentMappers,\n61:     ...extend,\n62:     ...references,\n63:     ...types.map(id => toModule(id, { isTypeOnly: true, dir: options.cwd, alsoReferenceOwner: true })),\n64:     ...plugins.map(id => toDependency(id, { dir: options.cwd, alsoReferenceOwner: true })),\n65:     ...importHelpers.map(id => toDependency(id, { production: true, dir: options.cwd, alsoReferenceOwner: true })),\n66:     ...jsx,\n67:   ]);\n68: };\n69: \n70: export const args = {\n71:   binaries: ['tsc', 'tsgo'],\n72:   string: ['project'],\n73:   alias: { project: ['p'] },\n74:   config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,\n75: };\n76: \n77: const note = `[What's up with that configurable tsconfig.json location?](/reference/faq#whats-up-with-that-configurable-tsconfigjson-location)`;\n78: \n79: /** @public */\n80: export const docs = { note };\n81: \n82: const plugin: Plugin = {\n83:   title,\n84:   enablers,\n85:   isEnabled,\n86:   config,\n87:   resolveConfig,\n88:   args,\n89: };\n90: \n91: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963746755,
+              "ran": 1795963747116,
+              "completed": 1795963747123
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016tW3M1dVUvnW4vVRXvaFzN",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/types/args.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/types/args.ts, lines 1-114\n1: import type { ParsedArgs } from '../util/parse-args.ts';\n2: import type { Input } from '../util/input.ts';\n3: import type { Manifest } from '../util/package-json.ts';\n4: \n5: export type ConfigArg = boolean | (string | [string, (id: string) => string])[];\n6: \n7: export type Args = {\n8:   /**\n9:    * Default executables for the dependency (e.g. typescript has `[\"tsc\"]`)\n10:    *\n11:    * @default plugin name (e.g. eslint has `eslint` executable)\n12:    */\n13:   binaries?: string[];\n14: \n15:   /**\n16:    * Add first positional argument as entry point(s), or a function that returns the positional arguments to add\n17:    *\n18:    * @example positional: parsed => (parsed.eval === undefined ? parsed._.slice(0, 1) : [])\n19:    *\n20:    * @default undefined\n21:    */\n22:   positional?: boolean | ((parsed: ParsedArgs) => string[]);\n23: \n24:   /**\n25:    * Mark arguments as string\n26:    *\n27:    * @default undefined\n28:    */\n29:   string?: string[];\n30: \n31:   /**\n32:    * Mark arguments as boolean, or `true` to treat every argument not marked as string as boolean (e.g. Node.js)\n33:    *\n34:    * @default undefined\n35:    */\n36:   boolean?: string[] | true;\n37: \n38:   /**\n39:    * Stop parsing options at the first positional argument, the rest belongs to it (e.g. `node [options] script.js`)\n40:    *\n41:    * @default undefined\n42:    */\n43:   stopEarly?: boolean;\n44: \n45:   /**\n46:    * Define aliases (e.g. `{ require: [\"r\"] }`)\n47:    * Using `nodeImportArgs: true` will set those automatically\n48:    *\n49:    * @default undefined\n50:    */\n51:   alias?: Record<string, string[]>;\n52: \n53:   /**\n54:    * Arguments to resolve to a dependency or entry file path.\n55:    *\n56:    * @example `resolve: [\"plugin\"]` for `program --plugin package`\n57:    * @default undefined\n58:    */\n59:   resolve?: string[];\n60: \n61:   /**\n62:    * Resolve values for the following arguments: `-r --require --import --loader --experimental-loader --test-reporter`\n63:    * Shorthand for `resolve` with `alias`\n64:    *\n65:    * @example nodeImportArgs: true\n66:    * @default undefined\n67:    */\n68:   nodeImportArgs?: boolean;\n69: \n70:   /**\n71:    * Define arguments that contain config file path.\n72:    * Usually you'll want to set aliases too. Use `true` for shorthand to set `alias` + `string` + `config`\n73:    *\n74:    * @example `config: [\"p\"]` for e.g. `tsc -p tsconfig.lib.json`\n75:    *\n76:    * @example `config: true` for e.g. `tsup --config tsup.client.json`\n77:    *\n78:    * @default undefined\n79:    */\n80:   config?: ConfigArg;\n81: \n82:   /**\n83:    * Modify or filter arguments before parsing.\n84:    *\n85:    * @default undefined\n86:    */\n87:   args?: (args: string[]) => string[];\n88: \n89:   /**\n90:    * Parse return value as script.\n91:    * Can be a function that returns an array of string (or a string to parse as shell script text),\n92:    * or an array of strings and those values will be parsed as scripts (recursion)\n93:    *\n94:    * @example fromArgs: [\"exec\"] and `nodemon --exec \"node index.js\"` to also parse `node index.js`\n95:    *\n96:    * @example fromArgs: spawningArgs\n97:    *           and `dotenv KEY=value -- program index.js` to also parse script starting from first positional: `program index.js`\n98:    *\n99:    * @example fromArgs: (parsed: ParsedArgs, args: string[]) => args.join(' ');\n100:    *           and `cross-env-shell \"node a.js && node b.js\"` to parse both commands\n101:    *\n102:    * @default undefined\n103:    */\n104:   fromArgs?: string[] | ((parsed: ParsedArgs, args: string[], options: { cwd: string }) => string[] | string);\n105: \n106:   /**\n107:    * Return inputs from parsed arguments\n108:    *\n109:    * @example resolveInputs: (parsed: ParsedArgs) => parsed['flag'] ? [toDependency('dependency'] : []\n110:    *\n111:    * @default undefined\n112:    */\n113:   resolveInputs?: (parsed: ParsedArgs, options: { cwd: string; args: string[]; manifest: Manifest }) => Input[];\n114: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963747118,
+              "ran": 1795963747482,
+              "completed": 1795963747490
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WjXGPFrBopqCbSHTQejhz5",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "tsc|tsgo",
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test",
+                "include": "*.ts",
+                "limit": 40
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 40 matches\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/session/session.configuration.test.ts:\n  Line 137: test('tsconfig aliases reload without reusing stale resolution caches', async t => {\n\n  Line 140:   await copyFile(join(cwd, 'config/tsconfig.json'), join(cwd, 'tsconfig.json'));\n\n  Line 144:   await writeFile(join(cwd, 'tsconfig.json'), '{\"compilerOptions\":{\"paths\":{\"@value\":[\"./src/second.ts\"]}}}');\n\n  Line 145:   await session.handleFileChanges([{ type: 'modified', filePath: 'tsconfig.json' }]);\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/cli/cli-reporter-github-actions.test.ts:\n  Line 69: ::error file=packages/tools/tsconfig.json,line=1,endLine=1,col=1,endColumn=1,title=✂️ Knip / Unlisted dependencies::@fixtures/workspaces__tsconfig in packages/tools/tsconfig.json\n\n  Line 96: ::error file=packages/tools/tsconfig.json,line=1,endLine=1,col=1,endColumn=1,title=✂️ Knip / Unlisted dependencies::@fixtures/workspaces__tsconfig in packages/tools/tsconfig.json\n\n  Line 118: ::error file=packages/tools/tsconfig.json,line=1,endLine=1,col=1,endColumn=1,title=✂️ Knip / Unlisted dependencies::@fixtures/workspaces__tsconfig in packages/tools/tsconfig.json\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/workspaces/basic.test.ts:\n  Line 29:   assert(issues.unlisted['packages/tools/tsconfig.json']['@fixtures/workspaces__tsconfig']);\n\n  Line 90:       join(cwd, 'local/tsconfig'),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/cli/cli-config.test.ts:\n  Line 5: import { tsc } from '../helpers/tsc.ts';\n\n  Line 44:   const output = tsc(cwd).stdout.toString();\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/workspaces/workspace-selectors-root.test.ts:\n  Line 17:   assert(issues.unlisted['app/tsconfig.json']['@fixtures/workspaces__tsconfig']);\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/workspaces/tsconfig-package-extends.test.ts:\n  Line 9: const cwd = resolve('fixtures/workspaces/tsconfig-package-extends');\n\n  Line 14:     workspace: '@fixtures/workspaces-tsconfig-package-extends__client',\n\n  Line 19:   assert(includedWorkspaceDirs.includes(join(cwd, 'packages/tsconfig')));\n\n  Line 20:   assert(includedWorkspaceDirs.includes(join(cwd, 'packages/tsconfig-base')));\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/helpers/tsc.ts:\n  Line 10: const tscBin = join(dirname(packagePath), bin.tsc);\n\n  Line 12: export const tsc = (cwd: string) =>\n\n  Line 13:   spawnSync(process.execPath, [tscBin, '-p', '.'], { cwd, env: { PATH: process.env.PATH, NO_COLOR: '1' } });\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/e2e/fix-tsc.test.ts:\n  Line 9: import { tsc } from '../helpers/tsc.ts';\n\n  Line 23:   'resolution/tsc-files-mode',\n\n  Line 34:   test(`tsc clean before and after knip --fix: ${name}`, async () => {\n\n  Line 36:     await cp(resolve('fixtures/e2e-lib-consumer/tsconfig.json'), join(cwd, 'tsconfig.json'));\n\n  Line 38:     const baseline = tsc(cwd);\n\n  Line 39:     assert.equal(baseline.status, 0, `baseline tsc failed:\\n${baseline.stdout}${baseline.stderr}`);\n\n  Line 44:     const after = tsc(cwd);\n\n  Line 45:     assert.equal(after.status, 0, `post-fix tsc failed:\\n${after.stdout}${after.stderr}`);\n\n  Line 49: // FP-direction lib fixtures (knip must NOT strip names tsc still needs).\n\n  Line 50: // The post-fix tsc emit on pkg/ catches violations as a declaration-emit\n\n  Line 53: // return/param positions). Test asserts on tsc exit status, not error code:\n\n  Line 61: // FN-direction lib fixtures (knip must FLAG names tsc doesn't strictly\n\n  Line 102:     const buildBaseline = tsc(pkgDir);\n\n  Line 105:     const consumerBaseline = tsc(tmp);\n\n  Line 123:     const buildAfter = tsc(pkgDir);\n\n  Line 126:     const consumerAfter = tsc(tmp);\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/compilers/scss-paths.test.ts:\n  Line 10: test('SCSS imports resolved via tsconfig `paths` (partial and non-partial)', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/entry/package-entry-points-root-dir.test.ts:\n  Line 10: test('Resolve package entry points with tsconfig rootDir: \".\"', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/language/commonjs-tsconfig.test.ts:\n  Line 8: const cwd = resolve('fixtures/language/commonjs-tsconfig');\n\n  Line 10: test('Support CommonJS-style imports and exports (w tsconfig.json)', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/language/commonjs.test.ts:\n  Line 10: test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () => {\n\n\n(Results are truncated: showing first 40 results. Consider using a more specific path or pattern.)"
+                }
+              ],
+              "metadata": {
+                "matches": 40,
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795963747485,
+              "ran": 1795963748122,
+              "completed": 1795963748150
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.015199,
+        "tokens": {
+          "input": 2,
+          "output": 322,
+          "reasoning": 0,
+          "cache": {
+            "read": 12375,
+            "write": 4295
+          }
+        }
+      },
+      {
+        "id": "msg_227c7ffe4001u2vPxKut8I7nTI",
+        "time": {
+          "created": 1795963748326,
+          "firstToken": 1795963751220,
+          "streamed": 1795963752772,
+          "completed": 1795963752948
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwAcKEAgUGAI4AUIIdGhpbmtpbmcSDE/HqhPSC8vDNfJUoRoMGxGZLGlZ3SnTrcfRIjAHPnlR+I2FBg6/MQYwtX6zSneIjm/od5vhVK0hH2ieahV/mAeDf9Vvbmohihm0v1wq3Qa3B7hPcMBXsH+IuT3yMD9xLMbwmB/6MeSCfuCPDv4mi6URdYy5ud1pTsDgWyCjk8dDf9Nce8bUfeHg6P7v06K4p9DULvYgIpUHWxJ+yikbDZm0VzyvPMnTJpBfXqwNWtgNnX0YS8/xFEPUAp+QMnTk8zxzX+4qJFl3ebyYQBFU4dDv1+HWQ96AQe6SEdpM6pflEIfW8EaV5IsCAd2Du6oO1OmiZULfcxWwVdPTb8YaLqUjH+KUc0Py+YW+LUcjL9HDM1tDO8TbCfvMN6pB3UGJKbNghxnXhlxN+qelkhMKY2eWz84SC2HxVu/u5H6Ze2Rl5oXeVQV1CvEzjY0qY50lEGTbDMipqrTMNZaHznW7BmBkRzNXQIer3tDmQmth3mMZ9LLsASXruzZykUsm64k4kuhfXkpy7K+6s6R4I77arrVGgSvFHB3huQhM6BQMGC4sSYtBKdiFUm8MPj79huD9Hry3ljccptsgc+bwFtmx4KoJb9VhpNMQdNeuKCI7cXbDFDqWOGTfOsQO8ClezhH5dIqxKtvBHoy3zQHTDxPd1ySdCgkZUPhQJDL0xEZtFqiEUPOEc8HUok+KJihVqPHeZxQZ63N8jhW4NRGNHUpJHpsy0XLfAgjYRgNeQDQuve3QRI3DnaLaLf2/Ce4Ikt8zK72Wa7y2hdqvWzGTrzvE00s6ziH0rTR1bnakeczQCFLMnXd5LTopilOsQXqGDzEu+fq9Zi8K51KdTj4P+hHqtApAzxanz//JBgRVWa2XBQHPFpERel+yreaAP3g51JXKoMfmfQluNUF8ZADGhZEdo1AZF6qHIYSPwUTRcNBMNZJiNtiZRrT03we99yuk9FAtPWKEkjbG9ii18znv2/fJa0/kZSnVPsvLWVj3MxAutR/5Ctao03S9fdVHVH3iLQ4YVaCGinS5FaPoqg+8sG4sbyWdfZHW68W2Cs8ckTK9lZfikFK5UAzou1HQXEU/UEqGclU0F2SJ7ZqL0kAj7yD650zBGWeCB0KxPKcIxhwNP4uj+VSuqYIzMTspLM97cKBdj8OwRU93Lt4yBy3QjOmshSzH2OJLauH02f13KBLUTduS1ovJGUF1/zkARR2hVszrrWI7ENtttQyS7vRyrHAElQ2nTndS+P8uAJoltasYAQ=="
+            },
+            "time": {
+              "created": 1795963751222,
+              "completed": 1795963751858
+            }
+          },
+          {
+            "type": "text",
+            "text": "Currently only `-p/--project` is read. `tsc --build`/`-b` takes projects as positional arguments, so I'll look at how args are processed."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CQJbinHA1VaLT9CJy7ezMQ",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/binaries/plugins.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/binaries/plugins.ts, lines 1-193\n1: import { parse as parseScript, type Word } from 'unbash';\n2: import parseArgs, { type ParsedArgs } from '../util/parse-args.ts';\n3: import { pluginArgsMap } from '../plugins.ts';\n4: import type { Args } from '../types/args.ts';\n5: import type { BinaryResolver, GetScriptCommands, ScriptArg, ScriptCommand } from '../types/config.ts';\n6: import { compact } from '../util/array.ts';\n7: import { type Input, toBinary, toConfig, toModule, toEntryPath, toEntry } from '../util/input.ts';\n8: import { extractBinary, isInNodeModulesBin } from '../util/modules.ts';\n9: import { dirname } from '../util/path.ts';\n10: import { collectCommands, getCommandWords } from '../util/scripts.ts';\n11: import {\n12:   getEnvAssignmentCount,\n13:   getWrappedScripts,\n14:   isWrapper as isFallbackWrapper,\n15:   resolve as fallbackResolve,\n16:   shellSpawningBinaries,\n17:   spawningBinaries,\n18: } from './fallback.ts';\n19: import { isGlobLike, nodeLoadersArgs, toCommandBinary, toWordArgs } from './util.ts';\n20: \n21: export const isWrapper = (binary: string) => !!pluginArgsMap.get(binary)?.[1].fromArgs || isFallbackWrapper(binary);\n22: \n23: const toShellAssignment = (assignment: string) => {\n24:   const index = assignment.indexOf('=');\n25:   return `${assignment.slice(0, index)}='${assignment.slice(index + 1).replaceAll(\"'\", \"'\\\\''\")}'`;\n26: };\n27: \n28: const toCrossEnvCommand = (args: string[]) => {\n29:   const command = args.slice();\n30:   const count = getEnvAssignmentCount(args);\n31:   for (let index = 0; index < count; index++) command[index] = toShellAssignment(args[index]);\n32:   return command;\n33: };\n34: \n35: const spawningPluginArgs: Args = { fromArgs: (_, args) => toCrossEnvCommand(args) };\n36: \n37: const shellSpawningPluginArgs: Args = { fromArgs: (_, args) => toCrossEnvCommand(args).join(' ') };\n38: \n39: const toArgValues = (pluginArgs: Args, values: string[]) =>\n40:   typeof pluginArgs.args === 'function' ? pluginArgs.args(values) : values;\n41: \n42: const toArgs = (pluginArgs: Args, words: Word[]) =>\n43:   toArgValues(\n44:     pluginArgs,\n45:     words.map(word => word.value)\n46:   );\n47: \n48: const parse = (pluginArgs: Args, args: string[]) => {\n49:   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n50:   const string = [\n51:     ...(pluginArgs.nodeImportArgs ? ['import'] : []),\n52:     ...(pluginArgs.resolve ?? []),\n53:     ...(pluginArgs.string ?? []),\n54:   ];\n55:   for (const value of config) string.push(typeof value === 'string' ? value : value[0]);\n56:   if (Array.isArray(pluginArgs.fromArgs)) string.push(...pluginArgs.fromArgs);\n57: \n58:   return parseArgs(args, {\n59:     string,\n60:     boolean: pluginArgs.boolean === true ? true : ['quiet', 'verbose', 'watch', ...(pluginArgs.boolean ?? [])],\n61:     alias: {\n62:       ...(pluginArgs.nodeImportArgs ? nodeLoadersArgs : {}),\n63:       ...(pluginArgs.config === true ? { config: ['c'] } : {}),\n64:       ...pluginArgs.alias,\n65:     },\n66:     '--': true,\n67:     isStorePositions: true,\n68:     stopEarly: pluginArgs.stopEarly,\n69:   });\n70: };\n71: \n72: const valueOf = (arg: ScriptArg) => (typeof arg === 'string' ? arg : arg.value);\n73: \n74: export const toForwardedScript = (args: ScriptArg[]): string => {\n75:   const parts: string[] = [];\n76:   for (const arg of args) {\n77:     if (parts.length === 0 && valueOf(arg) === '--') continue;\n78:     parts.push(typeof arg === 'string' ? arg : arg.text);\n79:   }\n80:   return parts.join(' ');\n81: };\n82: \n83: const toCommandArgs = (command: string[] | string, words: Word[]): ScriptArg[] =>\n84:   typeof command === 'string' ? (command ? [command] : []) : toWordArgs(command, words);\n85: \n86: const toWrappedCommand = (\n87:   pluginArgs: Args,\n88:   parsed: ParsedArgs,\n89:   args: string[],\n90:   words: Word[],\n91:   cwd: string\n92: ): ScriptArg[] => {\n93:   const { fromArgs } = pluginArgs;\n94:   if (typeof fromArgs === 'function') return toCommandArgs(fromArgs(parsed, args, { cwd }), words);\n95:   if (Array.isArray(fromArgs)) return fromArgs.flatMap(key => parsed[key]).filter(Boolean);\n96:   return [];\n97: };\n98: \n99: export const getWrappedCommand = (binary: string, words: Word[], cwd = process.cwd()): ScriptArg[] | undefined => {\n100:   const pluginArgs =\n101:     pluginArgsMap.get(binary)?.[1] ??\n102:     (shellSpawningBinaries.includes(binary)\n103:       ? shellSpawningPluginArgs\n104:       : spawningBinaries.includes(binary)\n105:         ? spawningPluginArgs\n106:         : undefined);\n107:   if (!pluginArgs?.fromArgs) return;\n108:   const args = toArgs(pluginArgs, words);\n109:   return toWrappedCommand(pluginArgs, parse(pluginArgs, args), args, words, cwd);\n110: };\n111: \n112: const getWrappedCommands = (binary: string, words: Word[], cwd: string) => {\n113:   const command = getWrappedCommand(binary, words, cwd);\n114:   return command ? [command] : getWrappedScripts(binary, words);\n115: };\n116: \n117: export const getScriptCommands: GetScriptCommands = (script, cwd = process.cwd()) => {\n118:   if (!script) return [];\n119:   const out: ScriptCommand[] = [];\n120:   try {\n121:     for (const statement of parseScript(script).commands) {\n122:       for (const node of collectCommands(statement.command)) {\n123:         const text = node.name?.value;\n124:         if (!text) continue;\n125:         const binary = extractBinary(text);\n126:         const words = getCommandWords(node);\n127:         const commands = getWrappedCommands(binary, words, cwd).filter(command => command.length > 0);\n128:         if (commands.length === 0) out.push({ binary, args: words.map(word => word.value) });\n129:         for (const command of commands) out.push(...getScriptCommands(toForwardedScript(command), cwd));\n130:       }\n131:     }\n132:   } catch {\n133:     return [];\n134:   }\n135:   return out;\n136: };\n137: \n138: export const resolve: BinaryResolver = (binary, words, options) => {\n139:   const { cwd, fromArgs, containingFilePath, manifest } = options;\n140:   const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];\n141: \n142:   if (!pluginArgs) return fallbackResolve(binary, words, options);\n143: \n144:   const inputOpts = {};\n145:   if (cwd && dirname(containingFilePath) !== cwd) Object.assign(inputOpts, { dir: cwd });\n146: \n147:   const args = toArgs(pluginArgs, words);\n148:   const parsed = parse(pluginArgs, args);\n149: \n150:   const positionals = [];\n151:   const operand = parsed._[0] ?? parsed['--']?.[0];\n152:   const ids =\n153:     typeof pluginArgs.positional === 'function'\n154:       ? pluginArgs.positional(parsed)\n155:       : pluginArgs.positional && operand\n156:         ? [operand]\n157:         : [];\n158:   for (const id of ids) {\n159:     if (isGlobLike(id)) positionals.push(toEntry(id));\n160:     else if (isInNodeModulesBin(id)) positionals.push(toBinary(extractBinary(id)));\n161:     else positionals.push(toEntryPath(id, { optional: true }));\n162:   }\n163: \n164:   const mapToParsedKey = (id: string) => parsed[id];\n165:   const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n166: \n167:   const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n168: \n169:   const wrappedCommand = toWrappedCommand(pluginArgs, parsed, args, words, cwd);\n170:   const resolvedFromArgs = wrappedCommand.length > 0 ? fromArgs(wrappedCommand) : [];\n171: \n172:   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n173:   const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {\n174:     if (!pluginName) return [];\n175:     if (typeof value === 'string')\n176:       return compact([parsed[value]].flat()).map(arg => toConfig(pluginName, arg, inputOpts));\n177:     const [id, fn] = value;\n178:     return compact([parsed[id]].flat()).map(arg => toConfig(pluginName, fn(arg), inputOpts));\n179:   };\n180:   const configFilePaths = config.flatMap(mapToConfigPattern);\n181: \n182:   const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n183: \n184:   return [\n185:     toCommandBinary(binary, options, inputOpts),\n186:     ...positionals,\n187:     ...resolved.map(id => toModule(id)),\n188:     ...resolvedImports.map(id => toModule(id)),\n189:     ...resolvedFromArgs,\n190:     ...configFilePaths,\n191:     ...inputs,\n192:   ];\n193: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963751865,
+              "ran": 1795963752274,
+              "completed": 1795963752281
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Vv1yoLF8H34cq11yjjRxmF",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "tsc |tsgo ",
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 20 matches\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/e2e/fix-tsc.test.ts:\n  Line 9: import { tsc } from '../helpers/tsc.ts';\n\n  Line 34:   test(`tsc clean before and after knip --fix: ${name}`, async () => {\n\n  Line 39:     assert.equal(baseline.status, 0, `baseline tsc failed:\\n${baseline.stdout}${baseline.stderr}`);\n\n  Line 45:     assert.equal(after.status, 0, `post-fix tsc failed:\\n${after.stdout}${after.stderr}`);\n\n  Line 49: // FP-direction lib fixtures (knip must NOT strip names tsc still needs).\n\n  Line 50: // The post-fix tsc emit on pkg/ catches violations as a declaration-emit\n\n  Line 53: // return/param positions). Test asserts on tsc exit status, not error code:\n\n  Line 61: // FN-direction lib fixtures (knip must FLAG names tsc doesn't strictly\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/scripts.test.ts:\n  Line 73:   assert.deepEqual(getScriptCommands('concurrently \"tsc -w\" \"node --watch -r dotenv/config ./build/src/start.js\"'), [\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/helpers/tsc.ts:\n  Line 12: export const tsc = (cwd: string) =>\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts:\n  Line 160:   t('./node_modules/.bin/tsc --noEmit', [toBinary('tsc')]);\n\n  Line 161:   t('node_modules/.bin/tsc --noEmit', [toBinary('tsc')]);\n\n  Line 162:   t('$(npm bin)/tsc --noEmit', [toBinary('tsc')]);\n\n  Line 163:   t('../../../scripts/node_modules/.bin/tsc --noEmit', []);\n\n  Line 369:   t('vp exec -- tsc --noEmit', [toBinary('vp'), toBinary('tsc')]);\n\n  Line 767:   t('tsc -p tsconfig.lib.json -- --verbose', [toBinary('tsc'), toConfig('typescript', 'tsconfig.lib.json')]);\n\n  Line 777:   t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);\n\n  Line 778:   t('tsc -p a.json -p b.json', [toBinary('tsc'), toConfig('typescript', 'a.json'), toConfig('typescript', 'b.json')]);\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/types/type-in-type.test.ts:\n  Line 10: test('Flag exported types referenced only inside other exported types (per tsc semantics)', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/cli/cli-config.test.ts:\n  Line 5: import { tsc } from '../helpers/tsc.ts';\n"
+                }
+              ],
+              "metadata": {
+                "matches": 20,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963752277,
+              "ran": 1795963752767,
+              "completed": 1795963752808
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.020461,
+        "tokens": {
+          "input": 2,
+          "output": 267,
+          "reasoning": 84,
+          "cache": {
+            "read": 16670,
+            "write": 6112
+          }
+        }
+      },
+      {
+        "id": "msg_227c811fc0015QulX5E7OCk4hA",
+        "time": {
+          "created": 1795963752958,
+          "firstToken": 1795963754112,
+          "streamed": 1795963755057,
+          "completed": 1795963755217
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01VCMmEj9RagKPAyEMZzmKjV",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                "offset": 755,
+                "limit": 40
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts, lines 755-794\n755:   t('!', []);\n756: });\n757: \n758: test('getInputsFromScripts (structured assignments)', () => {\n759:   t('export RESULT=$(node ./script.js)', [toBinary('export'), toBinary('node'), js]);\n760:   t('RESULT=($(node ./script.js))', [toBinary('node'), js]);\n761:   t('NODE_OPTIONS=(--require pkg-a) node ./script.js', [toBinary('node'), js]);\n762: });\n763: \n764: test('getInputsFromScripts (plugins → double-dash)', () => {\n765:   t('eslint --fix -- src/', [toBinary('eslint')]);\n766:   t('vitest -c vitest.unit.config.ts -- --bail 1', [toBinary('vitest'), toConfig('vitest', 'vitest.unit.config.ts')]);\n767:   t('tsc -p tsconfig.lib.json -- --verbose', [toBinary('tsc'), toConfig('typescript', 'tsconfig.lib.json')]);\n768:   t('nx exec -- vitest --config vitest.int.config.ts', [toBinary('nx'), toBinary('vitest'), toConfig('vitest', 'vitest.int.config.ts')]);\n769: });\n770: \n771: test('getInputsFromScripts (typedoc themes)', () => {\n772:   t('typedoc --theme default', [toBinary('typedoc')]);\n773:   t('typedoc --theme typedoc-github-theme', [toBinary('typedoc'), toModule('typedoc-github-theme')]);\n774: });\n775: \n776: test('getInputsFromScripts (plugins → config)', () => {\n777:   t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);\n778:   t('tsc -p a.json -p b.json', [toBinary('tsc'), toConfig('typescript', 'a.json'), toConfig('typescript', 'b.json')]);\n779:   t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);\n780:   t('astro build --root site --config config/site.mjs', [toBinary('astro')]);\n781:   t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);\n782:   t('webpack --config a.js --config b.js --merge', [toBinary('webpack'), toConfig('webpack', 'a.js'), toConfig('webpack', 'b.js'), toDependency('webpack-cli')]);\n783:   t('cypress run -C cypress.ci.config.ts --config baseUrl=http://localhost:3000', [toBinary('cypress'), toConfig('cypress', 'cypress.ci.config.ts')]);\n784:   t('lingui extract --config', [toBinary('lingui')]);\n785:   t('prettier --config --write', [toBinary('prettier')]);\n786:   t('wdio run --cpu-prof ./config/wdio.e2e.ts', [toBinary('wdio'), toConfig('webdriver-io', './config/wdio.e2e.ts')]);\n787:   t('wdio run --heap-prof ./config/wdio.e2e.ts', [toBinary('wdio'), toConfig('webdriver-io', './config/wdio.e2e.ts')]);\n788: });\n789: \n790: test('getInputsFromScripts (plugins → resolve)', () => {\n791:   t('prettier --check . --plugin prettier-plugin-svelte', [toBinary('prettier'), toModule('prettier-plugin-svelte')]);\n792:   t('prettier --plugin=prettier-plugin-astro --plugin=./prettier-plugin.js', [toBinary('prettier'), toModule('prettier-plugin-astro'), toModule('./prettier-plugin.js')]);\n793:   t('prettier --plugin --write', [toBinary('prettier')]);\n794: });\n[Output truncated. Continue reading with offset: 795]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795963754113,
+              "ran": 1795963754782,
+              "completed": 1795963754791
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018ZpX2w9sTiqQmrToUvZBvb",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/parse-args.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/parse-args.ts, lines 1-143\n1: import { parseArgs as nodeParseArgs } from 'node:util';\n2: import type { Word } from 'unbash';\n3: \n4: type ParsedValue = any;\n5: \n6: const isHex = /^0x[0-9a-f]+$/i;\n7: const isDecimal = /^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(e[-+]?\\d+)?$/;\n8: const coerce = (value: string): string | number => (isHex.test(value) || isDecimal.test(value) ? Number(value) : value);\n9: \n10: export interface ParsedArgs {\n11:   _: string[];\n12:   '--'?: string[];\n13:   positionalIndices?: number[];\n14:   [key: string]: ParsedValue;\n15: }\n16: \n17: interface Opts {\n18:   isStorePositions?: boolean;\n19:   string?: string[];\n20:   boolean?: string[] | true;\n21:   alias?: Record<string, string | string[]>;\n22:   '--'?: boolean;\n23:   stopEarly?: boolean;\n24: }\n25: \n26: const setNested = (target: ParsedArgs, key: string, value: ParsedValue) => {\n27:   if (!key.includes('.')) {\n28:     target[key] = value;\n29:     return;\n30:   }\n31:   const parts = key.split('.');\n32:   let obj: Record<string, ParsedValue> = target;\n33:   for (let i = 0; i < parts.length - 1; i++) {\n34:     const part = parts[i];\n35:     if (typeof obj[part] !== 'object' || obj[part] === null) obj[part] = {};\n36:     obj = obj[part];\n37:   }\n38:   obj[parts[parts.length - 1]] = value;\n39: };\n40: \n41: const parseArgs = (input: readonly (string | Word)[], opts: Opts = {}): ParsedArgs => {\n42:   const argv: string[] = [];\n43:   for (const arg of input) {\n44:     if (typeof arg === 'string') argv.push(arg);\n45:     else if (arg && typeof arg.value === 'string') argv.push(arg.value);\n46:   }\n47:   const strings = new Set(opts.string ?? []);\n48:   const isBooleanDefault = opts.boolean === true;\n49:   const booleans = new Set(opts.boolean === true ? [] : (opts.boolean ?? []));\n50:   const groups = new Map<string, string[]>();\n51:   const canonicalOf = new Map<string, string>();\n52: \n53:   if (opts.alias) {\n54:     for (const key in opts.alias) {\n55:       const names = [key, ...[opts.alias[key]].flat()];\n56:       const isString = names.some(name => strings.has(name));\n57:       const isBoolean = names.some(name => booleans.has(name));\n58:       groups.set(key, names);\n59:       for (const name of names) {\n60:         canonicalOf.set(name, key);\n61:         if (isString) strings.add(name);\n62:         if (isBoolean) booleans.add(name);\n63:       }\n64:     }\n65:   }\n66:   const canonical = (name: string) => canonicalOf.get(name) ?? name;\n67: \n68:   const args: string[] = [];\n69:   for (const arg of argv) {\n70:     if (typeof arg === 'string') args.push(/^-[A-Za-z]=/.test(arg) ? `-${arg}` : arg);\n71:   }\n72: \n73:   const { tokens } = nodeParseArgs({ args, strict: false, allowPositionals: true, tokens: true });\n74: \n75:   const positionals: ParsedValue[] = [];\n76:   const positionalIndices: number[] | undefined = opts.isStorePositions ? [] : undefined;\n77:   const dd: string[] = [];\n78:   const store = new Map<string, ParsedValue>();\n79:   const consumed = new Set<number>();\n80:   let terminated = false;\n81: \n82:   const set = (name: string, value: ParsedValue) => {\n83:     const key = canonical(name);\n84:     const prev = store.get(key);\n85:     if (prev === undefined) store.set(key, value);\n86:     else if (prev === true && value === true) return;\n87:     else if (Array.isArray(prev)) prev.push(value);\n88:     else store.set(key, [prev, value]);\n89:   };\n90: \n91:   for (let i = 0; i < tokens.length; i++) {\n92:     const token = tokens[i];\n93:     if (token.kind === 'option-terminator') {\n94:       terminated = true;\n95:     } else if (token.kind === 'positional') {\n96:       if (consumed.has(i)) continue;\n97:       if (opts.stopEarly) {\n98:         positionals.push(coerce(token.value), ...args.slice(token.index + 1));\n99:         for (let index = token.index; index < args.length; index++) positionalIndices?.push(index);\n100:         break;\n101:       }\n102:       if (terminated && opts['--']) dd.push(token.value);\n103:       else {\n104:         positionals.push(coerce(token.value));\n105:         positionalIndices?.push(token.index);\n106:       }\n107:     } else if (token.value === undefined && token.rawName.startsWith('--no-')) {\n108:       set(token.name.slice(3), false);\n109:     } else {\n110:       const name = token.name;\n111:       if (booleans.has(name)) {\n112:         set(name, token.value !== 'false');\n113:       } else if (token.value !== undefined) {\n114:         set(name, strings.has(name) ? token.value : coerce(token.value));\n115:       } else {\n116:         const next = tokens[i + 1];\n117:         const takesValue = !isBooleanDefault || strings.has(name);\n118:         if (takesValue && next?.kind === 'positional' && !consumed.has(i + 1)) {\n119:           consumed.add(i + 1);\n120:           set(name, strings.has(name) ? next.value : coerce(next.value));\n121:         } else {\n122:           set(name, strings.has(name) ? '' : true);\n123:         }\n124:       }\n125:     }\n126:   }\n127: \n128:   for (const name of booleans) {\n129:     const key = canonical(name);\n130:     if (!store.has(key)) store.set(key, false);\n131:   }\n132: \n133:   const result: ParsedArgs = { _: positionals };\n134:   for (const [key, value] of store) {\n135:     for (const name of groups.get(key) ?? [key]) setNested(result, name, value);\n136:   }\n137:   if (opts['--']) result['--'] = dd;\n138:   if (positionalIndices) result.positionalIndices = positionalIndices;\n139: \n140:   return result;\n141: };\n142: \n143: export default parseArgs;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963754784,
+              "ran": 1795963755054,
+              "completed": 1795963755061
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0179297,
+        "tokens": {
+          "input": 2,
+          "output": 224,
+          "reasoning": 0,
+          "cache": {
+            "read": 22782,
+            "write": 5363
+          }
+        }
+      },
+      {
+        "id": "msg_227c81ad7001k5yjp3hUz6j2do",
+        "time": {
+          "created": 1795963755225,
+          "firstToken": 1795963756368,
+          "streamed": 1795963767322,
+          "completed": 1795963767489
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963756369,
+              "completed": 1795963766275
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013o3pLKqCi54QL2j6USxdRM",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "resolveInputs",
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 30 matches\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/binaries/plugins.ts:\n  Line 182:   const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/types/args.ts:\n  Line 109:    * @example resolveInputs: (parsed: ParsedArgs) => parsed['flag'] ? [toDependency('dependency'] : []\n\n  Line 113:   resolveInputs?: (parsed: ParsedArgs, options: { cwd: string; args: string[]; manifest: Manifest }) => Input[];\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/react-email/index.ts:\n  Line 21:   resolveInputs: (parsed, { manifest }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/mocha/index.ts:\n  Line 122:   resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/vitest/index.ts:\n  Line 292:   resolveInputs: (parsed: ParsedArgs, { cwd }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/webdriver-io/index.ts:\n  Line 56:   resolveInputs: parsed => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/borp/index.ts:\n  Line 52:   resolveInputs: (parsed: ParsedArgs) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/mastra/index.ts:\n  Line 48:   resolveInputs: (parsed, { cwd }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/next/index.ts:\n  Line 226:   resolveInputs: parsed => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/web-test-runner/index.ts:\n  Line 92:   resolveInputs: (parsed, { cwd }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/turbo/index.ts:\n  Line 24:   resolveInputs: (parsed, { cwd }) =>\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/rstest/index.ts:\n  Line 148:   resolveInputs: parsed => getEnvironmentDependency(parsed.testEnvironment),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/vitepress/index.ts:\n  Line 25:   resolveInputs: parsed => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/tsd/index.ts:\n  Line 34:   resolveInputs: (parsed: ParsedArgs) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/jasmine/index.ts:\n  Line 49:   resolveInputs: (parsed: ParsedArgs) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/prisma/index.ts:\n  Line 65:   resolveInputs: (parsed: ParsedArgs, { cwd }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/knex/index.ts:\n  Line 52:   resolveInputs: (parsed, { cwd }) =>\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/karma/index.ts:\n  Line 49:   resolveInputs: parsed => (parsed._[0] === 'start' && parsed._[1] ? [toConfig('karma', parsed._[1])] : []),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/tsdown/index.ts:\n  Line 99:   resolveInputs: parsed => [\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/webpack/index.ts:\n  Line 207:   resolveInputs: (parsed: ParsedArgs) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/textlint/index.ts:\n  Line 44:   resolveInputs: (parsed, { cwd, manifest }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/eslint/index.ts:\n  Line 72:   resolveInputs: (parsed: ParsedArgs, { manifest }: { manifest: Manifest }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/tailwind/index.ts:\n  Line 38:   resolveInputs: (parsed, { cwd }) => (parsed.input ? [toEntryPath(parsed.input, { production: true, dir: cwd })] : []),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typedoc/index.ts:\n  Line 47:   resolveInputs: (parsed: ParsedArgs) => getThemes(parsed.theme).map(id => toModule(id)),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/semantic-release/index.ts:\n  Line 45:   resolveInputs: (parsed, { cwd }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/node/index.ts:\n  Line 152:   resolveInputs: (parsed: ParsedArgs) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/stryker/index.ts:\n  Line 29:   resolveInputs: parsed => (parsed._[0] === 'run' && parsed._[1] ? [toConfig('stryker', parsed._[1])] : []),\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/varlock/index.ts:\n  Line 28:   resolveInputs: (parsed, { cwd, manifest }) => {\n\n\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/astro/index.ts:\n  Line 44:   resolveInputs: (parsed, { cwd }) =>\n"
+                }
+              ],
+              "metadata": {
+                "matches": 30,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963766280,
+              "ran": 1795963766713,
+              "completed": 1795963766758
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TVRMudrEcSmTdZzX7U4eui",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "export const toConfig|interface InputOptions|type InputOptions|dir\\?",
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/input.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 3 matches\n/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/util/input.ts:\n  Line 25:   dir?: string;\n\n  Line 58:   dir?: string;\n\n  Line 95: export const toConfig = (pluginName: PluginName, specifier: string, options: Options = {}): ConfigInput => ({\n"
+                }
+              ],
+              "metadata": {
+                "matches": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963766716,
+              "ran": 1795963767318,
+              "completed": 1795963767338
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0285735,
+        "tokens": {
+          "input": 2,
+          "output": 237,
+          "reasoning": 1310,
+          "cache": {
+            "read": 28145,
+            "write": 4114
+          }
+        }
+      },
+      {
+        "id": "msg_227c84aca001fDW1F84v4f6P0E",
+        "time": {
+          "created": 1795963767500,
+          "firstToken": 1795963768874,
+          "streamed": 1795963771415,
+          "completed": 1795963771603
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSpQoKEAgUGAI4AUIIdGhpbmtpbmcSDP0YYKZSfakgTcUdZRoMVr6tnoGVU3V1eufEIjBU0Q5ADpdxUTa3cg6Cx3wBK1kMbMxj5SCE+/c1m0p7V1yrffktJz8V4SxJDh1mn2gqwglowZxFqf0xk7TX1fY12GlvadAcatiiYZqxClBUuzqGX8L8QH9dRkcqsevrr+lsKh5mVcbCMQ6s79THdmdB8SLUANo/vTQLGNDmC5ke7zgBKtGdtg1PYYKVlpDTYYIoTauF8EFjYQLTFGJ2TV44T8HPMiA7ITcGD9NpTaHsoh2sVQUmZ2dA6/aeKNthfvYo8f76PYSvBsskE/Kg6cWb9MGqyZ9LSgdJQxF85BjGDta4StPzWghIEQOUFAd0nfgr+ol3QotCHDAfAETG+QxC4nIdatB7AlDDieL2EjtQD6NHMSC7eq3mHd93rriveXkBdCI96Cvi9DTRXE1aW7L7evBKFUdvPL1/1bOfXx9pnArSvPF9mq7vEE1ePGnpoWuXO4oaJ2ASOmiNctWtw3Rgx+ITQWMZ5HzkXd4gtQjV0bX9PaU53jTYlKLfVeyUcdWbkrbPU8Sz91l0z1BeYECahvKl7IJGq7TqZDa6uLhKqtG4XlaVofaQnFYJ89e9kk1n3VQ6ngBdH+U9CHETzvC5TUNsfrsIIzCOOwx0b9WSuwWpRbt18c84OguwkEzPbSX1IrpPJ0hXbMoYX/ksHUlBZT8AdLYTkYgBFmubTnsnDmT10BICoFO5UDKkDgqQaJSYApZYTZEcYFJIxiUCgS+lWnyasMbEK/Strm+56AYyI0zcg7eCrBwG0Ljto/TPgdDjLgV8BMSPyMWXkChojn0gZbMabV4gUx44e9oMxzklARrxtRTTYIgsfkY2aS7+GDMSZ+Dm9r7CI2BvtPkloCOTjNgyp+kLoy+ZGktL+nE35Q4TDh7pbIy8wEB6PUYCoA2D73NGE8bi3dF/PCSB3kJlL5Hpdpc0Sg1sgnwWZu+tmOrxEnRphPcfDbntCBbaOm8Mzp6d7jZU+SkG/E+uAm+hA0VboPkRLz6KRzNCZSgnMGixrf8QtZM7CTudbCuloPyoT9U3DoQ+vtD/Im40RQ2aUNh3imSiS1ku6intNMavBNTu8/3pltVjgbDapFm/LJbCvAvaG55bfQe64u3GYwES38Mc5qmrRx4wwqJJcVt3onIwR0eII4Q2a0py2jt1zBifuUJ7GcyK17BbIzdkkmV6lsAyp3gRX4Akgq3VIJJF1kgMcIkw9VU8hovA9tW3YCIfo9iZhBwtAj4sxLxf3pkRbh2Lzm9V16xBgyi0TQ4a9dVORaytBDpnbWakRrccZ/YMOo+yK9zoG1wt0HweZtWz6QOzv+dBwRXFzFS0Q3u8hJfucdYmxhhrV7R52bnddDv1L0itXdWMo6e20X7TO0fPcsKH0JRxgER22ihA1E+5jHjOtDpj5vT4SRJU9vzqQNg7JG8tFnUf13WszMk6Ax/AkgCHKqECGJ1lep5tJMcuhr0or1cTIgpqC6UlFE93LhFtEQhxAsqeumZPGisy/9fLXO7uSTJqgu8NNCa5P8FhjcOJFSuhbPbc2GCVznbceqL0a/Q2m5HsyLXRWZj6lBHCvm0/jTBvTkJdcr1Kz4vlh/oydcmCqft2gz5yoLqxdMxfY+/jxzAieQyE9yejz0ZWeCZhu2Fa4t6rBEExjGr4B98cTIeatD/YPobpjn0zK4Oqc0CYAf5ZUmss69RU3jVIDB70j1YYAQ=="
+            },
+            "time": {
+              "created": 1795963768878,
+              "completed": 1795963770385
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CUXA8xHvnZzg4X5BcWieCP",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/vitest/index.ts",
+                "offset": 280,
+                "limit": 30
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/vitest/index.ts, lines 280-309\n280: \n281:   if (lintInputs.length > 0) {\n282:     filterTransitiveDependencies(lintInputs, options.configFilePath);\n283:     for (const input of lintInputs) inputs.add(input);\n284:   }\n285: \n286:   return Array.from(inputs);\n287: };\n288: \n289: const args: Args = {\n290:   config: true,\n291:   alias: { root: ['r'] },\n292:   resolveInputs: (parsed: ParsedArgs, { cwd }) => {\n293:     const inputs: Input[] = [];\n294:     const root = toAbsolute(parsed['root'] ?? '.', cwd);\n295:     if (parsed['ui']) inputs.push(toDependency('@vitest/ui', { optional: true }));\n296:     if (typeof parsed['coverage'] === 'object' && parsed['coverage'].provider) {\n297:       const { provider, customProviderModule } = parsed['coverage'];\n298:       inputs.push(...getCoverageInputs(provider, customProviderModule, root));\n299:     } else if (parsed['coverage']) {\n300:       inputs.push(toDependency('@vitest/coverage-v8', { optional: true }));\n301:     }\n302:     if (parsed['reporter']) {\n303:       for (const reporter of getExternalReporters([parsed['reporter']].flat())) {\n304:         inputs.push(isInternal(reporter) ? toModule(reporter, { dir: root }) : toDependency(reporter));\n305:       }\n306:     }\n307:     const env = parsed['environment'];\n308:     if (env && env !== 'node') inputs.push(isInternal(env) ? toModule(env, { dir: root }) : toEnvDependency(env));\n309:     if (typeof parsed['typecheck'] === 'object' && parsed['typecheck'].checker) {\n[Output truncated. Continue reading with offset: 310]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795963770388,
+              "ran": 1795963770939,
+              "completed": 1795963770950
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MLNqNrSB2HjvCYFbdKeRfi",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                "limit": 60
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts, lines 1-60\n1: /* oxlint-disable no-useless-escape */\n2: /* oxlint-disable no-template-curly-in-string */\n3: import assert from 'node:assert/strict';\n4: import test from 'node:test';\n5: import { _getInputsFromScripts } from '../../src/binaries/index.ts';\n6: import { type Input, toBinary, toCatalog, toConfig, toModule, toEntryPath, toDependency, toEntry } from '../../src/util/input.ts';\n7: import { createManifest } from '../../src/util/package-json.ts';\n8: import { join } from '../../src/util/path.ts';\n9: import { resolve } from '../helpers/resolve.ts';\n10: \n11: const cwd = resolve('fixtures/binaries');\n12: const containingFilePath = join(cwd, 'package.json');\n13: const toManifest = (scriptNames: string[] = []) => createManifest({ scripts: Object.fromEntries(scriptNames.map(name => [name, ''])) });\n14: const pkgScripts = { cwd, manifest: toManifest(['program', 'spl:t']) };\n15: const withEnv = { cwd, manifest: createManifest({ scripts: { 'with-env': 'node --import tsx', loop: 'pnpm loop' } }) };\n16: const lifecycle = { cwd, manifest: createManifest({ scripts: { start: 'node --import tsx', test: 'node --import tsx' } }) };\n17: const withBuild = { cwd, manifest: createManifest({ scripts: { build: 'node' } }) };\n18: const forwardedArgs = { cwd, isForwardedArgs: true };\n19: const opt = { optional: true };\n20: \n21: const js = toEntryPath('./script.js', opt);\n22: const ts = toEntryPath('./main.ts', opt);\n23: const req = toModule('./require.js');\n24: \n25: type T = (script: string | string[], dependencies: Input[], options?: { cwd?: string; manifest?: ReturnType<typeof toManifest> }) => void;\n26: const t: T = (script, dependencies = [], options = { cwd }) =>\n27:   assert.deepEqual(\n28:     _getInputsFromScripts(script, {\n29:       cwd,\n30:       rootCwd: cwd,\n31:       manifest: toManifest(),\n32:       rootManifest: undefined,\n33:       getManifest: () => undefined,\n34:       containingFilePath,\n35:       ...options,\n36:     }),\n37:     dependencies\n38:   );\n39: \n40: test('getInputsFromScripts (unknown programs)', () => {\n41:   t('program', [toBinary('program')]);\n42:   t(['program', 'program'], [toBinary('program'), toBinary('program')]);\n43:   t('program -short --long args', [toBinary('program')]);\n44:   t('program && program2', [toBinary('program'), toBinary('program2')]);\n45:   t('program -x && exec -y -- program2 -z', [toBinary('program'), toBinary('exec')]);\n46:   t('program -x; exec -y -- program2', [toBinary('program'), toBinary('exec')]);\n47:   t('program script.js -- program2', [toBinary('program')]);\n48:   t(\"program '*.js' -- program2\", [toBinary('program')]);\n49:   t('program -s .', [toBinary('program')]);\n50:   t('program command', [toBinary('program')]);\n51:   t('adb install -r android/app/app-dev-debug.apk', [toBinary('adb')]);\n52:   t('./wait-for-postgres.sh -h localhost -p 5433 -U dev -r 10', [toEntry('./wait-for-postgres.sh')]);\n53: });\n54: \n55: test('getInputsFromScripts (unknown scripts)', () => {\n56:   t('./script.sh -r 10', [toEntry('./script.sh')]);\n57:   t('target/release/mytool run', [toEntry('target/release/mytool')]);\n58:   t('/opt/example-tool --batch', []);\n59: });\n60: \n[Output truncated. Continue reading with offset: 61]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795963770943,
+              "ran": 1795963771411,
+              "completed": 1795963771421
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.018582400000000002,
+        "tokens": {
+          "input": 2,
+          "output": 250,
+          "reasoning": 228,
+          "cache": {
+            "read": 32259,
+            "write": 4229
+          }
+        }
+      },
+      {
+        "id": "msg_227c85ada001cHxCHTxGMvbARb",
+        "time": {
+          "created": 1795963771612,
+          "firstToken": 1795963772710,
+          "streamed": 1795963780948,
+          "completed": 1795963782185
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795963772714,
+              "completed": 1795963777259
+            }
+          },
+          {
+            "type": "text",
+            "text": "Adding tests first (TDD). Note `-b` isn't declared boolean today, so the parser would swallow the first project as `-b`'s value."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011fpQ1Qwsf4VUat8u4uYQAd",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                "oldString": "  t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);\n  t('astro build",
+                "newString": "  t('tsc -b', [toBinary('tsc')]);\n  t('tsc --build tsconfig.build.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.build.json')]);\n  t('tsc -b packages/a packages/b', [toBinary('tsc'), toConfig('typescript', 'packages/a/tsconfig.json'), toConfig('typescript', 'packages/b/tsconfig.json')]);\n  t('tsc -b --force --verbose tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n  t('tsc -b -w -f -d tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n  t('tsc --build --clean tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n  t('tsc src/index.ts', [toBinary('tsc')]);\n  t('tsgo -b tsconfig.a.json', [toBinary('tsgo'), toConfig('typescript', 'tsconfig.a.json')]);\n  t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);\n  t('astro build"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/util/get-inputs-from-scripts.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/util/get-inputs-from-scripts.test.ts",
+                    "patch": "Index: packages/knip/test/util/get-inputs-from-scripts.test.ts\n===================================================================\n--- packages/knip/test/util/get-inputs-from-scripts.test.ts\n+++ packages/knip/test/util/get-inputs-from-scripts.test.ts\n@@ -775,8 +775,16 @@\n \n test('getInputsFromScripts (plugins → config)', () => {\n   t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);\n   t('tsc -p a.json -p b.json', [toBinary('tsc'), toConfig('typescript', 'a.json'), toConfig('typescript', 'b.json')]);\n+  t('tsc -b', [toBinary('tsc')]);\n+  t('tsc --build tsconfig.build.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.build.json')]);\n+  t('tsc -b packages/a packages/b', [toBinary('tsc'), toConfig('typescript', 'packages/a/tsconfig.json'), toConfig('typescript', 'packages/b/tsconfig.json')]);\n+  t('tsc -b --force --verbose tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n+  t('tsc -b -w -f -d tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n+  t('tsc --build --clean tsconfig.a.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.a.json')]);\n+  t('tsc src/index.ts', [toBinary('tsc')]);\n+  t('tsgo -b tsconfig.a.json', [toBinary('tsgo'), toConfig('typescript', 'tsconfig.a.json')]);\n   t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);\n   t('astro build --root site --config config/site.mjs', [toBinary('astro')]);\n   t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);\n   t('webpack --config a.js --config b.js --merge', [toBinary('webpack'), toConfig('webpack', 'a.js'), toConfig('webpack', 'b.js'), toDependency('webpack-cli')]);\n",
+                    "status": "modified",
+                    "additions": 8,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963777268,
+              "ran": 1795963780457,
+              "completed": 1795963780468
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013zKU3xJdpoDroQGV2Q6V2h",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | tail -40",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "778 |   t('tsc -p a.json -p b.json', [toBinary('tsc'), toConfig('typescript', 'a.json'), toConfig('typescript', 'b.json')]);\n779 |   t('tsc -b', [toBinary('tsc')]);\n780 |   t('tsc --build tsconfig.build.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.build.json')]);\n        ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      specifier: 'tsc',\n      type: 'binary'\n    },\n-   {\n-     pluginName: 'typescript',\n-     specifier: 'tsconfig.build.json',\n-     type: 'config'\n-   }\n  ]\n\n generatedMessage: true,\n     actual: [\n  [Object ...]\n],\n   expected: [\n  [Object ...], [Object ...]\n],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/test/util/get-inputs-from-scripts.test.ts:780:3\n      at run (node:async_hooks:144:29)\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:45)\n      at node:test:1591:20\n(fail) getInputsFromScripts (plugins → config) [1.99ms]\n\n 44 pass\n 1 fail\nRan 45 tests across 1 file. [891.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963780459,
+              "ran": 1795963780945,
+              "completed": 1795963781994
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1c7093fedd3f344bf16895b6596bd4e06aa8b1a4",
+          "end": "016fd72e0029118f0e74c454ff823ece523ae397",
+          "files": [
+            "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0241028,
+        "tokens": {
+          "input": 2,
+          "output": 837,
+          "reasoning": 535,
+          "cache": {
+            "read": 36488,
+            "write": 2692
+          }
+        }
+      },
+      {
+        "id": "msg_227c8842f0011SmEmhuIGrwpAU",
+        "time": {
+          "created": 1795963782193,
+          "firstToken": 1795963783496,
+          "streamed": 1795963785398,
+          "completed": 1795963785557
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Fails as expected. Now the implementation."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01P3Yg9cdsnXT85DL1D5wvG2",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts",
+                "oldString": "export const args = {\n  binaries: ['tsc', 'tsgo'],\n  string: ['project'],\n  alias: { project: ['p'] },\n  config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json')))]] satisfies ConfigArg,\n};",
+                "newString": "export const args = {\n  binaries: ['tsc', 'tsgo'],\n  string: ['project'],\n  boolean: ['build', 'clean', 'dry', 'force'],\n  alias: { project: ['p'], build: ['b'], watch: ['w'], verbose: ['v'], force: ['f'], dry: ['d'] },\n  config: [['project', toTsConfigPath]] satisfies ConfigArg,\n  resolveInputs: (parsed: ParsedArgs) =>\n    parsed['build'] ? parsed._.map(project => toConfig('typescript', toTsConfigPath(project))) : [],\n};"
+              },
+              "error": {
+                "type": "tool.execution",
+                "message": "Could not find oldString in /Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts. It must match exactly, including whitespace and indentation.\n\nThe closest lines in the file:\n70: export const args = {\n71:   binaries: ['tsc', 'tsgo'],\n72:   string: ['project'],\n73:   alias: { project: ['p'] },\n74:   config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,\n75: };"
+              }
+            },
+            "time": {
+              "created": 1795963783503,
+              "ran": 1795963785396,
+              "completed": 1795963785405
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "016fd72e0029118f0e74c454ff823ece523ae397",
+          "end": "016fd72e0029118f0e74c454ff823ece523ae397",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.013577,
+        "tokens": {
+          "input": 2,
+          "output": 467,
+          "reasoning": 0,
+          "cache": {
+            "read": 39180,
+            "write": 1994
+          }
+        }
+      },
+      {
+        "id": "msg_227c8915a001rpC2Ob2VrMeYm7",
+        "time": {
+          "created": 1795963785564,
+          "firstToken": 1795963787132,
+          "streamed": 1795963790688,
+          "completed": 1795963790917
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShQgKEAgUGAI4AUIIdGhpbmtpbmcSDAT2pLRq2ktEd/LX7hoMHQHcbH/MXLc/2USyIjCH5ZoznZdk34CWafcEr6mluqb4cw/5AL29Hkrf5AQ4H2IDu8qiXiSF2JDzUw780H8qogeujJHFRANqdVwnCq4VP7lKWJu6WLHgAGov0mxLJwnoWMMuGzGa8a7dGdjpsa5zfm/aaTiQmll95GJBWEvXuYRPc9tzM2qOKc797b9PnRXAbI3CNxAfOneZyKDQp92H1ShOc7084eVk8ASYY77hMedLKOfD4PoWpdpkYliW3P6Dcdrg53NYz7asTA9BvGeuUjGoCOpO1xilHiKp5XOhDqaa49ww6H7iVchlqH/m5VkJf9ohDHcf2mXJBE59iwYpW0mR1UNbjguIlVqnIzKa/j3lZuHWJnR4tEb2KwaCZ4jA+Bia3eiIWWg7gn4mI8EoAsvyLwV+55hhVPN//EEZJcaR/6FO357XG99YmAYr8v+l9o5QcRuEYwKqJudAouxxH0ubd6z/DPgC2xIfwhBB111SDSp9zFauMiKA/WSms4GpkLIeM9y3MSDCPJxXgSCxDgs+SPAFvDc69rx7l7OM/686mdOR4RvWrdnuF+Drk4NBbsEE8e7QZEt81sjLzrCTC9r8+e01oCIlZkM89DaqD8YN5bS0UXVCB/yr9LeY27PqcvceZmXRo9E0J6cBHq22aOkkks8lg4SPm0sr58FBdfiygvLqJuyNTR3vbjG2RoxHc02gE3KWVhRWa9e3em3xDY28WXqvrr0SQ3Aluk3pPDN2kAuK7gIt4zMuz/XpcB0NKvh1Ya8okmdfWM7x1ASwc9ZKal9kRyAcOOz93njx8XbAk/kiBNdxuKAhQIsZ/RoAp+0VvzunYogKySsu60run4Rk4iRrtHsOlKAHIIEd+cEvzDAiqJ5/ynQ0HxblD+EchUCTiaSomECkHR1S/liiGBRx6ux1GUqaNuJXzRfW+PKqveLYlgHXUn+h0/vDGEnetkj4HM7pVuhP19V3RnL9SBIjNBYKroZWi2JJ6671nTwZIMfTPAAxMi1yL+DPtLn8nGnkexTuE29SLBPB35Np3KJofm1CQ8KSKCvjcEg690C0UWoOJLdKI+xS95VNGM38wr91tuA46MYcfTWQDtXOTY+O/aAiVDa7uHtqr8N6JXYsu8lIwLXLHs8q5VPWb1tPcMPgMMtVMNbgU1tw6I/NDNqP4OVyri9x9rjySiMfbaLvnz7VkyBIEjeiUNqNKKpn2yp4gkoecarMUDWqRVMv2r7xRXS3HrGx0/hfSahXUg5TudqQ9Oq7fWrATOGa6C9cMwO9E6lcmoLcxGg8S5802MDSXrFsQpI63uVHMN7ybsae/04YAQ=="
+            },
+            "time": {
+              "created": 1795963787133,
+              "completed": 1795963787816
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018MyaKvmj1pkfzmsA27BCh3",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts",
+                "oldString": "export const args = {\n  binaries: ['tsc', 'tsgo'],\n  string: ['project'],\n  alias: { project: ['p'] },\n  config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,\n};",
+                "newString": "const toTsConfigPath = (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'));\n\nexport const args = {\n  binaries: ['tsc', 'tsgo'],\n  string: ['project'],\n  boolean: ['build', 'clean', 'dry', 'force'],\n  alias: { project: ['p'], build: ['b'], watch: ['w'], verbose: ['v'], force: ['f'], dry: ['d'] },\n  config: [['project', toTsConfigPath]] satisfies ConfigArg,\n  resolveInputs: (parsed: ParsedArgs) =>\n    parsed['build'] ? parsed._.map(project => toConfig('typescript', toTsConfigPath(project))) : [],\n};"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/typescript/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/typescript/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/typescript/index.ts\n===================================================================\n--- packages/knip/src/plugins/typescript/index.ts\n+++ packages/knip/src/plugins/typescript/index.ts\n@@ -66,13 +66,18 @@\n     ...jsx,\n   ]);\n };\n \n+const toTsConfigPath = (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'));\n+\n export const args = {\n   binaries: ['tsc', 'tsgo'],\n   string: ['project'],\n-  alias: { project: ['p'] },\n-  config: [['project', (p: string) => (p.endsWith('.json') ? p : join(p, 'tsconfig.json'))]] satisfies ConfigArg,\n+  boolean: ['build', 'clean', 'dry', 'force'],\n+  alias: { project: ['p'], build: ['b'], watch: ['w'], verbose: ['v'], force: ['f'], dry: ['d'] },\n+  config: [['project', toTsConfigPath]] satisfies ConfigArg,\n+  resolveInputs: (parsed: ParsedArgs) =>\n+    parsed['build'] ? parsed._.map(project => toConfig('typescript', toTsConfigPath(project))) : [],\n };\n \n const note = `[What's up with that configurable tsconfig.json location?](/reference/faq#whats-up-with-that-configurable-tsconfigjson-location)`;\n \n",
+                    "status": "modified",
+                    "additions": 7,
+                    "deletions": 2
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963787820,
+              "ran": 1795963789843,
+              "completed": 1795963789850
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EmE3s1PDjcBRSUAum3r8M9",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip/src/plugins/typescript/index.ts",
+                "oldString": "import { join, toAbsolute } from '../../util/path.ts';",
+                "newString": "import type { ParsedArgs } from '../../util/parse-args.ts';\nimport { join, toAbsolute } from '../../util/path.ts';"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/typescript/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/typescript/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/typescript/index.ts\n===================================================================\n--- packages/knip/src/plugins/typescript/index.ts\n+++ packages/knip/src/plugins/typescript/index.ts\n@@ -2,8 +2,9 @@\n import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n import type { TsConfigJson } from '../../types/tsconfig-json.ts';\n import { compact } from '../../util/array.ts';\n import { type Input, toConfig, toModule, toDependency } from '../../util/input.ts';\n+import type { ParsedArgs } from '../../util/parse-args.ts';\n import { join, toAbsolute } from '../../util/path.ts';\n import { hasDependency } from '../../util/plugin.ts';\n import { contentMapperResolvers } from './content-mappers.ts';\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795963789845,
+              "ran": 1795963790685,
+              "completed": 1795963790693
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "016fd72e0029118f0e74c454ff823ece523ae397",
+          "end": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "files": [
+            "packages/knip/src/plugins/typescript/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.013851400000000002,
+        "tokens": {
+          "input": 2,
+          "output": 701,
+          "reasoning": 93,
+          "cache": {
+            "read": 41174,
+            "write": 716
+          }
+        }
+      },
+      {
+        "id": "msg_227c8a64b001hjKtecqQ9H12Ro",
+        "time": {
+          "created": 1795963790925,
+          "firstToken": 1795963791868,
+          "streamed": 1795963792892,
+          "completed": 1795963793255
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01AZfheQMMB4yD1hnvZAJAcZ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/util/get-inputs-from-scripts.test.ts test/util/scripts.test.ts 2>&1 | tail -30; pnpm exec tsc --noEmit -p . 2>&1 | tail; cd ../.. && pnpm exec oxfmt --check packages/knip/src/plugins/typescript/index.ts 2>&1 | tail -5",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 60 pass\n 0 fail\nRan 60 tests across 2 files. [193.00ms]\nzsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963791869,
+              "ran": 1795963792889,
+              "completed": 1795963793119
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "end": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008693,
+        "tokens": {
+          "input": 2,
+          "output": 223,
+          "reasoning": 0,
+          "cache": {
+            "read": 41890,
+            "write": 908
+          }
+        }
+      },
+      {
+        "id": "msg_227c8af6d001H2oO9Qia2FZHlC",
+        "time": {
+          "created": 1795963793263,
+          "firstToken": 1795963794322,
+          "streamed": 1795963795340,
+          "completed": 1795963795538
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwgYKEAgUGAI4AUIIdGhpbmtpbmcSDG+yPdbo/nIFn14xrBoMtcqydTf+NedNN8yRIjBaNrKFJ476IjZkb+mH1uLVF4jCSluyoDM81hsqdKZLXZsHBXOh0Z5FwNzgDTG1soEq3wXacimrsX6GCJE0OIkwgD4CWqNXD31alDl8wobNCOeU5Kjt8EH2wWxcWkRTrAroTAbuoK/EUIUN2fjDav+cQCCzsjaJrinAXJPiumbXxKRu1Y1HmywwnR4UzHMuf6j71y1juHz60nV6JuR8cT6D/X5NVLcKcMtIowCXX/WEtMj8BhbrgHw4WcOtNEBrNfdcsKzENmMqccpfQZbn94010HafED82xjsKXCY4EaakYDT7xhRY9Ufm7yhGhrJLLx3N2bm+NemHMcPxxcnviMLCP2X2ZbgxuG69uY3fNNRmDJOo8k10hBjI7AaV+9hGU4O9/2fVJyarZXPT0Iblm0poGCryCoLUqrLx5qxfP+L6dHjGD5NAzXQ93Z69Ri0xZrkMP4T1i56kCMcb3KL+r5cCCS0FG2Uo0Z1kiJxCNGYGOExTeaR3BWHPbhL9qflsTVYj6X3/iwgX2L3F64wEYaCgqi60Ie3Y2+Jjkqbvt903uDcc56KtOlv0dEeu/k0Xisc8ZRC9So/u11vGIYRvz08pFdM1eMA5jr4lYZwmbiGkjeM/CHhfjjFaZIb6RoGi/b3Al5sZ71MH0ZlLjFcS8Luj6EKM26sw2SyLvIkuBGFLxTOTsuJU8rqZJVb4aCyNnv3pwwLJqIuzQan9LDdsu0ciCyUSxKMnlQ6p/dT4WupbfRJ/Z7ONLQulbZnmXS0E9/QiNY89yvELpajipoG59oJeSJ35WnXjbKSLTOvshpjMjuQbaXV32T1F+RrDqy2jiDiog7hLbMk4bGYqcJs5SgE9nBx3eaisQalOXF8raXgunJXCxjTBtXwr3hC3O35gJgAe0WPXUOsMXVgQtyWblCUEA8BIy/6vG5MqAjWN/9i7EzxHw0YUqy5JL5zUmcKQql0zqsf/I5LX3Q5lImV78jwh6a8ClAk8mnIGkSUQ0d/0h7s2YPzZF/y31A5yBe3E7WUbWto1ZbHlOXdGDYEF/D/SSK0YAQ=="
+            },
+            "time": {
+              "created": 1795963794327,
+              "completed": 1795963794642
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0117EfzYPE8L7KBpDKMNpVvy",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "ls node_modules/.bin 2>/dev/null | grep -E '^(tsc|tsgo|oxfmt|prettier)$'; ls ../../node_modules/.bin 2>/dev/null | grep -E '^(tsc|oxfmt|oxlint|prettier)$'",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "prettier\ntsc\noxfmt\noxlint\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963794644,
+              "ran": 1795963795337,
+              "completed": 1795963795370
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "end": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072588,
+        "tokens": {
+          "input": 2,
+          "output": 197,
+          "reasoning": 23,
+          "cache": {
+            "read": 42798,
+            "write": 310
+          }
+        }
+      },
+      {
+        "id": "msg_227c8b858001171f5rnF0ES51l",
+        "time": {
+          "created": 1795963795546,
+          "firstToken": 1795963796285,
+          "streamed": 1795963798015,
+          "completed": 1795963800443
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GKf6nrZ3ZTVDu8LEMr4zTJ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/tsc --noEmit 2>&1 | tail; ../../node_modules/.bin/oxfmt --check src/plugins/typescript/index.ts 2>&1 | tail -5; ../../node_modules/.bin/oxlint src/plugins/typescript/index.ts 2>&1 | tail -5",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 3ms on 1 files using 8 threads.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963796288,
+              "ran": 1795963797298,
+              "completed": 1795963800266
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VTaMmjraB9YjPeR4uyZYKt",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git stash -q -- src && bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | grep -E \"pass|fail\" | tail -3; git stash pop -q && git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e67faaf2/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(fail) getInputsFromScripts (plugins → config) [1.79ms]\n 44 pass\n 1 fail\n M src/plugins/typescript/index.ts\n M test/util/get-inputs-from-scripts.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795963797300,
+              "ran": 1795963798013,
+              "completed": 1795963798659
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "end": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008664799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 374,
+          "reasoning": 0,
+          "cache": {
+            "read": 43108,
+            "write": 244
+          }
+        }
+      },
+      {
+        "id": "msg_227c8cb81001ypelA17Krraw9Y",
+        "time": {
+          "created": 1795963800451,
+          "firstToken": 1795963801567,
+          "streamed": 1795963806094,
+          "completed": 1795963806277
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSiwcKEAgUGAI4AUIIdGhpbmtpbmcSDCIf21DG6RW8N2uS+xoMJi1zWKZ0S11Z20t6IjAVA9x9Uabnpi1PsrR73gI4+I07V55OZ1bIKqwbwFTYf7lYs0qZLxDBFj6utY2tWe4qqAbEtAmsrDMQU0dtJ7w0HewV1NE+0pAPM4AlBir7U0KRnoH/j/d5AyVPNMORfHng4NVJmC6mggKz6QmEv10yrPap4iG74Bh7YcLpzaqJiWQZ/Dex9wzwazU4C/BdPE5D86WthSMj7k9btgO0qv6uh/AM7b3vvVDS9u6rYKdbPZxy0RLHbc6KeXs0Gazws5K/xbzx/cz4RaXmjIHGLnRML5xjI5JlhUFkVujzw+Ek2lgwFj0ZfAPQMdWIcwdLNfKeiTzopM+wVVC4gdM775uXTOjf/pWwDKx1MXLov0WQyEpaecnRj0tM/eqzHdNgarskojcuANY4GEaNOPfhexvcyLRyD9X+QMo9mMEQqFwlnhuawqNEU9UpFwTh2JK1RUuxIkOpN6bO+udqOoNCSz4zGkynsZowcTJ3v3iahR805OM+XsHYmNY7Drc0jUNCBam9nN6NqUvcGg0okI7aZB9BWYAmPg6uTC3caexi8XCeqckmp2XvmaeZmKbMFm2k5rIWMIEmcONJ0CzW/4FQ+c/hX8+n9u6oJvZN4i7yLrLQ00nhDgSdBzXO8rs1xEIaPE5xgNNwapYtKtNEOCTkzQ8RgneOhkEexcxiydN12U9/UzpJdIIL9CGtbMbqzAVh4COHLhr55diewGi9rJBWDG+ZqjDXXqGzBL0tyNUK97tDyME8evFk5firH/6huPzOvp+LLbBEOZS/k0fKAx7qVq4iA4n06j7fXTD2qtNax8aZBy/0woprrfsKdS3kGdi4iZodiwNHAolB4b4HUgd2rNiJtWe5qX0ulzq/EGO+0L/riXtnPt00v7OwMDkKuyCX3f89med0lWkID/vf6+EKbnd0MSvKE64V3JMMadfSK1xYzFQpPdF1y4i80OOUYLAszspuNVAaY8IGfbrhWNCmeAkLS2fcTXnFikE8Kr30KCMcRw899Tia3RepZyvHaDbVVD8bLRHN0axR9MrC0BAnFcbFTiemG2GQNWnybLqLfQLfBm//l/0SKEajULcP64QNXJ1svlf/zu3+j/20zjiFcvNcTl8RciNrPMvQaa3qKbT7XslOxVxeEWw+MG/xGAE="
+            },
+            "time": {
+              "created": 1795963801569,
+              "completed": 1795963806074
+            }
+          },
+          {
+            "type": "text",
+            "text": "Knip now reads the projects passed to `tsc --build` (and `tsc -b`). It treats them as TypeScript config files, the same way it already does for `-p`/`--project`. The change is in `packages/knip/src/plugins/typescript/index.ts`.\n\nThe new test cases pass, and `tsc` type-check, formatting and lint are clean. Against the old code the new cases fail, as they should. I ran the script-parsing tests but not `pnpm qa`, because `pnpm` isn't on the PATH here.\n\n- **Behaviour:** when `--build`/`-b` is present, each positional argument is a project. A path ending in `.json` is used as given, and a directory becomes `<dir>/tsconfig.json`. A bare `tsc -b` adds nothing, because the default `tsconfig.json` is already covered. Without `-b`, positional arguments such as `tsc src/index.ts` are still ignored.\n- **Parsing fix:** `-b` wasn't declared as a boolean, so the parser would have taken the first project as its value. I declared the build flags `--build`, `--clean`, `--dry` and `--force` as booleans. I also added the short aliases `-b -w -v -f -d`, so something like `tsc -b -w packages/a` keeps `packages/a` as a project.\n- **`tsgo`:** it uses the same arguments, so `tsgo -b` works too.\n- **Tests:** I added cases to the \"plugins → config\" test in `packages/knip/test/util/get-inputs-from-scripts.test.ts`. They cover `-b`, `--build <file>`, several directories, flag combinations, `--clean`, plain `tsc src/index.ts` and `tsgo -b`.\n\nOne limitation: projects found this way don't get the `dir: cwd` option that `-p` gets when a script runs from a different directory. They resolve relative to the containing `package.json`. Karma and Stryker behave the same way. Say if you want `dir: cwd` added.\n\nI didn't handle shell globs like `tsc -b packages/*`, since Knip sees the literal text."
+          }
+        ],
+        "snapshot": {
+          "start": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "end": "aa91a45b63f032f8d329ed04bff5791325379918",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0130392,
+        "tokens": {
+          "input": 2,
+          "output": 690,
+          "reasoning": 43,
+          "cache": {
+            "read": 43352,
+            "write": 548
+          }
+        }
+      },
+      {
+        "id": "msg_227c8e2490016ZX7Y4BKTUMErm",
+        "time": {
+          "created": 1795963806281
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

@@ -1,0 +1,74 @@
+diff --git a/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/knip.json b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/knip.json
+new file mode 100644
+index 000000000..487c2212b
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/knip.json
+@@ -0,0 +1,4 @@
++{
++  "entry": ["src/app.ts!", "src/app.ts", "src/script.ts"],
++  "project": ["src/**/*.ts!", "src/**/*.ts"]
++}
+diff --git a/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/package.json b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/package.json
+new file mode 100644
+index 000000000..a3e63be78
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@fixtures/configuration-hints-production-duplicate"
++}
+diff --git a/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/app.ts b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/app.ts
+new file mode 100644
+index 000000000..20568bbd1
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/app.ts
+@@ -0,0 +1 @@
++export const app = 1;
+diff --git a/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/script.ts b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/script.ts
+new file mode 100644
+index 000000000..e4cd2bbda
+--- /dev/null
++++ b/packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/src/script.ts
+@@ -0,0 +1 @@
++export const script = 1;
+diff --git a/packages/knip/src/WorkspaceWorker.ts b/packages/knip/src/WorkspaceWorker.ts
+index b9b95e575..246ae1178 100644
+--- a/packages/knip/src/WorkspaceWorker.ts
++++ b/packages/knip/src/WorkspaceWorker.ts
+@@ -628,10 +628,13 @@ export class WorkspaceWorker {
+       return false;
+     };
+ 
++    const productionPatterns = new Set<string>();
++    for (const pattern of entries) if (hasProductionSuffix(pattern)) productionPatterns.add(pattern.slice(0, -1));
++
+     for (const pattern of patterns) {
+       if (pattern.startsWith('!')) continue;
+       const id = pattern.replace(/!$/, '');
+-      if (includedPaths.has(join(dir, id))) {
++      if (includedPaths.has(join(dir, id)) || productionPatterns.has(pattern)) {
+         hints.push(hint(`${type}-redundant`, pattern));
+       } else if (!hasMatch(picomatch(id))) {
+         hints.push(hint(`${type}-empty`, pattern));
+diff --git a/packages/knip/test/tags-hints/configuration-hints.test.ts b/packages/knip/test/tags-hints/configuration-hints.test.ts
+index 9560f2d18..f77bb633e 100644
+--- a/packages/knip/test/tags-hints/configuration-hints.test.ts
++++ b/packages/knip/test/tags-hints/configuration-hints.test.ts
+@@ -63,6 +63,17 @@ test('No hints when user overrides plugin entry config', async () => {
+   });
+ });
+ 
++test('Hint when plain pattern repeats a production pattern', async () => {
++  const cwd = resolve('fixtures/tags-hints/configuration-hints-production-duplicate');
++  const options = await createOptions({ cwd });
++  const { configurationHints } = await main(options);
++
++  assert.deepEqual(configurationHints, [
++    { type: 'entry-redundant', identifier: 'src/app.ts', workspaceName: '.' },
++    { type: 'project-redundant', identifier: 'src/**/*.ts', workspaceName: '.' },
++  ]);
++});
++
+ test('Hint when project pattern excludes an extension registered as a compiler', async () => {
+   const cwd = resolve('fixtures/tags-hints/configuration-hints-extension-excluded');
+   const options = await createOptions({ cwd });

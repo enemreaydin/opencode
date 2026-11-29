@@ -1,0 +1,19 @@
+Resolve commands executed with vp exec
+
+Issue: vp exec does not expose the executed script as an entry
+
+With Knip 6.44.1, a file run through `vp exec node` is reported as unused. Running it with `node` directly is recognized.
+
+`package.json`:
+```json
+{"private":true,"type":"module","scripts":{"proof":"vp exec node ./scripts/proof.mjs"},"devDependencies":{"vite-plus":"1.4.0"}}
+```
+
+`knip.json`:
+```json
+{"entry":[],"project":["scripts/**/*.mjs"]}
+```
+
+Create `scripts/proof.mjs` with `export {};`, then run `pnpm exec knip --include files --no-progress`. It reports `scripts/proof.mjs` as unused. Changing only the script to `node ./scripts/proof.mjs` gives no findings.
+
+Knip recognizes Vite+ configuration, but its command resolvers do not follow `vp exec`. I'd like to add that subcommand without changing `vp run`, `dlx` or `vpx` handling.

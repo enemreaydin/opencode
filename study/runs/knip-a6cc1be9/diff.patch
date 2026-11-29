@@ -1,0 +1,103 @@
+diff --git a/packages/knip/src/binaries/resolvers/bunx.ts b/packages/knip/src/binaries/resolvers/bunx.ts
+index d89f11cc8..aae1b627d 100644
+--- a/packages/knip/src/binaries/resolvers/bunx.ts
++++ b/packages/knip/src/binaries/resolvers/bunx.ts
+@@ -4,11 +4,11 @@ import type { BinaryResolver, BinaryResolverOptions } from '../../types/config.t
+ import { toBinary, toDependency } from '../../util/input.ts';
+ import { stripVersionFromSpecifier } from '../../util/modules.ts';
+ import { isInternal } from '../../util/path.ts';
+-import { argsFrom } from '../util.ts';
+ 
+ export const resolveX = (words: Word[], options: BinaryResolverOptions) => {
+   const { fromArgs } = options;
+-  const parsed = parseArgs(words, { boolean: ['bun'] });
++  const parsed = parseArgs(words, { boolean: ['bun'], isStorePositions: true });
++  const commandIndex = parsed.positionalIndices![0] ?? words.length;
+   const packageSpecifier = parsed._[0];
+   const specifier = packageSpecifier ? stripVersionFromSpecifier(packageSpecifier) : '';
+   const packages = parsed.package && !parsed.yes ? [parsed.package].flat().map(stripVersionFromSpecifier) : [];
+@@ -20,7 +20,7 @@ export const resolveX = (words: Word[], options: BinaryResolverOptions) => {
+     ...specifiers,
+     ...packages.map(id => toDependency(id)),
+     ...command,
+-    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),
++    ...fromArgs(words.slice(commandIndex)).slice(1),
+   ];
+ };
+ 
+diff --git a/packages/knip/src/binaries/resolvers/npx.ts b/packages/knip/src/binaries/resolvers/npx.ts
+index fa3345401..eeb82d738 100644
+--- a/packages/knip/src/binaries/resolvers/npx.ts
++++ b/packages/knip/src/binaries/resolvers/npx.ts
+@@ -3,7 +3,7 @@ import type { BinaryResolver } from '../../types/config.ts';
+ import { toBinary, toModule, toDependency } from '../../util/input.ts';
+ import { stripVersionFromSpecifier } from '../../util/modules.ts';
+ import { isInternal } from '../../util/path.ts';
+-import { argsFrom, npmBooleanAliases, npmBooleanFlags } from '../util.ts';
++import { npmBooleanAliases, npmBooleanFlags } from '../util.ts';
+ 
+ const noInstallFlags = new Set(['--no', '--no-install', '--yes=false', '--no-yes']);
+ 
+@@ -36,6 +36,6 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+     ...specifiers,
+     ...packages.map(id => toPackage(id, { optional: true })),
+     ...command,
+-    ...fromArgs(argsFrom(words, packageSpecifier)).slice(1),
++    ...fromArgs(words.slice(commandIndex)).slice(1),
+   ];
+ };
+diff --git a/packages/knip/src/binaries/resolvers/yarn.ts b/packages/knip/src/binaries/resolvers/yarn.ts
+index e87216faa..bf1dedcbc 100644
+--- a/packages/knip/src/binaries/resolvers/yarn.ts
++++ b/packages/knip/src/binaries/resolvers/yarn.ts
+@@ -59,9 +59,10 @@ const resolveDlx = (words: Word[], options: BinaryResolverOptions) => {
+ 
+ export const resolve: BinaryResolver = (_binary, words, options) => {
+   const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;
+-  const parsed = parseArgs(words, { boolean: ['top-level'], string: ['cwd'], '--': true });
++  const parsed = parseArgs(words, { isStorePositions: true, boolean: ['top-level'], string: ['cwd'], '--': true });
+   const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;
+   const [command, binary] = parsed._;
++  const [commandIndex, binaryIndex] = parsed.positionalIndices!;
+ 
+   if (!command && !binary) return [];
+ 
+@@ -94,8 +95,8 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+ 
+   const opts = dir ? { cwd: dir } : {};
+   if (command === 'exec') {
+-    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : argsFrom(words, binary);
++    const rest = binary === undefined ? argsFrom(words, '--').slice(1) : words.slice(binaryIndex);
+     return rest.length === 1 ? fromArgs([rest[0].value], opts) : fromArgs(rest, opts);
+   }
+-  return fromArgs(argsFrom(words, command), opts);
++  return fromArgs(words.slice(commandIndex), opts);
+ };
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index a7a141d40..44ac35ed9 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -269,6 +269,7 @@ test('getInputsFromScripts (npx)', () => {
+   t('npx tsx main', [toBinary('tsx', opt), toEntryPath('main', opt)]);
+   t('npx tsx ./main.ts build', [toBinary('tsx', opt), ts]);
+   t('npx tsx ./main.ts -- build', [toBinary('tsx', opt), ts]);
++  t('npx -p tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx', opt), ts]);
+   t('npx ./tools/release-cli', [toModule('./tools/release-cli', { ...opt, dir: cwd })]);
+ });
+ 
+@@ -277,6 +278,7 @@ test('getInputsFromScripts (bun)', () => {
+   t('bunx cowsay "Hello world!"', [toBinary('cowsay', opt)]);
+   t('bunx my-cli --arg value', [toBinary('my-cli', opt)]);
+   t('bunx --bun biome format --write', [toBinary('biome', opt)]);
++  t('bunx --package tsx tsx ./main.ts', [toBinary('tsx', opt), toDependency('tsx'), ts]);
+   t('bun x pkg', [toBinary('bun'), toBinary('pkg', opt)]);
+   t('bun ./main.ts', [toBinary('bun'), toEntryPath(join(cwd, 'main.ts'), opt)]);
+   t('bun run script.js', [toBinary('bun'), toEntryPath(join(cwd, 'script.js'), opt)]);
+@@ -509,6 +511,7 @@ test('getInputsFromScripts (pn/pnx aliases)', () => {
+ 
+ test('getInputsFromScripts (yarn)', () => {
+   t('yarn exec program', [toBinary('program')]);
++  t('yarn --cwd tsx exec tsx ./main.ts', [toBinary('tsx', { dir: join(cwd, 'tsx') }), ts]);
+   t('yarn run program', [toBinary('program', opt)]);
+   t('yarn program', [toBinary('program')]);
+   t('yarn program --onlyAllow="0BSD;MIT" --report="summary out"', [toBinary('program')]);

@@ -1,0 +1,1294 @@
+[
+  {
+    "info": {
+      "id": "ses_dd829edcfffeSQGeS665u1ZVNH",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.13044209999999998,
+      "tokens": {
+        "input": 34,
+        "output": 3594,
+        "reasoning": 1147,
+        "cache": {
+          "read": 320566,
+          "write": 20363
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795964670574,
+        "updated": 1795964721354,
+        "busy": 1795964670721,
+        "idle": 1795964721357
+      },
+      "title": "knip-381e3e31",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-381e3e31"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_227d61289001APikNUiR94zdrR",
+        "time": {
+          "created": 1795964670729
+        },
+        "text": "Parse MCP server commands against their `cwd`",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_227d6130e001akS5syqi73ZhP7",
+        "time": {
+          "created": 1795964670736,
+          "firstToken": 1795964671886,
+          "streamed": 1795964673812,
+          "completed": 1795964673994
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS7gUKEAgUGAI4AUIIdGhpbmtpbmcSDLf1hC/GYLvqOsRIhBoMexIWLHsdVmDcnfgiIjB2bUTI6mnlvi/ldGS/0ZK3qdZXPHDIzVz/chwpsOSTPUv761766Ixu+KoemyDGD84qiwXop4mL5hMNYfbC94ehDj0Fgs/A2EFXIBXKhgGT9XbpRwoFIEEWAoHg1GYI6+SROw8eGHpAcH8dPMFE5Q4vYDuz0v6c4GWV4mqZXDVAm/4rGXj96KOeSvJrBKSLeQS0zi8f3t0Lft3Odz+kHOvUaGoF1EPpEnf7mGtKEvJSjMPokaXVYBMUCP9VTP4bu3/LOVBNzNWS6bjVSyy3UfGxaboe+1N+dgLzCRnif0yRdxMeR+UMcycP3azxqRCSAhO5VN3FB66eEwoqii9ZITIkmTTweGNC8zZXZb2Qe5O5RdR4dIy/LRnSyMgxfh+uTQ9HI3PlITHZlCjlKFZDrs3mPjVmYW5OZgpPoEI4HImLdF7ilvreirJR1Rrn6wHbc1Chc1M9wB3+q1yBJaSvl6Tj9dhdbmfJ3tZ+77nBZiKer3QHwLXlrxMcpbbBtPIZosV23kdgN0vou7eL/QgtGBNGvbzxmpKk2/4g6TkWiARCSkVz45D7BLg5FOUmvIU3tzunXIOVyW/JJIjbCmaqHDmbpB0IOTQhKoLcDoX0/157b6siPtYUmSI8tR2V3Y8gJtbMxZaMKBWTFfKSJ0dfdkyzEhMe6SCx6hb/vy9aUZy7KblQIhr4yDWHjVPEcsXYUkGlzQQiMA/Pvxyd83R/NL7gP40jXJFreBIJstPazEbX4gB8Xy7TIXf/oCNGk2Q9aNB+F0WGyPOz4NfpeC6YJ2JryXXQVPD066eRUxsm3jcnexvwkVByArAxJjsGsYHmBqX63cHVap2IkFXmZNq/+aAYwY8qgyax+v6yAoov3UE7gSIeBPaSj3g2oeLTcXSIi3UzPp8IUG72ebhh7DhTtNesT3cU/TZ4jmJuUXlQI2MYAQ=="
+            },
+            "time": {
+              "created": 1795964671887,
+              "completed": 1795964672198
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by looking at how MCP server commands are currently handled."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KpZXLdmANHJxSqZ3Ydd4CC",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "mcp",
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src",
+                "include": "*.ts",
+                "caseSensitive": false,
+                "limit": 40
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 21 matches\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/types/PluginNames.ts:\n  Line 73:   | 'mcp'\n\n  Line 277:   'mcp',\n\n\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/schema/plugins.ts:\n  Line 86:   mcp: pluginSchema,\n\n\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/index.ts:\n  Line 5: import type { MCPConfig } from './types.ts';\n\n  Line 8: // https://code.claude.com/docs/en/mcp#project-scope\n\n  Line 9: // https://cursor.com/docs/context/mcp#configuration-locations\n\n  Line 10: // https://code.visualstudio.com/docs/copilot/reference/mcp-configuration\n\n  Line 11: // https://developers.openai.com/codex/mcp\n\n  Line 12: // https://github.com/openai/codex/blob/rust-v0.163.0/codex-rs/config/src/mcp_types.rs\n\n  Line 14: const title = 'MCP';\n\n  Line 17:   'This plugin is enabled when `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` or `.codex/config.toml` is found.';\n\n  Line 21: const config = ['.mcp.json', '.cursor/mcp.json', '.vscode/mcp.json', '.codex/config.toml'];\n\n  Line 27: const resolveConfig: ResolveConfig<MCPConfig> = async (localConfig, options) => {\n\n  Line 29:   const servers = { ...localConfig.mcpServers, ...localConfig.servers, ...localConfig.mcp_servers };\n\n\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/types.ts:\n  Line 1: type MCPServer = {\n\n  Line 7: export type MCPConfig = {\n\n  Line 8:   mcpServers?: Record<string, MCPServer>;\n\n  Line 9:   servers?: Record<string, MCPServer>;\n\n  Line 10:   mcp_servers?: Record<string, MCPServer>;\n\n\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/index.ts:\n  Line 72: import { default as mcp } from './mcp/index.ts';\n\n  Line 276:   mcp,\n"
+                }
+              ],
+              "metadata": {
+                "matches": 21,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964672494,
+              "ran": 1795964673251,
+              "completed": 1795964673287
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011vjtxYrfhFWsRCWGfrbwc8",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "**/mcp*/**",
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/index.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/types.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/scripts/cursor-server.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/scripts/claude-server.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/scripts/reports-server.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/scripts/inventory-server.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/package.json\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/node_modules/@upstash/context7-mcp/package.json\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/node_modules/@modelcontextprotocol/server-filesystem/package.json\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/node_modules/next-devtools-mcp/package.json\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/node_modules/@playwright/mcp/package.json\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/tools/vscode/server.ts\n/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/tools/codex/server.ts"
+                }
+              ],
+              "metadata": {
+                "count": 13,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964673252,
+              "ran": 1795964673811,
+              "completed": 1795964673871
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0211001,
+        "tokens": {
+          "input": 4,
+          "output": 298,
+          "reasoning": 51,
+          "cache": {
+            "read": 5446,
+            "write": 6823
+          }
+        }
+      },
+      {
+        "id": "msg_227d61fd1001U6fVWBZqZoloM4",
+        "time": {
+          "created": 1795964674003,
+          "firstToken": 1795964675039,
+          "streamed": 1795964676384,
+          "completed": 1795964676809
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01LDDDkcKpyM48swsMwXnaKU",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/index.ts, lines 1-52\n1: import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n2: import { isFile } from '../../util/fs.ts';\n3: import type { Input } from '../../util/input.ts';\n4: import { toAbsolute } from '../../util/path.ts';\n5: import type { MCPConfig } from './types.ts';\n6: \n7: // https://modelcontextprotocol.io/docs/develop/connect-local-servers\n8: // https://code.claude.com/docs/en/mcp#project-scope\n9: // https://cursor.com/docs/context/mcp#configuration-locations\n10: // https://code.visualstudio.com/docs/copilot/reference/mcp-configuration\n11: // https://developers.openai.com/codex/mcp\n12: // https://github.com/openai/codex/blob/rust-v0.163.0/codex-rs/config/src/mcp_types.rs\n13: \n14: const title = 'MCP';\n15: \n16: const enablers =\n17:   'This plugin is enabled when `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` or `.codex/config.toml` is found.';\n18: \n19: const isRootOnly = true;\n20: \n21: const config = ['.mcp.json', '.cursor/mcp.json', '.vscode/mcp.json', '.codex/config.toml'];\n22: \n23: const isEnabled: IsPluginEnabled = ({ cwd }) => config.some(file => isFile(cwd, file));\n24: \n25: const PROJECT_DIR_VAR = /\\$\\{(?:workspaceFolder|CLAUDE_PROJECT_DIR(?::-[^}]*)?)\\}/g;\n26: \n27: const resolveConfig: ResolveConfig<MCPConfig> = async (localConfig, options) => {\n28:   const { cwd, getInputsFromScripts } = options;\n29:   const servers = { ...localConfig.mcpServers, ...localConfig.servers, ...localConfig.mcp_servers };\n30:   const inputs: Input[] = [];\n31:   for (const server of Object.values(servers)) {\n32:     if (typeof server?.command !== 'string') continue;\n33:     const script = [server.command, ...(server.args ?? [])].join(' ').replace(PROJECT_DIR_VAR, '.');\n34:     const dir = server.cwd ? toAbsolute(server.cwd.replace(PROJECT_DIR_VAR, '.'), cwd) : cwd;\n35:     for (const input of getInputsFromScripts(script, { optionalBinaries: true })) {\n36:       input.dir = dir;\n37:       inputs.push(input);\n38:     }\n39:   }\n40:   return inputs;\n41: };\n42: \n43: const plugin: Plugin = {\n44:   title,\n45:   enablers,\n46:   isEnabled,\n47:   isRootOnly,\n48:   config,\n49:   resolveConfig,\n50: };\n51: \n52: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964675039,
+              "ran": 1795964675416,
+              "completed": 1795964675424
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014jADvrfor7TDBvAC1axL97",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/types.ts, lines 1-11\n1: type MCPServer = {\n2:   command?: string;\n3:   args?: string[];\n4:   cwd?: string;\n5: };\n6: \n7: export type MCPConfig = {\n8:   mcpServers?: Record<string, MCPServer>;\n9:   servers?: Record<string, MCPServer>;\n10:   mcp_servers?: Record<string, MCPServer>;\n11: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964675418,
+              "ran": 1795964675785,
+              "completed": 1795964675793
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ERSQvZh11DYanLqfWt3yMC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && ls -a fixtures/plugins/mcp fixtures/plugins/mcp/.* 2>/dev/null | head -50; cat test/plugins/mcp.test.ts; git log --oneline | head -5; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "fixtures/plugins/mcp/.mcp.json\n\nfixtures/plugins/mcp:\n.\n..\n.codex\n.cursor\n.mcp.json\n.vscode\nnode_modules\npackage.json\nscripts\ntools\n\nfixtures/plugins/mcp/.codex:\n.\n..\nconfig.toml\n\nfixtures/plugins/mcp/.cursor:\n.\n..\nmcp.json\n\nfixtures/plugins/mcp/.vscode:\n.\n..\nmcp.json\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/mcp');\n\ntest('Find dependencies with the MCP plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 6,\n    total: 6,\n  });\n});\n98d0b982e Parse GitHub Actions step scripts against their working directory\n20704642f Pin the scope of negations and workspace exclusions for plugin entry patterns with `dir`\n95efd3aca Add GitHub Actions `working-directory` fixtures for mocha spec patterns\n6df9c4e4e Resolve plugin entry patterns from `dir`\n2730ffadf Resolve Taskfile script entry patterns from the workspace directory\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964675788,
+              "ran": 1795964676382,
+              "completed": 1795964676698
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0092359,
+        "tokens": {
+          "input": 2,
+          "output": 301,
+          "reasoning": 0,
+          "cache": {
+            "read": 12269,
+            "write": 1998
+          }
+        }
+      },
+      {
+        "id": "msg_227d62acf001Eq8TSfoyLzJu1x",
+        "time": {
+          "created": 1795964676817,
+          "firstToken": 1795964678138,
+          "streamed": 1795964679191,
+          "completed": 1795964679373
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS/wYKEAgUGAI4AUIIdGhpbmtpbmcSDCUvt4Lsm67lL8WqPRoM01WFPXlT2F7a90/YIjBBnlZtrjlXQb0Mm4og+8Cq3PlCWod9z4P//LdDjudEh1waRc+8Rkf5cL1EQQY0gV8qnAb8e3HBOuTeHsOTu6H+TLsRLfkevpzPP77ZuTcG6BPBVq3PVNGgfHeLqkUFuBk67V+U9AR0w2MRVU5+MUDDLwvQbgiDDdVjz66YnS9uNGyiG0Y1hG9VLWzy/hULtT5+5V45rNn3WTRtg//Sqvb00qX/Qtp2AeONy8s1/1zGSeaZNLa+qpnAqnJJJfoWRndnrvzjoHXknZSx6Ak9TR4Z3LDFZuVsO3HAQn5p0zTsU6ukWL0fYkLrrD2w8J1VMDjLaDZYFo+oOBVerzt4UHqNVYomhd+q3l29nIACAR/EZhr/VHH9C24tLDV2vFDhuRxk2wUmUjxXVQe4qRp7YX4ITkh0fmfDEeF9F0gicu5tVgqW1vTdVqDNZ6youDzMDZ+8HgylxJyJtp8LdtuQtgKpPrWoYGnmpsrhA9rwPDX4O+X1uZl9VK37bYQtHqe/kILEp10lp/791buJUTy6SSKD8rRmbCALYloSXE7rYzaaVUDzK7XGIbutG+LAfhL0S0UXs0pKgd4bKJZGMHYXhjmTrzoRX3M99588yHhiVDkNCwmJtM5C14tdfMSYPTVNu0GhWC18z2ItXmcDudlCH/sAnoVoV6eXRi7JAciBz7Op/8d9xLNu0rRKPVsieDlqILgCqZph75BbTMKcFu3eBSaeEobkcaJ1BaZc+xBJIayTXywz2JP6p3zevh4lXme7YU8vB08g8KgaOBhSzymEBmST4bMyTIIFnDdc5E3x4UIUgnOxga04OckD+YORW3m71pec7sLxWpw06JZO2EMdy0O94BFljU/A9fi0aZIAokLcDEfrkfil7JGN6707UI1csIVexIeZxui7xTzoIjFap/ZV7SOr7b+f2tvV/vDRnIYWYAZ4SfO50+343SrNUAoG9Y7OmJ6LCd5VAkX6Tu8X+W1pSH84mxBdOPUzvcpm2YYE80byohXiapubML8cT9yGqovliDezb15DHwohfnxITymNxop8NiFQG5eEAC8NHmiWQCV9rq3IDB67etEA7ZYVqZDZSZZD4MMQkvHmqw7pXsD1+zKcK+cOGreJIBX5UgeGGAE="
+            },
+            "time": {
+              "created": 1795964678140,
+              "completed": 1795964678496
+            }
+          },
+          {
+            "type": "text",
+            "text": "The last commit does the same thing for GitHub Actions, so I'll check how it did it."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Uht28eYLvaboJ3M6UYLVcR",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git show 98d0b982e --stat; git show 98d0b982e -- packages/knip/src | head -150; cd packages/knip/fixtures/plugins/mcp; cat .mcp.json .cursor/mcp.json .vscode/mcp.json .codex/config.toml package.json; ls -R scripts tools"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "commit 98d0b982eef155272740793b570582f8bb17eaac\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Thu Oct 29 14:19:36 2026 +0100\n\n    Parse GitHub Actions step scripts against their working directory\n\n .../.github/workflows/test.yml                       | 11 +++++++++++\n .../plugins/github-actions-script-cwd/knip.json      | 12 ++++++++++++\n .../node_modules/mocha/package.json                  |  4 ++++\n .../plugins/github-actions-script-cwd/package.json   | 12 ++++++++++++\n .../packages/app/package.json                        |  3 +++\n .../packages/app/specs/app.spec.js                   |  0\n packages/knip/src/plugins/github-actions/index.ts    |  2 +-\n .../test/plugins/github-actions-script-cwd.test.ts   | 20 ++++++++++++++++++++\n 8 files changed, 63 insertions(+), 1 deletion(-)\ncommit 98d0b982eef155272740793b570582f8bb17eaac\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Thu Oct 29 14:19:36 2026 +0100\n\n    Parse GitHub Actions step scripts against their working directory\n\ndiff --git a/packages/knip/src/plugins/github-actions/index.ts b/packages/knip/src/plugins/github-actions/index.ts\nindex 34eaf199c..4f1040877 100644\n--- a/packages/knip/src/plugins/github-actions/index.ts\n+++ b/packages/knip/src/plugins/github-actions/index.ts\n@@ -50,7 +50,7 @@ const resolveConfig: ResolveConfig = async (config, options) => {\n         const manifest = getManifest(dir) ?? options.manifest;\n         const actionPath = relative(dir, configFileDir);\n         const run = step.run.replace(ACTION_PATH_VAR, actionPath ? `./${actionPath}` : '.');\n-        for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest })) {\n+        for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest, cwd: dir })) {\n           if (isDeferResolveEntry(input) && path && !workingDir) {\n             input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));\n           }\n{\n  \"mcpServers\": {\n    \"next-devtools\": {\n      \"command\": \"bunx\",\n      \"args\": [\"next-devtools-mcp@0.4.0\"]\n    },\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"./docs\"]\n    },\n    \"github\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.githubcopilot.com/mcp/\"\n    },\n    \"claude\": {\n      \"command\": \"node\",\n      \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n    }\n  }\n}\n{\n  \"mcpServers\": {\n    \"playwright\": {\n      \"command\": \"mcp-server-playwright\"\n    },\n    \"git\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-git\"]\n    },\n    \"cursor\": {\n      \"command\": \"node\",\n      \"args\": [\"${workspaceFolder}/scripts/cursor-server.ts\"]\n    }\n  }\n}\n{\n  // VS Code uses `servers` instead of `mcpServers`\n  \"inputs\": [],\n  \"servers\": {\n    \"inventory\": {\n      \"type\": \"stdio\",\n      \"command\": \"node\",\n      \"args\": [\"scripts/inventory-server.ts\"]\n    },\n    \"reports\": {\n      \"type\": \"stdio\",\n      \"command\": \"node\",\n      \"args\": [\"${workspaceFolder}/scripts/reports-server.ts\"]\n    },\n    \"tools\": {\n      \"type\": \"stdio\",\n      \"command\": \"node\",\n      \"args\": [\"server.ts\"],\n      \"cwd\": \"${workspaceFolder}/tools/vscode\"\n    }\n  }\n}\n[mcp_servers.context7]\ncommand = \"npx\"\nargs = [\"-y\", \"@upstash/context7-mcp\"]\n\n[mcp_servers.local]\ncommand = \"node\"\nargs = [\"server.ts\"]\ncwd = \"tools/codex\"\n\n[mcp_servers.linear]\nurl = \"https://mcp.linear.app/mcp\"\n{\n  \"name\": \"@plugins/mcp\",\n  \"devDependencies\": {\n    \"@modelcontextprotocol/server-filesystem\": \"*\",\n    \"@playwright/mcp\": \"*\",\n    \"@upstash/context7-mcp\": \"*\",\n    \"next-devtools-mcp\": \"*\"\n  }\n}\nscripts:\nclaude-server.ts\ncursor-server.ts\ninventory-server.ts\nreports-server.ts\n\ntools:\ncodex\nvscode\n\ntools/codex:\nserver.ts\n\ntools/vscode:\nserver.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964678505,
+              "ran": 1795964679189,
+              "completed": 1795964679261
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009338200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 180,
+          "reasoning": 62,
+          "cache": {
+            "read": 14267,
+            "write": 2195
+          }
+        }
+      },
+      {
+        "id": "msg_227d634d3001K2UEAn24U48ku1",
+        "time": {
+          "created": 1795964679381,
+          "firstToken": 1795964680751,
+          "streamed": 1795964682616,
+          "completed": 1795964682767
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSmgkKEAgUGAI4AUIIdGhpbmtpbmcSDLsE126jSOLs8AzWwxoMpix87MjRHXMdnQLcIjDLJOTQDl1dxIA+JLE+zelfBgn2Lt7aXO6ScPo18rHKWCI4AxgoobNV1XefKXyVxz0qtwhOpx5QjU9KRQ3CZBls16wUj12Cu8Dafu9UY5nkniIP2VNyv1jNfjx7DduVnr+tlkv6ohNO2vPO97TSKK3lrSB+z6i4pPbQ+mC/YmYSTjF+kliiZtBZwJ7Us3JrEQunEy9hQxVx1yAjPUBCrgco+wXl6nGPBf8UIFGQ1mGSacCWKjt7QJ9jqOWGfD5GRRJktC7ZdF63P32CNzR6BHCJXGVniTrhS99I6VZl/aO0QLrNTegHwk5R0no7FFdRNFxt0u0RFDYTFYkOMRMpgp6RfYg4LwJ2F8LmyRbbJnue4HnLVaikHt8qep+v6fslPWAsEMQQaqiqQWiYF+lZVtGa9mjyddTtFC6Xd7FAis+hI3eTW97APDy1RNFom0hSB4rbOSaqJcKCmA0I6nCsXowXHVThcFUwH9Y4B3v3zdRPippEi0u6eojxlzjyBbPMShKXzhc1slIcwAozAhQWcvbUTES75G60F9yUJiIg0gpdlhZKzPEFDuwg2h8aKH3Noic8fTrdR4PhFcVAQam78CW0BKCqeTyZ8VapzjsQej3LC7ieEBY7EvvjXp0G7W8HqKDWvJ9SzmKgYgMtOu5BPFulgPNizd+rZWVgnsk3uhqPQiM8oxyQZ8cF2y2QqRBl9Si8sevQ/9gdQACND0QyWEttxZKnYEIvY3dcxRUXsFX2CL8gv3dVx8TB1mQDMWxwSvGiENHDyrKbTBJjULME9LlhH4F7koq3Mzsr3Wn5MCHvljH1FTYRVQCGoaWgh9pCT+OMH3kiiBn5ZFC83vWiA5Vk7tQggXf9BgdcGmiqcnwYN0vhsg7+dQau+k/jSsE7EmjV4kW3WVx7AuRmNfFz4+e3H1X8HxjyP6v+E5J5fBaPmmoWZuwfcOvlMh1eiQkYAQSyK/ARsGSjjBCcWZfavtvRzB+SZ/+h4EhcxMuirHgV0q5NTrqJ2kQGvEAtu6Ry9VHt0dxktE7RobwtfMxdwTr2ldTY+UNfP3QF0/neXf4lgzKujZuqY2GATMbWEDl6bhCMDDQV9BYUQQbC690W2AAjk53q+5tDoKJma236JbtfCrirPuRq3aAvj7J/um/fdkVslrtGMtkE96ka2hmAvflozwLV7woroFuBBijtUXhoZd3yBRp+1hmrgzEoVj7WapgOFSIVnAf2JAXhlH/MovlK+u8P0WSYYxHNLIO/sZWqpX7YA/O1YruTh4v9w0u3/npICC2p7d9SGdgrFNG6d+yQw1ljk+g+3n9O6FVENVJnwDpxaWHj/f2qaLpNS1ETKNaMWCQzDbLwte+ZzwniCIJy3CTygHA00k3Tlenb7/DWXKGcxa6EIilqV8kdxcAxRyMCPeiGzl8KoPt1YW+bv00s7uLJhW0KPrFabSidebYcPZ29VXhYo+9LegyJ70VfcwD/Id9WXdffIl5YU0JSBwrwHkkNto6w+2AWzBgB"
+            },
+            "time": {
+              "created": 1795964680753,
+              "completed": 1795964682016
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XxayGvWXtiCfQ4CGTQPMJ5",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"cwd\" src/util/get-inputs-from-scripts.ts src/binaries/bash-parser.ts | head -40; grep -n \"getInputsFromScripts\" -r src/types/config.ts src/WorkspaceWorker.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "grep: src/util/get-inputs-from-scripts.ts: No such file or directory\nsrc/binaries/bash-parser.ts:65:    const msg = `Warning: failed to parse and ignoring script in ${relative(options.cwd, options.containingFilePath)} (${truncate(script, 30)})`;\nsrc/types/config.ts:144:  getInputsFromScripts: GetInputsFromScriptsPartial;\nsrc/WorkspaceWorker.ts:2:import { _getInputsFromScripts } from './binaries/index.ts';\nsrc/WorkspaceWorker.ts:322:    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), baseOptions);\nsrc/WorkspaceWorker.ts:323:    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), baseOptions);\nsrc/WorkspaceWorker.ts:329:        _getInputsFromScripts(scripts, { ...baseOptions, ...options, containingFilePath });\nsrc/WorkspaceWorker.ts:414:        getInputsFromScripts: createGetInputsFromScripts(containingFilePath),\nsrc/WorkspaceWorker.ts:461:          getInputsFromScripts: createGetInputsFromScripts(configFilePath),\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964682021,
+              "ran": 1795964682614,
+              "completed": 1795964682642
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009695200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 140,
+          "reasoning": 176,
+          "cache": {
+            "read": 16462,
+            "write": 1954
+          }
+        }
+      },
+      {
+        "id": "msg_227d64215001ePux4WGpeOc1H3",
+        "time": {
+          "created": 1795964682775,
+          "firstToken": 1795964683798,
+          "streamed": 1795964684366,
+          "completed": 1795964684522
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01NR8MUizFwbJg8BQ5X2h4ve",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -n \"cwd\\|manifest\" src/binaries/index.ts src/binaries/types.ts 2>/dev/null | head -30; sed -n 300,335p src/WorkspaceWorker.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "      if (plugin.registerVisitors) {\n        options.registeredPlugins.add(pluginName);\n        plugin.registerVisitors(options);\n      }\n    }\n  }\n\n  public async runPlugins() {\n    const wsName = this.name;\n    const cwd = this.dir;\n    const rootCwd = this.options.cwd;\n    const manifest = this.manifest;\n    const containingFilePath = join(cwd, 'package.json');\n    const isProduction = this.options.isProduction;\n\n    const rootManifest = this.rootManifest;\n    const getManifest = this.getManifest;\n    const baseOptions = { manifest, rootManifest, cwd, rootCwd, containingFilePath, getManifest };\n\n    // Get dependencies from package.json#scripts\n    const baseScriptOptions = { ...baseOptions, isProduction, enabledPlugins: this.enabledPlugins };\n    const [productionScripts, developmentScripts] = getFilteredScripts(manifest.scripts ?? {});\n    const inputsFromManifest = _getInputsFromScripts(Object.values(developmentScripts), baseOptions);\n    const productionInputsFromManifest = _getInputsFromScripts(Object.values(productionScripts), baseOptions);\n    for (const input of productionInputsFromManifest) input.production = true;\n\n    const createGetInputsFromScripts =\n      (containingFilePath: string): GetInputsFromScriptsPartial =>\n      (scripts, options) =>\n        _getInputsFromScripts(scripts, { ...baseOptions, ...options, containingFilePath });\n\n    const inputs: Input[] = [];\n\n    const configFilesMap = this.configFilesMap;\n    const seen = new Map<PluginName, Set<string>>();\n    const parsedConfigCache = new Map<string, ReturnType<typeof _parseFile> | undefined>();\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964683800,
+              "ran": 1795964684363,
+              "completed": 1795964684392
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005003100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 123,
+          "reasoning": 0,
+          "cache": {
+            "read": 18416,
+            "write": 771
+          }
+        }
+      },
+      {
+        "id": "msg_227d648f0001Bug93e1tw53Ix8",
+        "time": {
+          "created": 1795964684530,
+          "firstToken": 1795964685808,
+          "streamed": 1795964687508,
+          "completed": 1795964687660
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSyQkKEAgUGAI4AUIIdGhpbmtpbmcSDAHBLo3pxr7lQXmSSBoMW0NsG1E3A0ZEf5vrIjCkEbB2n8mghFRriWu0H/qM1+ldtJvBBBCAWMvspl9op9pbWKOBRpTA4Z5Kiq73pv0q5gilnNBN9UVLLpftMAT8JVre/+CFD/mhk8bv40e5qQT2ptmOgGtVT00p51/vLMAihehnmma8SzOocsfmP1cQgVFvvXOlGMkqQ4Ly6PdRg9gYJAqa8Y0PCr5mIbLOtLGY2WXosTx16tyLYvvbzsWaZPqnOmaxQj61P8IFE4CcVfJFsAKiBBp5XKYmUy01VQe1eFukR0BolyIguCf/ZSgCUVMV8XmJ+LOy+eRQZXqKldrQo0V9hFPRSPLn/3xMJ0yS9/sGlMIUT/svRY0+w8UOdm6woWBS2paR0cTc7J8bhjZeWgr3TN8DIwpduYdZBY+d742L0ECM+mG4XI74K1ZebYGVyeyWg07baY7R7ZVt56/uzN9DGEuXCLPucxWFf1YkJMvFhV+t3sop0IVmnSozlDhApVlw0In5NbtvIHSbDybP6dUYZrHI0XDfmMrCmLx2O51P8eyfdFa9DTNgxh4zSF1Rie8uGvlaEBXgMBgRzp79rRUGcOIJvhkkL9PNLzUmOFaQNwz8UFuApxP9ntVOboZ75xs6hpaYKXv5qhob0mAWpxsN4peZHdmrpT/Z5/49gWKQ9Nfv03h286V+0Ymt1ZswAoYivlrnJHbLumx+Q2KiXOQ6Kijk2uSU8UdRfzcHWU5jc8ugmzKQebKb4HcBMJGx24pPwcP20ZhLFUDXjKsomyaoU8gLRGSllH8Ce0ju+kbVhrtogpiMrJCJjwPfDbxFfWnesZEbIyu9sdxb/6+RCI/JUre12ZUmVe2EC523IqRN2Bvt8TttnUcyzu3t2AcD2VgjscSQ1kj4BjwR9qAckNyk9LAMDOJn92XobRLxTDltYrb79M7Cu0/RsY02t6QrL5mTR8xGWQyADJMBS3KezdyiBn2Cey3mN4i+RyLN+UEC0PYYik5jkx+lcHGe/Iscoa0B/O2T+Fw8e8FwrHBU6bRnBB2uqGO4eMkFtmIvwkoOiu6wPucDerjNUt8CSVneA5lyrECc4guInm3SJwlLSp/rWCQvfYm8OBkWY46uWy7IQ1xOmUJvY5ZkueITTWASmStpWJs9IEnfgEcEkXnnwaIbcRXvZd9vhvJJ2/6NE2y0oCH4oTqw71OQRiFhstRzhGG5ao16oy/Q04XLKxnR+JApxCMF5CE3WD0m0JLDkBCCvdTgPzwII7w1GCsDnC++KB1D356j4K6ASSF2/3NpoGMtKXxPfVA87cJQLKdSG4YvrB/Q2i276kU8INdxNBAS/u1dcYtWnCT8gTWbljrZs9chGM22nMTmsXTyLfe3mLKcYrjI/yjB1//biYLW3rb1bdO6uF3R0wdV2UG3YoB12w4dcC7hzjQ7leLx6fx103yxLCTQuehoYgjKkXUEg1bjqLjwXU93g3g7SDOqPA+nXAjesK5BEM/A71Y3qwKoJSRbK9kBdjX2qGvs/B34jc5eHhswf8+IFWbn/XtAg5cYT8DKr1wFQbF9xGlveVoYesviOOvgEv4iQxAeP2pKdQWPu93C63o/GAE="
+            },
+            "time": {
+              "created": 1795964685811,
+              "completed": 1795964686945
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Lo1Wstsox5Fe9ydABczDrW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"cwd\" src/binaries/ | grep -v \"^src/binaries/plugins\" | head -40; sed -n 1,80p src/plugins/github-actions/index.ts | grep -n \"getManifest\\|dir\" "
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/binaries/bash-parser.ts:65:    const msg = `Warning: failed to parse and ignoring script in ${relative(options.cwd, options.containingFilePath)} (${truncate(script, 30)})`;\nsrc/binaries/resolvers/bun.ts:62:  const parsed = parseArgs(words, { string: ['cwd'] });\nsrc/binaries/resolvers/bun.ts:70:  const { manifest, cwd, fromArgs } = options;\nsrc/binaries/resolvers/bun.ts:82:  const _cwd = parsed.cwd ? join(cwd, parsed.cwd) : cwd;\nsrc/binaries/resolvers/bun.ts:83:  const resolved = _resolveSync(isAbsolute(filePath) ? filePath : join(_cwd, filePath), _cwd);\nsrc/binaries/resolvers/bun.ts:86:  const dir = parsed.cwd ? join(cwd, parsed.cwd) : undefined;\nsrc/binaries/resolvers/bun.ts:87:  const opts = dir ? { cwd: dir } : {};\nsrc/binaries/resolvers/yarn.ts:61:  const { manifest, fromArgs, cwd, rootCwd, getManifest } = options;\nsrc/binaries/resolvers/yarn.ts:62:  const parsed = parseArgs(words, { boolean: ['top-level'], string: ['cwd'], '--': true });\nsrc/binaries/resolvers/yarn.ts:63:  const dir = parsed['top-level'] ? rootCwd : parsed.cwd ? join(cwd, parsed.cwd) : undefined;\nsrc/binaries/resolvers/yarn.ts:74:      const opts = dir ? { cwd: dir, manifest: dirManifest } : {};\nsrc/binaries/resolvers/yarn.ts:90:    const opts = dir ? { cwd: dir, manifest: dirManifest } : {};\nsrc/binaries/resolvers/yarn.ts:95:  const opts = dir ? { cwd: dir } : {};\nsrc/binaries/resolvers/nub.ts:34:  const { manifest, cwd, fromArgs } = options;\nsrc/binaries/resolvers/nub.ts:47:    const resolved = _resolveSync(isAbsolute(script) ? script : join(cwd, script), cwd);\nsrc/binaries/util.ts:65:  const cwd = options.manifestDir ?? options.cwd;\nsrc/binaries/util.ts:66:  return options.fromArgs([source, ...forwardedArgs], { cwd, manifestDir: undefined, ...opts, expandedScripts });\n34:  const { rootCwd, getInputsFromScripts, isProduction, getManifest, configFileDir } = options;\n47:      const workingDir = step['working-directory'];\n48:      const dir = join(rootCwd, path && workingDir ? relative(path, workingDir) : workingDir ? workingDir : '.');\n50:        const manifest = getManifest(dir) ?? options.manifest;\n51:        const actionPath = relative(dir, configFileDir);\n53:        for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest, cwd: dir })) {\n55:            input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));\n58:          inputs.add({ ...input, dir });\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964686949,
+              "ran": 1795964687505,
+              "completed": 1795964687536
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0069927,
+        "tokens": {
+          "input": 2,
+          "output": 132,
+          "reasoning": 186,
+          "cache": {
+            "read": 19187,
+            "write": 756
+          }
+        }
+      },
+      {
+        "id": "msg_227d65532001zta5jEgKJ8PadF",
+        "time": {
+          "created": 1795964687668,
+          "firstToken": 1795964688818,
+          "streamed": 1795964690760,
+          "completed": 1795964690913
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2AoKEAgUGAI4AUIIdGhpbmtpbmcSDCQj99b/i6sYSiQ56hoMIOXsjOyKeu1f6ZzKIjDVmz52/che1qxBwb3ruAZDkz1BXoTcw525qve9eP7gyszQR2HuLavSnDGloFyPFzYq9QlHXM6f7wrR6A1gtM6SDM4spOn0K42C3xVyvVBTiATIEIEi2Fto/HqWflegwoPL8kx2pwPNCDU2TeByUg0f9Gh9+e0k0xzvxUT2ae4iSTci73otF3Liv7wkmW6HCmNpTBmkFPF29GzmuW0b6I4Nq5mhYkU3XUfZcFfXYE2FA/uWHAW4vWU2ZcZ2kwIjqBJrehPiohabOIihCTg1NU8yBaoKXqg2lJCauN4J9QcbKP9eva4mHbkrbF4Rvn23+rgiwXJwX7giUphLCNJyTnPnd86/8Hxsr/bomtTCeHdsn4z83XS7aZijj5jrhkPyRPKUFMYA6SLv1+lQM/k0UPobXV20BQzo3TRwIFC03NFbVkoAQTfpD9xLzn6l2rhs3p+9hEM9pFDIvD/jwoL4qyPrOnHo+TlNNQf09KESMv19IaVAbgZ5Pu59WfL5jP5UIz3fbLBZdsxe9r8suVriFNQ/dz2lBU0UAW6Hv2saXBpyJNLgi9Mmv6/EUIM0dMEvtntzo1KAs/PunA7e+NFm/6IToidsz9jIsyKiA4dzZITWAg7xRwtxfFhmeQ1TWdMdSXQ8Je0mDCr4/TCCme6oJFFG/FCvT4c8OZlwLHo3DEcGRPOJGdEzJ+JtU922dcq3Tkn5HmeJ5zGmX5jm//LDj8mE9e0wESApvM67A+0IDJIAS++BTiEXwuEBipsinZbDpopqnNtVFWy8Wz0QNsIMG8W7FPoAb1k8YKQf/BxPlQE37tIOWqXp3g+yC3+zh9vACtfsgcL8jCqY72cnd68OmlXAiyZvw8d5prQS5uHYzNH5FYt41W6v7YZCtSjmg4SgmsjaWwShE2R1e15hPLhbJctAUGBiW7tYC7EGScBJoaKBc/sw0w45XDAKWY8WD7o7hdmV0maj0A99uHMWnN/aSlC2zkvLAq2eN8I6YBHkS5vXWRnKDb1UCgNCk5Xp5fHQso+W+DG/qRvyPC6AAtr7s35ZoK06XLY3FnLlqjp8sptipbT2yNi76DPLZZL2+dtysTh+Wd6AQNBT3HM5V8akr67Zww2JDrwBaYMnIWLPBqOw5RQ0qn/PIw0YoIpjSJKcwM1aIqwW3gGEX0Q3o3Hiuoa9a/CN1QW5+BQ50NyKyXkf3nbumEXoZcgZlUWCpttz2zJoBtMk11R+lM9Vzi0Cz8yfIFDpfpKsPQt3Jnv1Crz7O9zAbU1AO2xOWdAMfhng9ccrPs4+L8w5u3mhvXynQE3P6QDiIcPMruaPiuuqoWj+zh8KEnCJbTnJP6ON+aVRP46l5yYAwIScc7lWJBBO6ZL7r29LgaRb/i1N30KqeYtQ98xKxgadQC8/DVv4RkFkDBvLMZ0xs4hxxFtF9TXm/GG6EYvOJD8XpXg80K57Vm9MRg0qR6uP+frNWova9Xv6gVsKu4AW5ls7VzxhocjRumgE6SvBQzrvGJGMaaIN6qu7WburgFq1dfF+hxpe7FlVHP84i/fP10XsRlNQrG5m2CZYJAawOOlNqZ96iOeY2WcOWUx3BCcE4ZsGmwhJtSvhZds01MVfvlttPEf5j6D2JznapGBug8UkK6Yc0G+23+jp1U58tiHJXq5WpvdXAq1qmF8PfYu8qfxnZ8H7KVYVs8jq8bakT3SKIaL/4p6RsHS0I0enryVStax6ZoPRFt/djYA30ZHgdGzJYKz2jJeg2oAhfYC1IXUqCmgYAQ=="
+            },
+            "time": {
+              "created": 1795964688821,
+              "completed": 1795964690360
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QD85KAYu52K9oN1q384Js2",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 55,110p src/binaries/resolvers/bun.ts; cat src/binaries/resolvers/node.ts | head -60"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  'whoami',\n  'why',\n  'x',\n]);\n\nexport const resolve: BinaryResolver = (_binary, words, options) => {\n  const binary = toCommandBinary(_binary, options);\n  const parsed = parseArgs(words, { string: ['cwd'] });\n  const [command, script] = parsed._;\n\n  if (command === 'x') {\n    const wordsForX = words.filter(word => word.value !== 'x');\n    return [binary, ...resolveX(wordsForX, options)];\n  }\n\n  const { manifest, cwd, fromArgs } = options;\n\n  if (command === 'run' && manifest.scriptNames.has(script)) {\n    return [binary, ...(expandScript(script, argsAfter(words, script), manifest.scripts, options) ?? [])];\n  }\n  if (manifest.scriptNames.has(command)) {\n    return [binary, ...(expandScript(command, argsAfter(words, command), manifest.scripts, options) ?? [])];\n  }\n  if (command !== 'run' && commands.has(command)) return [binary];\n\n  const filePath = command === 'run' ? script : command;\n  if (!filePath) return [binary];\n  const _cwd = parsed.cwd ? join(cwd, parsed.cwd) : cwd;\n  const resolved = _resolveSync(isAbsolute(filePath) ? filePath : join(_cwd, filePath), _cwd);\n  if (resolved) return [binary, toEntry(resolved)];\n\n  const dir = parsed.cwd ? join(cwd, parsed.cwd) : undefined;\n  const opts = dir ? { cwd: dir } : {};\n  if (command !== 'run') return [binary, ...fromArgs(words, opts)];\n\n  const input = toBinary(filePath, { optional: true });\n  if (dir) input.dir = dir;\n  return [binary, input];\n};\ncat: src/binaries/resolvers/node.ts: No such file or directory\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964690365,
+              "ran": 1795964690755,
+              "completed": 1795964690785
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009053299999999999,
+        "tokens": {
+          "input": 2,
+          "output": 101,
+          "reasoning": 236,
+          "cache": {
+            "read": 19943,
+            "write": 1474
+          }
+        }
+      },
+      {
+        "id": "msg_227d661e7001QDO4HR1pqP2Bx1",
+        "time": {
+          "created": 1795964690922,
+          "firstToken": 1795964692287,
+          "streamed": 1795964695888,
+          "completed": 1795964696028
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwwsKEAgUGAI4AUIIdGhpbmtpbmcSDDOTTb4Iub2d9cgkWBoMD7MN6hL/GLt+9RxkIjAnPjCRMDk8PVqZgNrgWPbcOci5zleqdFX4r1ZmP/K/zKcBu4g6UuZa2qq8B0ghb4wq4Ap+RAf3gx3HOBoX5aosoOE7EksXKIaDJw1/pZOp4ZDZwWpRSRoTBdvGZKQlOyHLWOJQ7glIy+LjBE5XxGp9UEyHANhvmfEaL5epHqMw4IHGLPoHzieGD8XLwHXNCHFuZk8vxRAhhWnVQvmIguA31UdBvsNYbHeSTBdHPvs5BstmK+M4yvZj2eqjdAAxnn4QMPeJ1YErMHz5SWjtTerMj0hmrniqsvwGox7aq0m96itUIkllH6fvDbkmOujseddWjYGh4THXx4clovS6A1RAeQCBFsvlKUElu4t9rKYU/yqDOjaTz8mAOXZ3PnrmPd/c8BF3xmCWjq+6Ik0pcejgdQIR1iEavbfZV5yq1t4kkWUqPNac0o8teT/w4FvBXgVc0D3WjZUB0R7I4RWM6ikTMTcdbHLlN1+5/60XFyryNi99ZowjRB+i/x2R+FESr0oC3oK0pCrHlhE+NFB7y4e2g64/cSIelvdrRGSEyLsR07vOcbbga6gqJ5E2e6l511qIRZarF1S7UKpvP12BsNujkzuLkCcOBx3JiZymDM9kV+cI/bUQmNpOPbCNg+TiIzefXYqx4qY2gvI/cJpT4LcSqtHVKBJS4fRJMZfzYUAIpbjxuBf8u8ToMxv+23jBiGlkVABLLzIpgKzlT5020trBvKtpjmfOPcefkaEP5Gzvuq/zFebRqOcirFIJP6EZmnD8YVXPr+DzuU1CxxV8urn5M5+Ix0+DjaaEkqvKaL2iZ60ZhkNXCyKaA1rEV8uPkZumqgt98dNwtThV3DUb5aHEE6rv2XSccr7NUbYIPRHkJ+i+cqJ2/42hBhpRnxAo6FkXIwcjVPcexVy0yIF0F9DbGkiJjPu6HYoWIVoTZXNIdnpYEurwviMLt+iNW71ZADlmnWpxJS8+mA6SOIADX+TESYkBJCqDaFspH5/Eu8f39KzzukiBWYjc4a1IpVojWNpZZt8VTLtWNgcyG8cHwr4+q5x3xiJdl0BjiK4V9VNwFMSjOgHiB4v3EFeIrFTn0eFB/KfhnKUzaypYhnhFiNou3gkHwrPc79Keol53Av5t72NNk62m2zoKTNzp6XwBNB49AVPPipGyLBSpJHG58+e7YWtCS1UHTJTlrb29Ug9LQAvVUYcoyw0hwb/weCO+TmVrqKTTBMdLs3QIsyZDwlCOMN76lZrkpbh3pBuyQVMj4HBqCM2WF32BgpKEpSMNGS7OnVI713GrFMs2glRHre1oWO+wWguu4wwhoKkUXYcDQQEiooCUzu/AeCP5YdSy3tFElXojVUp7OvMn7kA7tXR9Cqr2+K2mjxJTb3l6wqS7abQw1isZaxO1lGGF8qds+hV4HSheqTe4lndMWqH1z7vVghYTZcUnPD08x0fDrhQIxTI8sgXhtls05M1aGGyuaMpQrIKT9jNukoIOAtVm8AjZKgl5lA3cE4SivFK+ei3eywMu66QCn0B+89yzTuJ5pQy4uwh2p3i2uBYv/cHM/rf2Ma/QWgo8RNduK7+0EBWWFi8L7sc5TyUs0/qwiWJo3CqeDtMvvAIy+sBUvSEq8CSTO/cZJgJXPc4RYKlJZfHcbW1dZmcDhHLkw/92gcSW5RhBDWqezvAE0Xd0GBxcW1WtdH/IdgjYC+EdRzAvFq6E2t1O1pOtZfipVif1D1KuheOhWhG5VQnqop39oiZqQ6vi3a/Zev6P4LYuUQrv4Rfd6c/C8jPIesYQc1o5+47ARx8ESswP9566CCv+mxSnm0IF6oK023wCtA9HoC5K3Yd8wN9Cg7j89bjlDMt3iXBslI+94Zx63oqkRgoxITmSRTWBA8v6tguzgQK/uq0gY4+o3sMAhxgB"
+            },
+            "time": {
+              "created": 1795964692290,
+              "completed": 1795964694221
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll write the fixture first. It adds a `bun` server with a `cwd`, which resolves its script file against the cwd."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JXgqdaqnD3cKxzmNGEE5ki",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/mcp && cat tools/vscode/server.ts | head -5; mkdir tools/bun && cp tools/vscode/server.ts tools/bun/server.ts && python3 - <<'E'\np='.mcp.json'\ns=open(p).read()\ns=s.replace('''      \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n    }''','''      \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n    },\n    \"bun\": {\n      \"command\": \"bun\",\n      \"args\": [\"server.ts\"],\n      \"cwd\": \"tools/bun\"\n    }''')\nopen(p,'w').write(s)\nE\ncd ../../.. && sed -i 's/processed: 6/processed: 7/;s/total: 6/total: 7/' test/plugins/mcp.test.ts && node --test test/plugins/mcp.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795964694231,
+              "ran": 1795964695886,
+              "completed": 1795964695893
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011853200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 434,
+          "reasoning": 289,
+          "cache": {
+            "read": 21417,
+            "write": 991
+          }
+        }
+      },
+      {
+        "id": "msg_227d675e2001b3R5fF1Frbqp2b",
+        "time": {
+          "created": 1795964696036,
+          "firstToken": 1795964697241,
+          "streamed": 1795964698241,
+          "completed": 1795964698446
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlgcKEAgUGAI4AUIIdGhpbmtpbmcSDNrpsJ7B9muGBiTiABoMubT7N5dDhsid2spgIjCkErVlHv2wETPxWquJhAi4DDjUyGdOcQydWEY7AEsRlWbhyFfM2l0S0p47Kr914pUqswZyKnxj5wyt1rcibBqyIOIZafv0YIuMLEbBM7aC0+NZzmrbA+DCAiGxbLZtqbGXZoLHMgJod4EYrtJMCqpEEFWJjXFw2rc8aztf6e5wCa3P9C9rgfMOxjIL9rjdZqkjDOX81aOGFTGUwkQyoOJR1M8lW8P6P5VN4nk0R3uZLlSRYBxBJm1z74SPwASC4ti9Ku6AXASicvUZAqLienNUlG267Rji5i4v9BSumBfAnVeUBi2Anl7bvN+cx1Wtl+uktzvtnITN04KXg2PRAbSTa5St045HihQHohfXphetkXpSyAo/BJ6SKkJGMg6Zc4Sslw9yw9nuQiJGeZXPAxc7BkjB5GEHlXUyx/GAMAF5/6fpL4vRLOXi5cuju3LKULMJDVWDDtHHhHSxxN863WFivPIsHgKaEJsQtbAA6dlE7WyubvvAk3wsaXBRB2qcwJbIpVKvFAuSzvwWr5k5AHCeS98y1dbwNIfJVUFWCZTaFHLNCQRE+6acnvAJxkrJfgsA/D3bgrDa+K0nuEW5NI5JFAaJzI3lOb/DMmfA8P8QuN0IwCWcabor8thF0T1biGmTGM8fFUoz66e/lBD9EmxSCnQpARMiJUyAGoZ7EfV+HWPNsE6SCPt/5Sddr5ahTsdxH4nXtHzpn985amq/ABKK44dEs/IUu2RUfEdhlkTNkoq518WWhQhC02XrxaDecaJUIPvl0ziwjM5PP2l6VQu983N2UzBsOUTMmeDdU/7KTcRPPSzbz8LMakhYO8wPCwwjSXNJvrRvOBxDUZOE7bgpCuzfHXXKXBR/XI4Oxv+gL9Lry1yd8loyWg0D2gxnR21ngEr2vC7n7LTXQNipsm6D7FEfM0+coV6A/KhdyXx7c0CSJCb6nAXC9gyJVeS9USSt7LIgh+dHbYWSvJ7gPWtEUQuFuh//zeJVfeL2J+PmlYwDm66IkAtMA8oAQYmHAk/SKOX6dpvYyOAyzrwlV9wf+XLv9Y8mZ+redOAdFWs6DcWq5xAzum44EiptyVvwBC85Jjm6k+KrGIrigJPxFP70AVBEffKYKl2Gi59mBMx7G8MIFxaeoNZrqk5jT2rd4YGwIZ1Ch08YAQ=="
+            },
+            "time": {
+              "created": 1795964697243,
+              "completed": 1795964697646
+            }
+          },
+          {
+            "type": "text",
+            "text": "The shell call was rejected, so I'll split it into smaller steps."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01724jnNu8rfxQZSqBirRNYb",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "mkdir -p tools/bun && cp tools/vscode/server.ts tools/bun/server.ts && git status --short .",
+                "workdir": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "?? tools/bun/\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964697655,
+              "ran": 1795964698236,
+              "completed": 1795964698293
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "628f01b2b19250474a79edca2dc09bfb24daed92",
+          "end": "27c270f784ed610b1a50746af0b79b3e6e3b4019",
+          "files": [
+            "packages/knip/fixtures/plugins/mcp/tools/bun/server.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0064323,
+        "tokens": {
+          "input": 2,
+          "output": 174,
+          "reasoning": 52,
+          "cache": {
+            "read": 22408,
+            "write": 771
+          }
+        }
+      },
+      {
+        "id": "msg_227d67f54001j01JW94a9Q18CS",
+        "time": {
+          "created": 1795964698454,
+          "firstToken": 1795964699695,
+          "streamed": 1795964701390,
+          "completed": 1795964701579
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019S1FYNbcc622s2A9f1Hyhw",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/fixtures/plugins/mcp/.mcp.json",
+                "oldString": "      \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n    }",
+                "newString": "      \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n    },\n    \"bun\": {\n      \"command\": \"bun\",\n      \"args\": [\"server.ts\"],\n      \"cwd\": \"tools/bun\"\n    }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/fixtures/plugins/mcp/.mcp.json (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/fixtures/plugins/mcp/.mcp.json",
+                    "patch": "Index: packages/knip/fixtures/plugins/mcp/.mcp.json\n===================================================================\n--- packages/knip/fixtures/plugins/mcp/.mcp.json\n+++ packages/knip/fixtures/plugins/mcp/.mcp.json\n@@ -14,7 +14,12 @@\n     },\n     \"claude\": {\n       \"command\": \"node\",\n       \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/scripts/claude-server.ts\"]\n+    },\n+    \"bun\": {\n+      \"command\": \"bun\",\n+      \"args\": [\"server.ts\"],\n+      \"cwd\": \"tools/bun\"\n     }\n   }\n }\n",
+                    "status": "modified",
+                    "additions": 5,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964699697,
+              "ran": 1795964701206,
+              "completed": 1795964701215
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ABmCwoMHG41AdLgSwUXzdE",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/test/plugins/mcp.test.ts",
+                "oldString": "    processed: 6,\n    total: 6,",
+                "newString": "    processed: 7,\n    total: 7,"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/mcp.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/mcp.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/mcp.test.ts\n===================================================================\n--- packages/knip/test/plugins/mcp.test.ts\n+++ packages/knip/test/plugins/mcp.test.ts\n@@ -12,8 +12,8 @@\n   const { counters } = await main(options);\n \n   assert.deepEqual(counters, {\n     ...baseCounters,\n-    processed: 6,\n-    total: 6,\n+    processed: 7,\n+    total: 7,\n   });\n });\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 2
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964701207,
+              "ran": 1795964701386,
+              "completed": 1795964701396
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "27c270f784ed610b1a50746af0b79b3e6e3b4019",
+          "end": "6e5c63fea8de161923cfe265383d283f6236a061",
+          "files": [
+            "packages/knip/fixtures/plugins/mcp/.mcp.json",
+            "packages/knip/test/plugins/mcp.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072219,
+        "tokens": {
+          "input": 2,
+          "output": 430,
+          "reasoning": 0,
+          "cache": {
+            "read": 23179,
+            "write": 240
+          }
+        }
+      },
+      {
+        "id": "msg_227d68b91001jGuVAfUWdjE7P6",
+        "time": {
+          "created": 1795964701587,
+          "firstToken": 1795964703019,
+          "streamed": 1795964703552,
+          "completed": 1795964704888
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GhnvtEMJL8bXqoDd6obgW6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node --test test/plugins/mcp.test.ts 2>&1 | grep -v \"^#\" | head -40",
+                "workdir": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✖ Find dependencies with the MCP plugin (61.792875ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 985.254583\n\n✖ failing tests:\n\ntest at test/plugins/mcp.test.ts:10:1\n✖ Find dependencies with the MCP plugin (61.792875ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  ... Skipped lines\n  \n    {\n  +   binaries: 1,\n  -   binaries: 0,\n      catalog: 0,\n      catalogReferences: 0,\n      cycles: 0,\n      dependencies: 0,\n      devDependencies: 0,\n  ...\n      exports: 0,\n  +   files: 1,\n  -   files: 0,\n      namespaceMembers: 0,\n      nsExports: 0,\n      nsTypes: 0,\n      optionalPeerDependencies: 0,\n      processed: 7,\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/test/plugins/mcp.test.ts:14:10)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964703022,
+              "ran": 1795964703547,
+              "completed": 1795964704777
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6e5c63fea8de161923cfe265383d283f6236a061",
+          "end": "6e5c63fea8de161923cfe265383d283f6236a061",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0050484,
+        "tokens": {
+          "input": 2,
+          "output": 133,
+          "reasoning": 0,
+          "cache": {
+            "read": 23419,
+            "write": 549
+          }
+        }
+      },
+      {
+        "id": "msg_227d6987e00137cQCz0h0ZeKG1",
+        "time": {
+          "created": 1795964704896,
+          "firstToken": 1795964706543,
+          "streamed": 1795964707322,
+          "completed": 1795964707503
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The test fails for the expected reason: `tools/bun/server.ts` is reported as an unused file, and `bun` as an unlisted binary. Now the fix."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LUuwAjrmThrdXjEWHHjkmy",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip/src/plugins/mcp/index.ts",
+                "oldString": "    for (const input of getInputsFromScripts(script, { optionalBinaries: true })) {",
+                "newString": "    for (const input of getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })) {"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/mcp/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/mcp/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/mcp/index.ts\n===================================================================\n--- packages/knip/src/plugins/mcp/index.ts\n+++ packages/knip/src/plugins/mcp/index.ts\n@@ -31,9 +31,9 @@\n   for (const server of Object.values(servers)) {\n     if (typeof server?.command !== 'string') continue;\n     const script = [server.command, ...(server.args ?? [])].join(' ').replace(PROJECT_DIR_VAR, '.');\n     const dir = server.cwd ? toAbsolute(server.cwd.replace(PROJECT_DIR_VAR, '.'), cwd) : cwd;\n-    for (const input of getInputsFromScripts(script, { optionalBinaries: true })) {\n+    for (const input of getInputsFromScripts(script, { optionalBinaries: true, cwd: dir })) {\n       input.dir = dir;\n       inputs.push(input);\n     }\n   }\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795964706548,
+              "ran": 1795964707318,
+              "completed": 1795964707326
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6e5c63fea8de161923cfe265383d283f6236a061",
+          "end": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "files": [
+            "packages/knip/src/plugins/mcp/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0066058,
+        "tokens": {
+          "input": 2,
+          "output": 255,
+          "reasoning": 0,
+          "cache": {
+            "read": 23968,
+            "write": 662
+          }
+        }
+      },
+      {
+        "id": "msg_227d6a2b5001tZLbkfsQNC6GlX",
+        "time": {
+          "created": 1795964707511,
+          "firstToken": 1795964708826,
+          "streamed": 1795964709305,
+          "completed": 1795964709935
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01NwvpgQu7PF6p48q7Ya5PMr",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node --test test/plugins/mcp.test.ts 2>&1 | grep -v \"^#\" | head -40",
+                "workdir": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✔ Find dependencies with the MCP plugin (40.372ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 405.126167\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964708827,
+              "ran": 1795964709301,
+              "completed": 1795964709822
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "end": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.004522,
+        "tokens": {
+          "input": 2,
+          "output": 133,
+          "reasoning": 0,
+          "cache": {
+            "read": 24630,
+            "write": 290
+          }
+        }
+      },
+      {
+        "id": "msg_227d6ac36001cfIpxpb0IyqWip",
+        "time": {
+          "created": 1795964709944,
+          "firstToken": 1795964711572,
+          "streamed": 1795964713004,
+          "completed": 1795964713155
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqQgKEAgUGAI4AUIIdGhpbmtpbmcSDEyInSymFpAAk+s+xhoMQk+fvIAk/UsgOfsrIjBBBrVNviU0eaFpq8D4U5oq5EG1JXTWvAEHO6BNCnZuS42usLprvIeKqaACNH4INtwqxgf5fLciNY31O5UrGXkT8GvJ3S16IW3Z40rwj12J5Hc3Gw+1ZSjkwz+953MvAX7yMlCkw/2qTrwVOhlEy9Od1md2P0Ii7xhoMW3BnCd3nQyuDpL1xKUIPcFg+1a+YhDad65FmALrIfB4UAQ42jqTz5H4T/Qq8VbfMSRQoVHJW4813O4lql7xlPqtbSTSIp1WXr61GM6g9a0RTYNI3yNc9xPxXXHaMI+VMZM9pAxsNlVMD6RdH5UDDlbqmjCYbgU3eTiigz3O7af5bVuXavMZ+pCFmiS5UjITAfQhqsvzZ3a98BQYB7vJdlu5rVJN+nVr0z4pMBt3LelZdBihYjME9SzTcUoqH4fKbRZ0atjdfA+tgZtfCKJiKHy0GUA1WI2sPNRYHqzzeX73EsGTaaL+M1zlz+sqfXJbRH4hH1EE5UFQlwVKxhSGjkf9xS0FzF1yB7+n/tORX1nndfzyqJzwg62lZMSvp5cU2acwvC/oljyIuFBBKKYU0EA2HN+XJ3SQOtwokn9w/2i0zhKKGYRJjsWDcdMjz/G2fbjCH/PpDvb8C8/YkWP+doyhu6IGhnRvZrjbPz09s8PVDpMXALwav3JA+a1INyvajldHVryxZtwFbzfMru7Mf0eup/NhoB7KFgVXWJNgPCG2d9Dtr3b4JM0rCTBRZAGq2zOiX9R9A1JJPZkc5anv9mxH5dPIdX2gtG8lr9piFC+5iiRMKlSh+rZsmfIkVquQtujFN0haJ44Uco7iWqCR7Fhl4c9Uo/UzewZdn3UdSpq/3kgyeOibqrf3cWHaabmfHKo1KdD95c8aehwFnBnOO9WOogQqXlR/cZToo+msDzVG1u5VhJ74h3TCJiVXvdxTePEuABwEZ/4HFPO7N1PiAV17U1fcIXAshKdcjlDoFQF/8q8JubCXGtvgPXsSGy+qtdauH2W7X2XHKi7CcivxgZQ9IEnvpAl5r/id4C9wfQ2zEbQmJwSXx6pxKpOuvzcR4n0edaGiTTVSkuMvFVDr5nMT5TjTTvjwBLCPxCtTBO+BsCERfOIzjkodPyICBI3VT2vQa+z6NanT3nyShqFWKETdeVZsxarXYchYu4C1ZZuV+Qv8ykz5y9bAknKq0GeCe5KmRKrPtBrHrTwO/F4WoMuvQ+LSvD3cS/375DudoUVsuJKF3bVtc9wyVbpxaPZUaf9gDpOKE+geA7MzghZEbzj5rHaVtMeB2hfho2VHrbSbrgxaXuHlsKDRbw2RwLkOY/STXtW6JbYPT34Xi+8tYwyXMoeW9CK6EpQ2TSX+jloYAQ=="
+            },
+            "time": {
+              "created": 1795964711574,
+              "completed": 1795964712657
+            }
+          },
+          {
+            "type": "text",
+            "text": "The test passes. Now lint, formatting and type-check."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DX2VhacCrBKqYveL47fNWV",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm run ci 2>&1 | tail -15; cd packages/knip && pnpm build 2>&1 | tail -5",
+                "workdir": "/Users/Shared/opencode-study/active/knip-381e3e31",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964712665,
+              "ran": 1795964713003,
+              "completed": 1795964713029
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "end": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005826,
+        "tokens": {
+          "input": 2,
+          "output": 177,
+          "reasoning": 95,
+          "cache": {
+            "read": 24920,
+            "write": 244
+          }
+        }
+      },
+      {
+        "id": "msg_227d6b8c9001c2wvQ5WuxzA7MD",
+        "time": {
+          "created": 1795964713162,
+          "firstToken": 1795964714437,
+          "streamed": 1795964715042,
+          "completed": 1795964717318
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01PRdEcVbbMQGBt6jMKRMi7T",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "npx --no-install tsc --noEmit -p . 2>&1 | tail -5; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-381e3e31/packages/knip",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n M fixtures/plugins/mcp/.mcp.json\n M src/plugins/mcp/index.ts\n M test/plugins/mcp.test.ts\n?? fixtures/plugins/mcp/tools/bun/\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795964714439,
+              "ran": 1795964715039,
+              "completed": 1795964717203
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "end": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0048278999999999996,
+        "tokens": {
+          "input": 2,
+          "output": 154,
+          "reasoning": 0,
+          "cache": {
+            "read": 25164,
+            "write": 307
+          }
+        }
+      },
+      {
+        "id": "msg_227d6c90c001kiFPh1n4MDwcJN",
+        "time": {
+          "created": 1795964717326,
+          "firstToken": 1795964721206,
+          "streamed": 1795964721216,
+          "completed": 1795964721354
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The MCP plugin now parses each server's `command` and `args` against the server's `cwd`. The fix is one line in `packages/knip/src/plugins/mcp/index.ts`: it passes `cwd: dir` to `getInputsFromScripts`. The GitHub Actions plugin does the same for step scripts. The updated MCP test passes under `node --test`.\n\nBefore this, the plugin only set `input.dir` on the inputs after parsing. Resolvers that look files up from the working directory, such as `bun`, still resolved against the project root. So a server like `bun server.ts` with `cwd: \"tools/bun\"` didn't find its script.\n\nI added a `bun` server with `cwd: \"tools/bun\"` to `fixtures/plugins/mcp/.mcp.json`, plus `tools/bun/server.ts`. In `test/plugins/mcp.test.ts` the expected `processed` and `total` went from 6 to 7. Before the fix, the test failed with `tools/bun/server.ts` reported as an unused file and one unlisted binary. After the fix it passes.\n\nI couldn't run `pnpm run ci`, the build or the type-check, because `pnpm` and `tsc` aren't installed in this environment. Run `pnpm qa` in `packages/knip` before pushing."
+          }
+        ],
+        "snapshot": {
+          "start": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "end": "f115676683561a4efb77fb09ddf12fee4dd49a2b",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0076861,
+        "tokens": {
+          "input": 2,
+          "output": 429,
+          "reasoning": 0,
+          "cache": {
+            "read": 25471,
+            "write": 338
+          }
+        }
+      },
+      {
+        "id": "msg_227d6d8cd0016l78i9PZlBFwaf",
+        "time": {
+          "created": 1795964721357
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

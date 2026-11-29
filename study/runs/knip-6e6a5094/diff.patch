@@ -1,0 +1,193 @@
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/app/page.tsx b/packages/knip/fixtures/plugins/next-src-dirs/app/page.tsx
+new file mode 100644
+index 00000000..e63b7c08
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/app/page.tsx
+@@ -0,0 +1,3 @@
++export default function Page() {
++  return <div>Page</div>;
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/middleware.ts b/packages/knip/fixtures/plugins/next-src-dirs/middleware.ts
+new file mode 100644
+index 00000000..147fd32a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/middleware.ts
+@@ -0,0 +1,3 @@
++export function middleware() {
++  //
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/next.config.js b/packages/knip/fixtures/plugins/next-src-dirs/next.config.js
+new file mode 100644
+index 00000000..658404ac
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/next.config.js
+@@ -0,0 +1,4 @@
++/** @type {import('next').NextConfig} */
++const nextConfig = {};
++
++module.exports = nextConfig;
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/package.json b/packages/knip/fixtures/plugins/next-src-dirs/package.json
+new file mode 100644
+index 00000000..3749949c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/next-src-dirs",
++  "dependencies": {
++    "next": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/pages/home.tsx b/packages/knip/fixtures/plugins/next-src-dirs/pages/home.tsx
+new file mode 100644
+index 00000000..aa588327
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/pages/home.tsx
+@@ -0,0 +1,3 @@
++export default function Home() {
++  return <div>Home</div>;
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/src/app/page.tsx b/packages/knip/fixtures/plugins/next-src-dirs/src/app/page.tsx
+new file mode 100644
+index 00000000..e63b7c08
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/src/app/page.tsx
+@@ -0,0 +1,3 @@
++export default function Page() {
++  return <div>Page</div>;
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/src/middleware.ts b/packages/knip/fixtures/plugins/next-src-dirs/src/middleware.ts
+new file mode 100644
+index 00000000..147fd32a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/src/middleware.ts
+@@ -0,0 +1,3 @@
++export function middleware() {
++  //
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/src/pages/home.tsx b/packages/knip/fixtures/plugins/next-src-dirs/src/pages/home.tsx
+new file mode 100644
+index 00000000..aa588327
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/src/pages/home.tsx
+@@ -0,0 +1,3 @@
++export default function Home() {
++  return <div>Home</div>;
++}
+diff --git a/packages/knip/fixtures/plugins/next-src-dirs/tsconfig.json b/packages/knip/fixtures/plugins/next-src-dirs/tsconfig.json
+new file mode 100644
+index 00000000..a224293f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-src-dirs/tsconfig.json
+@@ -0,0 +1,5 @@
++{
++  "compilerOptions": {
++    "jsx": "react-jsx"
++  }
++}
+diff --git a/packages/knip/src/plugins/next/index.ts b/packages/knip/src/plugins/next/index.ts
+index 9d6bd043..cecdfa8c 100644
+--- a/packages/knip/src/plugins/next/index.ts
++++ b/packages/knip/src/plugins/next/index.ts
+@@ -1,6 +1,7 @@
+ import type { Args } from '../../types/args.ts';
+ import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
+ import { toConfig, toProductionEntry } from '../../util/input.ts';
++import { isDirectory } from '../../util/fs.ts';
+ import { join } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { getPageExtensions } from './resolveFromAST.ts';
+@@ -17,22 +18,40 @@ const config = ['next.config.{js,ts,cjs,mjs}'];
+ 
+ const defaultPageExtensions = ['{js,jsx,ts,tsx}'];
+ 
+-const productionEntryFilePatterns = [
+-  'app/{,[(]*[)]/}{manifest,robots}.{js,ts}',
+-  'app/**/sitemap.{js,ts}',
+-  'app/**/{icon,apple-icon,opengraph-image,twitter-image}.{js,jsx,ts,tsx}',
+-];
++const bases = ['', 'src/'];
+ 
+-const getEntryFilePatterns = (pageExtensions = defaultPageExtensions) => {
++const getBases = (cwd: string | undefined, name: string) => {
++  if (!cwd) return bases;
++  if (isDirectory(cwd, name)) return [''];
++  if (isDirectory(cwd, `src/${name}`)) return ['src/'];
++  return bases;
++};
++
++const getRootBases = (cwd: string | undefined) => {
++  const pagesBases = getBases(cwd, 'pages');
++  if (pagesBases.length === 1) return pagesBases;
++  const appBases = getBases(cwd, 'app');
++  return appBases.length === 1 ? appBases : bases;
++};
++
++const getEntryFilePatterns = (pageExtensions = defaultPageExtensions, cwd?: string) => {
+   const ext = pageExtensions.length === 1 ? pageExtensions[0] : `{${pageExtensions.join(',')}}`;
+-  return [
+-    ...productionEntryFilePatterns,
+-    `{instrumentation,instrumentation-client,middleware,proxy}.${ext}`,
+-    `app/global-{error,not-found}.${ext}`,
+-    `app/**/{default,error,forbidden,loading,not-found,unauthorized}.${ext}`,
+-    `app/**/{layout,page,route,template}.${ext}`,
+-    `pages/**/*.${ext}`,
+-  ].flatMap(pattern => [pattern, `src/${pattern}`]);
++  const patterns: string[] = [];
++  for (const base of getRootBases(cwd)) {
++    patterns.push(`${base}{instrumentation,instrumentation-client,middleware,proxy}.${ext}`);
++  }
++  for (const base of getBases(cwd, 'app')) {
++    patterns.push(
++      `${base}app/{,[(]*[)]/}{manifest,robots}.{js,ts}`,
++      `${base}app/**/sitemap.{js,ts}`,
++      `${base}app/**/{icon,apple-icon,opengraph-image,twitter-image}.{js,jsx,ts,tsx}`,
++      `${base}app/global-{error,not-found}.${ext}`,
++      `${base}app/**/{default,error,forbidden,loading,not-found,unauthorized}.${ext}`,
++      `${base}app/**/{layout,page,route,template}.${ext}`
++    );
++  }
++  for (const base of getBases(cwd, 'pages')) patterns.push(`${base}pages/**/*.${ext}`);
++  return patterns;
+ };
+ 
+ const production = getEntryFilePatterns();
+@@ -40,7 +59,7 @@ const production = getEntryFilePatterns();
+ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
+   const pageExtensions = getPageExtensions(program);
+   const extensions = pageExtensions.length > 0 ? pageExtensions : defaultPageExtensions;
+-  const patterns = [...getEntryFilePatterns(extensions), 'next-env.d.ts'];
++  const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
+   return patterns.map(id => toProductionEntry(join(configFileDir, id)));
+ };
+ 
+diff --git a/packages/knip/test/plugins/next-src-dirs.test.ts b/packages/knip/test/plugins/next-src-dirs.test.ts
+new file mode 100644
+index 00000000..59466a7c
+--- /dev/null
++++ b/packages/knip/test/plugins/next-src-dirs.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/next-src-dirs');
++
++test('Prefer root app and pages directories over src/ like Next.js does', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/app/page.tsx' in issues.files);
++  assert('src/pages/home.tsx' in issues.files);
++  assert('src/middleware.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 3,
++    processed: 7,
++    total: 7,
++  });
++});
