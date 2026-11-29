@@ -1541,5 +1541,796 @@
     "changed_source_lines": 11,
     "signatures": [],
     "order": 20
+  },
+  {
+    "repo": "knip",
+    "commit": "8fa7b116690e37484798ad98eca002d26c0c80fe",
+    "parent": "f041c191e4e10dd181ad212b71079e3e10bcf341",
+    "date": "2026-07-09",
+    "task_text": {
+      "text": "Support @vite-pwa/nuxt PWA config in nuxt.config",
+      "subject": "Support @vite-pwa/nuxt PWA config in nuxt.config",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "@vite-pwa/nuxt configures PWA in `nuxt.config.ts` under a `pwa` block rather than\na `VitePWA()` call in `vite.config.ts`. The vite-plugin-pwa plugin now enables on\n@vite-pwa/nuxt and reads the injectManifest service worker\n(strategies/srcDir/filename) from that block.",
+    "fail_to_pass": [
+      "test/plugins/vite-plugin-pwa-nuxt.test.ts > Detect the injectManifest service worker from the @vite-pwa/nuxt pwa config"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/vite-plugin-pwa-nuxt.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/vite-plugin-pwa-nuxt/node_modules/nuxt/bin.js",
+      "packages/knip/fixtures/plugins/vite-plugin-pwa-nuxt/node_modules/nuxt/package.json",
+      "packages/knip/fixtures/plugins/vite-plugin-pwa-nuxt/nuxt.config.ts",
+      "packages/knip/fixtures/plugins/vite-plugin-pwa-nuxt/package.json",
+      "packages/knip/fixtures/plugins/vite-plugin-pwa-nuxt/service-worker/sw.ts",
+      "packages/knip/test/plugins/vite-plugin-pwa-nuxt.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/vite-plugin-pwa/index.ts"
+    ],
+    "changed_source_lines": 40,
+    "signatures": [],
+    "order": 21
+  },
+  {
+    "repo": "knip",
+    "commit": "a75309eda5f893cf1646dc25c19d180d511cb084",
+    "parent": "c89e3e3c93854100594ba35f8abf66a4d4d4ad4e",
+    "date": "2026-07-23",
+    "task_text": {
+      "text": "Include workspace dependencies in scoped runs\n\nIssue: 🐛 `--workspace` flag doesn't follow tsconfig extends chain\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/Netail/repro-knip-unused-devDependency\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWhen `@testing-library/jest-dom` (or any package) is referenced only via a **`types` entry in an extended tsconfig** that lives in a separate workspace package, Knip correctly recognises it as used when run globally (`pnpm knip`) but incorrectly reports it as an **unused devDependency** when scoped with `--workspace=<name>`.\n\nWe use a package with a default config which initializes `@testing-library/jest-dom`. However to get the types we also need to specify it in the tsconfig types\n\nSmall disclaimer: The repro is AI generated, but seems valid",
+      "subject": "Include workspace dependencies in scoped runs (resolve #1901)",
+      "pr": null,
+      "issues": [
+        {
+          "number": 1901,
+          "title": "🐛 `--workspace` flag doesn't follow tsconfig extends chain"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/workspaces/tsconfig-package-extends.test.ts > Include transitive workspace dependencies of the selected workspace",
+      "test/workspaces/workspace-selectors.test.ts > Select workspace by package name",
+      "test/workspaces/workspace-selectors.test.ts > Select workspaces by package name glob with brace expansion",
+      "test/workspaces/workspace-selectors.test.ts > Select workspaces by directory glob pattern",
+      "test/workspaces/workspace-selectors.test.ts > Exclude workspace by package name",
+      "test/workspaces/workspace-selectors.test.ts > Multiple workspace selectors union",
+      "test/workspaces/workspace-selectors.test.ts > Mixed directory and package name selectors"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/workspaces/basic.test.ts",
+      "packages/knip/test/workspaces/tsconfig-package-extends.test.ts",
+      "packages/knip/test/workspaces/workspace-selectors.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/node_modules/@fixtures/tsconfig-package",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/node_modules/@types/chrome/index.d.ts",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/node_modules/@types/chrome/package.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/package.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/src/index.ts",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/apps/client/tsconfig.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/package.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/ignored/package.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/tsconfig-base/base.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/tsconfig-base/package.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/tsconfig/app.json",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/tsconfig/node_modules/@fixtures/tsconfig-base",
+      "packages/knip/fixtures/workspaces/tsconfig-package-extends/packages/tsconfig/package.json",
+      "packages/knip/test/workspaces/basic.test.ts",
+      "packages/knip/test/workspaces/tsconfig-package-extends.test.ts",
+      "packages/knip/test/workspaces/workspace-selectors.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/ConfigurationChief.ts"
+    ],
+    "changed_source_lines": 16,
+    "signatures": [],
+    "order": 22
+  },
+  {
+    "repo": "knip",
+    "commit": "381e3e31bd2ff75f8d64ddccc2fde9c81d24ba18",
+    "parent": "98d0b982eef155272740793b570582f8bb17eaac",
+    "date": "2026-10-29",
+    "task_text": {
+      "text": "Parse MCP server commands against their `cwd`",
+      "subject": "Parse MCP server commands against their `cwd`",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/mcp.test.ts > Find dependencies with the MCP plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/mcp.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/mcp/.mcp.json",
+      "packages/knip/fixtures/plugins/mcp/tools/catalog/server.ts",
+      "packages/knip/test/plugins/mcp.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/mcp/index.ts"
+    ],
+    "changed_source_lines": 2,
+    "signatures": [],
+    "order": 23
+  },
+  {
+    "repo": "knip",
+    "commit": "b79234c15153fbf592e82c94e4e4e9f41b4479e0",
+    "parent": "74640c03e450624409692f4cc17699775108fd7e",
+    "date": "2026-08-28",
+    "task_text": {
+      "text": "Encode argv arrays before parsing them as shell commands",
+      "subject": "Encode argv arrays before parsing them as shell commands",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (dotenv)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/moonrepo/moon.yml",
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/dotenv/index.ts",
+      "packages/knip/src/plugins/moonrepo/index.ts"
+    ],
+    "changed_source_lines": 14,
+    "signatures": [],
+    "order": 24
+  },
+  {
+    "repo": "knip",
+    "commit": "3fe5a1111986510e065e9a9a881f60b90a046c11",
+    "parent": "f89c4aca4b5ec7f75319a816038c03e217dc8b3e",
+    "date": "2026-11-19",
+    "task_text": {
+      "text": "Keep a production entry that is also listed without the production marker\n\nIssue: 🐛 The same entry path with and without ! is no longer a production entry\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://gist.github.com/cr101/414368b9b73cb9d28d72ad2e99286f70\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWhen `entry` lists the same path twice, once with the production marker and once without, the file stops being a production entry. Order does not matter, and knip prints no configuration hint:\n\n```json\n{\n  \"entry\": [\"main.ts!\", \"main.ts\"],\n  \"project\": [\"*.ts!\"]\n}\n```\n\n`main.ts` imports `lib.ts`. In the gist (knip 6.45.1):\n\n- `npx knip`: exit 0.\n- `npx knip --production`: exit 1, with `lib.ts` reported as an unused file.\n- With `\"entry\": [\"main.ts!\"]` only, `npx knip --production` exits 0.\n\nA glob that overlaps a production entry, such as `[\"main.ts!\", \"*.ts\"]`, works correctly. Only the exact same path triggers this.\n\nExpected: the file stays a production entry when any of its `entry` patterns marks it with `!`. Alternatively, knip prints a configuration hint that the plain pattern is redundant, or that it overrides the production marker. Today the result is a production-mode report that blames the files the entry imports, not the config.\n\nWe hit this while adding the files that `package.json` scripts run to `entry`, so that `includeEntryExports` covers them, as the docs suggest. Four of those files were already listed with `!` as production entries. Listing them again without `!` made `--production` report 4 unused files and 5 unused exports in the modules they import.",
+      "subject": "Keep a production entry that is also listed without the production marker (#2418)",
+      "pr": 2418,
+      "issues": [
+        {
+          "number": 2402,
+          "title": "🐛 The same entry path with and without ! is no longer a production entry"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/entry/production-entry-listed-twice.test.ts > Keep a production entry that is also listed without the production marker",
+      "test/entry/production-project-listed-twice.test.ts > Keep a production project pattern that is also listed without the production marker"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/entry/production-entry-listed-twice.test.ts",
+      "packages/knip/test/entry/production-project-listed-twice.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/entry/production-entry-listed-twice/knip.json",
+      "packages/knip/fixtures/entry/production-entry-listed-twice/lib.ts",
+      "packages/knip/fixtures/entry/production-entry-listed-twice/main.ts",
+      "packages/knip/fixtures/entry/production-entry-listed-twice/package.json",
+      "packages/knip/fixtures/entry/production-project-listed-twice/knip.json",
+      "packages/knip/fixtures/entry/production-project-listed-twice/main.ts",
+      "packages/knip/fixtures/entry/production-project-listed-twice/package.json",
+      "packages/knip/fixtures/entry/production-project-listed-twice/unused.ts",
+      "packages/knip/test/entry/production-entry-listed-twice.test.ts",
+      "packages/knip/test/entry/production-project-listed-twice.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/WorkspaceWorker.ts"
+    ],
+    "changed_source_lines": 16,
+    "signatures": [],
+    "order": 25
+  },
+  {
+    "repo": "knip",
+    "commit": "8395746ddd4c2f1ed8d09c3240cc351426c78c57",
+    "parent": "c03f0bff4d4a9ca9ad769c0d5b7eaeb82fd5233b",
+    "date": "2026-11-08",
+    "task_text": {
+      "text": "Add Evalite plugin",
+      "subject": "Add Evalite plugin (#2316)",
+      "pr": 2316,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/evalite.test.ts > Find dependencies with the Evalite plugin",
+      "test/plugins/evalite.test.ts > Find dependencies with the Evalite plugin without config file"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/evalite.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/evalite/evalite.config.ts",
+      "packages/knip/fixtures/plugins/evalite/package.json",
+      "packages/knip/fixtures/plugins/evalite/setup.ts",
+      "packages/knip/fixtures/plugins/evalite/src/answer.eval.ts",
+      "packages/knip/fixtures/plugins/evalite/src/answer.ts",
+      "packages/knip/fixtures/plugins/evalite/src/summary.eval.mts",
+      "packages/knip/fixtures/plugins/evalite2/package.json",
+      "packages/knip/fixtures/plugins/evalite2/src/echo.eval.ts",
+      "packages/knip/test/plugins/evalite.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/evalite/index.ts",
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 40,
+    "signatures": [],
+    "order": 26
+  },
+  {
+    "repo": "knip",
+    "commit": "53d1fec3213db8d6a84dfa7a82050b122782e065",
+    "parent": "98191a04aad0572bead191b101bfecef75067b0c",
+    "date": "2026-07-10",
+    "task_text": {
+      "text": "Handle -d alias for react-email dir argument",
+      "subject": "Handle -d alias for react-email dir argument",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/react-email.test.ts > Find dependencies with the react-email plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/react-email.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/react-email/package.json",
+      "packages/knip/fixtures/plugins/react-email/preview-dir/invite.tsx",
+      "packages/knip/test/plugins/react-email.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/react-email/index.ts"
+    ],
+    "changed_source_lines": 1,
+    "signatures": [],
+    "order": 27
+  },
+  {
+    "repo": "knip",
+    "commit": "98d0b982eef155272740793b570582f8bb17eaac",
+    "parent": "20704642f2e212f5b1fce2bee10d35ba260b409d",
+    "date": "2026-10-29",
+    "task_text": {
+      "text": "Parse GitHub Actions step scripts against their working directory",
+      "subject": "Parse GitHub Actions step scripts against their working directory",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/github-actions-script-cwd.test.ts > Parse a step script against its working directory"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/github-actions-script-cwd.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/.github/workflows/test.yml",
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/knip.json",
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/node_modules/mocha/package.json",
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/package.json",
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/packages/app/package.json",
+      "packages/knip/fixtures/plugins/github-actions-script-cwd/packages/app/specs/app.spec.js",
+      "packages/knip/test/plugins/github-actions-script-cwd.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/github-actions/index.ts"
+    ],
+    "changed_source_lines": 2,
+    "signatures": [],
+    "order": 28
+  },
+  {
+    "repo": "knip",
+    "commit": "9ce68ed42a3c22fa4f4711b06d6d80a0e7f2ba13",
+    "parent": "c6497a18c6534ee914b27bb459d7778a7b93a914",
+    "date": "2026-09-07",
+    "task_text": {
+      "text": "fix: track spreads under string-literal keys\n\nIssue: Nested namespace spread under a string-literal key reports all exports as unused (follow-up to #1669)\n\n### Prerequisites\n\n- [x] I'm using the latest version (6.34.0)\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://gist.github.com/atheer-alhamami/e7793e475da8f531b2305724eb9646f7\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nFollow-up to #1669, which fixed namespace imports used as object property values. That fix handles a nested spread when the enclosing property key is an **identifier**, but not when it is a **string literal**. The two are semantically identical references, so per the [Namespace Imports guide](https://knip.dev/guides/namespace-imports) (`const spread = { ...NS }` → all exports used) both should count as used.\n\n| Key | Value |\n| --- | --- |\n| Knip version | 6.34.0 (also reproduced on 6.32.2) |\n| Node.js | v24 |\n| OS | macOS |\n\n#### Reproduction\n\n`index.ts` — the two objects differ only in the quoting of one key:\n\n```ts\nimport * as identNs from './identKey';\nimport * as literalNs from './literalKey';\n\n// Identifier key: the nested spread is found, identAlpha counts as used.\nexport const withIdentifierKey = { queue: { handlers: { ...identNs } } };\n\n// String-literal key: the nested spread is never visited, so literalAlpha\n// is reported as an unused export even though the reference is identical.\nexport const withLiteralKey = { 'my-queue': { handlers: { ...literalNs } } };\n```\n\n`npx knip` reports:\n\n```\nUnused exports (1)\nliteralAlpha  literalNs  function  literalKey.ts:1:17\n```\n\n`identAlpha` is correctly treated as used. `literalAlpha` is not.\n\n`--trace-export literalAlpha` shows the reference being resolved and then rejected:\n\n```\nliteralKey.ts:literalAlpha\n└── index.ts:importNS[literalNs.literalAlpha] ✗\n```\n\n#### Likely cause\n\n`packages/knip/src/typescript/visitors/exports.ts`, in the `findSpreads` helper (~line 137). The recursive branch only descends into properties whose key is an `Identifier`:\n\n```ts\n} else if (\n  prop.type === 'Property' &&\n  prop.value?.type === 'ObjectExpression' &&\n  prop.key?.type === 'Identifier'      // string-literal keys are never recursed\n) {\n  findSpreads(prop.value, [...path, prop.key.name]);\n}\n```\n\nWith a quoted key the walk stops one level above the `SpreadElement`, so the spread is never registered. Accepting a `Literal`/`StringLiteral` key here (using its `value` for the path segment) would appear to cover it, though I have not tested a patch.\n\n#### Why it matters in practice\n\nThis shows up wherever a registry object is keyed by strings that are not valid identifiers. In our case it is a Temporal worker registry keyed by task-queue names:\n\n```ts\nexport const workerConfigs: Record<string, WorkerQueueConfig> = {\n  'outbound-calls': {\n    activities: { ...callActivities, ...telemetryRecordActivities },\n    // ...\n  },\n  'qa-generation': { /* ... */ },\n};\n```\n\nEvery hyphenated queue name is a string literal, so every activity spread beneath one reports as unused. Renaming the keys is not an option — they are the queue identifiers the workers register under — so the only workaround we found is declaring the module as an `entry`, which then suppresses genuinely dead exports in it too.",
+      "subject": "fix: track spreads under string-literal keys (#2003)",
+      "pr": 2003,
+      "issues": [
+        {
+          "number": 2002,
+          "title": "Nested namespace spread under a string-literal key reports all exports as unused (follow-up to #1669)"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/namespaces/ns-spread-reexport.test.ts > Should report members of re-exported spread namespace",
+      "test/namespaces/ns-spread-reexport.test.ts > Should report members of re-exported spread namespace (with nsExports)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/namespaces/ns-spread-reexport.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/namespaces/ns-spread-reexport/index.ts",
+      "packages/knip/fixtures/namespaces/ns-spread-reexport/queues.ts",
+      "packages/knip/test/namespaces/ns-spread-reexport.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/visitors/exports.ts"
+    ],
+    "changed_source_lines": 14,
+    "signatures": [],
+    "order": 29
+  },
+  {
+    "repo": "knip",
+    "commit": "100ef491509a88b00ea9956ba40dbc1b0ac0c205",
+    "parent": "5d0779bc4cf8c0469c50d5b2cda1a6bd1f053d81",
+    "date": "2026-10-21",
+    "task_text": {
+      "text": "fix(expo): treat local config plugins as entry files",
+      "subject": "fix(expo): treat local config plugins as entry files (#2176)",
+      "pr": 2176,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/expo.test.ts > Find dependencies with the Expo plugin (1)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/expo.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/expo/app.config.ts",
+      "packages/knip/fixtures/plugins/expo/plugins/withAbsolute.js",
+      "packages/knip/fixtures/plugins/expo/plugins/withAndroidManifest.js",
+      "packages/knip/fixtures/plugins/expo/plugins/withFunction.ts",
+      "packages/knip/fixtures/plugins/expo/plugins/withIosEntitlements.ts",
+      "packages/knip/fixtures/plugins/expo/plugins/withUnused.js",
+      "packages/knip/test/plugins/expo.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/expo/helpers.ts",
+      "packages/knip/src/plugins/expo/types.ts"
+    ],
+    "changed_source_lines": 27,
+    "signatures": [],
+    "order": 30
+  },
+  {
+    "repo": "knip",
+    "commit": "73a2d7dd45f65ea312fde38cb4fa4f5a4fc34bf2",
+    "parent": "cd003065fda5422550a412bba07ebbb1f9bae126",
+    "date": "2026-07-20",
+    "task_text": {
+      "text": "Add OpenClaw plugin",
+      "subject": "Add OpenClaw plugin",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/openclaw.test.ts > Treat public OpenClaw package entries as production entries",
+      "test/plugins/openclaw.test.ts > Enable from the native manifest",
+      "test/plugins/openclaw.test.ts > Discover entries from the native plugin manifest",
+      "test/plugins/openclaw.test.ts > Enable from OpenClaw package metadata",
+      "test/plugins/openclaw.test.ts > Do not enable from the private OpenClaw SDK dependency"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 5,
+    "test_files": [
+      "packages/knip/test/plugins/openclaw.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/openclaw-manifest-only/bootstrap.ts",
+      "packages/knip/fixtures/plugins/openclaw-manifest-only/package.json",
+      "packages/knip/fixtures/plugins/openclaw-manifest-only/plugin/unrelated.ts",
+      "packages/knip/fixtures/plugins/openclaw-plugin-manifest-only/openclaw.plugin.json",
+      "packages/knip/fixtures/plugins/openclaw-plugin-manifest-only/package.json",
+      "packages/knip/fixtures/plugins/openclaw-plugin-manifest-only/provider-discovery.ts",
+      "packages/knip/fixtures/plugins/openclaw-plugin-manifest-only/unrelated.ts",
+      "packages/knip/fixtures/plugins/openclaw/assets/runtime.js",
+      "packages/knip/fixtures/plugins/openclaw/auth-presence.ts",
+      "packages/knip/fixtures/plugins/openclaw/bootstrap.ts",
+      "packages/knip/fixtures/plugins/openclaw/channel-plugin-api.ts",
+      "packages/knip/fixtures/plugins/openclaw/configured-state.ts",
+      "packages/knip/fixtures/plugins/openclaw/openclaw.plugin.json",
+      "packages/knip/fixtures/plugins/openclaw/package.json",
+      "packages/knip/fixtures/plugins/openclaw/provider-discovery.ts",
+      "packages/knip/fixtures/plugins/openclaw/runtime/plugin-entry.js",
+      "packages/knip/fixtures/plugins/openclaw/runtime/setup-entry.js",
+      "packages/knip/fixtures/plugins/openclaw/scripts/build-assets.mjs",
+      "packages/knip/fixtures/plugins/openclaw/setup-entry.ts",
+      "packages/knip/fixtures/plugins/openclaw/src/dead.ts",
+      "packages/knip/fixtures/plugins/openclaw/src/internal.ts",
+      "packages/knip/fixtures/plugins/openclaw/src/plugin-entry.ts",
+      "packages/knip/test/plugins/openclaw.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/plugins/openclaw/index.ts",
+      "packages/knip/src/plugins/openclaw/types.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 96,
+    "signatures": [],
+    "order": 31
+  },
+  {
+    "repo": "knip",
+    "commit": "406a776f722b5e7e39b14b9e073bd30fe0fdf5d2",
+    "parent": "30601240480f4363bf94f88a0f893304596da402",
+    "date": "2026-11-03",
+    "task_text": {
+      "text": "Resolve commands executed with vp exec\n\nIssue: vp exec does not expose the executed script as an entry\n\nWith Knip 6.44.1, a file run through `vp exec node` is reported as unused. Running it with `node` directly is recognized.\n\n`package.json`:\n```json\n{\"private\":true,\"type\":\"module\",\"scripts\":{\"proof\":\"vp exec node ./scripts/proof.mjs\"},\"devDependencies\":{\"vite-plus\":\"1.4.0\"}}\n```\n\n`knip.json`:\n```json\n{\"entry\":[],\"project\":[\"scripts/**/*.mjs\"]}\n```\n\nCreate `scripts/proof.mjs` with `export {};`, then run `pnpm exec knip --include files --no-progress`. It reports `scripts/proof.mjs` as unused. Changing only the script to `node ./scripts/proof.mjs` gives no findings.\n\nKnip recognizes Vite+ configuration, but its command resolvers do not follow `vp exec`. I'd like to add that subcommand without changing `vp run`, `dlx` or `vpx` handling.",
+      "subject": "Resolve commands executed with vp exec (#2285)",
+      "pr": 2285,
+      "issues": [
+        {
+          "number": 2284,
+          "title": "vp exec does not expose the executed script as an entry"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (vp)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/resolvers/index.ts",
+      "packages/knip/src/binaries/resolvers/vp.ts"
+    ],
+    "changed_source_lines": 56,
+    "signatures": [],
+    "order": 32
+  },
+  {
+    "repo": "knip",
+    "commit": "584e53ff3e0846fbfe04fa5b5bfefe2420576a34",
+    "parent": "8a8805e48945863248429d18b7f6c4e4b7dc9ebd",
+    "date": "2026-09-23",
+    "task_text": {
+      "text": "Flag unused member tags in tagged enums and namespaces",
+      "subject": "Flag unused member tags in tagged enums and namespaces",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/tags-hints/tag-on-member.test.ts > Flag a tag on a referenced member"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/tags-hints/tag-on-member.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/tags-hints/tag-on-member/index.ts",
+      "packages/knip/fixtures/tags-hints/tag-on-member/status.ts",
+      "packages/knip/test/tags-hints/tag-on-member.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph/analyze.ts"
+    ],
+    "changed_source_lines": 24,
+    "signatures": [],
+    "order": 33
+  },
+  {
+    "repo": "knip",
+    "commit": "f0365bae0e40ce402e494f11336fb4ce68d6872a",
+    "parent": "b2b86c3e505474c6c8d5ee67bb18578ddb76b10c",
+    "date": "2026-07-25",
+    "task_text": {
+      "text": "Track catalog references across scoped runs\n\nIssue: 🐛 Knip reports false unused catalog entries when running with --workspace .\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/maxpatiiuk/knip-root-catalog-unused-bug\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nIf running knip with `--workspace .`, unused catalogs are reported when they shouldn't be.\n\n## Reproduction\n\n1. Clone this repository\n\n   ```sh\n   git clone https://github.com/maxpatiiuk/knip-root-catalog-unused-bug\n   cd knip-root-catalog-unused-bug\n   ```\n\n2. Install dependencies\n\n   ```sh\n   pnpm install\n   ```\n\n3. See Knip reporting false error:\n\n   ```sh\n   pnpm knip --workspace .\n   ```\n\n   ```yaml\n   Unused catalog entries (1)\n   picocolors  default  pnpm-workspace.yaml:5:3\n   ```\n\nDid not expect to see unused catalog report if running Knip with a `--workspace` flag.\nThis flag inherently implies not all workspaces will be seen, so Knip should automatically silence unused catalogs reports",
+      "subject": "Track catalog references across scoped runs (resolve #1905)",
+      "pr": null,
+      "issues": [
+        {
+          "number": 1905,
+          "title": "🐛 Knip reports false unused catalog entries when running with --workspace ."
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/dependencies/catalog.pnpm.test.ts > Should track catalog references outside the selected workspaces"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/dependencies/catalog.pnpm.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/package.json",
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/consumer/index.js",
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/consumer/package.json",
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml",
+      "packages/knip/test/dependencies/catalog.pnpm.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/run.ts"
+    ],
+    "changed_source_lines": 10,
+    "signatures": [],
+    "order": 34
+  },
+  {
+    "repo": "knip",
+    "commit": "8eb4318ba6291caea5685ce725d63854f58aaf04",
+    "parent": "026e58d1420fc9ba30c2b8043c31bd7aa58f36b2",
+    "date": "2026-11-12",
+    "task_text": {
+      "text": "Follow the command wrapped by `dotenv run`",
+      "subject": "Follow the command wrapped by `dotenv run`",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (dotenv)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/dotenv/index.ts"
+    ],
+    "changed_source_lines": 8,
+    "signatures": [],
+    "order": 35
+  },
+  {
+    "repo": "knip",
+    "commit": "52e30a0029606cd05755b361a88f0f2e8d35ae38",
+    "parent": "e4382e6104e43b41df8508b7bcba74267ad8f476",
+    "date": "2026-11-16",
+    "task_text": {
+      "text": "Match directory paths literally (e.g. `c++`)",
+      "subject": "Match directory paths literally (e.g. `c++`) (#2372)",
+      "pr": 2372,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/convert-gitignore-patterns.test.ts > parseAndConvertGitignorePatterns (ancestor with regex characters)",
+      "test/workspaces/special-chars.test.ts > Find unused files in workspace with regex characters in its path"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/convert-gitignore-patterns.test.ts",
+      "packages/knip/test/workspaces/special-chars.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/workspaces/special-chars/bindings/c++/index.ts",
+      "packages/knip/fixtures/workspaces/special-chars/bindings/c++/package.json",
+      "packages/knip/fixtures/workspaces/special-chars/bindings/c++/unused.ts",
+      "packages/knip/fixtures/workspaces/special-chars/package.json",
+      "packages/knip/test/util/convert-gitignore-patterns.test.ts",
+      "packages/knip/test/workspaces/special-chars.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/ConfigurationChief.ts",
+      "packages/knip/src/util/parse-and-convert-gitignores.ts"
+    ],
+    "changed_source_lines": 12,
+    "signatures": [],
+    "order": 36
+  },
+  {
+    "repo": "knip",
+    "commit": "cacbe0a735da713d34838b09ed83310ee6e7841d",
+    "parent": "efbfd438519affceac74516a51fe6619ab7e0045",
+    "date": "2026-11-10",
+    "task_text": {
+      "text": "Emit ESLint plugins and configs as dependencies",
+      "subject": "Emit ESLint plugins and configs as dependencies",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "The eslintrc resolver emitted extends specifiers, plugins and the\nhardcoded eslint-config-prettier through toDeferResolve, and the flat\nconfig AST resolver did the same with the hardcoded\neslint-import-resolver-typescript. These values are package names, so\nan undeclared and uninstalled unscoped name such as eslint-plugin-import\nwas reported as unresolved while a scoped one such as\n@scope/eslint-plugin was unlisted. They now go through toDependency, so\nboth are unlisted. The optional flag on\neslint-import-resolver-typescript is kept.\n\nEvery moved name is a package by ESLint's own rules. In @eslint/eslintrc\nthe plugins array throws on a file path and plugin: extends throw on a\nplugin file path; both go through normalizePackageName with the\neslint-plugin prefix. An extends value is loaded as a file only when it\nstarts with . or is absolute, which the resolver already splits off with\nisInternal into a config input, and anything else is normalized to an\neslint-config package. An absolute node_modules path that the\nqualified-name check passes through still resolves as a file through\nthe fallback in createInputHandler, as before.\n\nThe values that can be local paths stay toDeferResolve. A parser and\nparserOptions.parser are resolved as a name or a path relative to the\nconfig file. The import/resolver settings go through requireResolver in\neslint-module-utils, which tries eslint-import-resolver-<name>, then the\nbare name, then a path from the base directory, so the prefixed name is\na guess; import/parsers keys are required as a name or a path. The\noxlint plugin reuses these settings inputs and is unaffected. The flat\nconfig branch of getInputs is left alone: both callers skip loading\neslint.config.* files, so no test reaches it, and its settings values\nneed the same split.\n\nIn eslint.test.ts the unresolved eslint-config-next in .eslintrc.cjs and\n.eslintrc.js, eslint-plugin-import in .eslintrc.cjs and\nbase.eslint.json, and eslint-plugin-cypress, eslint-plugin-eslint-comments\nand eslint-plugin-eslint-plugin in .eslintrc.js are now unlisted, so\nunlisted goes from 16 to 23 and unresolved from 10 to 3; the three\nsettings-derived eslint-import-resolver-* names stay unresolved. The xo\nplugin uses the same resolver for xo@0, so in xo-0.test.ts the plugins\neslint-plugin-unused-imports and eslint-plugin-eslint-comments move\nfrom unresolved to unlisted, unlisted goes from 1 to 3 and unresolved\nfrom 2 to 0. All moved names are npm packages. The eslint.test.ts\nexpectations fail on the previous sources.",
+    "fail_to_pass": [
+      "test/plugins/eslint.test.ts > Find dependencies with the ESLint plugin (deprecated/1)",
+      "test/plugins/xo-0.test.ts > Find dependencies with the xo plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/eslint.test.ts",
+      "packages/knip/test/plugins/xo-0.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/plugins/eslint.test.ts",
+      "packages/knip/test/plugins/xo-0.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/eslint/helpers.ts",
+      "packages/knip/src/plugins/eslint/resolveFromAST.ts"
+    ],
+    "changed_source_lines": 9,
+    "signatures": [],
+    "order": 37
+  },
+  {
+    "repo": "knip",
+    "commit": "37b26426694380ef70ee45f63358faf63355a58d",
+    "parent": "c2d652c82802239139b1c0b48a071b729fa92251",
+    "date": "2026-09-09",
+    "task_text": {
+      "text": "Exit with code 2 when a plugin config file fails to load",
+      "subject": "Exit with code 2 when a plugin config file fails to load (#1947)",
+      "pr": 1947,
+      "issues": []
+    },
+    "commit_body": "Co-authored-by: changwan <changwan@toss.im>",
+    "fail_to_pass": [
+      "test/plugin-config/load-error-only.test.ts > Plugin config load errors exit 2 without findings",
+      "test/plugin-config/load-error-only.test.ts > Plugin config load errors exit 2 without findings even with --no-exit-code",
+      "test/plugin-config/load-error.test.ts > Plugin config that throws on load exits 2 via CLI",
+      "test/plugin-config/load-error.test.ts > Plugin config that throws on load exits 2 even with --no-exit-code",
+      "test/plugin-config/load-error.test.ts > Plugin config load errors are not cached, and recovery is cached",
+      "test/plugin-config/resolve-config-error.test.ts > Plugin resolveConfig errors exit 2 without findings",
+      "test/plugin-config/resolve-config-error.test.ts > Plugin resolveConfig errors exit 2 without findings even with --no-exit-code",
+      "test/session/session.preprocessor.test.ts > session runs configured preprocessors for issues and results"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugin-config/load-error-only.test.ts",
+      "packages/knip/test/plugin-config/load-error.test.ts",
+      "packages/knip/test/plugin-config/resolve-config-error.test.ts",
+      "packages/knip/test/session/session.preprocessor.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugin-config/load-error-only/knip.json",
+      "packages/knip/fixtures/plugin-config/load-error-only/package.json",
+      "packages/knip/fixtures/plugin-config/load-error-only/src/index.ts",
+      "packages/knip/fixtures/plugin-config/load-error-only/vite.config.ts",
+      "packages/knip/fixtures/plugin-config/resolve-config-error/knip.json",
+      "packages/knip/fixtures/plugin-config/resolve-config-error/package.json",
+      "packages/knip/fixtures/plugin-config/resolve-config-error/vite.config.ts",
+      "packages/knip/test/plugin-config/load-error-only.test.ts",
+      "packages/knip/test/plugin-config/load-error.test.ts",
+      "packages/knip/test/plugin-config/resolve-config-error.test.ts",
+      "packages/knip/test/session/session.preprocessor.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/IssueCollector.ts",
+      "packages/knip/src/WorkspaceWorker.ts",
+      "packages/knip/src/cli.ts",
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/reporters/util/configuration-hints.ts",
+      "packages/knip/src/run.ts",
+      "packages/knip/src/types/issues.ts"
+    ],
+    "changed_source_lines": 33,
+    "signatures": [],
+    "order": 38
+  },
+  {
+    "repo": "knip",
+    "commit": "4d88ad36f9a717a2ed10407e5e9a12433085cf9d",
+    "parent": "5ac89ed041bbc4c5e38552830aa251c211fe9814",
+    "date": "2026-11-18",
+    "task_text": {
+      "text": "Hint plain patterns that repeat a production pattern",
+      "subject": "Hint plain patterns that repeat a production pattern",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/tags-hints/configuration-hints.test.ts > Provide configuration hints for plain patterns that repeat a production pattern"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/tags-hints/configuration-hints.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/knip.json",
+      "packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/lib.ts",
+      "packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/main.ts",
+      "packages/knip/fixtures/tags-hints/configuration-hints-production-duplicate/package.json",
+      "packages/knip/test/tags-hints/configuration-hints.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/WorkspaceWorker.ts"
+    ],
+    "changed_source_lines": 2,
+    "signatures": [],
+    "order": 39
+  },
+  {
+    "repo": "knip",
+    "commit": "ba862a1f0701d9315189823af5d9e893fdeabad2",
+    "parent": "f25e941084d0d5fe7fd2493587e4e8f8029d5c60",
+    "date": "2026-11-21",
+    "task_text": {
+      "text": "Track require bindings through TypeScript wrappers\n\nIssue: 🐛 Destructured `require()` behind a type assertion (`as` / `satisfies`) reports used exports as unused\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/mrkcohen/knip-require-type-assertion-repro\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nA destructured `require()` stops counting as a use of the destructured names when the call is wrapped in a TypeScript type assertion. The exports are then reported as unused.\n\n```ts\n// OK\nconst { used_destructured } = require('./destructured');\n\n// `used_destructured_as` is reported as an unused export\nconst { used_destructured_as } = require('./destructured-as') as typeof import('./destructured-as');\n\n// `used_satisfies` is reported as an unused export\nconst { used_satisfies } = require('./destructured-satisfies') satisfies typeof import('./destructured-satisfies');\n```\n\n```sh\n$ npx knip@6.47.0\nUnused exports (2)\nused_destructured_as  destructured-as.ts:1:14\nused_satisfies        destructured-satisfies.ts:1:14\n```\n\nExpected: no issues, the same as the bare `require()` on the first line. `require(...) as typeof import(...)` is the usual way to get types for a `require()` in a TypeScript CommonJS codebase, typically for a lazy require inside a function.\n\n5.88.1 reports `used_destructured_as` too, so this isn't a v6 regression.\n\nThe cause looks like `handleVariableDeclarator` in `typescript/visitors/imports`: it only takes the destructuring path when `init` is itself the `require(...)` `CallExpression`. With the assertion, `init` is a `TSAsExpression` / `TSSatisfiesExpression`, so the call is only picked up by `handleCallExpression` as a `default` import. Unwrapping those wrapper nodes (and probably `TSNonNullExpression` and parentheses) before the check fixed it in a local patch. Happy to send a PR with a fixture if that's useful.\n\n> 🤖 Posted by [Claude Code](https://claude.com/claude-code)",
+      "subject": "Track require bindings through TypeScript wrappers (resolve #2449)",
+      "pr": null,
+      "issues": [
+        {
+          "number": 2449,
+          "title": "🐛 Destructured `require()` behind a type assertion (`as` / `satisfies`) reports used exports as unused"
+        }
+      ]
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/language/commonjs-tsconfig.test.ts > Support CommonJS-style imports and exports (w tsconfig.json)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/language/commonjs-tsconfig.test.ts",
+      "packages/knip/test/re-exports/cjs.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/language/commonjs-tsconfig/dir/wrapped.ts",
+      "packages/knip/fixtures/language/commonjs-tsconfig/main.ts",
+      "packages/knip/fixtures/re-exports/cjs/3-my-module.js",
+      "packages/knip/fixtures/re-exports/cjs/4-re-export-member.js",
+      "packages/knip/test/language/commonjs-tsconfig.test.ts",
+      "packages/knip/test/re-exports/cjs.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/ast-helpers.ts",
+      "packages/knip/src/typescript/visitors/exports.ts",
+      "packages/knip/src/typescript/visitors/imports.ts",
+      "packages/knip/src/typescript/visitors/members.ts"
+    ],
+    "changed_source_lines": 82,
+    "signatures": [],
+    "order": 40
   }
 ]

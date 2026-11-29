@@ -1,15 +1,19 @@
 // Finds candidate tasks: commits whose own tests fail on the parent and pass on the commit.
-// Usage: bun study/scripts/find-candidates.ts <task-repos dir>
-// Writes study/tasks/candidates.json (the first TARGET qualifiers per repo, in seeded random order)
+// Usage: bun study/scripts/find-candidates.ts <task-repos dir> [--repo <name>]
+// Writes study/tasks/candidates.json (the first TARGET[repo] qualifiers per repo, in seeded random order)
 // and study/tasks/screening.json (every commit looked at, with the reason it was kept or rejected).
+// With --repo, only that repo is screened again; the other repos' entries are kept as they are in both files.
 import fs from "fs"
 import path from "path"
+import { parseArgs } from "util"
 import { git, install, repos, run, runTests, type Repo } from "./repos"
 import { shuffle } from "./shuffle"
 
 const SINCE = "2026-07-01"
 const SEED = 20261128
-const TARGET = 20
+// knip only from 2026-11-29 (developer decision after the pilot and the disagreement probe): 40 knip candidates,
+// screened in the same seeded order, so the first 20 are the earlier ones. es-toolkit keeps its 20 (pilot evidence).
+const TARGET: Record<string, number> = { "es-toolkit": 20, knip: 40 }
 // Extra qualifiers kept in screening.json, in order, as replacements for candidates the developer rejects.
 const BUFFER = 5
 const MAX_SOURCE_LINES = 200
@@ -22,21 +26,37 @@ const AI_COAUTHOR = /^co-authored-by:.*(claude|codex|copilot|cursor|t3 code|devi
 const EXCLUDED: Record<string, string> = {
   "314056a3dce9d03b520c4b412ba21093058c01df": "subject says it only adds a test, but it also fixes source",
   "7204b9b47cfb07e1ada0b0aa6d089660d1b51693": "no usable task text (security advisory merge)",
+  // 2026-11-29: the only hidden-test change is an import path, so the tests pass only if the agent guesses the file.
+  "63b075fe8e5ae65eb5f54a903b35e394de3bbb6b": "hidden tests only check the new module path (getScriptCommands moved to src/binaries/plugins.ts), which the task text does not name",
 }
 // Return types TypeScript infers, written down by hand from the human solution (developer decision, 2026-11-28).
 const RETURN_TYPES: Record<string, string> = {
   "1b0a2c0ee784db165c7f92fe10397a6cb513c1cf:getPackageMapTarget": "{ target: unknown; patternMatch?: string } | undefined",
 }
 
-const reposDir = path.resolve(process.argv[2] ?? "")
-if (!process.argv[2]) throw new Error("usage: bun study/scripts/find-candidates.ts <task-repos dir>")
+const args = parseArgs({ options: { repo: { type: "string" } }, allowPositionals: true })
+const reposDir = path.resolve(args.positionals[0] ?? "")
+if (!args.positionals[0]) throw new Error("usage: bun study/scripts/find-candidates.ts <task-repos dir> [--repo <name>]")
+if (args.values.repo && !repos.some((repo) => repo.name === args.values.repo)) throw new Error(`unknown repo: ${args.values.repo}`)
 const tasksDir = path.join(import.meta.dir, "../tasks")
 
-const results = repos.map(screenRepo)
+const kept = args.values.repo
+  ? {
+      candidates: ((await Bun.file(path.join(tasksDir, "candidates.json")).json()) as { repo: string }[]).filter(
+        (item) => item.repo !== args.values.repo,
+      ),
+      screened: ((await Bun.file(path.join(tasksDir, "screening.json")).json()) as { commits: { repo: string }[] }).commits.filter(
+        (item) => item.repo !== args.values.repo,
+      ),
+    }
+  : { candidates: [], screened: [] }
+const results = repos.filter((repo) => !args.values.repo || repo.name === args.values.repo).map(screenRepo)
+// Same order as a full run: repos in the order of repos.ts.
+const byRepo = (items: { repo: string }[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
 await Bun.write(
   path.join(tasksDir, "candidates.json"),
   JSON.stringify(
-    results.flatMap((result) => result.candidates.slice(0, TARGET)),
+    byRepo([...kept.candidates, ...results.flatMap((result) => result.candidates.slice(0, TARGET[result.repo]))]),
     null,
     2,
   ) + "\n",
@@ -50,7 +70,7 @@ await Bun.write(
       target: TARGET,
       buffer: BUFFER,
       repos: repos.map((repo) => ({ name: repo.name, url: repo.url, head: repo.head })),
-      commits: results.flatMap((result) => result.screened),
+      commits: byRepo([...kept.screened, ...results.flatMap((result) => result.screened)]),
     },
     null,
     2,
@@ -67,7 +87,7 @@ function screenRepo(repo: Repo) {
   const screened: Record<string, unknown>[] = []
   const candidates: Record<string, unknown>[] = []
   for (const hash of commits) {
-    if (candidates.length >= TARGET + BUFFER) break
+    if (candidates.length >= TARGET[repo.name] + BUFFER) break
     const result = screenCommit(repo, dir, hash)
     screened.push({
       repo: repo.name,
@@ -80,7 +100,7 @@ function screenRepo(repo: Repo) {
     console.log(`${repo.name} ${hash.slice(0, 8)} ${result.status} ${result.reason ?? ""} ${result.subject.slice(0, 60)}`)
     if (result.candidate) candidates.push({ ...result.candidate, order: candidates.length + 1 })
   }
-  return { screened, candidates }
+  return { repo: repo.name, screened, candidates }
 }
 
 function screenCommit(repo: Repo, dir: string, hash: string) {
