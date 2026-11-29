@@ -1,0 +1,460 @@
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/_index.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/_index.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/_index.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/helper.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/helper.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/helper.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/route.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/route.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/account/route.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/concerts.$city.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/concerts.$city.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/flat/concerts.$city.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/index.js b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/index.js
+new file mode 100644
+index 000000000..bfb59c206
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/index.js
+@@ -0,0 +1,2 @@
++export class PageFileSystemRouter {}
++export class FlatFileSystemRouter {}
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/package.json b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/package.json
+new file mode 100644
+index 000000000..5052c18e8
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "filesystem-routing",
++  "exports": {
++    ".": "./index.js",
++    "./vite": "./vite.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/vite.js b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/vite.js
+new file mode 100644
+index 000000000..16cf6c559
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/node_modules/filesystem-routing/vite.js
+@@ -0,0 +1 @@
++export const fileRoutes = () => {};
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/package.json b/packages/knip/fixtures/plugins/filesystem-routing-routers/package.json
+new file mode 100644
+index 000000000..03ff60ed8
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/filesystem-routing-routers",
++  "devDependencies": {
++    "filesystem-routing": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/a/b.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/a/b.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/a/b.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/index.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/index.tsx
+new file mode 100644
+index 000000000..732baac3f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/index.tsx
+@@ -0,0 +1,2 @@
++import routes from 'virtual:my-routes';
++export default () => routes;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/skipped.js b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/skipped.js
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/pages/skipped.js
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/src/routes/legacy.tsx b/packages/knip/fixtures/plugins/filesystem-routing-routers/src/routes/legacy.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/src/routes/legacy.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing-routers/vite.config.ts b/packages/knip/fixtures/plugins/filesystem-routing-routers/vite.config.ts
+new file mode 100644
+index 000000000..037ad2670
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing-routers/vite.config.ts
+@@ -0,0 +1,15 @@
++import { resolve } from 'node:path';
++import { FlatFileSystemRouter, PageFileSystemRouter } from 'filesystem-routing';
++import { fileRoutes } from 'filesystem-routing/vite';
++
++export default {
++  plugins: [
++    fileRoutes({
++      moduleId: 'virtual:my-routes',
++      routers: {
++        client: new PageFileSystemRouter({ dir: resolve('pages'), extensions: ['tsx'] }),
++        ssr: new FlatFileSystemRouter({ dir: resolve('flat'), extensions: ['tsx', 'ts'] }),
++      },
++    }),
++  ],
++};
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/pages/about.tsx b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/about.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/about.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/[id].tsx b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/[id].tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/[id].tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/api.ts b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/api.ts
+new file mode 100644
+index 000000000..ab3362750
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/blog/api.ts
+@@ -0,0 +1 @@
++export const GET = () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/pages/index.tsx b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/index.tsx
+new file mode 100644
+index 000000000..0ecec0297
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/index.tsx
+@@ -0,0 +1,3 @@
++import routes from 'virtual:file-routes';
++
++export default () => routes;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/pages/styles.jsx b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/styles.jsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/pages/styles.jsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/app/unrouted.ts b/packages/knip/fixtures/plugins/filesystem-routing/app/unrouted.ts
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/app/unrouted.ts
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/index.js b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/index.js
+new file mode 100644
+index 000000000..cb0ff5c3b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/index.js
+@@ -0,0 +1 @@
++export {};
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/package.json b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/package.json
+new file mode 100644
+index 000000000..5052c18e8
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "filesystem-routing",
++  "exports": {
++    ".": "./index.js",
++    "./vite": "./vite.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/vite.js b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/vite.js
+new file mode 100644
+index 000000000..16cf6c559
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/node_modules/filesystem-routing/vite.js
+@@ -0,0 +1 @@
++export const fileRoutes = () => {};
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/package.json b/packages/knip/fixtures/plugins/filesystem-routing/package.json
+new file mode 100644
+index 000000000..36bc0212f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/filesystem-routing",
++  "devDependencies": {
++    "filesystem-routing": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/src/routes/legacy.tsx b/packages/knip/fixtures/plugins/filesystem-routing/src/routes/legacy.tsx
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/src/routes/legacy.tsx
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/filesystem-routing/vite.config.ts b/packages/knip/fixtures/plugins/filesystem-routing/vite.config.ts
+new file mode 100644
+index 000000000..bb6178d83
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/filesystem-routing/vite.config.ts
+@@ -0,0 +1,5 @@
++import { fileRoutes } from 'filesystem-routing/vite';
++
++export default {
++  plugins: [fileRoutes({ dir: 'app/pages', extensions: ['tsx', 'ts'] })],
++};
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index ae2ff3d4a..890f783e3 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -574,6 +574,10 @@
+           "title": "fast plugin configuration (https://knip.dev/reference/plugins/fast)",
+           "$ref": "#/definitions/plugin"
+         },
++        "filesystem-routing": {
++          "title": "filesystem-routing plugin configuration (https://knip.dev/reference/plugins/filesystem-routing)",
++          "$ref": "#/definitions/plugin"
++        },
+         "flue": {
+           "title": "flue plugin configuration (https://knip.dev/reference/plugins/flue)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/filesystem-routing/index.ts b/packages/knip/src/plugins/filesystem-routing/index.ts
+new file mode 100644
+index 000000000..03281c2dd
+--- /dev/null
++++ b/packages/knip/src/plugins/filesystem-routing/index.ts
+@@ -0,0 +1,32 @@
++import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
++import { toIgnore } from '../../util/input.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import { config } from '../vite/index.ts';
++import { defaultDir, defaultModuleId, resolveFromAST } from './resolveFromAST.ts';
++
++// https://github.com/solidjs/filesystem-routing/blob/4fea1f0396ce2f28f47f328ba3a2a3ced2c1573d/README.md
++// https://github.com/solidjs/filesystem-routing/blob/4fea1f0396ce2f28f47f328ba3a2a3ced2c1573d/src/vite/index.ts
++
++const title = 'filesystem-routing';
++
++const enablers = ['filesystem-routing'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const resolve: Resolve = () => [toIgnore(defaultModuleId, 'unresolved')];
++
++const note = `Route modules are added as entries from the \`dir\` and \`extensions\` options of \`fileRoutes\` (default \`${defaultDir}\`), or from \`dir\` and \`extensions\` of the routers passed to \`router\`/\`routers\`. With \`FlatFileSystemRouter\` only top-level files and \`*/route\` modules are entries.`;
++
++/** @public */
++export const docs = { note, production: [`${defaultDir}/**/*.{js,jsx,ts,tsx,tsrx}`] };
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  resolveFromAST,
++  resolve,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/filesystem-routing/resolveFromAST.ts b/packages/knip/src/plugins/filesystem-routing/resolveFromAST.ts
+new file mode 100644
+index 000000000..1e22d3d4f
+--- /dev/null
++++ b/packages/knip/src/plugins/filesystem-routing/resolveFromAST.ts
+@@ -0,0 +1,87 @@
++import { Visitor } from 'oxc-parser';
++import type { ResolveFromAST } from '../../types/config.ts';
++import { findImportedCalls, findProperty, getImportMap, getStringValues } from '../../typescript/ast-helpers.ts';
++import { getStringValue } from '../../typescript/ast-nodes.ts';
++import { type Input, toIgnore, toProductionEntry } from '../../util/input.ts';
++import { toAbsolute } from '../../util/path.ts';
++import { getViteRoot } from '../vite/helpers.ts';
++
++export const defaultDir = 'src/routes';
++
++const defaultExtensions = ['js', 'jsx', 'ts', 'tsx', 'tsrx'];
++
++export const defaultModuleId = 'virtual:file-routes';
++
++const getExtensions = (node: unknown) => {
++  const extensions = getStringValues(node);
++  return extensions.size > 0 ? [...extensions] : defaultExtensions;
++};
++
++const getDir = (node: any): string | undefined => {
++  if (node?.type !== 'CallExpression') return getStringValue(node);
++  const parts: string[] = [];
++  for (const arg of node.arguments) {
++    const part = getStringValue(arg);
++    if (part !== undefined) parts.push(part);
++  }
++  return parts.length > 0 ? parts.join('/') : undefined;
++};
++
++const toPatterns = (dir: string, extensions: string[], isFlat: boolean) => {
++  const ext = extensions.length === 1 ? extensions[0] : `{${extensions.join(',')}}`;
++  return isFlat ? [`${dir}/*.${ext}`, `${dir}/*/route.${ext}`] : [`${dir}/**/*.${ext}`];
++};
++
++export const resolveFromAST: ResolveFromAST = (program, options) => {
++  const calls = findImportedCalls(program, 'filesystem-routing/vite');
++  if (calls.length === 0) return [];
++
++  const root = getViteRoot(program, options.cwd);
++  const patterns = new Set<string>();
++  const inputs: Input[] = [];
++  let hasRouterOption = false;
++
++  for (const call of calls) {
++    const arg = call.arguments[0];
++
++    const moduleId = getStringValue(findProperty(arg, 'moduleId'));
++    if (moduleId && moduleId !== defaultModuleId) inputs.push(toIgnore(moduleId, 'unresolved'));
++
++    if (findProperty(arg, 'router') || findProperty(arg, 'routers')) {
++      hasRouterOption = true;
++      continue;
++    }
++
++    const dir = getDir(findProperty(arg, 'dir')) ?? defaultDir;
++    for (const pattern of toPatterns(toAbsolute(dir, root), getExtensions(findProperty(arg, 'extensions')), false))
++      patterns.add(pattern);
++  }
++
++  if (hasRouterOption) {
++    const routerNames = new Set<string>();
++    for (const [name, path] of getImportMap(program)) if (path === 'filesystem-routing') routerNames.add(name);
++
++    const visitor = new Visitor({
++      NewExpression(node) {
++        if (node.callee.type !== 'Identifier' || !routerNames.has(node.callee.name)) return;
++        const config = node.arguments[0];
++        const dir = getDir(findProperty(config, 'dir'));
++        if (dir === undefined) return;
++        const isFlat = node.callee.name === 'FlatFileSystemRouter';
++        for (const pattern of toPatterns(
++          toAbsolute(dir, options.cwd),
++          getExtensions(findProperty(config, 'extensions')),
++          isFlat
++        ))
++          patterns.add(pattern);
++      },
++    });
++    visitor.visit(program);
++
++    if (patterns.size === 0)
++      for (const pattern of toPatterns(toAbsolute(defaultDir, root), defaultExtensions, false)) patterns.add(pattern);
++  }
++
++  for (const pattern of patterns) inputs.push(toProductionEntry(pattern));
++  return inputs;
++};
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index cc06cc6a7..af0309ca7 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -38,6 +38,7 @@ import { default as expo } from './expo/index.ts';
+ import { default as expoRouter } from './expo-router/index.ts';
+ import { default as expressiveCode } from './expressive-code/index.ts';
+ import { default as fast } from './fast/index.ts';
++import { default as filesystemRouting } from './filesystem-routing/index.ts';
+ import { default as flue } from './flue/index.ts';
+ import { default as fumadocs } from './fumadocs/index.ts';
+ import { default as gatsby } from './gatsby/index.ts';
+@@ -233,6 +234,7 @@ export const Plugins = {
+   'expo-router': expoRouter,
+   'expressive-code': expressiveCode,
+   fast,
++  'filesystem-routing': filesystemRouting,
+   flue,
+   fumadocs,
+   gatsby,
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index d1e30a551..4b18bf434 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -52,6 +52,7 @@ export const pluginsSchema = z.object({
+   'expo-router': pluginSchema,
+   'expressive-code': pluginSchema,
+   fast: pluginSchema,
++  'filesystem-routing': pluginSchema,
+   flue: pluginSchema,
+   fumadocs: pluginSchema,
+   gatsby: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index f115941a4..dccb06c8a 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -39,6 +39,7 @@ export type PluginName =
+   | 'expo-router'
+   | 'expressive-code'
+   | 'fast'
++  | 'filesystem-routing'
+   | 'flue'
+   | 'fumadocs'
+   | 'gatsby'
+@@ -234,6 +235,7 @@ export const pluginNames = [
+   'expo-router',
+   'expressive-code',
+   'fast',
++  'filesystem-routing',
+   'flue',
+   'fumadocs',
+   'gatsby',
+diff --git a/packages/knip/test/plugins/filesystem-routing.test.ts b/packages/knip/test/plugins/filesystem-routing.test.ts
+new file mode 100644
+index 000000000..54b464499
+--- /dev/null
++++ b/packages/knip/test/plugins/filesystem-routing.test.ts
+@@ -0,0 +1,37 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cases = [
++  {
++    name: 'fileRoutes options',
++    fixture: '',
++    unused: ['app/pages/styles.jsx', 'app/unrouted.ts', 'src/routes/legacy.tsx'],
++    processed: 8,
++  },
++  {
++    name: 'routers',
++    fixture: '-routers',
++    unused: ['flat/account/helper.tsx', 'pages/skipped.js', 'src/routes/legacy.tsx'],
++    processed: 9,
++  },
++];
++
++for (const { name, fixture, unused, processed } of cases) {
++  test(`Find entries with the filesystem-routing plugin (${name})`, async () => {
++    const cwd = resolve(`fixtures/plugins/filesystem-routing${fixture}`);
++    const options = await createOptions({ cwd });
++    const { issues, counters } = await main(options);
++
++    assert.deepEqual(Object.keys(issues.files).sort(), unused);
++    assert.deepEqual(counters, {
++      ...baseCounters,
++      files: unused.length,
++      processed,
++      total: processed,
++    });
++  });
++}

@@ -6,6 +6,7 @@
 import fs from "fs"
 import path from "path"
 import { parseArgs } from "util"
+import { isSourceHunk, parseHunks } from "./diff-hunks"
 import { git, install, repos, run, runTests, type Repo } from "./repos"
 import { shuffle } from "./shuffle"
 
@@ -16,6 +17,11 @@ const SEED = 20261128
 const TARGET: Record<string, number> = { "es-toolkit": 20, knip: 40 }
 // Extra qualifiers kept in screening.json, in order, as replacements for candidates the developer rejects.
 const BUFFER = 5
+// Round 2 (developer decision 2026-11-29, EVALUATION_PLAN.md Changes): about 60 more knip candidates whose human
+// solution changes at least 2 source hunks (same source-hunk rule as the metric). Same seeded order from the start,
+// same rules; round-1 candidates are skipped, round-1 spares can qualify. Recorded in screening.json under round_2.
+const ROUND_2: Record<string, number> = { knip: 60 }
+const MIN_SOURCE_HUNKS = 2
 const MAX_SOURCE_LINES = 200
 const BOT = /bot|renovate|dependabot|github-actions|semantic-release/i
 const RELEASE = /^(chore\(release\)|release|version packages|v?\d+\.\d+\.\d+|bump version)/i
@@ -32,6 +38,9 @@ const EXCLUDED: Record<string, string> = {
 // Return types TypeScript infers, written down by hand from the human solution (developer decision, 2026-11-28).
 const RETURN_TYPES: Record<string, string> = {
   "1b0a2c0ee784db165c7f92fe10397a6cb513c1cf:getPackageMapTarget": "{ target: unknown; patternMatch?: string } | undefined",
+  // 2026-11-29, round 2.
+  "0a2f0aab6184fe6de71188924831070e580d5895:convertGitignoreToPicomatchIgnorePatterns": "{ negated: boolean; pattern: string }",
+  "0a2f0aab6184fe6de71188924831070e580d5895:parseAndConvertGitignorePatterns": "{ negated: boolean; pattern: string }[]",
 }
 
 const args = parseArgs({ options: { repo: { type: "string" } }, allowPositionals: true })
@@ -40,23 +49,31 @@ if (!args.positionals[0]) throw new Error("usage: bun study/scripts/find-candida
 if (args.values.repo && !repos.some((repo) => repo.name === args.values.repo)) throw new Error(`unknown repo: ${args.values.repo}`)
 const tasksDir = path.join(import.meta.dir, "../tasks")
 
-const kept = args.values.repo
-  ? {
-      candidates: ((await Bun.file(path.join(tasksDir, "candidates.json")).json()) as { repo: string }[]).filter(
-        (item) => item.repo !== args.values.repo,
-      ),
-      screened: ((await Bun.file(path.join(tasksDir, "screening.json")).json()) as { commits: { repo: string }[] }).commits.filter(
-        (item) => item.repo !== args.values.repo,
-      ),
-    }
-  : { candidates: [], screened: [] }
+const previous = args.values.repo
+  ? ((await Bun.file(path.join(tasksDir, "screening.json")).json()) as {
+      commits: { repo: string }[]
+      round_2?: { commits: { repo: string }[] }
+    })
+  : undefined
+const other = (item: { repo: string }) => item.repo !== args.values.repo
+const kept = {
+  candidates: previous ? ((await Bun.file(path.join(tasksDir, "candidates.json")).json()) as { repo: string }[]).filter(other) : [],
+  screened: previous?.commits.filter(other) ?? [],
+  screened2: previous?.round_2?.commits.filter(other) ?? [],
+}
 const results = repos.filter((repo) => !args.values.repo || repo.name === args.values.repo).map(screenRepo)
 // Same order as a full run: repos in the order of repos.ts.
 const byRepo = (items: { repo: string }[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
 await Bun.write(
   path.join(tasksDir, "candidates.json"),
   JSON.stringify(
-    byRepo([...kept.candidates, ...results.flatMap((result) => result.candidates.slice(0, TARGET[result.repo]))]),
+    byRepo([
+      ...kept.candidates,
+      ...results.flatMap((result) => [
+        ...result.candidates.slice(0, TARGET[result.repo]),
+        ...result.candidates2.slice(0, ROUND_2[result.repo] ?? 0),
+      ]),
+    ]),
     null,
     2,
   ) + "\n",
@@ -71,6 +88,12 @@ await Bun.write(
       buffer: BUFFER,
       repos: repos.map((repo) => ({ name: repo.name, url: repo.url, head: repo.head })),
       commits: byRepo([...kept.screened, ...results.flatMap((result) => result.screened)]),
+      round_2: {
+        target: ROUND_2,
+        buffer: BUFFER,
+        min_source_hunks: MIN_SOURCE_HUNKS,
+        commits: byRepo([...kept.screened2, ...results.flatMap((result) => result.screened2)]),
+      },
     },
     null,
     2,
@@ -86,29 +109,56 @@ function screenRepo(repo: Repo) {
   )
   const screened: Record<string, unknown>[] = []
   const candidates: Record<string, unknown>[] = []
+  const screened2: Record<string, unknown>[] = []
+  const candidates2: Record<string, unknown>[] = []
+  const target2 = ROUND_2[repo.name] ?? 0
   for (const hash of commits) {
-    if (candidates.length >= TARGET[repo.name] + BUFFER) break
-    const result = screenCommit(repo, dir, hash)
-    screened.push({
+    const full = candidates.length >= TARGET[repo.name] + BUFFER
+    const full2 = !target2 || candidates2.length >= target2 + BUFFER
+    if (full && full2) break
+    // Once round 1 is full, a commit with too few source hunks is rejected before its tests run.
+    const result = screenCommit(repo, dir, hash, full ? MIN_SOURCE_HUNKS : 0)
+    const roundOne = !full && Boolean(result.candidate) && candidates.length < TARGET[repo.name]
+    if (!full) {
+      screened.push({
+        repo: repo.name,
+        commit: hash,
+        subject: result.subject,
+        status: result.status,
+        reason: result.reason,
+        fail_to_pass: result.candidate?.fail_to_pass.length,
+      })
+      if (result.candidate) candidates.push({ ...result.candidate, order: candidates.length + 1 })
+      console.log(`${repo.name} ${hash.slice(0, 8)} ${result.status} ${result.reason ?? ""} ${result.subject.slice(0, 60)}`)
+    }
+    if (full2) continue
+    // Round-2 verdict, with the rules in the same order as screenCommit applies them.
+    const second = roundOne
+      ? { status: "rejected", reason: "round-1 candidate" }
+      : result.sourceHunks !== undefined && result.sourceHunks < MIN_SOURCE_HUNKS
+        ? { status: "rejected", reason: `fewer than ${MIN_SOURCE_HUNKS} source hunks (${result.sourceHunks})` }
+        : { status: result.status, reason: result.reason }
+    screened2.push({
       repo: repo.name,
       commit: hash,
       subject: result.subject,
-      status: result.status,
-      reason: result.reason,
-      fail_to_pass: result.candidate?.fail_to_pass.length,
+      ...second,
+      source_hunks: result.sourceHunks,
+      fail_to_pass: second.status === "qualified" ? result.candidate?.fail_to_pass.length : undefined,
     })
-    console.log(`${repo.name} ${hash.slice(0, 8)} ${result.status} ${result.reason ?? ""} ${result.subject.slice(0, 60)}`)
-    if (result.candidate) candidates.push({ ...result.candidate, order: candidates.length + 1 })
+    if (second.status === "qualified" && result.candidate)
+      candidates2.push({ ...result.candidate, round: 2, source_hunks: result.sourceHunks, order: candidates2.length + 1 })
+    console.log(`${repo.name} ${hash.slice(0, 8)} round 2: ${second.status} ${second.reason ?? ""} ${result.subject.slice(0, 60)}`)
   }
-  return { repo: repo.name, screened, candidates }
+  return { repo: repo.name, screened, candidates, screened2, candidates2 }
 }
 
-function screenCommit(repo: Repo, dir: string, hash: string) {
+function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: number) {
   const [parents, date, author, email] = git(dir, "log", "-1", "--format=%P%x09%ad%x09%an%x09%ae", "--date=short", hash).split("\t")
   const parent = parents.split(" ")[0]
   const message = git(dir, "log", "-1", "--format=%B", hash)
   const subject = message.split("\n")[0]
-  const reject = (reason: string) => ({ subject, status: "rejected", reason, candidate: undefined })
+  const reject = (reason: string, sourceHunks?: number) => ({ subject, status: "rejected", reason, sourceHunks, candidate: undefined })
   if (BOT.test(author) || BOT.test(email)) return reject("bot author")
   if (RELEASE.test(subject)) return reject("release commit")
   if (EXCLUDED[hash]) return reject(`excluded by developer: ${EXCLUDED[hash]}`)
@@ -130,6 +180,9 @@ function screenCommit(repo: Repo, dir: string, hash: string) {
   if (testFiles.length === 0) return reject("no test change")
   if (sourceLines >= MAX_SOURCE_LINES) return reject(`source change too big (${sourceLines} lines)`)
   if (changes.some((change) => change.file === repo.lockfile)) return reject("changes lockfile")
+  // Counted like the agent's diff.patch (run-task.ts) and the metric (diff-hunks.ts).
+  const sourceHunks = parseHunks(git(dir, "diff", "--binary", parent, hash)).filter((hunk) => isSourceHunk(repo, hunk)).length
+  if (sourceHunks < minSourceHunks) return reject(`fewer than ${minSourceHunks} source hunks (${sourceHunks})`, sourceHunks)
 
   // Parent with the commit's test files copied onto it.
   checkout(repo, dir, parent)
@@ -146,8 +199,8 @@ function screenCommit(repo: Repo, dir: string, hash: string) {
   const passedAfter = [...after].filter(([id, status]) => status === "passed" && again.get(id) === "passed").map(([id]) => id)
   const failToPass = passedAfter.filter((id) => before.get(id) !== "passed")
   const failOnCommit = [...after].filter(([id, status]) => status === "failed" || again.get(id) === "failed").map(([id]) => id)
-  if (after.size === 0) return reject("tests produced no report on the commit")
-  if (failToPass.length === 0) return reject("no fail-to-pass test")
+  if (after.size === 0) return reject("tests produced no report on the commit", sourceHunks)
+  if (failToPass.length === 0) return reject("no fail-to-pass test", sourceHunks)
   const testText = copied.map((file) => git(dir, "show", `${hash}:${file}`)).join("\n")
   const links = linkedIssues(repo, message)
   // Only functions the hidden tests mention: those are the ones the task text has to name.
@@ -172,6 +225,7 @@ function screenCommit(repo: Repo, dir: string, hash: string) {
     subject,
     status: "qualified",
     reason: undefined,
+    sourceHunks,
     candidate: {
       repo: repo.name,
       commit: hash,

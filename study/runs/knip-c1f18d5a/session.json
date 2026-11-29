@@ -1,0 +1,1176 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6f24efdffesL8qvfM5z7cP3U",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.1407267,
+      "tokens": {
+        "input": 26,
+        "output": 4532,
+        "reasoning": 1825,
+        "cache": {
+          "read": 234497,
+          "write": 21462
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985093029,
+        "updated": 1795985143144,
+        "busy": 1795985093358,
+        "idle": 1795985143148
+      },
+      "title": "knip-c1f18d5a",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-c1f18d5a"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2290db1c7001ZYroUYyuAXuXQ3",
+        "time": {
+          "created": 1795985093380
+        },
+        "text": "Fix shared info/exclude handling in linked Git worktrees",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_2290db311001OBmaG9X1khcLn6",
+        "time": {
+          "created": 1795985093401,
+          "firstToken": 1795985094389,
+          "streamed": 1795985095228,
+          "completed": 1795985095772
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5AUKEAgUGAI4AUIIdGhpbmtpbmcSDIx/FOpAw+ceNinR3hoMq2VFHhr/1Mh9JYqyIjCcfqb18twJzW+Mhngmt8J+WKJ/b9l0eGUW9BJBExy+Rdf32ehUEBoER7yCcJYCbIsqgQW0X2VbxHCDmBOZ/uZ7czyRMzgYC2Sxq0efeKqHR0sfMF3G2VmdTxlnQM9rrdeT3sXFe8qFKfzcRHGtGGvq3enVG5IQHTxm8/P8As3/XtlSjvBqTvkTP3MwcKPNbIONMhHEcq688cTnYgo7t0U5a9EhqZO/yoAQXGGBLl41dJIYOZtRfJDBjboIF59n8l7xmW849q3orDQe2cQ+7IJzg9sFZubVFS6AFLFsWdptMqRFxzDm4uQhSEyE16gPMea6l2dST4Llm3G/Xgy/EN181Y62jTLc3gZ4ZBywydh/2Zx0lOc+s2mxVy/jlT2wViKeA7eKRCX2lXsBPl+16qzBlvXpe2iKw+iMjT/EXalaRvQoK2sfH1m327VUxy9PBRb9Uqs1uQn0hOP3Z2roxVIYw3haFXRPfDKt9XEKVVQZC8DK63RD2irqos376B/CUPWpoK9XtMR7x/zQ+ZDlNbbfV7TSROH3+XTkB5I1odoxM0iySheQG8xARxpq7IqmoCS3xr/fgsJVgrHqHU39CgrK86tUbz93kn20C2S8VIcE12UzHOyPpRjR9VFfAcKjV6P9w4MsdCUYtPUJXbI5aNsGk+ej7kdWXIbWbs7Xb7lYbW+UX6nuMtyt2kEDXnfZobuwDPt6SgCq+f7etM45OfakJ4e5chormnUwvuYs5REtLiKZw+ut505ftshHgycKpLejR0fFDm6OjVoVdLgqewUOmzh55IPYrYksD4VvOjZdWPawlMJs28v/MF2dlgVWhADNrU8hg9cWjs5NCFA8A+FOVjbm7jscv/j/hpNbldeHhkXDV8kqwkXGecGCzlkHnek12O2L1sdurce3yO2sbafri88tgxgB"
+            },
+            "time": {
+              "created": 1795985094391,
+              "completed": 1795985094393
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by looking at how the codebase handles git excludes."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01466zHDqCbvsrsFGtdsUfva",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "info/exclude|\\.git['\"/]|commondir|gitdir",
+                "path": "packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 10 matches\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/run.ts:\n  Line 119:       filePath.includes('/.git/') ||\n\n\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/util/git.ts:\n  Line 15: const getGitHooksPath = (defaultPath = '.git/hooks', cwd: string | undefined) => {\n\n  Line 27: export const getGitHookPaths = (defaultPath = '.git/hooks', followGitConfig = true, cwd?: string) => {\n\n\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/plugins/lefthook/index.ts:\n  Line 65:   config: options => [...configFiles, ...getGitHookPaths('.git/hooks', true, options.cwd)],\n\n\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/util/glob-core.ts:\n  Line 56: const isGitRoot = (dir: string) => isDirectory(dir, '.git') || isFile(dir, '.git');\n\n  Line 58: // Get the git directory path, handling worktrees where .git is a file containing \"gitdir: /path/to/git/dir\"\n\n  Line 60:   const dotGit = join(cwd, '.git');\n\n  Line 64:     const match = content.match(/^gitdir:\\s*(.+)$/);\n\n  Line 183:     const excludePath = join(gitDir, 'info/exclude');\n\n\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/constants.ts:\n  Line 22: export const GLOBAL_IGNORE_PATTERNS: readonly string[] = ['**/node_modules', '.git/!(hooks)'];\n"
+                }
+              ],
+              "metadata": {
+                "matches": 10,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985094528,
+              "ran": 1795985095052,
+              "completed": 1795985095104
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PegVyz8NQ4NH1whYhCM69J",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git log --oneline -5 && git status --short | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "d911c183 Add section to test preview packages & extension\n1c26560b Add babel, khan and oxc to projects and optimize svgs\na05e1552 Document built-in compiler scope\nadfaf4f7 fix: fix trailing comma on dependency removal (#2033)\n30ff7568 fix: recover from corrupt cache file (#2034)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985095054,
+              "ran": 1795985095226,
+              "completed": 1795985095550
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0185876,
+        "tokens": {
+          "input": 4,
+          "output": 175,
+          "reasoning": 46,
+          "cache": {
+            "read": 5446,
+            "write": 6330
+          }
+        }
+      },
+      {
+        "id": "msg_2290dbc6a001dCrMI8G69SuqSB",
+        "time": {
+          "created": 1795985095791,
+          "firstToken": 1795985096360,
+          "streamed": 1795985097226,
+          "completed": 1795985097399
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019rJgwLC5mcYTR8GwbAsaqi",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "packages/knip/src/util/glob-core.ts",
+                "limit": 260
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file packages/knip/src/util/glob-core.ts, lines 1-260\n1: import { createHash } from 'node:crypto';\n2: import { readFileSync } from 'node:fs';\n3: // oxlint-disable-next-line no-restricted-imports\n4: import { basename } from 'node:path';\n5: import { fdir } from 'fdir';\n6: import { glob as tinyGlob, type GlobOptions as TinyGlobOptions } from 'tinyglobby';\n7: import picomatch from 'picomatch';\n8: import { GLOBAL_IGNORE_PATTERNS } from '../constants.ts';\n9: import { compact, partition } from './array.ts';\n10: import { debugLogObject } from './debug.ts';\n11: import { isDirectory, isFile } from './fs.ts';\n12: import { getCachedGitignore, isGitignoreCacheEnabled, setCachedGitignore } from './gitignore-cache.ts';\n13: import { timerify } from './Performance.ts';\n14: import { expandIgnorePatterns, parseAndConvertGitignorePatterns } from './parse-and-convert-gitignores.ts';\n15: import { dirname, isAbsolute, join, relative, toPosix } from './path.ts';\n16: \n17: type Options = { gitignore: boolean; cwd: string };\n18: \n19: interface GlobOptions extends TinyGlobOptions {\n20:   gitignore: boolean;\n21:   cwd: string;\n22:   dir: string;\n23:   label?: string;\n24: }\n25: \n26: export type Gitignores = { ignores: Set<string>; unignores: Set<string> };\n27: \n28: // ignore patterns are cached per gitignore file\n29: const cachedGitIgnores = new Map<string, Gitignores>();\n30: // ignore patterns are cached per directory as a product of .gitignore in current and ancestor directories\n31: const cachedGlobIgnores = new Map<string, string[]>();\n32: \n33: let gitignoreReconciler: ((absPath: string) => boolean) | undefined;\n34: \n35: // Fingerprint of the resolved ignore set, mixed into glob cache keys so an edited .gitignore\n36: // (which changes no directory mtime) still invalidates cached glob results.\n37: let gitignoreFingerprint = '';\n38: \n39: export const getGitignoreFingerprint = () => gitignoreFingerprint;\n40: \n41: const hashIgnores = (ignores: Set<string>, unignores: Set<string>): string => {\n42:   const h = createHash('sha1');\n43:   for (const p of [...ignores].sort()) {\n44:     h.update(p);\n45:     h.update('\\0');\n46:   }\n47:   h.update('\\u0001');\n48:   for (const p of [...unignores].sort()) {\n49:     h.update(p);\n50:     h.update('\\0');\n51:   }\n52:   return h.digest('base64url');\n53: };\n54: \n55: // Check if directory is a git root (has .git directory or .git file for worktrees)\n56: const isGitRoot = (dir: string) => isDirectory(dir, '.git') || isFile(dir, '.git');\n57: \n58: // Get the git directory path, handling worktrees where .git is a file containing \"gitdir: /path/to/git/dir\"\n59: const getGitDir = (cwd: string): string | undefined => {\n60:   const dotGit = join(cwd, '.git');\n61:   if (isDirectory(dotGit)) return dotGit;\n62:   if (isFile(dotGit)) {\n63:     const content = readFileSync(dotGit, 'utf8').trim();\n64:     const match = content.match(/^gitdir:\\s*(.+)$/);\n65:     if (match) return join(cwd, match[1]);\n66:   }\n67:   return undefined;\n68: };\n69: \n70: const findAncestorGitignoreFiles = (cwd: string): string[] => {\n71:   const gitignorePaths: string[] = [];\n72:   if (isGitRoot(cwd)) return gitignorePaths;\n73:   let dir = dirname(cwd);\n74:   let prev: string;\n75:   while (dir) {\n76:     const filePath = join(dir, '.gitignore');\n77:     if (isFile(filePath)) gitignorePaths.push(filePath);\n78:     if (isGitRoot(dir)) break;\n79:     // oxlint-disable-next-line no-cond-assign\n80:     dir = dirname((prev = dir));\n81:     if (prev === dir || dir === '.') break;\n82:   }\n83:   return gitignorePaths;\n84: };\n85: \n86: /** @internal */\n87: export const findAndParseGitignores = async (cwd: string, workspaceDirs?: Set<string>) => {\n88:   if (isGitignoreCacheEnabled()) {\n89:     const cached = getCachedGitignore(cwd, workspaceDirs);\n90:     if (cached) {\n91:       for (const [dir, data] of cached.perDirIgnores) cachedGitIgnores.set(dir, data);\n92:       debugLogObject('*', 'Parsed gitignore files (cached)', { gitignoreFiles: cached.gitignoreFiles });\n93:       return { gitignoreFiles: cached.gitignoreFiles, ignores: cached.ignores, unignores: cached.unignores };\n94:     }\n95:   }\n96: \n97:   const ignores: Set<string> = new Set(GLOBAL_IGNORE_PATTERNS);\n98:   const unignores: Set<string> = new Set();\n99:   const gitignoreFiles: string[] = [];\n100: \n101:   let deepFilterMatcher: ((str: string) => boolean) | undefined;\n102:   let prevUnignoreSize = unignores.size;\n103:   let unignoresArray: string[] = [];\n104:   const pendingIgnores: string[] = [];\n105: \n106:   const getMatcher = () => {\n107:     if (!deepFilterMatcher) {\n108:       unignoresArray = Array.from(unignores);\n109:       deepFilterMatcher = picomatch(Array.from(ignores), { ignore: unignoresArray });\n110:       pendingIgnores.length = 0;\n111:     } else if (pendingIgnores.length > 0) {\n112:       const prev = deepFilterMatcher;\n113:       const incr = picomatch(pendingIgnores.splice(0), { ignore: unignoresArray });\n114:       deepFilterMatcher = (path: string) => prev(path) || incr(path);\n115:     }\n116:     return deepFilterMatcher;\n117:   };\n118: \n119:   const seenGitignoreFiles = new Set<string>();\n120: \n121:   const addFile = (filePath: string, baseDir?: string) => {\n122:     const absPath = toPosix(filePath);\n123:     if (seenGitignoreFiles.has(absPath)) return;\n124:     seenGitignoreFiles.add(absPath);\n125: \n126:     gitignoreFiles.push(relative(cwd, filePath));\n127: \n128:     const dir = baseDir ?? dirname(absPath);\n129:     const base = relative(cwd, dir);\n130:     const ancestor = base.startsWith('..') ? `${relative(dir, cwd)}/` : undefined;\n131: \n132:     const ignoresForDir = new Set(base === '' ? GLOBAL_IGNORE_PATTERNS : []);\n133:     const unignoresForDir = new Set<string>();\n134:     const prevIgnoreSize = ignores.size;\n135: \n136:     const patterns = readFileSync(filePath, 'utf8');\n137: \n138:     const isRoot = base === '' || base.startsWith('..');\n139:     for (const { negated, pattern } of parseAndConvertGitignorePatterns(patterns, ancestor)) {\n140:       if (negated) {\n141:         if (isRoot) {\n142:           if (!unignores.has(pattern)) {\n143:             unignores.add(pattern);\n144:             unignoresForDir.add(pattern);\n145:           }\n146:         } else if (!unignores.has(pattern)) {\n147:           const unignore = join(base, pattern);\n148:           unignores.add(unignore);\n149:           unignoresForDir.add(unignore);\n150:         }\n151:       } else if (isRoot) {\n152:         ignores.add(pattern);\n153:         ignoresForDir.add(pattern);\n154:       } else if (!unignores.has(pattern)) {\n155:         const ignore = join(base, pattern);\n156:         ignores.add(ignore);\n157:         ignoresForDir.add(ignore);\n158:       }\n159:     }\n160: \n161:     const cacheDir = ancestor ? cwd : dir;\n162:     const cacheForDir = cachedGitIgnores.get(cacheDir);\n163: \n164:     if (cacheForDir) {\n165:       for (const pattern of ignoresForDir) cacheForDir.ignores.add(pattern);\n166:       for (const pattern of unignoresForDir) cacheForDir.unignores.add(pattern);\n167:     } else {\n168:       cachedGitIgnores.set(cacheDir, { ignores: ignoresForDir, unignores: unignoresForDir });\n169:     }\n170: \n171:     if (unignores.size !== prevUnignoreSize) {\n172:       deepFilterMatcher = undefined;\n173:       prevUnignoreSize = unignores.size;\n174:     } else if (ignores.size !== prevIgnoreSize) {\n175:       for (const p of ignoresForDir) if (!GLOBAL_IGNORE_PATTERNS.includes(p)) pendingIgnores.push(p);\n176:     }\n177:   };\n178: \n179:   for (const filePath of findAncestorGitignoreFiles(cwd)) addFile(filePath);\n180: \n181:   const gitDir = getGitDir(cwd);\n182:   if (gitDir) {\n183:     const excludePath = join(gitDir, 'info/exclude');\n184:     if (isFile(excludePath)) addFile(excludePath, cwd);\n185:   }\n186: \n187:   const rootGitignorePath = join(cwd, '.gitignore');\n188:   if (isFile(rootGitignorePath)) addFile(rootGitignorePath);\n189: \n190:   // Precompute relevant directories from workspace dirs to avoid walking irrelevant subtrees (e.g. generated output dirs)\n191:   let isRelevantDir: ((absPath: string) => boolean) | undefined;\n192:   if (workspaceDirs && workspaceDirs.size > 0) {\n193:     const relevantAncestors = new Set<string>();\n194:     const nonRootDirs = new Set<string>();\n195:     for (const wsDir of workspaceDirs) {\n196:       if (wsDir !== cwd) nonRootDirs.add(wsDir);\n197:       let dir = wsDir;\n198:       while (dir.length >= cwd.length) {\n199:         relevantAncestors.add(dir);\n200:         const parent = dirname(dir);\n201:         if (parent === dir) break;\n202:         dir = parent;\n203:       }\n204:     }\n205:     if (nonRootDirs.size > 0) {\n206:       isRelevantDir = (absPath: string) => {\n207:         if (relevantAncestors.has(absPath)) return true;\n208:         for (const wsDir of nonRootDirs) if (absPath.startsWith(`${wsDir}/`)) return true;\n209:         return false;\n210:       };\n211:     }\n212:   }\n213: \n214:   const cwdPrefixLen = cwd.length + 1;\n215:   const walkGitignores = async () => {\n216:     await new fdir()\n217:       .withFullPaths()\n218:       .exclude((_dirName: string, dirPath: string) => {\n219:         const absPath = toPosix(dirPath.slice(0, -1));\n220:         return (isRelevantDir && !isRelevantDir(absPath)) || getMatcher()(absPath.slice(cwdPrefixLen));\n221:       })\n222:       .filter((filePath: string, isDir: boolean) => {\n223:         if (isDir || basename(filePath) !== '.gitignore') return false;\n224:         addFile(filePath);\n225:         return true;\n226:       })\n227:       .crawl(cwd)\n228:       .withPromise();\n229:   };\n230: \n231:   await walkGitignores();\n232: \n233:   // tinyglobby's `ignore` can't express unignores (see tinyglobby/fast-glob #86). Drop cached\n234:   // ignore patterns shadowed by any unignore path (and its ancestor dirs) so glob() sees a\n235:   // safe-to-use flat list — the walk above already respects unignores via picomatch directly.\n236:   //\n237:   // Example: a yarn-berry `.gitignore` with `.yarn/*` + `!.yarn/plugins` yields ignore\n238:   // `**/.yarn/*` and unignore `**/.yarn/plugins`. Without this filter tinyglobby would prune\n239:   // `.yarn/plugins` during traversal; here we drop `**/.yarn/*` since it shadows the unignore.\n240:   if (unignores.size > 0) {\n241:     const unignorePaths = new Set<string>();\n242:     for (const u of unignores) {\n243:       let p = u.replace(/^\\*\\*\\//, '');\n244:       while (p && p !== '.' && p !== '/') {\n245:         unignorePaths.add(p);\n246:         const parent = dirname(p);\n247:         if (parent === p) break;\n248:         p = parent;\n249:       }\n250:     }\n251:     // Whether a pattern is shadowed depends only on the pattern, not the dir, so memoize the\n252:     // picomatch compile+test across the (often identical) patterns repeated in per-dir caches.\n253:     const isShadowed = new Map<string, boolean>();\n254:     for (const cacheForDir of cachedGitIgnores.values()) {\n255:       for (const pattern of cacheForDir.ignores) {\n256:         let shadowed = isShadowed.get(pattern);\n257:         if (shadowed === undefined) {\n258:           const match = picomatch(pattern);\n259:           shadowed = false;\n260:           for (const p of unignorePaths) {\n[Output truncated. Continue reading with offset: 261]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795985096361,
+              "ran": 1795985096732,
+              "completed": 1795985096741
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RuWtYBAQKBBHW7E7FYyjhd",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "worktree|gitdir",
+                "path": "packages/knip/test",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 7 matches\n/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/test/util/find-and-parse-gitignores.test.ts:\n  Line 80: const worktreeRoot = resolve('fixtures/glob-worktree/root');\n\n  Line 81: await fs.copyFile(join(worktreeRoot, 'dot-git'), join(worktreeRoot, '.git')).catch(() => {});\n\n  Line 84:   const cwd = resolve('fixtures/glob-worktree/root');\n\n  Line 91:       '**/worktree-exclude-ignored',\n\n  Line 92:       '**/worktree-ignored',\n\n  Line 100:   const cwd = resolve('fixtures/glob-worktree/root/subdir');\n\n  Line 104:     ignores: new Set(['.git/!(hooks)', '**/node_modules', '**/worktree-ignored', '**/subdir-ignored']),\n"
+                }
+              ],
+              "metadata": {
+                "matches": 7,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985096734,
+              "ran": 1795985097224,
+              "completed": 1795985097254
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0055966,
+        "tokens": {
+          "input": 2,
+          "output": 186,
+          "reasoning": 0,
+          "cache": {
+            "read": 11776,
+            "write": 1022
+          }
+        }
+      },
+      {
+        "id": "msg_2290dc2c0001ADhjoaYLmZNpJP",
+        "time": {
+          "created": 1795985097412,
+          "firstToken": 1795985098209,
+          "streamed": 1795985099639,
+          "completed": 1795985099819
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4AcKEAgUGAI4AUIIdGhpbmtpbmcSDKaM3fpPaqf8YZnZuRoMrR2bE3pS4/xvCHD/IjBQSR2XIoOpJMEEXiKkZoq7NFld4h/ih9emzEAjmD1/GHDM+OyVUXxxPfuU+lcLt4Yq/QZ+EB1mk40y4zuYA8kuLVw94VkQksmnF8wYlQqzgoO+ZILpPaJ0U8MCtoHoCOEWUBtAWbVDzF2akacj3cE0e0rg4ky5rCZkOcHFQx04PXbEgn5Oy29onOorqrBRQgfpo1VKdsefbZ/r1ha9UlGnpVuGA2HaAExROV3w0dW2GAkqrCrZSGO5wOGHi/cHhyhA2KXwSqSh7rc0U/i722QdgJq3sTxdhczjMTC4ThnYvWYSISToIqFPCSLLXbo0nDlmXonWf7TQw54i/ylPUtUYUOh3d7Yo5fAxUvcehVw1SJodDXM7yVimdnAgmIuq5tkDnOM9fD9lwzIkUaWhCOnEP4ITTurLWoiQjCOGCeQdO0FOMG4o4LmMoxeIBfkUGnCGj0SLbcmyNAgopqzPByF18mzCNDZUEgqTXl4b78MH9eG0hvFfj50ubui6Xe+A9a9FQnf3U2XsVKjPaJ5nKECKuUzkt4a+WEFWq0p17EFgcGvOqbIEc1W6oQIqPPTRT/VdWsaDcjCE5FlaXlDHq42l88MRtMxqSgOLwhhV1yUmV6YdSvVLf4t76OlU2RiuXvD9QlTtITv35PFElvXD5WjqEeVwjLxvrl0nKak3vwMidNfdlMjpAFcZ9jPFjeWNmYidHpCnzFeLJ0EG65yIv/6bksG4/lDcFxYeL7ZkUWb2V0oCAFTefksbAmgr9HNeMq5PVex0MlaBBwbhwdAqXydQqJUnMni0MC1k8lrUysUwNVYWWrEX0S7NudY7S/cBlKRncPbLERLTclvhHRTLN78ObTjgdDkxXzB5cE/0+Q+F0hxHivnzyyfmHFW09m9gyTePy+OKSwYaljVOtj9QUGa522nljlsaL3YPnNiEfbDNu6lYnwQv+XnVu6H6mh1cdK/bjAgfqqwd278efXwCv9bJivOYsFof7CijmyQKkESW7nbh8FcLK8a5LCd+7jZpa5oULOmjf+V8QD2FvjkSiX1TX9l9BXG/+7EMj79UlmtfuiZTyuffY5YdHODTOhM2LluslJfuNROf3TCZnPLEZKx8EnLDciuxBPrbvt1AYpe7M7+lXSVKIeFG0y2QHdV09qLeWYPuu3KZnzrrG+bvP31YpMp/uB1da7SjrvOdLWQcRKnLLA8592TvpXUjsOJE4zsoXIvNKgFc8i5nOKvZuJ9YIUymRiFMqf1WkigXnFOhFRgB"
+            },
+            "time": {
+              "created": 1795985098209,
+              "completed": 1795985098782
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019zwmPSf9QvjdcpvtmPu224",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && find fixtures/glob-worktree -type f -o -type l | xargs -I{} sh -c 'echo \"== {}\"; cat \"{}\"'; sed -n 70,115p test/util/find-and-parse-gitignores.test.ts; git check-ignore -v fixtures/glob-worktree/root/.git; cat ../../.gitignore | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "== fixtures/glob-worktree/.gitignore\nbeyond-worktree-ignored\n== fixtures/glob-worktree/root/dot-git\ngitdir: ../mock-git-dir\n== fixtures/glob-worktree/root/subdir/.gitignore\nsubdir-ignored\n== fixtures/glob-worktree/root/.gitignore\nworktree-ignored\n== fixtures/glob-worktree/mock-git-dir/info/exclude\nworktree-exclude-ignored\n      '**/.cache',\n      '**/.claude',\n      '**/.npmrc',\n      '**/bin/knip',\n      '**/bin/knip-bun',\n    ]),\n    unignores: new Set(),\n  });\n});\n\nconst worktreeRoot = resolve('fixtures/glob-worktree/root');\nawait fs.copyFile(join(worktreeRoot, 'dot-git'), join(worktreeRoot, '.git')).catch(() => {});\n\ntest('findAndParseGitignores (with .git file)', async () => {\n  const cwd = resolve('fixtures/glob-worktree/root');\n  const gitignore = await findAndParseGitignores(cwd);\n  assert.deepEqual(gitignore, {\n    gitignoreFiles: ['../mock-git-dir/info/exclude', '.gitignore', 'subdir/.gitignore'],\n    ignores: new Set([\n      '.git/!(hooks)',\n      '**/node_modules',\n      '**/worktree-exclude-ignored',\n      '**/worktree-ignored',\n      'subdir/**/subdir-ignored',\n    ]),\n    unignores: new Set(),\n  });\n});\n\ntest('findAndParseGitignores (with .git file in ancestor)', async () => {\n  const cwd = resolve('fixtures/glob-worktree/root/subdir');\n  const gitignore = await findAndParseGitignores(cwd);\n  assert.deepEqual(gitignore, {\n    gitignoreFiles: ['../.gitignore', '.gitignore'],\n    ignores: new Set(['.git/!(hooks)', '**/node_modules', '**/worktree-ignored', '**/subdir-ignored']),\n    unignores: new Set(),\n  });\n});\npackages/knip/.gitignore:5:!/fixtures/**\tfixtures/glob-worktree/root/.git\nnode_modules\n/.idea/*\n!/.idea/runConfigurations\n.agents\n.claude\n.DS_Store\n.npmrc\npackages/*/dist\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985098784,
+              "ran": 1795985099639,
+              "completed": 1795985099702
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0177788,
+        "tokens": {
+          "input": 2,
+          "output": 173,
+          "reasoning": 106,
+          "cache": {
+            "read": 12798,
+            "write": 5482
+          }
+        }
+      },
+      {
+        "id": "msg_2290dcc33001zdytBV5h9E4KG1",
+        "time": {
+          "created": 1795985099830,
+          "firstToken": 1795985100675,
+          "streamed": 1795985101748,
+          "completed": 1795985101897
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSswgKEAgUGAI4AUIIdGhpbmtpbmcSDABcGFUCsJktpFovvxoMlURA3jdCQMpswKksIjDEbITofZ35bbs1e9RI+ZrDkEcEKtiZ+hnbx2J++LHBIRoF59yu1rygU2xjUS6J0YEq0AfMoWt0ePThZ/SqZk8VlPjqXRL2FgK/tGySAGByoIAHRENAID9IpUFg/aYRHESuVW4V/KDWoR3X7aLsLur212K7p1zQs5mZjQXzJNM9CxRgum0ZBZwpIQOlw7LQArPMs0vVT7+IDMeo9QFY2HbvW1qAz4TgeDI7d4IzYgfOcOVRzTnJSSsh3fkZHWuPuny8zA+LE057wjNGkel6Q/qD2oSKiSMmqC9roaPMeG8UfseGuqMdGHMF2RQRMsbviIBVabz8oyVf8ZkZv0apvsAUlQZX/HI8ZSs1QW30m6rNYj3V9LoZWeQamZRuZfGQsRzLsohVx/sUGMFN9FQ2armeW/HPcRxrmNL988zU5WsM2qQtXrYU4oiEDJkmhQGzzSCdVZqJULFNeuaNYkT4NDkzmP6gAgdCTMO2FicRQS86YcsROC1DDBszJeZTwrua+I8xQ8W1QewscoUgYLA4f/WXayGZ+FJs4WORauxjLVTG+wKQaMCaKxzHigusNkNtciT9OJfTd5vPXhE7V5wNu233t29Lfpuo82iuYT1E7OA95ca8lzIWma9r0fykgMy/TavNgSjzVlfX4ZbwTABf2hjCiSokz4vSKKbtDQ96x/wKXS5Uiza8Qs67hfiZo4MdYxsDBBq819rR7IO9uty8n/1uM4yx42q4qu/6M1LD7K0r4YfnjnckxRrB7xaUPCcnpgilsXsZDmpspf035CLLx2CSF3sVLeNqV4IkiGPNkNiMVcA1HN4A+Ci/dxBtTFI+7K2UCkDwAZBD63J+nYKMEtAZWLZ6ji3ryG3JeGBsQqp2fMbkNcxriPeTIfVs4SfKnqwu5nSyNHIM69dGBu1pcGi6+EmlJqlo7AZn2aUXbvP4JP0wkCi21VL+54d/eDnbH64152nx/bJzH0exovCLzup0Hh9ph/8Ax1RNGe4ARvJdUsc/yeUYyMa3N4F3vLV5JaPJPqDfw8Q783N2rynoiCguotm5EitVZbl6IknO0diMQPMjQJjdPvcLfilaMMLnANt7ZwhzXP3t0OvzbJ/24zSsHrJ2SafyHWi4sv5NDd4KNv7upTv/mDh/knSBizQ3BhenV4VthE3Xow5icfepIjYvIWUuX3XYE6DlCQB+BIlEgWbc1KnlGS6aQTECHOLJt4zwoGmheLIHCYREdVKNp6lXTvtRS6etvFzOy77s11WMWlF4Qbr0IwPclWkG4jPiStrzx7GQsPXC96TKlW76xaJJuxf3imd13Dq0oh4h3zk5pZnTJWvgJECacVF2zTaCUKmKkaVbdnwLoYaDXcDh1adBYZH/GAE="
+            },
+            "time": {
+              "created": 1795985100677,
+              "completed": 1795985101527
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MyUmhE8ry3W1HEEm9rW3j1",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "packages/knip/src/util/path.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file packages/knip/src/util/path.ts, lines 1-38\n1: // oxlint-disable-next-line no-restricted-imports\n2: import path from 'node:path';\n3: \n4: const isWin = process.platform === 'win32';\n5: \n6: export const isAbsolute = path.isAbsolute;\n7: \n8: export const dirname = path.posix.dirname;\n9: \n10: export const extname = path.posix.extname;\n11: \n12: export const basename = path.posix.basename;\n13: \n14: export const join = path.posix.join;\n15: \n16: export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;\n17: \n18: export const resolve = path.posix.resolve;\n19: \n20: export const relative = (from: string, to: string) => {\n21:   if (to.startsWith(from)) {\n22:     const next = to[from.length];\n23:     if (next === '/') return to.substring(from.length + 1);\n24:     if (next === undefined) return '.';\n25:   }\n26:   const result = path.relative(from, to);\n27:   return isWin ? toPosix(result) : result || '.';\n28: };\n29: \n30: export const isInNodeModules = (filePath: string) => filePath.includes('node_modules');\n31: \n32: export const toAbsolute = (id: string, base: string) => (isAbsolute(id) ? id : join(base, id));\n33: \n34: export const toRelative = (id: string, base: string) => (isAbsolute(id) ? relative(base, id) : id);\n35: \n36: export const isInternal = (id: string) => (id.startsWith('.') || isAbsolute(id)) && !isInNodeModules(id);\n37: \n38: export const normalize = path.posix.normalize;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985101529,
+              "ran": 1795985101746,
+              "completed": 1795985101753
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006642,
+        "tokens": {
+          "input": 2,
+          "output": 59,
+          "reasoning": 140,
+          "cache": {
+            "read": 18280,
+            "write": 1128
+          }
+        }
+      },
+      {
+        "id": "msg_2290dd454001ABp9ejoEbPqojf",
+        "time": {
+          "created": 1795985101911,
+          "firstToken": 1795985102732,
+          "streamed": 1795985113341,
+          "completed": 1795985113615
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795985102732,
+              "completed": 1795985112087
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TxAk9xc96cDASTiaKgSN45",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures && mkdir -p glob-worktree-linked/root glob-worktree-linked/main-git/info glob-worktree-linked/main-git/worktrees/linked/info\ncd glob-worktree-linked\nprintf 'gitdir: ../main-git/worktrees/linked\\n' > root/dot-git\nprintf 'shared-exclude-ignored\\n' > main-git/info/exclude\nprintf '../..\\n' > main-git/worktrees/linked/commondir\nprintf 'private-exclude-ignored\\n' > main-git/worktrees/linked/info/exclude\ncd ../.. && git status --short --untracked-files=all"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985112089,
+              "ran": 1795985113340,
+              "completed": 1795985113344
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0194398,
+        "tokens": {
+          "input": 2,
+          "output": 267,
+          "reasoning": 1280,
+          "cache": {
+            "read": 19408,
+            "write": 810
+          }
+        }
+      },
+      {
+        "id": "msg_2290e02190011rNvC1NFCCj7c0",
+        "time": {
+          "created": 1795985113628,
+          "firstToken": 1795985114551,
+          "streamed": 1795985117217,
+          "completed": 1795985117501
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsAcKEAgUGAI4AUIIdGhpbmtpbmcSDLCM5XMHjNXGNPVfYxoM2MRJGqJLv+LxvoQpIjBBgbVR+0dZf85fLSf8Le+RHEqcNjK5OAtGmzygmSnCkDGFm9t2HHxa+wTfif7meD4qzQa1a6kdkUMDfu1v9KjJkUYXOghnhkrPJMfzIEXCRE9ih4AqEOPubD/R8deTyRj5YhmaguHu7KE67GEd/CkS8N5hyTOAw5A4RuGxLxm11XPavsS3SIZ5GQANxk+nxQODH1MuZsxqLTdKRAbUHXErOMO6PvDnkWRGfkOO1QyCOKPuuGp7++DtWPbnMT5M3EwWl1HpRSDaG92nBZ8sAL8izs2hxAJBuRLr1tc0sMqY63MLr0d4F0PwQ7CQgY1/b7zYSxku8WVWSaHlRBXzmTIxxjJxx2PzeP59OSgeCSHLecZCvg0oexbwE2XExdVFyYc9sP5pkjUSZZQ26WkA1mY8B/7UWZ+cMThgXUQQuYPych0k+1az2tRYvGpSYSabCyMS49m4qdY0CkeE0a29SFyi1f4HPWinicIU+muB3I9ZLE6NNlEKSEtI1GbMUPCXVbfTbAtNhMGXIc95Xbb9pdhune5nTVsXliYSpCIUebYu6OikISSUPSdV9wNs6nQpZqpBGXoLSnqLiF3fWx4dJwZst1XyOiuyfI0m6m2d9OkEk2+Tkf1BwBfdN3bxxztVMysxTxEYZul9Et/OeArol/sbpZhfVCd20hYQRygre03Vkvkb5qnUZs67xOMGCZnXGHo2M6kG5DAPn5IWDN2L+gmG+v6VtSVx7rk6yNeBj8zW13ni129F3dolPJHjRGU3ZWL+qghWQhZT5oksJFNm1cPf+HDOhTOKvaBkRBLC47rWdS94KlydkXtyO2X4JxHeULwxyeAwhnH+zIbDO2G94IY36a9WGmR+YzSLeFDHs3uMwWudeUWAOR/blZr96RNjpzwgxj9yJ0t2wS+KxOuvxLK++sK6Xxt1NpuGjt9ElaKcn8ABngsbMxOMPwcWui+m8ucI5jorC1VXOhav2wcDq5HkckZgO+VS2T06T9qjGJxw5NqzwWIYVenY4haxLfH3Pj78ltLza475qjykmLiiU5+Mvu+bBiFcsO60IPxbNkpVfoT0d6OD2pQWHP2NjV+Rrxh11M4XVC12m9zsJc6soOSz6FG1MFfFBvsNmyeZZXT6/R9D1y81XADqzLv/tu8rPUjSyJnv/Yov4TMtuda6zf0dy0PoKw9h+bspMijDa/iqvBgB"
+            },
+            "time": {
+              "created": 1795985114551,
+              "completed": 1795985114912
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GxrNEPteFszQqCSHHNVW84",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/fixtures/glob-worktree-linked/root/dot-git",
+                "content": "gitdir: ../main-git/worktrees/linked\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/glob-worktree-linked/root/dot-git"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985114913,
+              "ran": 1795985115508,
+              "completed": 1795985115510
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MyFRYtMWJ8WTSFnBcA27qQ",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude",
+                "content": "shared-exclude-ignored\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985115508,
+              "ran": 1795985116075,
+              "completed": 1795985116078
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01P9iWVyu5V9pGerERbtjiBd",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir",
+                "content": "../..\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985116076,
+              "ran": 1795985116645,
+              "completed": 1795985116649
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PN7EWYSUR3UiackH42gbWt",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude",
+                "content": "private-exclude-ignored\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985116646,
+              "ran": 1795985117216,
+              "completed": 1795985117219
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "89857c1a6a54852a692396f6b464bb469d7e7cb1",
+          "end": "2dd92832b8918ed3b2ed91095fe88bc809cc291c",
+          "files": [
+            "packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude",
+            "packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir",
+            "packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude",
+            "packages/knip/fixtures/glob-worktree-linked/root/dot-git"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0121333,
+        "tokens": {
+          "input": 2,
+          "output": 530,
+          "reasoning": 82,
+          "cache": {
+            "read": 20218,
+            "write": 1595
+          }
+        }
+      },
+      {
+        "id": "msg_2290e11470010nAHEa38bWd867",
+        "time": {
+          "created": 1795985117514,
+          "firstToken": 1795985118332,
+          "streamed": 1795985121355,
+          "completed": 1795985121715
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now the tests (written first, expected to fail)."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011zhxbrdSu9f6BDRUymFbLJ",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/test/util/find-and-parse-gitignores.test.ts",
+                "oldString": "test('findAndParseGitignores (with .git file in ancestor)', async () => {",
+                "newString": "const linkedRoot = resolve('fixtures/glob-worktree-linked/root');\nconst linkedGitDir = resolve('fixtures/glob-worktree-linked/main-git/worktrees/linked');\n\nfor (const [label, gitdir] of [\n  ['relative', '../main-git/worktrees/linked'],\n  ['absolute', linkedGitDir],\n]) {\n  test(`findAndParseGitignores (linked worktree, ${label} gitdir uses shared info/exclude)`, async () => {\n    await fs.writeFile(join(linkedRoot, '.git'), `gitdir: ${gitdir}\\n`);\n    const gitignore = await findAndParseGitignores(linkedRoot);\n    assert.deepEqual(gitignore, {\n      gitignoreFiles: ['../main-git/info/exclude'],\n      ignores: new Set(['.git/!(hooks)', '**/node_modules', '**/shared-exclude-ignored']),\n      unignores: new Set(),\n    });\n  });\n}\n\ntest('findAndParseGitignores (with .git file in ancestor)', async () => {"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/util/find-and-parse-gitignores.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/util/find-and-parse-gitignores.test.ts",
+                    "patch": "Index: packages/knip/test/util/find-and-parse-gitignores.test.ts\n===================================================================\n--- packages/knip/test/util/find-and-parse-gitignores.test.ts\n+++ packages/knip/test/util/find-and-parse-gitignores.test.ts\n@@ -95,8 +95,26 @@\n     unignores: new Set(),\n   });\n });\n \n+const linkedRoot = resolve('fixtures/glob-worktree-linked/root');\n+const linkedGitDir = resolve('fixtures/glob-worktree-linked/main-git/worktrees/linked');\n+\n+for (const [label, gitdir] of [\n+  ['relative', '../main-git/worktrees/linked'],\n+  ['absolute', linkedGitDir],\n+]) {\n+  test(`findAndParseGitignores (linked worktree, ${label} gitdir uses shared info/exclude)`, async () => {\n+    await fs.writeFile(join(linkedRoot, '.git'), `gitdir: ${gitdir}\\n`);\n+    const gitignore = await findAndParseGitignores(linkedRoot);\n+    assert.deepEqual(gitignore, {\n+      gitignoreFiles: ['../main-git/info/exclude'],\n+      ignores: new Set(['.git/!(hooks)', '**/node_modules', '**/shared-exclude-ignored']),\n+      unignores: new Set(),\n+    });\n+  });\n+}\n+\n test('findAndParseGitignores (with .git file in ancestor)', async () => {\n   const cwd = resolve('fixtures/glob-worktree/root/subdir');\n   const gitignore = await findAndParseGitignores(cwd);\n   assert.deepEqual(gitignore, {\n",
+                    "status": "modified",
+                    "additions": 18,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985118334,
+              "ran": 1795985120867,
+              "completed": 1795985120872
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CSgjVaqdvqRjX23bQCagnE",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 1,20p test/util/find-and-parse-gitignores.test.ts; bun test test/util/find-and-parse-gitignores.test.ts 2>&1 | tail -40"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport fs from 'node:fs/promises';\nimport test from 'node:test';\nimport { findAndParseGitignores } from '../../src/util/glob-core.ts';\nimport { join } from '../../src/util/path.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\ntest('findAndParseGitignores', async () => {\n  const cwd = resolve('fixtures/glob');\n  const gitignore = await findAndParseGitignores(cwd);\n  assert.deepEqual(gitignore, {\n    gitignoreFiles: ['../../.gitignore', '../../../../.gitignore', '.gitignore', 'a/.gitignore', 'a/b/.gitignore'],\n    ignores: new Set([\n      '**/.DS_Store',\n      '**/.agents',\n      '**/.cache',\n      '**/.claude',\n      '.git/!(hooks)',\n      '**/node_modules',\n      '**/packages/*/dist',\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   gitignoreFiles: [],\n+   ignores: Set(2) {\n-   gitignoreFiles: [\n-     '../main-git/info/exclude'\n-   ],\n-   ignores: Set(3) {\n      '**/node_modules',\n-     '**/shared-exclude-ignored',\n      '.git/!(hooks)'\n    },\n    unignores: Set(0) {}\n  }\n\n generatedMessage: true,\n     actual: {\n  gitignoreFiles: [],\n  ignores: [Set ...],\n  unignores: Set {},\n},\n   expected: {\n  gitignoreFiles: [Array ...],\n  ignores: [Set ...],\n  unignores: Set {},\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/test/util/find-and-parse-gitignores.test.ts:109:12\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) findAndParseGitignores (linked worktree, absolute gitdir uses shared info/exclude) [0.34ms]\n\n 5 pass\n 2 fail\nRan 7 tests across 1 file. [150.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985120868,
+              "ran": 1795985121354,
+              "completed": 1795985121527
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2dd92832b8918ed3b2ed91095fe88bc809cc291c",
+          "end": "0094546683af7604bd8fbce4eae42b07afcdb852",
+          "files": [
+            "packages/knip/test/util/find-and-parse-gitignores.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0110578,
+        "tokens": {
+          "input": 2,
+          "output": 670,
+          "reasoning": 0,
+          "cache": {
+            "read": 21813,
+            "write": 869
+          }
+        }
+      },
+      {
+        "id": "msg_2290e21bb0017g18a5wI0VHtUM",
+        "time": {
+          "created": 1795985121725,
+          "firstToken": 1795985122833,
+          "streamed": 1795985128096,
+          "completed": 1795985128358
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8wcKEAgUGAI4AUIIdGhpbmtpbmcSDCGQawzzgnp0IWP7/xoMk0ISszCZ8kc2ie4SIjBak6M28hibd19QdynOgKJ3Nv04SYxuR69EVLw5LyRG2K8RJlOX+YjYlXmKZ7umuBkqkAdDmv5F4qyqwCewy3F/83c1pf+SjF4pM6j8MHh7Tmt1MMr5sj01YhVI/XphdT/mIdTAJlHhVUT/s09bkzdJWCi/it4BCToinnufMPgRxvP+EYJZ17vs4UCq4tu64MfriuCSUuQPnpdbFB1ehDMEI8Q1tyF6E5AMDYzBcLmqW/lMsI9a3083z/eNM7y5hrcwkTD5HD7CMzDpLw7n2tm0oEB2dQ0xaFd+1BFFWhyXl1ZK3zzplCSI1BZFdczKEvhiOJOe3CYYXuflVaoqu+8riS4xiPiSOG0y+pSRDRsB/mQgFU/txRPlfl++wrPKGWenq+q/ImMK6gl9To+9XEL5JXvPADAj1TqYG4OOYTXr/QaFdr5Ly2n1JLsx/DR035lR9HXs1Dk1QNJo5MiGcn983ohesBhAHH0SRwxIKtEEEQXFNh4MeMbuPTwnzjUdATrIkULCU19r9nRorJt3SF50HuRVTh75Tu1cahA0hhRmPxROQ1ZIJsWJRp+NL9TbiDdTo9N8owrzayxMtG5JxZVFNgDtXFeTRUX3CcUivoRjqinzBCrV91Hb1g8DoLcGR3hu1IMwAgp6Zd7zGn4wL1at6VxFoQE4Pk9yjZRI08Ji633ig2/CxPb/MO8Qcr4tLpP6oYI5g1IqAQ6PHmSb7WnrKEzcrAMvehaxHQaTt0MPgZeFKNTgUwt770NMTfHHU8C4PqNlBOtNP/qkZOrTpYwCgsQYT21uFG9OET/Vt1OQylh3leR8IGL/dW+JsRXmeTmJHIlEXEqzAj7gYvyfeQYirKGlyNcym7mRqu2KJkXYVBGlw+VnEovHmSqpX8s9+s8or73cblpraFvfWo/6WviB7LhbFV+M6rS8WjNAMwseCqP24YDY5PEnzPqze93NLHy4tLyXer4vaHpf8BgbwuJxPBRPlb37SQLe273fK8keFNLBwel2y1DgF9JNeRnMGumcl3ELfVph2g8bAS+dX5srxGiDPoAs8wfoRH/CvDVN6dFWZfQbR10A186Umv4OjAebFZp8bf/d+8xDa52/cm/dK4sFwZDSfQIFe1a8Sqk2xE0SXxaLdzathhPH13FNNTsIUbzvYIWzoVjOWv+EkNDcRRQAANCQY16Z4u4SZ9ipuNxKna4hGl5nt/kdgV0EZF5pYrRUIOahTtAqC7YIcBTOhl5Gq5Ry4vWNB1WRoBgq4Q8M98b2UdDdEFtjUx47YgFeRSwYAQ=="
+            },
+            "time": {
+              "created": 1795985122834,
+              "completed": 1795985123381
+            }
+          },
+          {
+            "type": "text",
+            "text": "Both fail as expected. Now the fix."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011UgezkHsz7YD5PAud8Wi8w",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/util/glob-core.ts",
+                "oldString": "// Get the git directory path, handling worktrees where .git is a file containing \"gitdir: /path/to/git/dir\"\nconst getGitDir = (cwd: string): string | undefined => {\n  const dotGit = join(cwd, '.git');\n  if (isDirectory(dotGit)) return dotGit;\n  if (isFile(dotGit)) {\n    const content = readFileSync(dotGit, 'utf8').trim();\n    const match = content.match(/^gitdir:\\s*(.+)$/);\n    if (match) return join(cwd, match[1]);\n  }\n  return undefined;\n};",
+                "newString": "// Get the git directory path, handling worktrees where .git is a file containing \"gitdir: /path/to/git/dir\"\nconst getGitDir = (cwd: string): string | undefined => {\n  const dotGit = join(cwd, '.git');\n  if (isDirectory(dotGit)) return dotGit;\n  if (isFile(dotGit)) {\n    const content = readFileSync(dotGit, 'utf8').trim();\n    const match = content.match(/^gitdir:\\s*(.+)$/);\n    if (match) return toAbsolute(match[1], cwd);\n  }\n  return undefined;\n};\n\n// Linked worktrees have their own git dir, but info/exclude is shared and lives in the common dir\nconst getGitCommonDir = (gitDir: string): string => {\n  const commonDirFile = join(gitDir, 'commondir');\n  if (isFile(commonDirFile)) return toAbsolute(readFileSync(commonDirFile, 'utf8').trim(), gitDir);\n  return gitDir;\n};"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/glob-core.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/glob-core.ts",
+                    "patch": "Index: packages/knip/src/util/glob-core.ts\n===================================================================\n--- packages/knip/src/util/glob-core.ts\n+++ packages/knip/src/util/glob-core.ts\n@@ -61,13 +61,20 @@\n   if (isDirectory(dotGit)) return dotGit;\n   if (isFile(dotGit)) {\n     const content = readFileSync(dotGit, 'utf8').trim();\n     const match = content.match(/^gitdir:\\s*(.+)$/);\n-    if (match) return join(cwd, match[1]);\n+    if (match) return toAbsolute(match[1], cwd);\n   }\n   return undefined;\n };\n \n+// Linked worktrees have their own git dir, but info/exclude is shared and lives in the common dir\n+const getGitCommonDir = (gitDir: string): string => {\n+  const commonDirFile = join(gitDir, 'commondir');\n+  if (isFile(commonDirFile)) return toAbsolute(readFileSync(commonDirFile, 'utf8').trim(), gitDir);\n+  return gitDir;\n+};\n+\n const findAncestorGitignoreFiles = (cwd: string): string[] => {\n   const gitignorePaths: string[] = [];\n   if (isGitRoot(cwd)) return gitignorePaths;\n   let dir = dirname(cwd);\n",
+                    "status": "modified",
+                    "additions": 8,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985123385,
+              "ran": 1795985126466,
+              "completed": 1795985126469
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01D8rDBfVzP4yTKArVSMHF5J",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/util/glob-core.ts",
+                "oldString": "    const excludePath = join(gitDir, 'info/exclude');",
+                "newString": "    const excludePath = join(getGitCommonDir(gitDir), 'info/exclude');"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/glob-core.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/glob-core.ts",
+                    "patch": "Index: packages/knip/src/util/glob-core.ts\n===================================================================\n--- packages/knip/src/util/glob-core.ts\n+++ packages/knip/src/util/glob-core.ts\n@@ -186,9 +186,9 @@\n   for (const filePath of findAncestorGitignoreFiles(cwd)) addFile(filePath);\n \n   const gitDir = getGitDir(cwd);\n   if (gitDir) {\n-    const excludePath = join(gitDir, 'info/exclude');\n+    const excludePath = join(getGitCommonDir(gitDir), 'info/exclude');\n     if (isFile(excludePath)) addFile(excludePath, cwd);\n   }\n \n   const rootGitignorePath = join(cwd, '.gitignore');\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985126466,
+              "ran": 1795985127275,
+              "completed": 1795985127278
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018HyComZySdoj7nj9DPaXuC",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip/src/util/glob-core.ts",
+                "oldString": "import { dirname, isAbsolute, join, relative, toPosix } from './path.ts';",
+                "newString": "import { dirname, isAbsolute, join, relative, toAbsolute, toPosix } from './path.ts';"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/util/glob-core.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/util/glob-core.ts",
+                    "patch": "Index: packages/knip/src/util/glob-core.ts\n===================================================================\n--- packages/knip/src/util/glob-core.ts\n+++ packages/knip/src/util/glob-core.ts\n@@ -11,9 +11,9 @@\n import { isDirectory, isFile } from './fs.ts';\n import { getCachedGitignore, isGitignoreCacheEnabled, setCachedGitignore } from './gitignore-cache.ts';\n import { timerify } from './Performance.ts';\n import { expandIgnorePatterns, parseAndConvertGitignorePatterns } from './parse-and-convert-gitignores.ts';\n-import { dirname, isAbsolute, join, relative, toPosix } from './path.ts';\n+import { dirname, isAbsolute, join, relative, toAbsolute, toPosix } from './path.ts';\n \n type Options = { gitignore: boolean; cwd: string };\n \n interface GlobOptions extends TinyGlobOptions {\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985127275,
+              "ran": 1795985128095,
+              "completed": 1795985128098
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0094546683af7604bd8fbce4eae42b07afcdb852",
+          "end": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "files": [
+            "packages/knip/src/util/glob-core.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0175972,
+        "tokens": {
+          "input": 2,
+          "output": 1063,
+          "reasoning": 78,
+          "cache": {
+            "read": 22682,
+            "write": 1566
+          }
+        }
+      },
+      {
+        "id": "msg_2290e3bae001Mdv9mgi34cvmR9",
+        "time": {
+          "created": 1795985128369,
+          "firstToken": 1795985129055,
+          "streamed": 1795985130096,
+          "completed": 1795985130203
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5wYKEAgUGAI4AUIIdGhpbmtpbmcSDGg0fPLmBRWOzdWK0hoMfGpQeTzq6P3rDshQIjDWaTO45ijTHQqaz6UmBLt/DiYmu0khhaJLZgGYpS3YXmMDe+661A+T/lERU3e7tkUqhAbXGdPp1POjilGo/uWHSnGgQ0Gzu+UTydEWNklc+ktGCSNmFWVKjt6qamcAeuuJ1L3dCAlbHE/bXMAHWrR6wY+Uwb46l8iT+2pVemRceNQaJzLPFccnzpCrjV5hJUcITvEiAKvdtpF7uOWfgvN8WfgF1V6YL1tQFdeDTV77ep/GUsj7wM65Cf8rDqaWSdaP81Ka1Xb8IXf8U7RQEkQPh+95qn0PYh715F23LH2pF/YUtDyaB6MbSAqVsTy2VSw5rCRGJmII5FXWFW2C3jJ3HnUe2O1bJ7iDqp4+MXQ045qck1OmEI52CHGOCQFu4RYjUQ1mtWcG6d+9ksGBnuVjl+p2vXzE5WR53o8NL0DKpllMSkuWwpVx/5/ysdegsuPKe4nS9BgaESP9o7DJCnYdcRE+wlSSko0LU8vRwXdBxDHzKNbKuziyeIYRRvXN3WpzkSVVhtu4eZilUODo5xAgTDEBg0zJxtsO2VSDOgFjihc/jTOTbegD4cFHo0zbmCPuLvBqHryZF+U5hqEYEo88C97P2GCmEyMEY9t1pOhi2j+whCn8DDZWDHM0yy7sGO+Qai5xBvuaz9p0qyGjKX7WwQb6Y4HS4iGqI/JOHQzP4REo1dLOD/48/TphfCN1DVp3wxpNHLFxNxggqyp9sxTXsB+RXb7nDPTESfEgN2EeCBvb0T89uQdzmVEZr0/ALg6XajUjLNA2D5k/KGMXvzXxYULwvpzuInz6Y71JVRHdEdxVH0zCm4SWOtVs7FLCtdxZoidq7KwKdMwe11IWUMWZJETFlym2iPgJgk3JIxXssdu8RV+ImXd5pGUiVYvTFikGoPRWFtYCD+3cF4g3R1csO6RE0FB32j6EGFO+pG2PuCmbxm/QI2J1wxje2RWdQqEcAghCE4MHoaqHF4ky20ZFXmeUEo5IeArDRdStqdZHPb3Xk/EFWB9TTX3NM7VZQ40YWWh89RD3606fPX2+MdYdz/qCNCNEsAZHe+NsD16Wh7tE1UZ1/xUPJdru8Hv6Alek3aEuTDgIGAE="
+            },
+            "time": {
+              "created": 1795985129055,
+              "completed": 1795985129189
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_015UALtThhRZZPzafdtPkeHM",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && bun test test/util/find-and-parse-gitignores.test.ts 2>&1 | tail -15; node --test test/util/find-and-parse-gitignores.test.ts 2>&1 | grep -E \"^# (pass|fail)\"; git status --short --untracked-files=all; pnpm build 2>&1 | tail -5; cd ../.. && pnpm exec oxlint packages/knip/src/util/glob-core.ts 2>&1 | tail -5"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985129190,
+              "ran": 1795985130095,
+              "completed": 1795985130098
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "end": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0080988,
+        "tokens": {
+          "input": 2,
+          "output": 210,
+          "reasoning": 32,
+          "cache": {
+            "read": 24248,
+            "write": 1300
+          }
+        }
+      },
+      {
+        "id": "msg_2290e42e1001Ly2lOtESWHipSv",
+        "time": {
+          "created": 1795985130211,
+          "firstToken": 1795985131009,
+          "streamed": 1795985132404,
+          "completed": 1795985133020
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrwYKEAgUGAI4AUIIdGhpbmtpbmcSDLadUgPU4FWBYQSBlRoMKEJHFo7SFDyF7rgOIjDudwz/erD5+1rPguBlXF+gfSZ55kSzWttqxVfQHTv/jbekwunoyWA7xpWHHb9AHTAqzAW8nhnbXeb0t8ufZP1PY5YpKtlLq50lmpDVJizcoWHwEqPi7+q1x2d/YxTk0OwMhP0vnoNNxCA8eKH4mkkOrzDUgJV3vflbKhGSqiaUaEnOHUtLG2MfOGltNWlEdPVlH7E7pnfl7+mdPoQyQsZIBkQjTOb7PYSCcTDEu8ivsoAGkciPtZsD1hNi972C3+yYgavjP5H6k/UMAGKxZr0uv3ZlUorSVwN4l+en8Ub6Dzosht6gN/7B2uUfg97+zfrUx59zX6hf0L4ltyTcyKRSr2P/ZZY6zwnVLE9MoSaHw1euv1hTGXAfHmPmn6eFeMflnprSfp2VXctd8MHTY4hvKDcFWmGFFOLpzYLkIu81o2wf7kqn7sODoxdxTVzVQxsUVAM73UuyO81aIJv+Kk7SevGFrTmNlJEVmGKmRUv1bGegCLlDNT/JD8/9wGBhCofIjUe2eF9FDbMOeBYWMvNB5Gq+vCTCuRS0IQMg70MdEVcs74QgXXBlnonCpuYaTNKeFocr2ZHbNPsUaxGMPqQVOChbX8ZRPz3/aAS4yvTDLzL4iy4OxT1e2rEzI2jvxHiInOhiToGOizI0nCAVbRR417hxK9hWIXKMhVxfc0JDUEka4q/1uZCRfIvCTX5P5/RIIcE+EHPmWKztxCUuOiMSNpv1MVDFfGJOIVaudBl0cAnfswLJRxeKA8OFWZC1aCgWghGuGGIj698w8fHy98ucL08PobiHuhH+7Jhy/8eP1BOc02sNRn7p+2PQ6qlUhc7M2rdgLIX9yz43H88LCx4PVPwzyc6gV2rmAskDUUot0nb4LN/ZQNR2zyyo8s/99hYNurY9ey7jTvxRptvgcJMVAjDuluV2HdEhKWCxuV9RwsqdMZonnZqiifzb9hcQ2N3tKoE7QE2oxsbQ2NMaUbw/VPt55rzHa6QI/sM6kIIg8sIpMeLf4c0XOmV+3hclTRgB"
+            },
+            "time": {
+              "created": 1795985131009,
+              "completed": 1795985131099
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UeVstDkujXjYN1yy1vgUBh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/util/find-and-parse-gitignores.test.ts 2>&1 | tail -15; node --test test/util/find-and-parse-gitignores.test.ts 2>&1 | grep -E \"^# (pass|fail)\"; git status --short --untracked-files=all",
+                "workdir": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 7 pass\n 0 fail\nRan 7 tests across 1 file. [121.00ms]\n M src/util/glob-core.ts\n M test/util/find-and-parse-gitignores.test.ts\n?? fixtures/glob-worktree-linked/main-git/info/exclude\n?? fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir\n?? fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude\n?? fixtures/glob-worktree-linked/root/dot-git\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985131100,
+              "ran": 1795985131939,
+              "completed": 1795985132844
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FikXj4LVNAcrDXKsikrZnV",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm build 2>&1 | tail -5",
+                "workdir": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985131939,
+              "ran": 1795985132403,
+              "completed": 1795985132419
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "end": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065538,
+        "tokens": {
+          "input": 2,
+          "output": 305,
+          "reasoning": 22,
+          "cache": {
+            "read": 25548,
+            "write": 290
+          }
+        }
+      },
+      {
+        "id": "msg_2290e4dea001sbDhdPrvi9gazk",
+        "time": {
+          "created": 1795985133038,
+          "firstToken": 1795985133962,
+          "streamed": 1795985135008,
+          "completed": 1795985137403
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS7gYKEAgUGAI4AUIIdGhpbmtpbmcSDGW0ImD+xSZ0V7Zq6xoMMEnlMXLN91e5HAZqIjCAZJIiKiL7ySM2iv6W8RILCWNQUPMp23wREy6mernGq1TIqeaVfoAQsL5ZH9twYKQqiwbP6aMVo3/xZqkKSFmtYLG8VoFiZ0tpjVfpCisudLUfDsmeIiTqI1KpbVCTqB0/wFUSYF+l4ixpSBuBbevcjw4Z90n07Qrj35uRnjuBWA4WwIadg+o4EsHTYnonMKxWhGlEfGCODw3BdnVh+CfTkPAK4bfy+zbv6+yAObHRw0VpVQ7tXjKz8Z8XjUolr4f3d8a4awGMPdkferx5W6EqOuOR0bVYLycZPP7JeDrZBOrwFE9FW2xwYgiEKpedvqdWdL7XMza2C7XzXlv/d+KS5QYVi6bRhGemyWQDPvvvJaln6IUGy9c6SdBgdOPtnG66EWiwgoEc1rZ4D70/0oPUpcojqAhawY1aJ48T4+lPECmneAcjSEj5P/eKD2k7jcmxJCuac3zmJpFku1G94HanAuW1TiZq0jkSdGzcx5cWiYslXXw/ObJ/ZzCz7jaAKz8rxoK51LDjGVQrDN4CTSdWeK0O4yesD17Fau+A6dR9iLiK7LGWpZ3Mqb1+lz3vPjSZ8kZ3jqFx5IHp1k7CinZx36JdAMQXQUcPkHUu2rh1vVKxob87cKBCDqkCfWbuOl5oDIayPP0PSyubB7/Gh0oJPbpiVDxMSmfNlmlz1cm/5tVV2kIoJS61H+IkL3n/t6M/pVypOT8+XfzCQSdJkVm9rkA/5HjtZm6+vwkDECPy+8v2OsyqK1PGTXPeosFzkyqmhfm4r0E3QACTXQFBe1X5tl47s8o5Lr7qO2o8RHvNCd0ARaF8ORkKVIYJs4rFPVcOlzD1d4aFEGHX7mmGNRde0nO3fQtoyQgxBMj35wLUDS1BGoVv3f30TsCCdkiioh3yT1SlyGduePoPsMEhbolHPFt1ZR7WJIvZOVb0jlKz5fMaFBL4WHgje52ygH2mk/dm51Dncf3TbooLL0DM2Ym20CU3Aaum3ZpVPDuwLVfp2BI/Xem1xOCSHSphcqLelRD19z41I6uXb0/tdMwrxPgx5jqiAIr/LHLmExJHb1U8SWHkhLKDPIy/U48IjyhYylH0rKmKqz41VE5YYzX5axgB"
+            },
+            "time": {
+              "created": 1795985133962,
+              "completed": 1795985134180
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018MyRi1znkCGhR1sX84jDhj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node --test test/util/find-and-parse-gitignores.test.ts 2>&1 | tail -12; ls node_modules/.bin | grep -E \"^tsc$\"; node_modules/.bin/tsc --noEmit -p . 2>&1 | tail -5",
+                "workdir": "/Users/Shared/opencode-study/active/knip-c1f18d5a/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✔ findAndParseGitignores (with .git file) (0.775917ms)\n✔ findAndParseGitignores (linked worktree, relative gitdir uses shared info/exclude) (1.209542ms)\n✔ findAndParseGitignores (linked worktree, absolute gitdir uses shared info/exclude) (0.648458ms)\n✔ findAndParseGitignores (with .git file in ancestor) (0.434166ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 240.839333\ntsc\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985134181,
+              "ran": 1795985135007,
+              "completed": 1795985137177
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "end": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0063778,
+        "tokens": {
+          "input": 2,
+          "output": 189,
+          "reasoning": 39,
+          "cache": {
+            "read": 25838,
+            "write": 604
+          }
+        }
+      },
+      {
+        "id": "msg_2290e5f150019mq2zjkTZ9nF3Z",
+        "time": {
+          "created": 1795985137454,
+          "firstToken": 1795985143019,
+          "streamed": 1795985143026,
+          "completed": 1795985143144
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Linked Git worktrees now pick up the shared `info/exclude`. The 7 tests in `find-and-parse-gitignores.test.ts` pass under both `bun` and `node`, and `tsc --noEmit` is clean. I didn't run the rest of the test suite or the linter. `pnpm` isn't installed here, so I couldn't run `pnpm build` or `pnpm run ci`.\n\n**What was wrong** (in `packages/knip/src/util/glob-core.ts`)\n1. **Wrong exclude file:** in a linked worktree, `.git` is a file pointing at `<main>/.git/worktrees/<name>`. Knip read `info/exclude` from that per-worktree directory, but Git reads it from the shared common directory, which that directory's `commondir` file points to. So the repo's real excludes were ignored, and any stray `info/exclude` in the worktree directory was wrongly applied.\n2. **Absolute `gitdir:` paths:** real worktrees write an absolute `gitdir:` path. Knip joined it onto `cwd`, which produced a bogus path. The old fixture only used a relative path, so this went unnoticed.\n\n**Fix**\n- `getGitDir` now resolves the `gitdir:` value with `toAbsolute`, so absolute and relative paths both work.\n- A new `getGitCommonDir` follows `commondir` when it exists and otherwise returns the git dir. This keeps plain repos and submodules working, as the existing `.git`-file test confirms.\n- The `info/exclude` lookup now goes through `getGitCommonDir`.\n\n**Tests**\n- I wrote the tests first and confirmed they failed before the fix.\n- The new fixture is `fixtures/glob-worktree-linked`. Its worktree git dir has its own `info/exclude` (which must be ignored) and a `commondir` of `../..` pointing at a shared one (which must be applied).\n- The test writes `root/.git` itself, once with a relative and once with an absolute `gitdir:`, since Git can't track a nested `.git` file. It follows the pattern the existing worktree test uses."
+          }
+        ],
+        "snapshot": {
+          "start": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "end": "c64e4088061f5667d6f6519ee98a248d9125da81",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0108632,
+        "tokens": {
+          "input": 2,
+          "output": 705,
+          "reasoning": 0,
+          "cache": {
+            "read": 26442,
+            "write": 466
+          }
+        }
+      },
+      {
+        "id": "msg_2290e756c001iNCgByuKo9r2XL",
+        "time": {
+          "created": 1795985143148
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

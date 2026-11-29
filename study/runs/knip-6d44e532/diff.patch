@@ -1,0 +1,132 @@
+diff --git a/packages/knip/fixtures/plugins/oxlint-vite-config/package.json b/packages/knip/fixtures/plugins/oxlint-vite-config/package.json
+index e9d6a3b5f..1f39cf2bd 100644
+--- a/packages/knip/fixtures/plugins/oxlint-vite-config/package.json
++++ b/packages/knip/fixtures/plugins/oxlint-vite-config/package.json
+@@ -1,10 +1,10 @@
+ {
+   "name": "@plugins/oxlint-vite-config",
+   "devDependencies": {
+-    "vite-plus": "*",
+-    "eslint-plugin-regexp": "*",
+     "@e18e/eslint-plugin": "*",
++    "@typescript-eslint/parser": "*",
+     "eslint-import-resolver-typescript": "*",
+-    "@typescript-eslint/parser": "*"
++    "eslint-plugin-regexp": "*",
++    "vite-plus": "*"
+   }
+ }
+diff --git a/packages/knip/fixtures/plugins/oxlint-vite-config/vite.config.ts b/packages/knip/fixtures/plugins/oxlint-vite-config/vite.config.ts
+index e4eaa34ac..e29407c9b 100644
+--- a/packages/knip/fixtures/plugins/oxlint-vite-config/vite.config.ts
++++ b/packages/knip/fixtures/plugins/oxlint-vite-config/vite.config.ts
+@@ -1,12 +1,14 @@
+ import { defineConfig } from 'vite-plus';
+ 
+-export default defineConfig({
+-  lint: {
+-    plugins: ['unicorn', 'typescript'],
+-    jsPlugins: ['eslint-plugin-regexp', { name: 'e18e', specifier: '@e18e/eslint-plugin' }],
+-    settings: {
+-      'import/resolver': { typescript: { project: 'tsconfig.json' } },
+-      'import/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
+-    },
++const jsPlugins = ['eslint-plugin-regexp', { name: 'e18e', specifier: '@e18e/eslint-plugin' }];
++
++const lint = {
++  plugins: ['unicorn', 'typescript'],
++  jsPlugins,
++  settings: {
++    'import/resolver': { typescript: { project: 'tsconfig.json' } },
++    'import/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
+   },
+-});
++};
++
++export default defineConfig({ lint });
+diff --git a/packages/knip/src/plugins/oxlint/index.ts b/packages/knip/src/plugins/oxlint/index.ts
+index 22eccbfa9..ab1c2de6c 100644
+--- a/packages/knip/src/plugins/oxlint/index.ts
++++ b/packages/knip/src/plugins/oxlint/index.ts
+@@ -1,11 +1,8 @@
+-import { Visitor } from 'oxc-parser';
+-import type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';
+-import { findProperty, getPropertyValues } from '../../typescript/ast-helpers.ts';
++import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+ import { type Input, toConfig, toDependency, toEntry } from '../../util/input.ts';
+ import { dirname, isInternal, toAbsolute } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { getInputsFromSettings } from '../eslint/helpers.ts';
+-import { getInputsFromSettingsAST } from '../eslint/resolveFromAST.ts';
+ import type { OxlintConfig } from './types.ts';
+ 
+ // https://oxc.rs/docs/guide/usage/linter/config.html
+@@ -18,8 +15,6 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config: string[] = ['.oxlintrc.{json,jsonc}', 'oxlint.config.{ts,mts}', 'vite.config.{js,mjs,ts,cjs,mts,cts}'];
+ 
+-const isViteConfig = (configFileName: string) => configFileName.startsWith('vite.config.');
+-
+ const args = {
+   config: true,
+ };
+@@ -35,8 +30,6 @@ const resolveJsPlugins = (jsPlugins: OxlintConfig['jsPlugins'], configFilePath:
+   return inputs;
+ };
+ 
+-const isLoadConfig: IsLoadConfig = ({ configFileName }) => !isViteConfig(configFileName);
+-
+ const resolveExtendedConfig = (config: OxlintConfig, configFilePath: string): Input[] => {
+   const inputs: Input[] = [];
+   for (const entry of config.extends ?? []) {
+@@ -55,25 +48,11 @@ const resolveExtendedConfig = (config: OxlintConfig, configFilePath: string): In
+   return inputs;
+ };
+ 
+-const resolveConfig: ResolveConfig<OxlintConfig> = (config, options) =>
+-  resolveExtendedConfig(config, options.configFilePath);
+-
+-const resolveFromAST: ResolveFromAST = (program, options) => {
+-  if (!isViteConfig(options.configFileName)) return [];
+-  const jsPlugins = new Set<string>();
+-  const visitor = new Visitor({
+-    ObjectExpression(node) {
+-      const lint = findProperty(node, 'lint');
+-      if (lint?.type !== 'ObjectExpression') return;
+-      for (const specifier of getPropertyValues(lint, 'jsPlugins')) jsPlugins.add(specifier);
+-      for (const plugin of findProperty(lint, 'jsPlugins')?.elements ?? []) {
+-        if (plugin?.type !== 'ObjectExpression') continue;
+-        for (const specifier of getPropertyValues(plugin, 'specifier')) jsPlugins.add(specifier);
+-      }
+-    },
+-  });
+-  visitor.visit(program);
+-  return [...resolveJsPlugins([...jsPlugins], options.configFilePath), ...getInputsFromSettingsAST(program)];
++const resolveConfig: ResolveConfig<OxlintConfig | (() => OxlintConfig)> = async (config, options) => {
++  const resolved = typeof config === 'function' ? await config() : config;
++  if (!options.configFileName.startsWith('vite.config.'))
++    return resolveExtendedConfig(resolved, options.configFilePath);
++  return resolved.lint ? resolveExtendedConfig(resolved.lint, options.configFilePath) : [];
+ };
+ 
+ const isFilterTransitiveDependencies = true;
+@@ -83,9 +62,7 @@ const plugin: Plugin = {
+   enablers,
+   isEnabled,
+   config,
+-  isLoadConfig,
+   resolveConfig,
+-  resolveFromAST,
+   isFilterTransitiveDependencies,
+   args,
+ };
+diff --git a/packages/knip/src/plugins/oxlint/types.ts b/packages/knip/src/plugins/oxlint/types.ts
+index f362caebf..f6772d366 100644
+--- a/packages/knip/src/plugins/oxlint/types.ts
++++ b/packages/knip/src/plugins/oxlint/types.ts
+@@ -16,4 +16,5 @@ export type OxlintConfig = {
+   jsPlugins?: JsPlugin[];
+   overrides?: Override[];
+   settings?: Settings;
++  lint?: OxlintConfig;
+ };

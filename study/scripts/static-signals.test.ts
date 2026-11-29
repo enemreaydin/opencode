@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { parseHunks } from "./diff-hunks"
-import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions } from "./static-signals"
+import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions, toolCalls } from "./static-signals"
 
 const RAILWAY = `import { hasDependency } from '../../util/plugin.ts';
 import type { RailwayConfig } from './types.ts';
@@ -98,5 +98,24 @@ describe("outOfScope", () => {
     const functions = taskFunctions("Pass `getScriptCommands` to plugins", [])
     expect(functions).toEqual(["getScriptCommands"])
     expect(outOfScope(changed, "export const getScriptCommands = () => [];", "Pass it", functions).value).toBe(0)
+  })
+})
+
+describe("toolCalls", () => {
+  test("interleaves subagent calls with the main session's by time.created", () => {
+    const call = (name: string, created: number) => ({
+      type: "tool",
+      name,
+      time: { created },
+      state: { input: { name }, content: [{ type: "text", text: `${name} output` }] },
+    })
+    const main = { messages: [{ content: [call("read", 1), { type: "text", name: "" }, call("edit", 4)] }] }
+    const subagent = { messages: [{ content: [call("webfetch", 2), call("grep", 3)] }] }
+    expect(toolCalls([main, subagent])).toEqual([
+      { name: "read", input: { name: "read" }, output: "read output" },
+      { name: "webfetch", input: { name: "webfetch" }, output: "webfetch output" },
+      { name: "grep", input: { name: "grep" }, output: "grep output" },
+      { name: "edit", input: { name: "edit" }, output: "edit output" },
+    ])
   })
 })

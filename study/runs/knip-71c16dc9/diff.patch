@@ -1,0 +1,52 @@
+diff --git a/packages/knip/src/binaries/plugins.ts b/packages/knip/src/binaries/plugins.ts
+index df33d1922..16a870ab9 100644
+--- a/packages/knip/src/binaries/plugins.ts
++++ b/packages/knip/src/binaries/plugins.ts
+@@ -1,7 +1,6 @@
+ import parseArgs from '../util/parse-args.ts';
+ import { pluginArgsMap } from '../plugins.ts';
+ import type { BinaryResolver } from '../types/config.ts';
+-import { compact } from '../util/array.ts';
+ import { type Input, toBinary, toConfig, toDeferResolve, toDeferResolveEntry, toEntry } from '../util/input.ts';
+ import { extractBinary, isInNodeModulesBin } from '../util/modules.ts';
+ import { dirname } from '../util/path.ts';
+@@ -54,7 +53,10 @@ export const resolve: BinaryResolver = (binary, words, options) => {
+   }
+ 
+   const mapToParsedKey = (id: string) => parsed[id];
+-  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);
++  const resolved: string[] = [];
++  if (pluginArgs.resolve) {
++    for (const id of pluginArgs.resolve.flatMap(mapToParsedKey)) if (typeof id === 'string' && id) resolved.push(id);
++  }
+ 
+   const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];
+ 
+@@ -67,10 +69,10 @@ export const resolve: BinaryResolver = (binary, words, options) => {
+ 
+   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];
+   const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {
+-    if (typeof value === 'string')
+-      return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];
+-    const [id, fn] = value;
+-    return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];
++    const id = typeof value === 'string' ? value : value[0];
++    const arg = parsed[id];
++    if (!arg || typeof arg !== 'string' || !pluginName) return [];
++    return [toConfig(pluginName, typeof value === 'string' ? arg : value[1](arg), inputOpts)];
+   };
+   const configFilePaths = config.flatMap(mapToConfigPattern);
+ 
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index aa9a4e1b5..680ce305a 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -549,6 +549,8 @@ test('getInputsFromScripts (plugins → config)', () => {
+   t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);
+   t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);
+   t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);
++  t('lingui extract --config', [toBinary('lingui')]);
++  t('prettier --config', [toBinary('prettier')]);
+ });
+ 
+ test('getInputsFromScripts (find -exec)', () => {

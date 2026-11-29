@@ -1,0 +1,84 @@
+diff --git a/packages/knip/fixtures/plugins/eslint5/eslint.config.ts b/packages/knip/fixtures/plugins/eslint5/eslint.config.ts
+index 1d578bb3..bac88223 100644
+--- a/packages/knip/fixtures/plugins/eslint5/eslint.config.ts
++++ b/packages/knip/fixtures/plugins/eslint5/eslint.config.ts
+@@ -13,6 +13,10 @@ export default [
+       ecmaVersion: 'latest',
+       sourceType: 'module',
+     },
++    settings: {
++      'import-x/resolver': { webpack: { config: 'webpack.config.js' } },
++      'import-x/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
++    },
+     rules: {
+       'import-x/no-dynamic-require': 'warn',
+       'import-x/no-nodejs-modules': 'warn',
+diff --git a/packages/knip/fixtures/plugins/eslint5/package.json b/packages/knip/fixtures/plugins/eslint5/package.json
+index 6522a4e0..ba27966b 100644
+--- a/packages/knip/fixtures/plugins/eslint5/package.json
++++ b/packages/knip/fixtures/plugins/eslint5/package.json
+@@ -3,6 +3,7 @@
+   "devDependencies": {
+     "@eslint/js": "*",
+     "eslint-import-resolver-typescript": "*",
++    "eslint-import-resolver-webpack": "*",
+     "eslint-plugin-import-x": "*",
+     "@typescript-eslint/parser": "*"
+   }
+diff --git a/packages/knip/src/plugins/eslint/helpers.ts b/packages/knip/src/plugins/eslint/helpers.ts
+index 8e00e740..d7b5d26c 100644
+--- a/packages/knip/src/plugins/eslint/helpers.ts
++++ b/packages/knip/src/plugins/eslint/helpers.ts
+@@ -112,9 +112,13 @@ const getResolverNames = (value: unknown): string[] => {
+   return [];
+ };
+ 
++export const isResolverSetting = (key: string) => key === 'import/resolver' || key === 'import-x/resolver';
++
++export const isParsersSetting = (key: string) => key === 'import/parsers' || key === 'import-x/parsers';
++
+ const getDependenciesFromSettings = (settings: ESLintConfigDeprecated['settings'] = {}) => {
+   return Object.entries(settings).flatMap(([settingKey, settings]) => {
+-    if (settingKey === 'import/resolver') {
++    if (isResolverSetting(settingKey)) {
+       return getResolverNames(settings)
+         .filter(key => key !== 'node')
+         .map(key => {
+@@ -124,7 +128,7 @@ const getDependenciesFromSettings = (settings: ESLintConfigDeprecated['settings'
+           return `eslint-import-resolver-${key}`;
+         });
+     }
+-    if (settingKey === 'import/parsers') {
++    if (isParsersSetting(settingKey)) {
+       return (typeof settings === 'string' ? [settings] : Object.keys(settings)).map(key => {
+         // TODO Resolve properly
+         if (isAbsolute(key)) return getPackageNameFromFilePath(key);
+diff --git a/packages/knip/src/plugins/eslint/resolveFromAST.ts b/packages/knip/src/plugins/eslint/resolveFromAST.ts
+index 5b4b54af..30e7c99a 100644
+--- a/packages/knip/src/plugins/eslint/resolveFromAST.ts
++++ b/packages/knip/src/plugins/eslint/resolveFromAST.ts
+@@ -4,13 +4,14 @@ import { type Input, toDeferResolve } from '../../util/input.ts';
+ import { findProperty, getPropertyKey } from '../../typescript/ast-helpers.ts';
+ import { getStringValue } from '../../typescript/ast-nodes.ts';
+ import { isInternal } from '../../util/path.ts';
++import { isParsersSetting, isResolverSetting } from './helpers.ts';
+ 
+ export const getInputsFromSettingsAST = (program: Program): Input[] => {
+   const inputs: Input[] = [];
+ 
+   const addResolver = (key: string, resolver: string | undefined) => {
+     if (!resolver || resolver === 'node' || isInternal(resolver)) return;
+-    const dep = key === 'import/resolver' ? `eslint-import-resolver-${resolver}` : resolver;
++    const dep = isResolverSetting(key) ? `eslint-import-resolver-${resolver}` : resolver;
+     inputs.push(toDeferResolve(dep, { optional: true }));
+   };
+ 
+@@ -34,7 +35,7 @@ export const getInputsFromSettingsAST = (program: Program): Input[] => {
+       for (const prop of settingsNode.properties ?? []) {
+         if (prop.type !== 'Property') continue;
+         const key = getPropertyKey(prop);
+-        if (key === 'import/resolver' || key === 'import/parsers') addResolvers(key, prop.value);
++        if (key && (isResolverSetting(key) || isParsersSetting(key))) addResolvers(key, prop.value);
+       }
+     },
+   });

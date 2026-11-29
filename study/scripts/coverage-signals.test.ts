@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { hunkSignals, mergeCoverage, parseLcov, runtimeLines, testsTheAgentRan, type Coverage } from "./coverage-signals"
+import { hunkSignals, mergeCoverage, parseLcov, runtimeLines, shellCalls, testsTheAgentRan, type Coverage } from "./coverage-signals"
 import { parseHunks } from "./diff-hunks"
 
 const ROOT = "/Users/Shared/opencode-study/active/knip-1d44f6a1"
@@ -43,6 +43,97 @@ describe("testsTheAgentRan", () => {
       ROOT,
     )
     expect(ran.map((item) => item.files)).toEqual([["packages/knip/test/util/scripts.test.ts"], TESTS])
+  })
+})
+
+describe("testsTheAgentRan: node and failed commands", () => {
+  const files = [
+    "packages/knip/test/index.test.ts",
+    "packages/knip/test/plugins/jest.test.ts",
+    "packages/knip/test/plugins/vitest.test.ts",
+    "packages/knip/test/workspaces/a.test.ts",
+    "packages/knip/test/cli/cli.test.ts",
+    "packages/knip/test/e2e/run.test.ts",
+  ]
+  const ran = (command: string, output = "", workdir = `${ROOT}/packages/knip`) =>
+    testsTheAgentRan([{ command, workdir, status: "completed", output }], files, ROOT).map((item) => ({
+      files: item.files.map((file) => file.replace("packages/knip/", "")),
+      unclear: item.unclear,
+    }))
+
+  test("node --test with files, shell globs and quoted globs, relative to its directory", () => {
+    expect(ran("node --test test/plugins/jest.test.ts 2>&1 | tail -20")).toEqual([{ files: ["test/plugins/jest.test.ts"], unclear: undefined }])
+    expect(ran("node --test test/plugins/*.test.ts test/workspaces/a.test.ts")[0].files).toEqual([
+      "test/plugins/jest.test.ts",
+      "test/plugins/vitest.test.ts",
+      "test/workspaces/a.test.ts",
+    ])
+    expect(ran("node --test 'test/**/*.test.ts'")[0].files).toEqual(files.map((file) => file.replace("packages/knip/", "")))
+    expect(ran("cd packages/knip && node --test --test-name-pattern jest ./test/plugins/jest.test.ts", "", ROOT)[0].files).toEqual([
+      "test/plugins/jest.test.ts",
+    ])
+    expect(ran("node --test packages/knip/test/plugins/vitest*.test.ts", "", ROOT)[0].files).toEqual(["test/plugins/vitest.test.ts"])
+  })
+
+  test("a subshell's cd applies until its closing parenthesis", () => {
+    const result = testsTheAgentRan(
+      [
+        {
+          command: "git stash -q && (cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep pass); node --test packages/knip/test/index.test.ts",
+          workdir: ROOT,
+          status: "completed",
+          output: "ℹ pass 1",
+        },
+      ],
+      files,
+      ROOT,
+    )
+    expect(result.map((item) => [item.cwd, item.files])).toEqual([
+      ["packages/knip", ["packages/knip/test/plugins/jest.test.ts"]],
+      [".", ["packages/knip/test/index.test.ts"]],
+    ])
+  })
+
+  test("knip's run-test.js: whole suite, --smoke and --e2e", () => {
+    expect(ran("node scripts/run-test.js")[0].files).toHaveLength(6)
+    expect(ran("node scripts/run-test.js --runtime bun --smoke")[0].files).toEqual([
+      "test/index.test.ts",
+      "test/plugins/jest.test.ts",
+      "test/plugins/vitest.test.ts",
+      "test/workspaces/a.test.ts",
+    ])
+    expect(ran("node scripts/run-test.js --e2e")[0].files).toEqual(["test/e2e/run.test.ts"])
+  })
+
+  test("cases the command alone cannot settle keep no files and say why", () => {
+    expect(ran("node --test")).toEqual([{ files: [], unclear: "node --test without files uses node's default patterns" }])
+    expect(ran("node scripts/run-test.js --shard 1/4")).toEqual([{ files: [], unclear: "--shard runs a subset" }])
+  })
+
+  test("a runner that was not found ran nothing", () => {
+    expect(ran("pnpm test --runtime bun --smoke", "zsh: command not found: pnpm")).toEqual([])
+    expect(ran("cd ../.. && npm test", "sh: pnpm: command not found")).toEqual([])
+    expect(ran("bun test test/plugins/jest.test.ts", "1 pass\n0 fail")[0].files).toEqual(["test/plugins/jest.test.ts"])
+    // A missing tool elsewhere in the command does not cancel the test run.
+    expect(ran("which corepack; node --test test/plugins/jest.test.ts", "corepack not found\n✔ jest")[0].files).toEqual([
+      "test/plugins/jest.test.ts",
+    ])
+  })
+
+  test("shellCalls keeps the output text of each shell call", () => {
+    const sessions = [
+      {
+        messages: [
+          {
+            content: [
+              { type: "tool", name: "shell", state: { status: "completed", input: { command: "pnpm test" }, content: [{ type: "text", text: "zsh: command not found: pnpm" }] } },
+              { type: "tool", name: "read", state: { status: "completed", input: {} } },
+            ],
+          },
+        ],
+      },
+    ]
+    expect(shellCalls(sessions)).toEqual([{ command: "pnpm test", workdir: undefined, status: "completed", output: "zsh: command not found: pnpm" }])
   })
 })
 

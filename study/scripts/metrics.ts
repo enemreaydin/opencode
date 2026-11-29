@@ -7,9 +7,13 @@
 // - Secondary: recall at 20% (bugs found / all bugs, summed over tasks; a bug spanning several hunks is found when any
 //   of them is read; hunks are read whole while the lines read stay within the budget), the share of tasks whose
 //   first hunk is buggy, and the full recall curve. Bugs with no hunk (missing code) are left out and counted.
+// Review groups (Changes 2026-11-29): code hunks are read before non-code hunks (Markdown and .github/), unless the
+// critical flag fires on the non-code hunk. The group is part of the hunk, so /triage and both baselines (random =
+// a constant score, confidence) order within the same groups; `grouped: false` is the ablation without groups.
 import { shuffle } from "./shuffle"
 
-export type TaskHunk = { id: string; lines: number; bugs: string[] }
+// group: 0 = code, 1 = non-code (reviewGroup); hunks without one count as code.
+export type TaskHunk = { id: string; lines: number; bugs: string[]; group?: number }
 export type Task = { task: string; hunks: TaskHunk[]; missing_code: number }
 export type Score = (task: string, hunk: TaskHunk) => number
 
@@ -21,9 +25,18 @@ export function isEligible(task: Task) {
   return task.hunks.length >= 2 && task.hunks.some((hunk) => hunk.bugs.length > 0)
 }
 
-// Highest score first; the shuffle before the stable sort breaks ties at random.
-export function order(task: Task, score: Score, seed: number) {
-  return shuffle(task.hunks, seed).toSorted((a, b) => score(task.task, b) - score(task.task, a))
+// Markdown files and files under .github/ are non-code, unless the critical flag fires on the hunk; everything else,
+// .json included, is code.
+export function reviewGroup(file: string, critical: boolean) {
+  if (critical) return 0
+  return file.endsWith(".md") || file.startsWith(".github/") ? 1 : 0
+}
+
+// Code group first, then the highest score; the shuffle before the stable sort breaks ties at random.
+export function order(task: Task, score: Score, seed: number, grouped = true) {
+  return shuffle(task.hunks, seed).toSorted(
+    (a, b) => (grouped ? (a.group ?? 0) - (b.group ?? 0) : 0) || score(task.task, b) - score(task.task, a),
+  )
 }
 
 export function linesToFirstBug(ordered: TaskHunk[]) {
@@ -48,10 +61,10 @@ export function bugsFoundAt(ordered: TaskHunk[], budget: number) {
 }
 
 // Every metric over the eligible tasks, averaged over the tie-breaks.
-export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, seed = SEED) {
+export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, seed = SEED, grouped = true) {
   const eligible = tasks.filter(isEligible)
   const runs = Array.from({ length: tieBreaks }, (_, index) => {
-    const orders = eligible.map((task) => order(task, score, seed + index))
+    const orders = eligible.map((task) => order(task, score, seed + index, grouped))
     const shares = orders.map((ordered) => linesToFirstBug(ordered)!)
     const recall = (budget: number) => {
       const counts = orders.map((ordered) => bugsFoundAt(ordered, budget))

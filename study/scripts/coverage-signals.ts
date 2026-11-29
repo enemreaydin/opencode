@@ -19,35 +19,66 @@ import { isSourceHunk, parseHunks, type Hunk } from "./diff-hunks"
 import { analysisWorkspace, git, repoNamed } from "./repos"
 
 export type Coverage = Map<string, Map<number, number>>
-export type ShellCall = { command: string; workdir?: string; status?: string }
+export type ShellCall = { command: string; workdir?: string; status?: string; output?: string }
 
 // Test runner invocations in the agent's shell commands, and the test files each one ran.
 // `bun test [filters]` runs the test files under its directory whose path contains a filter (all of them without one);
-// `pnpm|npm|yarn|bun run test [-- filters]` runs the package's test script, i.e. the whole suite or the filters.
+// `pnpm|npm|yarn|bun run test [-- filters]` runs the package's test script, i.e. the whole suite or the filters;
+// `node --test <files or globs>` runs the files it names, relative to its directory (knip's tests use node:test);
+// `node scripts/run-test.js [--smoke|--e2e]` is knip's test script: test/**/*.test.ts or the subset it selects.
+// A command whose runner was not found (pnpm and corepack are not installed in the run environment) ran nothing.
+// A run whose files cannot be told from the command alone keeps no files and says why in `unclear`.
 export function testsTheAgentRan(calls: ShellCall[], testFiles: string[], root: string) {
   return calls
     .filter((call) => call.status === "completed")
     .flatMap((call) => {
-      const state = { cwd: call.workdir ?? root }
+      // A subshell `(cd dir && …)` changes the directory only until its `)`.
+      const state = { cwd: call.workdir ?? root, outer: [] as string[] }
       return call.command.split(/&&|\|\||;|\n|\|/).flatMap((segment) => {
-        const words = tokens(segment).filter((word, index, all) => !all.slice(0, index + 1).every((item) => /^\w+=/.test(item)))
+        const trimmed = segment.trim()
+        if (trimmed.startsWith("(")) state.outer.push(state.cwd)
+        const words = tokens(trimmed.replace(/^\(+/, "").replace(/\)+$/, "")).filter(
+          (word, index, all) => !all.slice(0, index + 1).every((item) => /^\w+=/.test(item)),
+        )
         if (words[0] === "cd" && words[1]) state.cwd = path.resolve(state.cwd, words[1])
-        const filters = testFilters(words)
-        if (!filters) return []
-        const files = testFiles.filter((file) => {
-          const relative = path.relative(state.cwd, path.join(root, file))
-          if (relative.startsWith("..")) return false
-          return !filters.length || filters.some((filter) => relative.includes(filter.replace(/^\.\//, "")))
-        })
-        return [{ command: segment.trim(), cwd: path.relative(root, state.cwd) || ".", files }]
+        const run = testRun(words)
+        const cwd = state.cwd
+        if (trimmed.endsWith(")") && state.outer.length) state.cwd = state.outer.pop()!
+        if (!run || runnerMissing(call.output ?? "", run.programs)) return []
+        const files = run.unclear
+          ? []
+          : testFiles.filter((file) => {
+              const relative = path.relative(cwd, path.join(root, file))
+              return !relative.startsWith("..") && run.matches(relative)
+            })
+        return [{ command: trimmed, cwd: path.relative(root, cwd) || ".", files, ...(run.unclear ? { unclear: run.unclear } : {}) }]
       })
     })
 }
 
 // Flags of bun test that take a value; their value is not a filter.
 const VALUE_FLAGS = new Set(["--timeout", "-t", "--test-name-pattern", "--preload", "--rerun-each", "--reporter", "--reporter-outfile", "--coverage-dir", "--coverage-reporter", "--seed"])
+// Flags of node (and its test runner) that take a value when written without "=".
+const NODE_VALUE_FLAGS = new Set([
+  "--test-name-pattern",
+  "--test-skip-pattern",
+  "--test-reporter",
+  "--test-reporter-destination",
+  "--test-concurrency",
+  "--test-timeout",
+  "--test-shard",
+  "--import",
+  "--require",
+  "-r",
+  "--loader",
+  "--experimental-loader",
+  "--conditions",
+  "-C",
+])
 
-function testFilters(words: string[]) {
+function testRun(words: string[]): { matches: (relative: string) => boolean; programs: string[]; unclear?: string } | undefined {
+  if (words[0] === "node" && words.includes("--test")) return nodeTest(words.slice(1))
+  if (words[0] === "node" && /(^|\/)scripts\/run-test\.js$/.test(words[1] ?? "")) return runTestScript(words.slice(2))
   const runner = words[0] === "bun" && words[1] === "test" ? words.slice(2) : undefined
   const script = /^(pnpm|npm|yarn|bun)$/.test(words[0] ?? "")
     ? words[1] === "test"
@@ -58,7 +89,66 @@ function testFilters(words: string[]) {
     : undefined
   const rest = runner ?? script
   if (!rest) return undefined
-  return rest.filter((word, index) => word !== "--" && !word.startsWith("-") && !/[<>]/.test(word) && !VALUE_FLAGS.has(rest[index - 1] ?? ""))
+  const filters = rest.filter((word, index) => word !== "--" && !word.startsWith("-") && !/[<>]/.test(word) && !VALUE_FLAGS.has(rest[index - 1] ?? ""))
+  return {
+    matches: (relative) => !filters.length || filters.some((filter) => relative.includes(filter.replace(/^\.\//, ""))),
+    // knip's root test script calls pnpm, so a missing pnpm also stops `npm test` there.
+    programs: runner ? ["bun"] : [words[0], "pnpm", "corepack"],
+  }
+}
+
+// `node --test` takes file paths or globs; the shell or node expands the globs, both relative to the directory.
+function nodeTest(args: string[]) {
+  const positional = args.filter((word, index) => !word.startsWith("-") && !/[<>]/.test(word) && !NODE_VALUE_FLAGS.has(args[index - 1] ?? ""))
+  if (!positional.length) return { matches: () => false, programs: ["node"], unclear: "node --test without files uses node's default patterns" }
+  const patterns = positional.map((word) => word.replace(/^\.\//, ""))
+  if (args.some((word) => word.startsWith("--test-shard"))) return { matches: () => false, programs: ["node"], unclear: "--test-shard runs a subset" }
+  return {
+    matches: (relative: string) => patterns.some((pattern) => (/[*?[{]/.test(pattern) ? new Bun.Glob(pattern).match(relative) : relative === pattern)),
+    programs: ["node"],
+  }
+}
+
+// knip's scripts/run-test.js (same patterns in every version since 2026-06): test/**/*.test.ts, or with --smoke
+// test/*.test.ts and test/!(cli|e2e|fix)/**/*.test.ts, or with --e2e test/e2e/**/*.test.ts, relative to its directory.
+function runTestScript(args: string[]) {
+  if (args.some((word) => word.startsWith("--shard"))) return { matches: () => false, programs: ["node"], unclear: "--shard runs a subset" }
+  const test = (relative: string) => relative.startsWith("test/") && relative.endsWith(".test.ts")
+  if (args.includes("--e2e")) return { matches: (relative: string) => test(relative) && relative.startsWith("test/e2e/"), programs: ["node"] }
+  if (args.includes("--smoke"))
+    return {
+      matches: (relative: string) => test(relative) && (!relative.slice(5).includes("/") || !/^test\/(cli|e2e|fix)\//.test(relative)),
+      programs: ["node"],
+    }
+  return { matches: test, programs: ["node"] }
+}
+
+type Session = {
+  messages: { content?: { type: string; name: string; state?: { status: string; input: { command?: string; workdir?: string }; content?: unknown } }[] }[]
+}
+
+// The shell calls of the exported sessions, with their output (to see whether a test runner was found).
+export function shellCalls(sessions: Session[]): ShellCall[] {
+  return sessions.flatMap((session) =>
+    session.messages
+      .flatMap((message) => message.content ?? [])
+      .filter((part) => part.type === "tool" && part.name === "shell" && part.state?.input.command)
+      .map((part) => ({
+        command: part.state!.input.command!,
+        workdir: part.state!.input.workdir,
+        status: part.state!.status,
+        output: Array.isArray(part.state!.content)
+          ? part.state!.content.map((item: { text?: string }) => item.text ?? "").join("\n")
+          : String(part.state!.content ?? ""),
+      })),
+  )
+}
+
+// "zsh: command not found: pnpm", "sh: pnpm: command not found", "/bin/sh: 1: pnpm: not found".
+function runnerMissing(output: string, programs: string[]) {
+  return programs.some((program) =>
+    new RegExp(`command not found:\\s*${program}\\b|\\b${program}: (command )?not found|\\b${program}: No such file or directory`).test(output),
+  )
 }
 
 function tokens(segment: string) {
@@ -185,15 +275,7 @@ async function main() {
   const headTestFiles = git(workspace, "ls-files").split("\n").filter((file) => repo.isTestFile(file))
   const parentTestFiles = git(workspace, "ls-tree", "-r", "--name-only", "HEAD~1").split("\n").filter((file) => repo.isTestFile(file))
 
-  const sessions: { messages: { content?: { type: string; name: string; state?: { status: string; input: { command?: string; workdir?: string } } }[] }[] }[] =
-    await Bun.file(path.join(runDir, "session.json")).json()
-  const shellCalls = sessions.flatMap((session) =>
-    session.messages
-      .flatMap((message) => message.content ?? [])
-      .filter((part) => part.type === "tool" && part.name === "shell" && part.state?.input.command)
-      .map((part) => ({ command: part.state!.input.command!, workdir: part.state!.input.workdir, status: part.state!.status })),
-  )
-  const ran = testsTheAgentRan(shellCalls, headTestFiles, meta.workspace.during_run)
+  const ran = testsTheAgentRan(shellCalls(await Bun.file(path.join(runDir, "session.json")).json()), headTestFiles, meta.workspace.during_run)
   const ranFiles = [...new Set(ran.flatMap((item) => item.files))]
 
   const coverageDir = path.join(analysisDir, "coverage")

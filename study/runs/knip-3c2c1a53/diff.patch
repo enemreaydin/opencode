@@ -1,0 +1,424 @@
+diff --git a/packages/docs/src/content/docs/guides/troubleshooting.md b/packages/docs/src/content/docs/guides/troubleshooting.md
+index e0b7b7c4..baa4914a 100644
+--- a/packages/docs/src/content/docs/guides/troubleshooting.md
++++ b/packages/docs/src/content/docs/guides/troubleshooting.md
+@@ -105,6 +105,13 @@ Each child node is prefixed with how the export is consumed: `import`,
+ the references found in that file; a `members:` line shows per-member status for
+ namespaces and enums.
+ 
++An `ambiguous star export:` line means the barrel file re-exports the same name
++from multiple `export *` sources that define different bindings. Per the
++ECMAScript spec such a name is excluded from the barrel's exports, and
++TypeScript reports error TS2308. Add an explicit `export { name } from '…'` to
++resolve it. Tracing the barrel itself (`--trace-file barrel.ts --trace-export
++name`) shows the conflicting sources as well.
++
+ ## Opening an issue
+ 
+ If you want to open an issue, please see [issue reproduction][6].
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/barrel.ts b/packages/knip/fixtures/re-exports/ambiguous-star/barrel.ts
+new file mode 100644
+index 00000000..abbfd471
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/barrel.ts
+@@ -0,0 +1,2 @@
++export * from './orchard.ts';
++export * from './market.ts';
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/harvest.ts b/packages/knip/fixtures/re-exports/ambiguous-star/harvest.ts
+new file mode 100644
+index 00000000..3db5bfa3
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/harvest.ts
+@@ -0,0 +1 @@
++export const pear = 'harvest';
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/index.ts b/packages/knip/fixtures/re-exports/ambiguous-star/index.ts
+new file mode 100644
+index 00000000..eea3bb0f
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/index.ts
+@@ -0,0 +1,3 @@
++import { apple, banana, cherry, pear } from './barrel.ts';
++
++console.log(apple, banana, cherry, pear);
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/market.ts b/packages/knip/fixtures/re-exports/ambiguous-star/market.ts
+new file mode 100644
+index 00000000..e24d9db2
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/market.ts
+@@ -0,0 +1,3 @@
++export const apple = 'market';
++export const cherry = 'market';
++export { pear } from './harvest.ts';
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/orchard.ts b/packages/knip/fixtures/re-exports/ambiguous-star/orchard.ts
+new file mode 100644
+index 00000000..34fe3ec4
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/orchard.ts
+@@ -0,0 +1,3 @@
++export const apple = 'orchard';
++export const banana = 'orchard';
++export { pear } from './harvest.ts';
+diff --git a/packages/knip/fixtures/re-exports/ambiguous-star/package.json b/packages/knip/fixtures/re-exports/ambiguous-star/package.json
+new file mode 100644
+index 00000000..1026ea74
+--- /dev/null
++++ b/packages/knip/fixtures/re-exports/ambiguous-star/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@fixtures/re-exports-ambiguous-star",
++  "knip": {
++    "entry": [
++      "index.ts"
++    ],
++    "project": [
++      "*.ts"
++    ]
++  }
++}
+diff --git a/packages/knip/src/graph-explorer/explorer.ts b/packages/knip/src/graph-explorer/explorer.ts
+index 137e7869..906bfd2a 100644
+--- a/packages/knip/src/graph-explorer/explorer.ts
++++ b/packages/knip/src/graph-explorer/explorer.ts
+@@ -3,6 +3,7 @@ import { invalidateCache as invalidateCacheInternal } from './cache.ts';
+ import { buildExportsTree } from './operations/build-exports-tree.ts';
+ import { findAllCycles } from './operations/find-all-cycles.ts';
+ import { findCycles } from './operations/find-cycles.ts';
++import { getAmbiguousStarExport } from './operations/get-ambiguous-star-export.ts';
+ import { getContention } from './operations/get-contention.ts';
+ import { getDependencyUsage } from './operations/get-dependency-usage.ts';
+ import { getUsage } from './operations/get-usage.ts';
+@@ -34,6 +35,8 @@ export const createGraphExplorer = (graph: ModuleGraph, entryPaths: Set<string>)
+     findCycles: (filePath: string, maxDepth?: number) => findCycles(graph, filePath, maxDepth),
+     findAllCycles: (ignoredFlags?: number) => findAllCycles(graph, ignoredFlags),
+     getContention: (filePath: string) => getContention(graph, filePath),
++    getAmbiguousStarExport: (filePath: string, identifier: string) =>
++      getAmbiguousStarExport(graph, filePath, identifier),
+     invalidateCache: () => invalidateCacheInternal(graph),
+   };
+ };
+diff --git a/packages/knip/src/graph-explorer/operations/build-exports-tree.ts b/packages/knip/src/graph-explorer/operations/build-exports-tree.ts
+index 1be45367..219c7a9f 100644
+--- a/packages/knip/src/graph-explorer/operations/build-exports-tree.ts
++++ b/packages/knip/src/graph-explorer/operations/build-exports-tree.ts
+@@ -3,6 +3,7 @@ import { substringBefore } from '../../util/string.ts';
+ import { CONTINUE } from '../constants.ts';
+ import type { Via } from '../walk-down.ts';
+ import { walkDown } from '../walk-down.ts';
++import { type AmbiguousStarExport, getAmbiguousStarExport } from './get-ambiguous-star-export.ts';
+ 
+ export interface ExportsTreeNode {
+   filePath: string;
+@@ -11,6 +12,7 @@ export interface ExportsTreeNode {
+   via: Via | undefined;
+   refs: string[];
+   isEntry: boolean;
++  ambiguousStarExport: AmbiguousStarExport | undefined;
+   children: ExportsTreeNode[];
+ }
+ 
+@@ -53,6 +55,7 @@ const buildExportTree = (
+     identifier,
+     refs: filterRefs(file?.importedBy?.refs, identifier),
+     isEntry: entryPaths.has(filePath),
++    ambiguousStarExport: undefined,
+     children: [],
+     originalId: undefined,
+     via: undefined,
+@@ -80,6 +83,7 @@ const buildExportTree = (
+         via,
+         refs,
+         isEntry,
++        ambiguousStarExport: via === 'reExportStar' ? getAmbiguousStarExport(graph, importingFile, id) : undefined,
+         children: [],
+       };
+       nodeMap.set(key, childNode);
+diff --git a/packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts b/packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts
+new file mode 100644
+index 00000000..1359a174
+--- /dev/null
++++ b/packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts
+@@ -0,0 +1,52 @@
++import type { ModuleGraph } from '../../types/module-graph.ts';
++import { getExportedIdentifiers } from '../utils.ts';
++import { getNamespaceReExportSources, getPassThroughReExportSources, getStarReExportSources } from '../visitors.ts';
++import { resolveDefinition } from './resolve-definition.ts';
++
++interface AmbiguousStarExportSource {
++  filePath: string;
++  definitionPath: string;
++  definitionId: string;
++}
++
++export interface AmbiguousStarExport {
++  filePath: string;
++  identifier: string;
++  sources: AmbiguousStarExportSource[];
++}
++
++export const getAmbiguousStarExport = (
++  graph: ModuleGraph,
++  filePath: string,
++  identifier: string
++): AmbiguousStarExport | undefined => {
++  if (identifier === 'default') return;
++
++  const node = graph.get(filePath);
++  if (!node || node.exports.has(identifier)) return;
++
++  const sources: AmbiguousStarExportSource[] = [];
++  const definitions = new Set<string>();
++
++  for (const [sourcePath, importMaps] of node.imports.internal) {
++    if (getPassThroughReExportSources(importMaps, identifier) || getNamespaceReExportSources(importMaps, identifier)) {
++      return;
++    }
++
++    for (const aliasMap of importMaps.reExportAs.values()) if (aliasMap.has(identifier)) return;
++
++    if (!getStarReExportSources(importMaps)) continue;
++    if (!getExportedIdentifiers(graph, sourcePath).has(identifier)) continue;
++
++    const definition = resolveDefinition(graph, sourcePath, identifier);
++    const definitionPath = definition?.filePath ?? sourcePath;
++    const definitionId = definition?.identifier ?? identifier;
++
++    definitions.add(`${definitionPath}:${definitionId}`);
++    sources.push({ filePath: sourcePath, definitionPath, definitionId });
++  }
++
++  if (definitions.size < 2) return;
++
++  return { filePath, identifier, sources };
++};
+diff --git a/packages/knip/src/reporters/trace.ts b/packages/knip/src/reporters/trace.ts
+index f6955e6c..80b7e01f 100644
+--- a/packages/knip/src/reporters/trace.ts
++++ b/packages/knip/src/reporters/trace.ts
+@@ -8,7 +8,7 @@ import { toRelative } from '../util/path.ts';
+ import { toRegexOrString } from '../util/regex.ts';
+ import { compareStrings } from '../util/string.ts';
+ import { Table } from '../util/table.ts';
+-import { formatTrace, type TraceMemberStatus } from '../util/trace.ts';
++import { formatAmbiguousStarExport, formatTrace, type TraceMemberStatus } from '../util/trace.ts';
+ import type { WorkspaceFilePathFilter } from '../util/workspace-file-filter.ts';
+ 
+ interface TraceReporterOptions {
+@@ -75,7 +75,14 @@ export default ({ graph, explorer, options, workspaceFilePathFilter, issues }: T
+     const toRel = (path: string) => toRelative(path, options.cwd);
+ 
+     if (nodes.length === 0) {
+-      if (options.traceFile && !graph.has(options.traceFile)) {
++      const ambiguous =
++        options.traceFile && options.traceExport
++          ? explorer.getAmbiguousStarExport(options.traceFile, options.traceExport)
++          : undefined;
++      if (ambiguous) {
++        console.log(`${st.white(toRel(ambiguous.filePath))}${st.dim(':')}${st.cyanBright(ambiguous.identifier)}`);
++        console.log(`${st.dim('└── ')}${formatAmbiguousStarExport(ambiguous, toRel)}`);
++      } else if (options.traceFile && !graph.has(options.traceFile)) {
+         console.log(`File not found in module graph: ${toRel(options.traceFile)}`);
+       } else {
+         const what = options.traceExport ? `export ${st.cyanBright(options.traceExport)}` : 'exports';
+diff --git a/packages/knip/src/util/trace.ts b/packages/knip/src/util/trace.ts
+index dfb14098..8e2a68ab 100644
+--- a/packages/knip/src/util/trace.ts
++++ b/packages/knip/src/util/trace.ts
+@@ -1,11 +1,23 @@
+ import st from './colors.ts';
+ import type { ExportsTreeNode } from '../graph-explorer/operations/build-exports-tree.ts';
++import type { AmbiguousStarExport } from '../graph-explorer/operations/get-ambiguous-star-export.ts';
+ 
+ export interface TraceMemberStatus {
+   identifier: string;
+   referenced: boolean;
+ }
+ 
++export const formatAmbiguousStarExport = (
++  ambiguous: AmbiguousStarExport,
++  toRelative: (path: string) => string
++): string => {
++  const sources = ambiguous.sources.map(source => {
++    const file = toRelative(source.filePath);
++    return source.definitionPath === source.filePath ? file : `${file} → ${toRelative(source.definitionPath)}`;
++  });
++  return `${st.dim('ambiguous star export: [')}${sources.map(source => st.cyanBright(source)).join(st.dim(', '))}${st.dim(']')}`;
++};
++
+ export const formatTrace = (
+   node: ExportsTreeNode,
+   toRelative: (path: string) => string,
+@@ -52,6 +64,13 @@ export const formatTrace = (
+       );
+     }
+ 
++    if (child.ambiguousStarExport) {
++      const ambiguousPrefix = isLeaf ? ' ' : '│';
++      lines.push(
++        `${dim(prefix)}${dim(childPrefix)}${dim(ambiguousPrefix)} ${formatAmbiguousStarExport(child.ambiguousStarExport, toRelative)}`
++      );
++    }
++
+     for (let i = 0; i < child.children.length; i++) {
+       formatChild(child.children[i], prefix + childPrefix, i === child.children.length - 1);
+     }
+diff --git a/packages/knip/test/cli/cli-trace-ambiguous-star.test.ts b/packages/knip/test/cli/cli-trace-ambiguous-star.test.ts
+new file mode 100644
+index 00000000..52c7d2d6
+--- /dev/null
++++ b/packages/knip/test/cli/cli-trace-ambiguous-star.test.ts
+@@ -0,0 +1,32 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { exec } from '../helpers/exec.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/re-exports/ambiguous-star');
++
++test('trace explains ambiguous star export on re-export branch', () => {
++  const actual = exec('knip --trace-export apple --trace-file orchard.ts', { cwd }).stdout;
++  const expected = `orchard.ts:apple
++└── barrel.ts:reExportStar[apple]
++    │ ambiguous star export: [orchard.ts, market.ts]
++    └── index.ts:import[apple] ⎆ ✓`;
++
++  assert.equal(actual, expected);
++});
++
++test('trace explains ambiguous star export when tracing the barrel itself', () => {
++  const actual = exec('knip --trace-export apple --trace-file barrel.ts', { cwd }).stdout;
++  const expected = `barrel.ts:apple
++└── ambiguous star export: [orchard.ts, market.ts]`;
++
++  assert.equal(actual, expected);
++});
++
++test('trace does not flag unambiguous star exports', () => {
++  const cherry = exec('knip --trace-export cherry --trace-file market.ts', { cwd }).stdout;
++  assert.doesNotMatch(cherry, /ambiguous/);
++
++  const pear = exec('knip --trace-export pear --trace-file harvest.ts', { cwd }).stdout;
++  assert.doesNotMatch(pear, /ambiguous/);
++});
+diff --git a/packages/knip/test/graph-explorer/ambiguous-star-export.test.ts b/packages/knip/test/graph-explorer/ambiguous-star-export.test.ts
+new file mode 100644
+index 00000000..847abb31
+--- /dev/null
++++ b/packages/knip/test/graph-explorer/ambiguous-star-export.test.ts
+@@ -0,0 +1,117 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { createGraphExplorer } from '../../src/graph-explorer/explorer.ts';
++import type { ImportMaps, ModuleGraph } from '../../src/types/module-graph.ts';
++import { baseExport, baseFileNode, baseImportMaps } from '../helpers/baseNodeObjects.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const barrel = resolve('barrel.ts');
++const orchard = resolve('orchard.ts');
++const market = resolve('market.ts');
++const harvest = resolve('harvest.ts');
++
++const starMaps: ImportMaps = { ...baseImportMaps, reExport: new Map([['*', new Set([barrel])]]) };
++
++const createGraph = (barrelImports: ImportMaps[] = [starMaps, starMaps], barrelExports = new Map()): ModuleGraph => {
++  const graph: ModuleGraph = new Map();
++  graph.set(orchard, { ...baseFileNode, exports: new Map([['apple', baseExport]]) });
++  graph.set(market, { ...baseFileNode, exports: new Map([['apple', baseExport]]) });
++  graph.set(barrel, {
++    ...baseFileNode,
++    exports: barrelExports,
++    imports: {
++      ...baseFileNode.imports,
++      internal: new Map([
++        [orchard, barrelImports[0]],
++        [market, barrelImports[1]],
++      ]),
++    },
++  });
++  return graph;
++};
++
++test('Report identifier defined in multiple star re-export sources as ambiguous', () => {
++  const explorer = createGraphExplorer(createGraph(), new Set());
++  const ambiguous = explorer.getAmbiguousStarExport(barrel, 'apple');
++
++  assert.ok(ambiguous);
++  assert.equal(ambiguous.filePath, barrel);
++  assert.equal(ambiguous.identifier, 'apple');
++  assert.deepEqual(ambiguous.sources, [
++    { filePath: orchard, definitionPath: orchard, definitionId: 'apple' },
++    { filePath: market, definitionPath: market, definitionId: 'apple' },
++  ]);
++});
++
++test('Do not report identifier exported by only one star re-export source', () => {
++  const explorer = createGraphExplorer(createGraph(), new Set());
++
++  assert.equal(explorer.getAmbiguousStarExport(barrel, 'banana'), undefined);
++});
++
++test('Do not report when star re-export sources resolve to the same binding', () => {
++  const graph = createGraph();
++  const reExportMaps: ImportMaps = { ...baseImportMaps, reExport: new Map([['apple', new Set([orchard, market])]]) };
++  graph.set(harvest, { ...baseFileNode, exports: new Map([['apple', baseExport]]) });
++  graph.set(orchard, {
++    ...baseFileNode,
++    exports: new Map([['apple', { ...baseExport, isReExport: true }]]),
++    imports: { ...baseFileNode.imports, internal: new Map([[harvest, reExportMaps]]) },
++  });
++  graph.set(market, {
++    ...baseFileNode,
++    exports: new Map([['apple', { ...baseExport, isReExport: true }]]),
++    imports: { ...baseFileNode.imports, internal: new Map([[harvest, reExportMaps]]) },
++  });
++  const explorer = createGraphExplorer(graph, new Set());
++
++  assert.equal(explorer.getAmbiguousStarExport(barrel, 'apple'), undefined);
++});
++
++test('Do not report when the file has its own export of the identifier', () => {
++  const graph = createGraph(undefined, new Map([['apple', baseExport]]));
++  const explorer = createGraphExplorer(graph, new Set());
++
++  assert.equal(explorer.getAmbiguousStarExport(barrel, 'apple'), undefined);
++});
++
++test('Do not report when an explicit re-export takes precedence over star re-exports', () => {
++  const explicit: ImportMaps = {
++    ...starMaps,
++    reExport: new Map([
++      ['*', new Set([barrel])],
++      ['apple', new Set([barrel])],
++    ]),
++  };
++  const aliased: ImportMaps = {
++    ...baseImportMaps,
++    reExport: new Map([['*', new Set([barrel])]]),
++    reExportAs: new Map([['fruit', new Map([['apple', new Set([barrel])]])]]),
++  };
++  const namespaced: ImportMaps = {
++    ...baseImportMaps,
++    reExport: new Map([['*', new Set([barrel])]]),
++    reExportNs: new Map([['apple', new Set([barrel])]]),
++  };
++
++  for (const maps of [explicit, aliased, namespaced]) {
++    const explorer = createGraphExplorer(createGraph([maps, starMaps]), new Set());
++    assert.equal(explorer.getAmbiguousStarExport(barrel, 'apple'), undefined);
++  }
++});
++
++test('Do not report default exports', () => {
++  const graph = createGraph();
++  for (const path of [orchard, market]) {
++    graph.set(path, { ...baseFileNode, exports: new Map([['default', { ...baseExport, identifier: 'default' }]]) });
++  }
++  const explorer = createGraphExplorer(graph, new Set());
++
++  assert.equal(explorer.getAmbiguousStarExport(barrel, 'default'), undefined);
++});
++
++test('Do not report for file not in graph', () => {
++  const explorer = createGraphExplorer(createGraph(), new Set());
++
++  assert.equal(explorer.getAmbiguousStarExport(resolve('missing.ts'), 'apple'), undefined);
++});

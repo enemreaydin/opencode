@@ -1,0 +1,92 @@
+diff --git a/packages/knip/src/reporters/compact.ts b/packages/knip/src/reporters/compact.ts
+index 0efde770..d8f5d913 100644
+--- a/packages/knip/src/reporters/compact.ts
++++ b/packages/knip/src/reporters/compact.ts
+@@ -8,12 +8,11 @@ const logIssueRecord = (issues: Issue[], cwd: string) => {
+ };
+ 
+ export default ({ report, issues, isShowProgress, cwd }: ReporterOptions) => {
+-  const reportMultipleGroups = Object.values(report).filter(Boolean).length > 1;
+   let totalIssues = 0;
+ 
+   for (const [reportType, isReportType] of Object.entries(report) as Entries<typeof report>) {
+     if (isReportType) {
+-      const title = reportMultipleGroups && getIssueTypeTitle(reportType);
++      const title = getIssueTypeTitle(reportType);
+       const issuesForType =
+         reportType === 'duplicates'
+           ? flattenIssues(issues[reportType])
+@@ -25,7 +24,7 @@ export default ({ report, issues, isShowProgress, cwd }: ReporterOptions) => {
+               });
+ 
+       if (issuesForType.length > 0) {
+-        title && console.log(getColoredTitle(title, issuesForType.length));
++        console.log(getColoredTitle(title, issuesForType.length));
+         logIssueRecord(issuesForType, cwd);
+       }
+ 
+diff --git a/packages/knip/src/reporters/symbols.ts b/packages/knip/src/reporters/symbols.ts
+index b68f2465..a190d8e6 100644
+--- a/packages/knip/src/reporters/symbols.ts
++++ b/packages/knip/src/reporters/symbols.ts
+@@ -5,16 +5,15 @@ import { dim, flattenIssues, getColoredTitle, getIssueTypeTitle, getTableForType
+ 
+ export default (options: ReporterOptions) => {
+   const { report, issues, isDisableConfigHints, isDisableTagHints, isShowProgress } = options;
+-  const reportMultipleGroups = Object.values(report).filter(Boolean).length > 1;
+   let totalIssues = 0;
+ 
+   for (const [reportType, isReportType] of Object.entries(report) as Entries<typeof report>) {
+     if (isReportType) {
+-      const title = reportMultipleGroups && getIssueTypeTitle(reportType);
++      const title = getIssueTypeTitle(reportType);
+ 
+       const issuesForType = flattenIssues(issues[reportType]);
+       if (issuesForType.length > 0) {
+-        title && console.log(getColoredTitle(title, issuesForType.length));
++        console.log(getColoredTitle(title, issuesForType.length));
+         const issues =
+           typeof options.maxShowIssues === 'number'
+             ? Array.from(issuesForType).slice(0, options.maxShowIssues)
+diff --git a/packages/knip/src/reporters/watch.ts b/packages/knip/src/reporters/watch.ts
+index db524113..1bf222d4 100644
+--- a/packages/knip/src/reporters/watch.ts
++++ b/packages/knip/src/reporters/watch.ts
+@@ -15,7 +15,6 @@ interface WatchReporter {
+ }
+ 
+ export default (options: MainOptions, { issues, streamer, duration, size }: WatchReporter) => {
+-  const reportMultipleGroups = Object.values(options.includedIssueTypes).filter(Boolean).length > 1;
+   let totalIssues = 0;
+   const lines: string[] = [];
+ 
+@@ -23,13 +22,11 @@ export default (options: MainOptions, { issues, streamer, duration, size }: Watc
+     typeof options.includedIssueTypes
+   >) {
+     if (isReportType) {
+-      const title = reportMultipleGroups && getIssueTypeTitle(reportType);
++      const title = getIssueTypeTitle(reportType);
+       const issuesForType = flattenIssues(issues[reportType]);
+ 
+       if (issuesForType.length > 0) {
+-        if (title) {
+-          lines.push(`${st.style(['yellowBright', 'underline'], title)} (${issuesForType.length})`);
+-        }
++        lines.push(`${st.style(['yellowBright', 'underline'], title)} (${issuesForType.length})`);
+         lines.push(...getTableForType(issuesForType, options.cwd).toRows());
+       }
+ 
+diff --git a/packages/knip/test/cli/cli-reporter-symbols-directory.test.ts b/packages/knip/test/cli/cli-reporter-symbols-directory.test.ts
+index 2cffd307..a2763fdc 100644
+--- a/packages/knip/test/cli/cli-reporter-symbols-directory.test.ts
++++ b/packages/knip/test/cli/cli-reporter-symbols-directory.test.ts
+@@ -6,7 +6,8 @@ import { resolve } from '../helpers/resolve.ts';
+ const cwd = resolve('fixtures/symbol-reporter-directory/packages/config');
+ 
+ test('knip --reporter symbols with --directory from another cwd', () => {
+-  const expected = `packages/client/src/unused.ts
++  const expected = `Unused files (2)
++packages/client/src/unused.ts
+ src/unused.ts`;
+ 
+   const result = exec('knip --directory ../.. --reporter symbols --include files --no-config-hints', { cwd }).stdout;

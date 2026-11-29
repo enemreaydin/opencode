@@ -1,0 +1,189 @@
+diff --git a/packages/knip/fixtures/entry/production-defer-resolve/jest.config.js b/packages/knip/fixtures/entry/production-defer-resolve/jest.config.js
+new file mode 100644
+index 000000000..95be747a4
+--- /dev/null
++++ b/packages/knip/fixtures/entry/production-defer-resolve/jest.config.js
+@@ -0,0 +1,3 @@
++module.exports = {
++  transform: { '^.+\\.js$': './src/transform.js' },
++};
+diff --git a/packages/knip/fixtures/entry/production-defer-resolve/knip.json b/packages/knip/fixtures/entry/production-defer-resolve/knip.json
+new file mode 100644
+index 000000000..16b6058e3
+--- /dev/null
++++ b/packages/knip/fixtures/entry/production-defer-resolve/knip.json
+@@ -0,0 +1 @@
++{ "ignoreDependencies": ["jest"] }
+diff --git a/packages/knip/fixtures/entry/production-defer-resolve/package.json b/packages/knip/fixtures/entry/production-defer-resolve/package.json
+new file mode 100644
+index 000000000..fa6eada4d
+--- /dev/null
++++ b/packages/knip/fixtures/entry/production-defer-resolve/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@fixtures/production-defer-resolve",
++  "main": "src/index.ts",
++  "devDependencies": {
++    "jest": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/entry/production-defer-resolve/src/index.ts b/packages/knip/fixtures/entry/production-defer-resolve/src/index.ts
+new file mode 100644
+index 000000000..64a32fd29
+--- /dev/null
++++ b/packages/knip/fixtures/entry/production-defer-resolve/src/index.ts
+@@ -0,0 +1 @@
++export const answer = 42;
+diff --git a/packages/knip/fixtures/entry/production-defer-resolve/src/transform.js b/packages/knip/fixtures/entry/production-defer-resolve/src/transform.js
+new file mode 100644
+index 000000000..fe5564be3
+--- /dev/null
++++ b/packages/knip/fixtures/entry/production-defer-resolve/src/transform.js
+@@ -0,0 +1 @@
++module.exports = { process: () => ({ code: '' }) };
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index dd45dd63f..8a7a0f784 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -34,8 +34,8 @@ import {
+   isAlias,
+   isCatalog,
+   isConfig,
++  isDeferResolve,
+   isDeferResolveEntry,
+-  isDeferResolveProductionEntry,
+   isEntry,
+   isIgnore,
+   isProductionEntry,
+@@ -357,7 +357,7 @@ export const build = timerify(async function build({
+         const ws = (input.containingFilePath && chief.findWorkspaceByFilePath(input.containingFilePath)) || workspace;
+         const resolvedFilePath = handleInput(input, ws);
+         if (resolvedFilePath) {
+-          if (isDeferResolveEntry(input) && options.isProduction && !isDeferResolveProductionEntry(input)) {
++          if ((isDeferResolve(input) || isDeferResolveEntry(input)) && options.isProduction && !input.production) {
+             if (!input.optional)
+               addPattern(
+                 entryPatternsSkipExports,
+diff --git a/packages/knip/src/util/create-input-handler.ts b/packages/knip/src/util/create-input-handler.ts
+index 7c139ef92..b606a7abd 100644
+--- a/packages/knip/src/util/create-input-handler.ts
++++ b/packages/knip/src/util/create-input-handler.ts
+@@ -147,9 +147,7 @@ export const createInputHandler =
+       }
+     }
+ 
+-    if (isDeferResolve(input) && deputy.isProduction && !input.production) {
+-      return;
+-    }
++    const isDevelopment = isDeferResolve(input) && deputy.isProduction && !input.production;
+ 
+     // oxc-resolver does not resolve "file" or "file.ts" without "./" so we best-guess-absolutify
+     const filePath = isJoinable(specifier) ? join(input.dir ?? dirname(containingFilePath), specifier) : specifier;
+@@ -159,7 +157,7 @@ export const createInputHandler =
+       return isGitIgnored(resolvedFilePath) ? undefined : resolvedFilePath;
+     }
+ 
+-    if (input.optional) return;
++    if (input.optional || isDevelopment) return;
+ 
+     if (!isInternal(filePath)) {
+       addIssue({
+diff --git a/packages/knip/src/util/input.ts b/packages/knip/src/util/input.ts
+index 53d8aaabc..53dd61c9f 100644
+--- a/packages/knip/src/util/input.ts
++++ b/packages/knip/src/util/input.ts
+@@ -132,9 +132,6 @@ export const toDeferResolveProductionEntry = (specifier: string, options: Option
+   ...options,
+ });
+ 
+-export const isDeferResolveProductionEntry = (input: Input) =>
+-  input.type === 'deferResolveEntry' && input.production === true;
+-
+ export const toDeferResolveEntry = (specifier: string, options: Options = {}): Input => ({
+   type: 'deferResolveEntry',
+   specifier,
+diff --git a/packages/knip/test/entry/production-defer-resolve.test.ts b/packages/knip/test/entry/production-defer-resolve.test.ts
+new file mode 100644
+index 000000000..8ea0c25f4
+--- /dev/null
++++ b/packages/knip/test/entry/production-defer-resolve.test.ts
+@@ -0,0 +1,18 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/production-defer-resolve');
++
++test('Exclude development files referenced by plugins in production mode', async () => {
++  const development = await main(await createOptions({ cwd }));
++
++  assert.deepEqual(development.counters, { ...baseCounters, processed: 3, total: 3 });
++
++  const production = await main(await createOptions({ cwd, isProduction: true }));
++
++  assert.deepEqual(production.counters, { ...baseCounters, processed: 1, total: 1 });
++});
+diff --git a/packages/knip/test/plugins/next-turbopack-loaders.test.ts b/packages/knip/test/plugins/next-turbopack-loaders.test.ts
+index ed546001c..345b13a50 100644
+--- a/packages/knip/test/plugins/next-turbopack-loaders.test.ts
++++ b/packages/knip/test/plugins/next-turbopack-loaders.test.ts
+@@ -13,19 +13,14 @@ for (const isProduction of [false, true]) {
+     const { issues, counters } = await main(options);
+ 
+     assert.deepEqual(issues.dependencies, {});
+-    assert.deepEqual(
+-      Object.keys(issues.files).sort(),
+-      isProduction
+-        ? ['app/l/image-loader.ts', 'loaders/server.cjs', 'unused.ts']
+-        : ['app/l/image-loader.ts', 'unused.ts']
+-    );
++    assert.deepEqual(Object.keys(issues.files).sort(), ['app/l/image-loader.ts', 'unused.ts']);
+     if (!isProduction) assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-loader']);
+     assert.deepEqual(counters, {
+       ...baseCounters,
+       devDependencies: isProduction ? 0 : 1,
+-      files: isProduction ? 3 : 2,
+-      processed: isProduction ? 10 : 11,
+-      total: isProduction ? 10 : 11,
++      files: 2,
++      processed: isProduction ? 9 : 11,
++      total: isProduction ? 9 : 11,
+     });
+   });
+ }
+diff --git a/packages/knip/test/plugins/vitest.test.ts b/packages/knip/test/plugins/vitest.test.ts
+index a6d6f4a69..751fd7571 100644
+--- a/packages/knip/test/plugins/vitest.test.ts
++++ b/packages/knip/test/plugins/vitest.test.ts
+@@ -49,20 +49,20 @@ test('Find dependencies with the Vitest plugin (production)', async () => {
+   const options = await createOptions({ cwd, isProduction: true });
+   const { issues, counters } = await main(options);
+ 
+-  assert('src/setupTests.ts' in issues.files);
+-  assert('src/htmlSnapshotSerializer.ts' in issues.files);
+-  assert('coverage/config-provider.ts' in issues.files);
++  assert(!('src/setupTests.ts' in issues.files));
++  assert(!('src/htmlSnapshotSerializer.ts' in issues.files));
++  assert(!('coverage/config-provider.ts' in issues.files));
++  assert(!('src/setupBare.ts' in issues.files));
+   assert('coverage/cli-provider.ts' in issues.files);
+-  assert('src/setupBare.ts' in issues.files);
+   assert('shared-state.ts' in issues.files);
+   assert('installed-pkg.ts' in issues.files);
+-  assert.equal(Object.keys(issues.files).length, 7);
++  assert.equal(Object.keys(issues.files).length, 3);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    files: 7,
+-    processed: 7,
+-    total: 7,
++    files: 3,
++    processed: 3,
++    total: 3,
+   });
+ });
+ 

@@ -1,0 +1,76 @@
+Treat packageExtensions peers as optional
+
+Issue: pnpm packageExtensions peer is reported as unlisted at the root despite a workspace consumer declaration
+
+Knip 6.43.0 reports a peer added through pnpm `packageExtensions` as an unlisted root dependency when the package and its peer are declared in a child workspace. This makes the dependency check fail for a workspace whose consumer already supplies the required peer.
+
+The affected entry point is the pnpm plugin's `resolveConfig` in the published `dist/plugins/pnpm/index.js`.
+
+### Reproduce
+
+Tested with Node.js 26.12.1 and pnpm 12.15.0. In an empty directory, create these files:
+
+`package.json`:
+
+```json
+{
+  "name": "pnpm-peer-extension-repro",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "devDependencies": {
+    "knip": "6.43.0"
+  }
+}
+```
+
+`pnpm-workspace.yaml`:
+
+```yaml
+packages:
+  - packages/*
+
+packageExtensions:
+  tiptap-markdown@0.9.0:
+    peerDependencies:
+      "@tiptap/pm": "^3.0.1"
+```
+
+`packages/consumer/package.json`:
+
+```json
+{
+  "name": "consumer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tiptap/core": "3.32.0",
+    "@tiptap/pm": "3.32.0",
+    "tiptap-markdown": "0.9.0"
+  }
+}
+```
+
+`packages/consumer/index.js`:
+
+```js
+import { Editor } from "@tiptap/core";
+import { Plugin } from "@tiptap/pm/state";
+import { Markdown } from "tiptap-markdown";
+console.log(Editor, Plugin, Markdown);
+```
+
+Run:
+
+```sh
+pnpm install --ignore-scripts
+pnpm exec knip --no-progress --reporter json
+```
+
+### Actual / expected
+
+The command exits 1 with a single `unlisted` finding for `@tiptap/pm` attributed to `pnpm-workspace.yaml`. Both `@tiptap/pm` and the package receiving the extension are declared and imported by `packages/consumer`; the root does not consume either package.
+
+Expected: the added peer should be checked in the consumer's dependency context, without requiring a duplicate declaration in the root package.
+
+This is a standalone workspace reproduction using released packages, not a runtime failure in the editor packages. No dependency patches or Knip exclusions are involved. The extension adds the missing peer declaration in `tiptap-markdown@0.9.0`; it does not install a root application dependency.

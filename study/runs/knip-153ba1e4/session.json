@@ -1,0 +1,1853 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6e87c52ffeCINT3BExyL9myO",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.15278299999999997,
+      "tokens": {
+        "input": 46,
+        "output": 5351,
+        "reasoning": 775,
+        "cache": {
+          "read": 413660,
+          "write": 20026
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985736728,
+        "updated": 1795985792326,
+        "busy": 1795985736966,
+        "idle": 1795985792330
+      },
+      "title": "knip-153ba1e4",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-153ba1e4"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2291784310015dag7eJoemVN7H",
+        "time": {
+          "created": 1795985736981
+        },
+        "text": "Escape pipes in symbols in the markdown reporter",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22917851e001ekEzAlfbaHttDD",
+        "time": {
+          "created": 1795985736996,
+          "firstToken": 1795985737743,
+          "streamed": 1795985738415,
+          "completed": 1795985738658
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01V6idDJXHvaXGhRvnjoTrnV",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "markdown",
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters",
+                "literal": true,
+                "caseSensitive": false
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 2 matches\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/index.ts:\n  Line 8: import markdown from './markdown.ts';\n\n  Line 20:   markdown,\n"
+                }
+              ],
+              "metadata": {
+                "matches": 2,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985737744,
+              "ran": 1795985738413,
+              "completed": 1795985738442
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.019172599999999998,
+        "tokens": {
+          "input": 4,
+          "output": 155,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6828
+          }
+        }
+      },
+      {
+        "id": "msg_229178bab001dEoCvpaS6YETLz",
+        "time": {
+          "created": 1795985738670,
+          "firstToken": 1795985739418,
+          "streamed": 1795985740498,
+          "completed": 1795985740683
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_015qSBxRfdpL9muPg26Q66hu",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/markdown.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/markdown.ts, lines 1-42\n1: import type { Entries } from '../types/entries.ts';\n2: import type { InternalReporterOptions, Issue } from '../types/issues.ts';\n3: import { relative } from '../util/path.ts';\n4: import { flattenIssues, getIssueTypeTitle } from './util/util.ts';\n5: \n6: export default ({ report, issues, cwd, write }: InternalReporterOptions) => {\n7:   const lines: string[] = ['# Knip report\\n'];\n8: \n9:   const getFilePath = (issue: Issue) => {\n10:     if (!(issue.line && issue.col)) return relative(cwd, issue.filePath);\n11:     return `${relative(cwd, issue.filePath)}:${issue.line}:${issue.col}`;\n12:   };\n13:   const sortLongestSymbol = (a: Issue, b: Issue) => b.symbol.length - a.symbol.length;\n14:   const sortLongestFilePath = (a: Issue, b: Issue) => getFilePath(b).length - getFilePath(a).length;\n15: \n16:   for (const [reportType, isReportType] of Object.entries(report) as Entries<typeof report>) {\n17:     if (isReportType) {\n18:       const title = getIssueTypeTitle(reportType);\n19:       const issuesForType = flattenIssues(issues[reportType]);\n20: \n21:       if (issuesForType.length > 0) {\n22:         lines.push(`## ${title} (${issuesForType.length})\\n`);\n23:         const longestSymbol = issuesForType.sort(sortLongestSymbol)[0].symbol.length;\n24:         const sortedByFilePath = issuesForType.sort(sortLongestFilePath);\n25:         const longestFilePath = getFilePath(sortedByFilePath[0]).length;\n26:         const nameWidth = Math.max(longestSymbol, 'Name'.length);\n27:         const locationWidth = Math.max(longestFilePath, 'Location'.length);\n28: \n29:         lines.push(`| ${'Name'.padEnd(nameWidth)} | ${'Location'.padEnd(locationWidth)} | Severity |`);\n30:         lines.push(`| :${'-'.repeat(nameWidth - 1)} | :${'-'.repeat(locationWidth - 1)} | :------- |`);\n31:         for (const issue of sortedByFilePath) {\n32:           lines.push(\n33:             `| ${issue.symbol.padEnd(nameWidth)} | ${getFilePath(issue).padEnd(locationWidth)} | ${(issue.severity ?? '').padEnd(8)} |`\n34:           );\n35:         }\n36:         lines.push('');\n37:       }\n38:     }\n39:   }\n40: \n41:   write(lines.join('\\n'));\n42: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985739419,
+              "ran": 1795985739825,
+              "completed": 1795985739829
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SheWfzc2bc8yrTww8ugnmV",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "markdown",
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test",
+                "include": "*.ts",
+                "literal": true,
+                "caseSensitive": false
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 25 matches\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown.test.ts:\n  Line 8: test('knip --reporter markdown', () => {\n\n  Line 9:   const markdown = `# Knip report\n\n  Line 29:   const out = exec('knip --reporter markdown', { cwd }).stdout;\n\n  Line 30:   assert.equal(out, markdown);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-output-file.test.ts:\n  Line 57: test('knip --reporter markdown --output-file path creates parent directories', async () => {\n\n  Line 59:   const result = exec(`knip --reporter markdown --output-file ${outputFile}`, { cwd });\n\n  Line 63:   const markdown = await readFile(outputFile, 'utf8');\n\n  Line 64:   assert.match(markdown, /^# Knip report\\n/);\n\n  Line 65:   assert.match(markdown, /## Unused devDependencies \\(1\\)/);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-short.test.ts:\n  Line 6: const cwd = resolve('fixtures/reporter-markdown-short');\n\n  Line 8: test('knip --reporter markdown (short values align to header width)', () => {\n\n  Line 9:   const markdown = `# Knip report\n\n  Line 16:   const out = exec('knip --reporter markdown', { cwd }).stdout;\n\n  Line 17:   assert.equal(out, markdown);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/plugins/yorkie.test.ts:\n  Line 16:   assert(issues.binaries['package.json']['markdownlint']);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/plugins/unplugin-vue-markdown.test.ts:\n  Line 8: const cwd = resolve('fixtures/plugins/unplugin-vue-markdown');\n\n  Line 10: test('Resolve component tags in Markdown with the unplugin-vue-markdown plugin', async () => {\n\n  Line 14:   // DocCard is used in the Markdown prose → resolved, not unused.\n\n  Line 21:   assert(issues.dependencies['package.json']['unplugin-vue-markdown']);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/plugins/markdownlint.test.ts:\n  Line 8: const cwd = resolve('fixtures/plugins/markdownlint');\n\n  Line 10: test('Find dependencies with the markdownlint plugin', async () => {\n\n  Line 14:   assert(issues.binaries['package.json']['markdownlint']);\n\n\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/plugins/markdownlint-cli2.test.ts:\n  Line 8: const cwd = resolve('fixtures/plugins/markdownlint-cli2');\n\n  Line 10: test('Find dependencies with the markdownlint-cli2 plugin', async () => {\n\n  Line 14:   assert(issues.binaries['package.json']['markdownlint-cli2']);\n"
+                }
+              ],
+              "metadata": {
+                "matches": 25,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985739826,
+              "ran": 1795985740497,
+              "completed": 1795985740524
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0044464,
+        "tokens": {
+          "input": 2,
+          "output": 260,
+          "reasoning": 0,
+          "cache": {
+            "read": 12274,
+            "write": 246
+          }
+        }
+      },
+      {
+        "id": "msg_229179392001rJcxR7arsTgUfA",
+        "time": {
+          "created": 1795985740692,
+          "firstToken": 1795985741939,
+          "streamed": 1795985743374,
+          "completed": 1795985743534
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS1wYKEAgUGAI4AUIIdGhpbmtpbmcSDIrS8baABHIKXDB4jhoM//n67AEMmvzPwqu+IjDwP1Std/LzwXmwL43dXGFESWdR2dHXnSAarsc2Wq371XfwzPcPsY4LjlOLc2By+rMq9AUhBNeYSAXswpizhifIS4F2tk2S5ZnJJOuktBJc8TQLjwn7da4FriTl8ML/2NIqqLRKWIDVt5ARJ0XiZ3rw0JgsXecekaHWOXo54GzjgWwQY6t1TRwI6xdLdJz0lIb9oDD5IhNjxZnJ0Rg1ZXASMj48IeEDQ401JXwtlHWdj0MmixZU7Sk3xmC5BVIJX0kI3fT4mfGOIDAvj3shhNh5UxkNtSVBzkQhfUZhsnB4du15FmEP5Q6n3ZnITjqg2ckh0XE66tmf+dV9GA7rFAWQ3Incmd6gBujffGTG/lWnTsJBtCcRzTiyBvUOmGnxr6L0Ivxcx1CW3esuD41pg0SrHsAuGkKLAe4vA8jGQGbURN3NTSAHAQJSTuCnl4TrrrMlYYgEEGhV8v954JODww/Pd5vLphT2fVeTXKIWXEuSHPxg7cZUJrKpMcssJKpzHFdIKvfPP5DiWV0Q5H7RB+sjWemXFvNH6tH8gWlkg0Xr1llAKeAb2kJRR9ZUJ6PqXBe2Rsh3ku09gM0kxhqhr1x31M2YNidiRl/TAjWWP9b+ATimf8nOUCbw2ge3qRpqXrHb8HMkq8vHthm36CGFNb3PGE2YNzbxa0JJvTNSHeVf5sduTSufr8tFdqS5FXaDeZE+xgVDyKc7eqtq92vKPO3i0n7YreW98t5dM8r9AiH8EAuZv3mMithY9NyRCpfUWKVM1FelSMLnMJhHLNumaHJeNuSkn3vzdXvfgQAFR0gkBej2p2ROBTW4H2cDVlXd0ZMVYF83+0l8mgYixVBvRT4eQpP5YF4hSU0LxuHOh2scuv3ADPx64oHRA6FsruG5FCOzM4nS6qy4rhs1DKtFiFPESRjBfa62hakz/yxqVapC/QDXdCwHl6ryFiON/OO2K7Ele2woccmCnwM9ol+mntsY8akM+zI1P5wTpSlbO02JBipd+6iB44zzLBlVxGZ69GlLIKZjWflfgrPno5Mdlc9UuxU6EdymUg/o/uJkduA8J9qSqW9/bAMYAQ=="
+            },
+            "time": {
+              "created": 1795985741939,
+              "completed": 1795985742467
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GFBfaPPaJckZzgGLsoJxQM",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-short.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-short.test.ts, lines 1-18\n1: import assert from 'node:assert/strict';\n2: import test from 'node:test';\n3: import { exec } from '../helpers/exec.ts';\n4: import { resolve } from '../helpers/resolve.ts';\n5: \n6: const cwd = resolve('fixtures/reporter-markdown-short');\n7: \n8: test('knip --reporter markdown (short values align to header width)', () => {\n9:   const markdown = `# Knip report\n10: \n11: ## Unused exported types (1)\n12: \n13: | Name | Location      | Severity |\n14: | :--- | :------------ | :------- |\n15: | B    | types.ts:2:13 | error    |`;\n16:   const out = exec('knip --reporter markdown', { cwd }).stdout;\n17:   assert.equal(out, markdown);\n18: });"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985742469,
+              "ran": 1795985742906,
+              "completed": 1795985742908
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MTSCjRz8iAToUURg61ZKHf",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "**/*",
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-short/index.ts\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-short/package.json\n/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-short/types.ts"
+                }
+              ],
+              "metadata": {
+                "count": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985742907,
+              "ran": 1795985743373,
+              "completed": 1795985743382
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010376,
+        "tokens": {
+          "input": 2,
+          "output": 212,
+          "reasoning": 81,
+          "cache": {
+            "read": 12520,
+            "write": 2476
+          }
+        }
+      },
+      {
+        "id": "msg_229179eb5001qhTX6mcLNZnAOq",
+        "time": {
+          "created": 1795985743543,
+          "firstToken": 1795985744238,
+          "streamed": 1795985745349,
+          "completed": 1795985745662
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrgcKEAgUGAI4AUIIdGhpbmtpbmcSDA1ZwFKlNm3/C+F46xoMWXPveOQnKMsSBOV3IjBCnivEsdRTuUkIY5mT80Vbo6KEs6ud+hGRGORJ9e953sDF2H++P72BgTNOPPVtUJAqywbJmorjT8QViVjcPy/tuquAicIxDMQnLYH2iFJj0yeQ333eoWLd0JAkQGv2odXc8S7gj05kaY9cGUYmq/7lTlLcuupM+FPWLSnPGv5Je82fnvstsda8wlQBX5H3KaxElrmBWGVi+lTTnaPIqeUJFte88dDYToeVb23a6ExNmSRvxRwRkwWfr9jEAiG6VhT5tpnq0sy+ty+gCinA9Bj5TGM0KVot6QgaEeE684t58uHwC4BvMXaUuFG4uBMCcj6tjYglKI5zAuIZLC/GVeMbhdCIHMPlm37stAu8T6PfQqFcCRzdzT5Ut1J/bXOYM4gU05/fG2tKhZ6Tf6FGsIxRViSBTG6duAxVQMYfnSB8Xdq8kVtj7SyBWXBKq87PfO1vqYk2cA7TgJhlph+5mmz/G6cE/Xkrf4ZdTOUc2+Oj75WsVjVICajt1ql/2jqbM0jE6Rp1mQEZlwO0GHNHdB02H8u5u+3FuKboXAKdpW8f09FGr8wevjdKcIJDipDl00yDKYCJMnahZfRPzB1HAqH1cmbu7aQFGpDe2tRg+dD/ijKxuq/aeIJMrjPfSjad8FmUmrSp4535KoTTlscZAXM+e3HVXxJUF+KiwZUI8t3i2mjhV+5sOT0Y6odgSTvAOzNg8klvUp292fUH9A8yNvw8u7FJItPaamSU98VFsCbQmehmNO4W5vy+7Bkc81wTeTIYXcYqDDAYi2V/90ITiWUpxzGW9qmjQOJxQApsFRm3cLTBxhrkx0fGy7Y2IQF9j8A9Pyoj4yYuBcZ7/RH54QYkLUY/7NwYwy6D5BYpHiqp6GcM+vOOb5YaeY9yHMoc6TayFFdNmoNcshObj6BG3Wrje7pxsGqVfuHX8zVoTwNR+61rvXryHsncJrWQyNe7PiBdTwc2zF4b+h0Y75/Zje86EE+IpzAdd2ok47mrSoeSAL1EEwC6T2rju3kyRAdKo0Q1rxy8EdIkFi0boDQ80SdqOu/ayoMKbd4PfnlvXhjBxt8mj5mlm4hB9TI9tXnkV0CjUbIjrFOe5CNcJfNelA+JMg8ouzSStazFu2QbIVOecZ6rHaW+n/0JrPbvh0IQQZemkM6i18xLCZ7Cfna02Nmg3fo327Ac4IKnBla1/5kYAQ=="
+            },
+            "time": {
+              "created": 1795985744239,
+              "completed": 1795985744754
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Tj8ALzGsZe5CQk2yog6eDa",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && ls test/reporters 2>/dev/null; grep -rln \"reporters/\" test | head; cat fixtures/reporter-markdown-short/package.json fixtures/reporter-markdown-short/*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "test/plugins/jasmine2.test.ts\ntest/plugins/mocha2.test.ts\n{\n  \"name\": \"@fixtures/reporter-markdown-short\"\n}\nimport type { A } from './types.ts';\n\nconst a: A = 'Hello';\nconsole.log(a);\nexport type A = string;\nexport type B = number;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985744755,
+              "ran": 1795985745349,
+              "completed": 1795985745524
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0056511,
+        "tokens": {
+          "input": 2,
+          "output": 124,
+          "reasoning": 81,
+          "cache": {
+            "read": 14996,
+            "write": 839
+          }
+        }
+      },
+      {
+        "id": "msg_22917a705001PKDA3oPhUYtpgz",
+        "time": {
+          "created": 1795985745672,
+          "firstToken": 1795985746436,
+          "streamed": 1795985749147,
+          "completed": 1795985749290
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlwgKEAgUGAI4AUIIdGhpbmtpbmcSDA+zYHqTLFvu2+tu+hoMDCt0bppMdUhqnMldIjAcHlNxliKhZH07UJ+vLtQuxg9rRYdifp+N41O7B+BOc/SlORPCAfil6nll8eVoMHYqtAdsm4zMgSC80nzElfYUFwl8k5CBZY68dojop+c0PkxvsgvUcG45Aivb8Nz2zzg43WAaKoHhCsDMNKlekTiZOdXOcCq7w8AnLRuqUd25GGaDFCCccIlQ0gcempBZy4QEnuyShJUuvp2bGIuTWgOa0fkG5tTm8dbKToIfza/sETDOSs8MetheRsrPcL1Al2bv5hDzh+LGCdMSwEjA6p9gMTLUUfADSEE1MnGCYIN5hBntebJTludiseb/x5rGZ3+OaikXnlc0qM5Dru86TOF4ROhwpHnLX9OWZePbgc7gkWUDEiYZDbBxOh4LYLS4MPW6LcxgNnWw7W9Zkn++INRkkLZI0QF1KrusbHK3X5UoInsB5DMtYO/n34xdQ33Y/SruIRVPCuSscHwhLDjUHZ6u9MF8u88cVELKszBBDq1g3N5Imwvdqx9C1lAEKD6LwHdmc/sIlxUeRphNs/TuTlO5+CXs1BikH32X+fzHUN01kBiFmdCqZhLmVKIzrIcWSU0ljSYbUDM7g/AZgRga3EcicmV8qCUQ6KDidNX7Km9gNmsZ/SIn6ltmPPme1vQZsbWDt0h6b8bLVKPrjm4kuPHIBJMKCpOqAIZWhQBdbdSvGX6XX9iLNCqp6wd8hH93GHi5P3LjBh7Ve0nsZHZB0O5dsnd4fJRzhmbH/XuYs6fFG/pV3FQyyJwVsUGduJtaY8YgBW+GPNvAlzqXod7JtbkivcwRmetBQM67Gm+WMs+sn7HAZJMBS9icHBPK61cDRftGw2VqPNS2E+gKvODtdpPBA8jnfdClYvRYX+WYLFIvvFfcUYg6U9UFP385Ou0K9UINGv7OGCxpOJV4vkvRQ5PhMbhswXR/3YwDj2fKKytbGw0/et6J9+eFn7Jfw6R1F3qPrAu/zZ3cU1XEYXgWpXW3oP/O7wDsyxBftVkQu1CHrbomLp4Kl2JyUtzo+Zc3QQxdTrtd3+ZmIxQA0Ct2J9NGVveaNu2vZebtPefPGlBbLc0v0Gbi3BwC/WDcR93aA9LHLMQWx7p6XawgbyGx959MXKQlC+WlNGoEjLeHdo5WPMGZKBg2TNHl0U6TrI++Hj+V8bQlxrHx0xF8r/7Cch4lSXnzbwyv2htbZF+rwo8WzYnVnEHoGZzkZiKfc+wXmTwckTlGW6BFfbrQ8ga8xQ4ZxHDpgdzp/ajzaV1sF661hpcd4G/wWA2gL9w2ajLOEJcdR/lLAjU/4Jdp3L3WmLrvhLVIPPUKhmBSr5sedAMZUPW3BoBV9AgYAQ=="
+            },
+            "time": {
+              "created": 1795985746436,
+              "completed": 1795985747255
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Mu94riWp1j3WqUxRWbuGff",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && mkdir fixtures/reporter-markdown-pipe && cd fixtures/reporter-markdown-pipe && printf '{\\n  \"name\": \"@fixtures/reporter-markdown-pipe\"\\n}\\n' > package.json && printf 'const a = 1;\\n\\nexport { a as \"a|b\" };\\n' > index.ts && cat > ../../test/cli/cli-reporter-markdown-pipe.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { exec } from '../helpers/exec.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/reporter-markdown-pipe');\n\ntest('knip --reporter markdown (escape pipes in symbols)', () => {\n  const out = exec('knip --reporter markdown', { cwd }).stdout;\n  console.log(out);\n});\nEOF\ncd ../.. && node --test test/cli/cli-reporter-markdown-pipe.test.ts 2>&1 | head -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985747256,
+              "ran": 1795985749146,
+              "completed": 1795985749150
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007565,
+        "tokens": {
+          "input": 2,
+          "output": 411,
+          "reasoning": 108,
+          "cache": {
+            "read": 15835,
+            "write": 315
+          }
+        }
+      },
+      {
+        "id": "msg_22917b530001gy61wxSXf0nGIK",
+        "time": {
+          "created": 1795985749299,
+          "firstToken": 1795985750715,
+          "streamed": 1795985752181,
+          "completed": 1795985752369
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8gYKEAgUGAI4AUIIdGhpbmtpbmcSDLelurAVRjbpaJXTsxoMd0Lsd+a8krkMVTOGIjCqZx2ggQ6nFOJEwEXOs92yx7m8seB+tgWPEZt2kGEwNBr034HFu1d7IPo7bbnTHEAqjwYAttGiKhupWmxGjbeAMw97rhqqpnUep7v3bSAldfxq0Fl05yUSjTWmEo59W4oXVXP6P7V9w2wqJrkJU8tz6lw+M6IFJGXCqLcDVAVyEF+u8ioLzDCU5GtjgZcTfiffHwmR02qNG7xzu6lM/+bWk8trqMP6Ljked63hhsrx60YWeIL2ECX/XBLU8KmyxMWnug5ttFGIVAnT3G8pmW9GuyvM/7/yE4n9kBDNX5L690m9Gm/WHDV6At/0q+iKI8c5YAtkPSynRwTUHLZxgNmykFK2LGD3O71XtJGpH+bsIFoVyqqt1+aOQ5R0EoBG+GwH6y9usLOC12If1B9Pybit22u1ndFXUcDXgO59yCK9z+H1dy0KiTiy+Ih2Q3fQkcEhOv9wr8fvz88JdRGu117my6eZqP5USY0sx7s3LshRBkvxtBYLms7hzeBBkvf77jJcC2ZO4yOCsTaTU45Lf0zKc2nyJ59QI1nSLffFf7WcR9gdbeOkIGn9coDQFHdKPgwmLRG4yHNpPXd9HWpc/h9Y51f0G0i+zTEMt15OuNbI0iI7RV2JpFhnVB4eLBpEcDg1DFUiyr3VIUVJKD0jnVe9E7/a5g7UTn/+zaHaVx2BtBx7DvpmzSJHYbpikRqvZ0tIeO4GvMYb+NxiPPvOxL4VC0AM11HBoMlU5B2f8OCfR1nN/rb9hRSulnrrPlMqaG6LCkDpozq5Iz0vV1tixqFXH+gFqXLqLAo2Ufv4LCgppEaLxXpsCeV8zgs6xQpfZMwAXOmESgSsuzMhtP7KaxcCVRyTdgamNDARrjBFV1W62RXqoUpDJjWoeraMDVHTYU6n04o0ZVg6JAVByWVneccMgQKBRQMMeulwsnBDZwD0w013N0xCmfhefL9AKUkyTXefxgLhJR6WEZWHCgfZxH0N820Tdw8NzO44EinyLhvDG0ZGHFVxL6/3ah+lidJWumNLY+6fRmErfcvocsU+GSwie4HXytgSNRWC3qkRjASGk4ZpKbXAqDsOeHOaeNJHZgjYcJ/Fq5bkLYX+1wCNG6Sw1n4YAQ=="
+            },
+            "time": {
+              "created": 1795985750715,
+              "completed": 1795985750999
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VPba4ph1n7qtQqY6nPdpht",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/package.json",
+                "content": "{\n  \"name\": \"@fixtures/reporter-markdown-pipe\"\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/reporter-markdown-pipe/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985751000,
+              "ran": 1795985751610,
+              "completed": 1795985751613
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016st1t95a1q54FcheYc82RM",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/index.ts",
+                "content": "const a = 1;\n\nexport { a as 'a|b' };\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/reporter-markdown-pipe/index.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985751611,
+              "ran": 1795985752181,
+              "completed": 1795985752183
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "761bc6cbc8ea9224294059eae745d162750b2091",
+          "end": "9dd94b2ea3f47a61fcdb7f857c6023d92117b185",
+          "files": [
+            "packages/knip/fixtures/reporter-markdown-pipe/index.ts",
+            "packages/knip/fixtures/reporter-markdown-pipe/package.json"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0063765,
+        "tokens": {
+          "input": 2,
+          "output": 278,
+          "reasoning": 56,
+          "cache": {
+            "read": 16150,
+            "write": 567
+          }
+        }
+      },
+      {
+        "id": "msg_22917c137001UgF94GoXfO0k35",
+        "time": {
+          "created": 1795985752377,
+          "firstToken": 1795985753404,
+          "streamed": 1795985756547,
+          "completed": 1795985756738
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSvgcKEAgUGAI4AUIIdGhpbmtpbmcSDNmT6wvgSP+KvmSAFxoMiwMQpukTZ5xlDcMjIjBDljyBtdy5QkoTwF3ltQJbno8vKj/r7MkzMBTLoUG1S8XPyNuT9MNL0jLQUpM/tTgq2wYrZ4R95p3Kn8dkHHcrQ5eFna8DkZm/7euB77Qqve+vgrrk6YC+XgEenVSwmdWWwFcGPfNhvNm22BfCIKgXyy57R+YkuB+T1lvJkDeJz/+ZF9LevfA2Jn3K16Z6CLIGyiD40CJhSDGw24WTSJ0qzg4KiiWgqNBCCDHH/8eXexLPN6y0Qu9002EsO3WevZcpdi7rW54Q63cdtt0DPbjYUdAAP1m0bQbuChU4i23FLb4KFxUB4HtOAfyAEokBzdTmHTsJHCyQpltBCgGQuBeaObez/ggjiAX9QFlWUTXyJ1fhSB40Bqoe3erTxmGsCjhaFtntvHdGZbF3NM+I9BAw62GZRDpXFr/AGdPXqKs48kj+WZw1+GyGoSuuyF5FSS1L+o6WrjD9p2JDbdWXf6y2JzkrqjJg3gY3lIWQ4Tghz4mdI2uEZaNC4AXJI9PJgoDtS5cV93QYS4KV3ukHm4d43CVZvqY/9nrGK+MF9nO1VGSVHk+tH9WJx0+IQLcRXucr194RlLUCzXP3BKxdA8c/pzvNGVlTOUtGn1rYlUXqvsiJo7DyB1ejqHNgr8WsN80tylbJn2ZXCkdlH+tAwEzeQDeYWXUt1nlcKKKrTULqeDRYtlmS2YQlMp8c0zPIomb0Is53Pz8nn4p4hm1KZFL6VxaYO8Jny8W92AFVLqQON8tsbK3lQmeheXPxilXWGQCWay5zdegqvulacTMi5PPGWddpwN5sWxhCiQSZk8CIkzt8e2/vaRGfzIpX5jovYFizymgnHxyA8MagL7a2+kGYL0C224utxkPmxt+dFnC76I5xR+ZYOra4r5VPpgBYWbbXJpeD9gFbg3p2bKSki1mrFQvC+8174Z2qct0+Q7ZI2qoZ1QLgzh1pHlck8dCF8fvYN97NN6uk2xgOoSIjL6zd2DaNlaBYMI34mKOViocc6gpAI9mJTUatplpRNqHSGjB6BKMvzBKAZADVfvOlLwFPWakz9fiGSfMUohJNiWom6g9XSTs/ItOinFrkQ9kU24L0TjQ5o7BztSa5s5Hos0li8Y9hqXDHYaiPZMcQAN7FQlhqLTZuHbdCGkqpxeVJm4IYw4Iarh1Gk6j/YdtZ9DcGDbNdf1rraQEtOZ76SCK1GYtYym63SsBitTRjKh77GAE="
+            },
+            "time": {
+              "created": 1795985753405,
+              "completed": 1795985753871
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EWgZJSdwWK13U7wpAqn9ZL",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/index.ts",
+                "content": "import './lib.ts';\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/reporter-markdown-pipe/index.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985753873,
+              "ran": 1795985754414,
+              "completed": 1795985754416
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01532wm9e2P6KZs3hQGW24y8",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/lib.ts",
+                "content": "const a = 1;\n\nexport { a as 'a|b' };\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/reporter-markdown-pipe/lib.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985754414,
+              "ran": 1795985755019,
+              "completed": 1795985755021
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HqqFyt85NJmPo8unPUsggq",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { exec } from '../helpers/exec.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/reporter-markdown-pipe');\n\ntest('knip --reporter markdown (escape pipes in symbols)', () => {\n  const markdown = `# Knip report\n\n## Unused exports (1)\n\n| Name | Location  | Severity |\n| :--- | :-------- | :------- |\n| a\\\\|b | lib.ts:3:15 | error    |`;\n  const out = exec('knip --reporter markdown', { cwd }).stdout;\n  assert.equal(out, markdown);\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985755020,
+              "ran": 1795985756546,
+              "completed": 1795985756549
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9dd94b2ea3f47a61fcdb7f857c6023d92117b185",
+          "end": "29c0edb759ce546cd6263a27e7c604807589c6f2",
+          "files": [
+            "packages/knip/fixtures/reporter-markdown-pipe/index.ts",
+            "packages/knip/fixtures/reporter-markdown-pipe/lib.ts",
+            "packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0096082,
+        "tokens": {
+          "input": 2,
+          "output": 616,
+          "reasoning": 64,
+          "cache": {
+            "read": 16717,
+            "write": 453
+          }
+        }
+      },
+      {
+        "id": "msg_22917d24a001Pq6XfEvFltVxnk",
+        "time": {
+          "created": 1795985756749,
+          "firstToken": 1795985757573,
+          "streamed": 1795985760291,
+          "completed": 1795985760473
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now the fix."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SDtZ77C8FDtShb4aZ86EZ6",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/markdown.ts",
+                "oldString": "  const sortLongestSymbol = (a: Issue, b: Issue) => b.symbol.length - a.symbol.length;",
+                "newString": "  const getSymbol = (issue: Issue) => issue.symbol.replaceAll('|', '\\\\|');\n  const sortLongestSymbol = (a: Issue, b: Issue) => getSymbol(b).length - getSymbol(a).length;"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/reporters/markdown.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/reporters/markdown.ts",
+                    "patch": "Index: packages/knip/src/reporters/markdown.ts\n===================================================================\n--- packages/knip/src/reporters/markdown.ts\n+++ packages/knip/src/reporters/markdown.ts\n@@ -9,9 +9,10 @@\n   const getFilePath = (issue: Issue) => {\n     if (!(issue.line && issue.col)) return relative(cwd, issue.filePath);\n     return `${relative(cwd, issue.filePath)}:${issue.line}:${issue.col}`;\n   };\n-  const sortLongestSymbol = (a: Issue, b: Issue) => b.symbol.length - a.symbol.length;\n+  const getSymbol = (issue: Issue) => issue.symbol.replaceAll('|', '\\\\|');\n+  const sortLongestSymbol = (a: Issue, b: Issue) => getSymbol(b).length - getSymbol(a).length;\n   const sortLongestFilePath = (a: Issue, b: Issue) => getFilePath(b).length - getFilePath(a).length;\n \n   for (const [reportType, isReportType] of Object.entries(report) as Entries<typeof report>) {\n     if (isReportType) {\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985757583,
+              "ran": 1795985758715,
+              "completed": 1795985758718
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NJNjqq4QeYYf2AjcDnbDHa",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/markdown.ts",
+                "oldString": "issuesForType.sort(sortLongestSymbol)[0].symbol.length;",
+                "newString": "getSymbol(issuesForType.sort(sortLongestSymbol)[0]).length;"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/reporters/markdown.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/reporters/markdown.ts",
+                    "patch": "Index: packages/knip/src/reporters/markdown.ts\n===================================================================\n--- packages/knip/src/reporters/markdown.ts\n+++ packages/knip/src/reporters/markdown.ts\n@@ -20,9 +20,9 @@\n       const issuesForType = flattenIssues(issues[reportType]);\n \n       if (issuesForType.length > 0) {\n         lines.push(`## ${title} (${issuesForType.length})\\n`);\n-        const longestSymbol = issuesForType.sort(sortLongestSymbol)[0].symbol.length;\n+        const longestSymbol = getSymbol(issuesForType.sort(sortLongestSymbol)[0]).length;\n         const sortedByFilePath = issuesForType.sort(sortLongestFilePath);\n         const longestFilePath = getFilePath(sortedByFilePath[0]).length;\n         const nameWidth = Math.max(longestSymbol, 'Name'.length);\n         const locationWidth = Math.max(longestFilePath, 'Location'.length);\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985758715,
+              "ran": 1795985759577,
+              "completed": 1795985759579
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018jTMyNzB3QhpsXkABeCAyx",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/src/reporters/markdown.ts",
+                "oldString": "${issue.symbol.padEnd(nameWidth)}",
+                "newString": "${getSymbol(issue).padEnd(nameWidth)}"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/reporters/markdown.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/reporters/markdown.ts",
+                    "patch": "Index: packages/knip/src/reporters/markdown.ts\n===================================================================\n--- packages/knip/src/reporters/markdown.ts\n+++ packages/knip/src/reporters/markdown.ts\n@@ -30,9 +30,9 @@\n         lines.push(`| ${'Name'.padEnd(nameWidth)} | ${'Location'.padEnd(locationWidth)} | Severity |`);\n         lines.push(`| :${'-'.repeat(nameWidth - 1)} | :${'-'.repeat(locationWidth - 1)} | :------- |`);\n         for (const issue of sortedByFilePath) {\n           lines.push(\n-            `| ${issue.symbol.padEnd(nameWidth)} | ${getFilePath(issue).padEnd(locationWidth)} | ${(issue.severity ?? '').padEnd(8)} |`\n+            `| ${getSymbol(issue).padEnd(nameWidth)} | ${getFilePath(issue).padEnd(locationWidth)} | ${(issue.severity ?? '').padEnd(8)} |`\n           );\n         }\n         lines.push('');\n       }\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985759577,
+              "ran": 1795985760290,
+              "completed": 1795985760293
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "29c0edb759ce546cd6263a27e7c604807589c6f2",
+          "end": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "files": [
+            "packages/knip/src/reporters/markdown.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0101185,
+        "tokens": {
+          "input": 2,
+          "output": 624,
+          "reasoning": 0,
+          "cache": {
+            "read": 17170,
+            "write": 863
+          }
+        }
+      },
+      {
+        "id": "msg_22917e0df001M113TR9CM6zdRM",
+        "time": {
+          "created": 1795985760482,
+          "firstToken": 1795985761134,
+          "streamed": 1795985761686,
+          "completed": 1795985762303
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Q3Hj6Nj1b7spd4Qow2QTSs",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node --test test/cli/cli-reporter-markdown-pipe.test.ts test/cli/cli-reporter-markdown.test.ts test/cli/cli-reporter-markdown-short.test.ts 2>&1 | head -50"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✖ knip --reporter markdown (escape pipes in symbols) (74.8645ms)\n✖ knip --reporter markdown (short values align to header width) (75.01725ms)\n✖ knip --reporter markdown (76.695333ms)\nℹ tests 3\nℹ suites 0\nℹ pass 0\nℹ fail 3\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 242.016084\n\n✖ failing tests:\n\ntest at test/cli/cli-reporter-markdown-pipe.test.ts:8:1\n✖ knip --reporter markdown (escape pipes in symbols) (74.8645ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - '# Knip report\\n' +\n  -   '\\n' +\n  -   '## Unused exports (1)\\n' +\n  -   '\\n' +\n  -   '| Name | Location  | Severity |\\n' +\n  -   '| :--- | :-------- | :------- |\\n' +\n  -   '| a\\\\|b | lib.ts:3:15 | error    |'\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts:17:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1201:25)\n      at Test.start (node:internal/test_runner/test:1096:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: '# Knip report\\n\\n## Unused exports (1)\\n\\n| Name | Location  | Severity |\\n| :--- | :-------- | :------- |\\n| a\\\\|b | lib.ts:3:15 | error    |',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/cli/cli-reporter-markdown-short.test.ts:8:1\n✖ knip --reporter markdown (short values align to header width) (75.01725ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - '# Knip report\\n' +\n  -   '\\n' +\n  -   '## Unused exported types (1)\\n' +\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985761134,
+              "ran": 1795985761685,
+              "completed": 1795985762168
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "end": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0050923,
+        "tokens": {
+          "input": 2,
+          "output": 132,
+          "reasoning": 0,
+          "cache": {
+            "read": 18033,
+            "write": 786
+          }
+        }
+      },
+      {
+        "id": "msg_22917e807001ohyZNIsg2SCu62",
+        "time": {
+          "created": 1795985762313,
+          "firstToken": 1795985763201,
+          "streamed": 1795985763651,
+          "completed": 1795985764994
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Existing tests fail too, so it's likely the environment (probably `knip` binary/build). Checking."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Bed5iey86ApkG1oJ95zBdy",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat test/helpers/exec.ts | head -30; cd fixtures/reporter-markdown-pipe && node ../../src/cli.ts --reporter markdown 2>&1 | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { spawnSync } from 'node:child_process';\n// oxlint-disable-next-line no-restricted-imports\nimport { resolve } from 'node:path';\n\nexport const runtime = process.argv[0];\nexport const cliPath = runtime.endsWith('bun') ? resolve('src/cli.ts') : resolve('dist/cli.js');\n\nexport const exec = (command: string, options: { cwd: string }) => {\n  const args = command.replace(/^knip/, '').trim().split(' ').filter(Boolean);\n  const output = spawnSync(runtime, [cliPath, ...args], {\n    cwd: options.cwd,\n    env: {\n      ...process.env,\n      NO_COLOR: '1',\n      FORCE_COLOR: undefined,\n    },\n  });\n\n  return {\n    stdout: output.stdout.toString().trim(),\n    stderr: output.stderr.toString().trim(),\n    status: output.status,\n  };\n};\n# Knip report\n\n## Unused exports (1)\n\n| Name | Location    | Severity |\n| :--- | :---------- | :------- |\n| a    | lib.ts:3:15 | error    |\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985763203,
+              "ran": 1795985763650,
+              "completed": 1795985764858
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "end": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005930899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 150,
+          "reasoning": 0,
+          "cache": {
+            "read": 18819,
+            "write": 1018
+          }
+        }
+      },
+      {
+        "id": "msg_22917f28a0014rQ4CyIvZw1i3G",
+        "time": {
+          "created": 1795985765004,
+          "firstToken": 1795985765826,
+          "streamed": 1795985768498,
+          "completed": 1795985768691
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSjg0KEAgUGAI4AUIIdGhpbmtpbmcSDKm+uEC8pUWm06fSXhoMi5YHC20laJmqOvqjIjAXDeCdxf0zhV6IpjMllLdaygKmqGV+/08Yt9YuhOKreCFT53XJg1igd+65oLNnHLUqqwxKRJQtVgtUYlTVKBnfbBr/vV/GD2DV0ua8WlNnX3UtVEBXLUq9dUEGWmqgUM+XGjhg6/hdJMtjXtewiyLrHki2zwooMketUzG4oOOYgtYqHygO/uR4x+TcdLA+YtWXzaJbKFXCC+9jAVm49mieo4WLGpG+be2sdMNR0Mng7JJOPuSXBPx0GAKJa2GuIc2CRD3aGMdV3QtIxDYnlvkEeEAXHjAP6GA0JP8lEdoFHDXSpyLoQTennD+gUEgrpDawkKZT6DUawUTdUku2Y6J1BA4ElfM7KCz3l0D95H+0r/14Sy7FddRyWUye2SLjqJ5PftgGFzxlFCzBzw7ecnQPBVC40L6os8lPDOvhzg2AdRrXR80y1FQizt2FI2+oMFKJgO4ogcmBdm60HkIxOxJmv/wQGb37cvnpUpjPEp3i5JJF1HSYoafrVlgX+1xKC6E1zK5cA+u7TIBd6s9RTwJgnFg2OlGY2RZ55vN9QupnQJJQ7yBfeEFmzeJEPPpVlpRmkYl+saUkzfPYm/RlpGkmZ8fjqE4GGgmmifyHcxpVs5UvnijaBb9VeBYbSQRMfnraM7BanX9qQFQEnrsTdRmjH+PqzGn9dmcRiMJrNQkhYodzcL/WwIfUt2uFksDKDkLa+D3Y1UW0RfDfGZ+Nf41ZBzMIVllU6xufILtHlS2oi+ftLZ+YEH+vcYRn8y8RgEJdS1zS2000ufRus9oSiloItsIs2QvwsoUvxcGWNsMNYDkipQC4UgldbHMn7MSHb9e/1kLOuB4VycRVNKCMw9cnQoHnO5qlDN+XM8J8C/8kJDEkl8tYg8OToA0Q489pnWSJHowHD6NPHJPh6CvdIqoC1tXAS3dwCgIDGbQwYbfQ/JyEinL6ZTvkL0a9qL9srSp+WkPIjPZTBr4dwmP4VAREromM7lmEEfjvEULNJ3NLQzRGh88p9kPm3dmJYlpYfNARtqOQg4WXdCsicnoAFSwfzioaaBrNkHsWzX1EnCArPpcViCTMYvn7dctyvfnPXO8ZMHhTrP/MlY+jRKEgfs0WGz4kqXbQJJsRAdDTj+ezpGGITDbBYsqZflArHre/c+YUNUeROMpr6a0LOZBJ0T5MO0o8VoE0MZ4A2JiPzIlPGZ2+jmtlbTXhwBGVlHeP3ekGiRQgRTZfjC/+jUe9QaLLX08TijpOZLIqjHA8154Flgs5R4CvkpGlpeYg3MaD2VJmnRpyOcWmcwxSdIsAaDIrRIzd0502cHHqhDAtcNt2WTrcbtckDAMh1j8MlsGUkdUrB+fTDSIhFSPZHAsC3x8JwIR6Us7yOMEGwD4miyMuAUL8BXqDfTvTGTgHjmYw3eOmN3pGIJqjuGFdGipWKnrVVbL6TuPnrgAMqNf/Y/meOJSyKuvQH1Zza/JdXznIvUCjIwKj+U/a8dEnWO6IQ5HD8gOY84EvK4EURklKunoYHa+TiGAxN2R1g7bE9/GukOD7+APYssN2lbcqjK6zhfqHLpX/qyVWrjiDZu4zj1yCVU2i9KdDHCFYSdbaGdLHeGphfS7pZw1KMqjqaQl4i44edoXOJ0FogqER8IZWVKE2NlBFKb6GYlBjbOQORAc0YnLCdaaIBIIluejjpFNAgZic3kuPA8diSUZXH457OgoQCWklZYbixg0hQd2Q2LDCnQ3JQPSqnAGwgZ0MsryoQXy32TQCuAm1XSPHcdsRdtu76F5zKlavy4viPLeAdkGkTNdkNMWcDtcpvE5AraQWF3cVqjrFYxEEoFNM+nK5AJmnfUJHQG/Qxp0lyupzoeHcnNnuWaD5XpN9QOsCOjuKUaWLCNj9VvvqOL7hp9JOHWz189L3WUNqB65/zOZFczqKTQteP5t1p4XXgszQ6bHZ5pLcDAeuS0JLcNG8DQVdwvbuM7dG5usOhH++Und/c4XLRjDDcY8yQKHkz6jHJl0RsLZ2EjPVpNHUIt5nr9iF7SSxUBc7lBvRsYMM1+T8YaKhZRVqNGaZ5DMNLp7F3uDdyBI4sbl3rPNVyySm6scf6QrhWBnBWKpCOtXUFwtT6w+R8wiO8yVp5aVA6JVdXueGEYTF7YOwetU+wX6Rog+9M26NtCETc/VvhGtGfAxLgh30GAE="
+            },
+            "time": {
+              "created": 1795985765826,
+              "completed": 1795985768250
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Q2FhPCNdjX9UNPmstBRiGo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"join('|')\" src | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/plugins/docusaurus/index.ts:51:    toIgnore(`@docusaurus/(${CORE_CLIENT_API.join('|')})`, 'dependencies'),\nsrc/graph/analyze.ts:302:              const symbol = symbols.map(s => s.symbol).join('|');\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985768251,
+              "ran": 1795985768497,
+              "completed": 1795985768551
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "end": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007372699999999999,
+        "tokens": {
+          "input": 2,
+          "output": 68,
+          "reasoning": 338,
+          "cache": {
+            "read": 19837,
+            "write": 530
+          }
+        }
+      },
+      {
+        "id": "msg_2291800fa001i79xdnCdgnJ0Rg",
+        "time": {
+          "created": 1795985768701,
+          "firstToken": 1795985769667,
+          "streamed": 1795985770701,
+          "completed": 1795985771333
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Duplicate exports are the real case (`a|b`). Updating the fixture."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01V8D3qtHFyjJLey2MX4v4Yf",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/lib.ts",
+                "content": "const a = 1;\n\nexport { a, a as b };\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/reporter-markdown-pipe/lib.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985769669,
+              "ran": 1795985770336,
+              "completed": 1795985770338
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EhGaQ6FNCfz9F2QVZWjSEt",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/reporter-markdown-pipe && node ../../src/cli.ts --reporter markdown 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "# Knip report\n\n## Unused exports (2)\n\n| Name | Location    | Severity |\n| :--- | :---------- | :------- |\n| a    | lib.ts:3:10 | error    |\n| b    | lib.ts:3:18 | error    |\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985770337,
+              "ran": 1795985770700,
+              "completed": 1795985771155
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "36a6e9b7679cfa1745a47a8ba8221af626ae588b",
+          "end": "3e827037ce152bfa9cdbd6af6b9c60fd6d1ec954",
+          "files": [
+            "packages/knip/fixtures/reporter-markdown-pipe/lib.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0058857,
+        "tokens": {
+          "input": 2,
+          "output": 256,
+          "reasoning": 0,
+          "cache": {
+            "read": 20367,
+            "write": 514
+          }
+        }
+      },
+      {
+        "id": "msg_229180b4d001GCtUkMyTZDFQTC",
+        "time": {
+          "created": 1795985771343,
+          "firstToken": 1795985772270,
+          "streamed": 1795985773545,
+          "completed": 1795985774132
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSnwcKEAgUGAI4AUIIdGhpbmtpbmcSDCThXW2sPohLtGGm0RoMkjatX3K8IL9oB2IfIjBwv6QBua9Na/HoLWTf7P+AzIUopM5v2qh3hktuhXd/44067SO+XsLeCVC6tuZtf9MqvAaOAfCMw8TPK+pCIBBoN0RNfV7ucnGhDh/kbX/gYlE66ATQhBc9WDK8li4yIlr5NLqiU6bM/wPEFlOPR9U3atD/V5o8Dk8PRV4zKWW1WVMVdlKEJplYHQLZCf0v7lEpmK2pUJsi8S26Zr+DRcijs1+Z9ta0TeWz/cUc6yRNio5apWVCfu5K0Dbo+El4VEqbdLCPp2ujzZWR/cl1s56bQv3lLz9FolcrqrwjCXJugij0wTKpJbzmVSzR14Vd+rbeTmOtjaM8hCoP7mq4PkGRlYrplDPNbqplD1j5/jicZ0eSAKo5tcb+dMZqF3zAtkHxzZ/GjKhIfd787OHL2rLklKXKFbWqPVIgdk7eoHd7HTiVzC/pDkGHAXsh2hlHVU83DR0sppXr8fmXM7m6DA7L0lqbqMNJ28eZsVtjQLm4yvYwzlKyHvZa3DeoQO+JcxKhxiWOOwNFWXA20DG1/TAsLRd41fIoLxAetx/fmipA+C01IV07WU66EyoW1AvxGA/up55n+iA7oMkM8y2BYwxw2I7g2vOhfzLa8KaerEmo2KL02RkVsbWKV3pTgToMEJJW0vPlyDpkhMR11a5qzaNSjF511nvFyrW80hRe4p4B9KocQ906wS6pbqOAe4piwuNQDSyZdk14Jv8e9ABMAgi+u5aMq58yWC8s1xIeMhzY01w7erZepvaFMXtrgbV+MKTxtpamkJk9/Kx/4HcWDL3NX8ll/B6yATFCR3XKc1Fj2cLynRNhGoTdTGZOomlG73nwsSrWgPxWWLYvgfURwVg3MkqP4L2wrGsnUP7+peKjJD/BmEd+VSqoljFRm5CZqxLq9eGFYR8qect7gfF+uTFx1d4G5bOpllYhaQ1XYds/H6SmgkqyQQE0GBAqb96B0oXLPMoi/6lBOPutSovGG/jxlx2H8bwhshmIUReaFC1QgGBqLw3z/YhZ2/LLkcrn+BvwHdCY16VAziyQ9V2+I5ftP7H4BKvdp/ueRdsTcZmz3H9twQgg0WhaqU12DGP9XzyEGcN/v0QGwVMtingtCY3V9xPoaq9DfpcbCq9uSqj+LCD+mkAlxCbPqOSpvpc3TsTtBsWi9AWruKZXxHP+phoYAQ=="
+            },
+            "time": {
+              "created": 1795985772271,
+              "completed": 1795985772521
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YGQP3QSzrraeTsjkTV9JJW",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/index.ts",
+                "content": "import { a, b } from './lib.ts';\n\nconsole.log(a, b);\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/reporter-markdown-pipe/index.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985772522,
+              "ran": 1795985773146,
+              "completed": 1795985773148
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VRW3cYNkGT3HEAa86WVCY4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/reporter-markdown-pipe && node ../../src/cli.ts --reporter markdown 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "# Knip report\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985773146,
+              "ran": 1795985773544,
+              "completed": 1795985773955
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "3e827037ce152bfa9cdbd6af6b9c60fd6d1ec954",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": [
+            "packages/knip/fixtures/reporter-markdown-pipe/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005999600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 237,
+          "reasoning": 47,
+          "cache": {
+            "read": 20881,
+            "write": 427
+          }
+        }
+      },
+      {
+        "id": "msg_22918163b0012Lmdl9AE6425EC",
+        "time": {
+          "created": 1795985774141,
+          "firstToken": 1795985774746,
+          "streamed": 1795985775084,
+          "completed": 1795985775323
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_011EwDZ74XQHCt78LVEW55xU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 285,310p src/graph/analyze.ts; grep -rln \"duplicates\" test | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "              pos: exportedItem.pos,\n              line: exportedItem.line,\n              col: exportedItem.col,\n              fixes: exportedItem.fixes,\n            });\n          }\n        }\n      }\n    }\n\n    for (const [filePath, file] of graph) {\n      const ws = chief.findWorkspaceByFilePath(filePath);\n\n      if (ws) {\n        if (file.duplicates && options.includedIssueTypes.duplicates) {\n          for (const symbols of file.duplicates) {\n            if (symbols.length > 1) {\n              const symbol = symbols.map(s => s.symbol).join('|');\n              collector.addIssue({ type: 'duplicates', filePath, workspace: ws.name, symbol, symbols, fixes: [] });\n            }\n          }\n        }\n\n        if (file.imports.external) {\n          for (const extImport of file.imports.external) {\n            const packageName = getPackageNameFromModuleSpecifier(extImport.specifier);\ntest/infra/zero-config.test.ts\ntest/tags-hints/rules.test.ts\ntest/util/get-included-issue-types.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985774747,
+              "ran": 1795985775082,
+              "completed": 1795985775193
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0039798,
+        "tokens": {
+          "input": 2,
+          "output": 90,
+          "reasoning": 0,
+          "cache": {
+            "read": 21308,
+            "write": 378
+          }
+        }
+      },
+      {
+        "id": "msg_229181ae1001FC27NUp716Tt4k",
+        "time": {
+          "created": 1795985775332,
+          "firstToken": 1795985775918,
+          "streamed": 1795985776451,
+          "completed": 1795985776594
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01RXXLJW6BHfCgyTj5WNsrmo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"export { .* as default\\|as default\" fixtures/duplicate-exports* 2>/dev/null | head; ls fixtures | grep -i dup"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(no output)"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795985775918,
+              "ran": 1795985776450,
+              "completed": 1795985776465
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0044076,
+        "tokens": {
+          "input": 2,
+          "output": 107,
+          "reasoning": 0,
+          "cache": {
+            "read": 21686,
+            "write": 466
+          }
+        }
+      },
+      {
+        "id": "msg_229181fd9001cXkeJ382qIq0JW",
+        "time": {
+          "created": 1795985776604,
+          "firstToken": 1795985777432,
+          "streamed": 1795985777873,
+          "completed": 1795985778019
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019A9Neo66YzFbF6rGuEdepg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"duplicates\" test/*.test.ts | head -5; grep -rn \"duplicates\" src/*.ts src/typescript/*.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "grep: test/*.test.ts: No such file or directory\nsrc/DependencyDeputy.ts:396:          // Don't ignore a devDependency that duplicates a production dependency\nsrc/constants.ts:248:  'duplicates',\nsrc/constants.ts:268:  duplicates: 'Duplicate exports',\nsrc/typescript/get-imports-and-exports.ts:484:    duplicates: [...aliasedExports.values()],\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985777432,
+              "ran": 1795985777872,
+              "completed": 1795985777889
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0035867000000000004,
+        "tokens": {
+          "input": 2,
+          "output": 106,
+          "reasoning": 0,
+          "cache": {
+            "read": 22152,
+            "write": 123
+          }
+        }
+      },
+      {
+        "id": "msg_22918256a001FPBCDfEK6GAJ7Y",
+        "time": {
+          "created": 1795985778029,
+          "firstToken": 1795985778622,
+          "streamed": 1795985778942,
+          "completed": 1795985779076
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_011Mic71F6GSoEzbwgHfCuFw",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -n \"aliasedExports\" src/typescript/get-imports-and-exports.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "64:  const aliasedExports = new Map<string, IssueSymbol[]>();\n423:    aliasedExports,\n484:    duplicates: [...aliasedExports.values()],\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985778622,
+              "ran": 1795985778940,
+              "completed": 1795985778951
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.003719,
+        "tokens": {
+          "input": 2,
+          "output": 85,
+          "reasoning": 0,
+          "cache": {
+            "read": 22275,
+            "write": 255
+          }
+        }
+      },
+      {
+        "id": "msg_22918298a001pghPDF5p9tNLVm",
+        "time": {
+          "created": 1795985779084,
+          "firstToken": 1795985779696,
+          "streamed": 1795985780231,
+          "completed": 1795985780435
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01152keQ32FQ5H1emeYFbXr8",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"aliasedExports\\|aliasedExport\" src --include=*.ts | grep -v \"get-imports-and-exports.ts:\\(64\\|423\\|484\\)\" | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/typescript/visitors/walk.ts:47:  aliasedExports: Map<string, IssueSymbol[]>;\nsrc/typescript/visitors/exports.ts:185:              if (!s.aliasedExports.has(initName)) {\nsrc/typescript/visitors/exports.ts:186:                s.aliasedExports.set(initName, [\nsrc/typescript/visitors/exports.ts:190:              const aliased = s.aliasedExports.get(initName);\nsrc/typescript/visitors/exports.ts:329:        if (!s.aliasedExports.has(decl.name)) {\nsrc/typescript/visitors/exports.ts:330:          s.aliasedExports.set(decl.name, [\nsrc/typescript/visitors/exports.ts:334:        const aliased = s.aliasedExports.get(decl.name);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985779696,
+              "ran": 1795985780231,
+              "completed": 1795985780307
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0037845,
+        "tokens": {
+          "input": 2,
+          "output": 115,
+          "reasoning": 0,
+          "cache": {
+            "read": 22530,
+            "write": 151
+          }
+        }
+      },
+      {
+        "id": "msg_229182ed9001FX1P6rFGECXKhI",
+        "time": {
+          "created": 1795985780443,
+          "firstToken": 1795985781009,
+          "streamed": 1795985781417,
+          "completed": 1795985781557
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01JkqxXTdFvSagCr32H8kaKU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 165,200p src/typescript/visitors/exports.ts; sed -n 315,345p src/typescript/visitors/exports.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "                        : undefined;\n                  if (key) findSpreads(prop.value, [...path, key]);\n                }\n              }\n            };\n            findSpreads(declarator.init, [name]);\n          }\n\n          s.addExport(name, SYMBOL_TYPE.UNKNOWN, declarator.id.start, [], fix, isReExport, jsDocTags);\n\n          if (declarator.id.typeAnnotation) {\n            s.collectRefsInType(declarator.id.typeAnnotation, name, true);\n          } else if (declarator.init) {\n            s.collectRefsInType(declarator.init, name, hasExplicitFunctionReturnType(declarator.init));\n          }\n\n          if (!jsDocTags.has(ALIAS_TAG) && declarator.init?.type === 'Identifier') {\n            const initName = declarator.init.name;\n            const existingExport = s.exports.get(initName);\n            if (existingExport && !existingExport.isReExport) {\n              if (!s.aliasedExports.has(initName)) {\n                s.aliasedExports.set(initName, [\n                  { symbol: initName, pos: existingExport.pos, line: existingExport.line, col: existingExport.col },\n                ]);\n              }\n              const aliased = s.aliasedExports.get(initName);\n              if (aliased) {\n                const { line: l, col: c } = getLineAndCol(s.lineStarts, declarator.id.start);\n                aliased.push({ symbol: name, pos: declarator.id.start, line: l, col: c });\n              }\n            }\n          }\n        }\n      }\n    } else if ((decl.type === 'FunctionDeclaration' || decl.type === 'TSDeclareFunction') && decl.id) {\n      const fix = s.getFix(exportStart, exportStart + 7);\n      const internalImport = s.internal.get(_import.filePath);\n      if (internalImport) {\n        if (_import.importedName !== 'default') {\n          addNsValue(internalImport.reExportAs, _import.importedName, 'default', s.filePath);\n        } else {\n          addValue(internalImport.reExport, 'default', s.filePath);\n        }\n      }\n    }\n\n    const jsDocTags = s.getJSDocTags(node.start);\n    if (!jsDocTags.has(ALIAS_TAG) && !s.specifierExportNames.has(decl.name)) {\n      const existingExport = s.exports.get(decl.name);\n      if (existingExport) {\n        if (!s.aliasedExports.has(decl.name)) {\n          s.aliasedExports.set(decl.name, [\n            { symbol: decl.name, pos: existingExport.pos, line: existingExport.line, col: existingExport.col },\n          ]);\n        }\n        const aliased = s.aliasedExports.get(decl.name);\n        if (aliased) {\n          const { line: defLine, col: defCol } = getLineAndCol(s.lineStarts, decl.start);\n          aliased.push({ symbol: 'default', pos: decl.start, line: defLine, col: defCol });\n        }\n      }\n    }\n  }\n\n  s.addExport('default', type, pos, members, fix, false, s.getJSDocTags(node.start), binding);\n}\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985781009,
+              "ran": 1795985781416,
+              "completed": 1795985781431
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.004279600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 102,
+          "reasoning": 0,
+          "cache": {
+            "read": 22681,
+            "write": 395
+          }
+        }
+      },
+      {
+        "id": "msg_22918333c001gcrAhC21rkGmpd",
+        "time": {
+          "created": 1795985781566,
+          "firstToken": 1795985782536,
+          "streamed": 1795985783489,
+          "completed": 1795985784135
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Duplicates arise from `export const a = 1; export const b = a;`."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019KdRpLSJgdvonghtgvyTsj",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/fixtures/reporter-markdown-pipe/lib.ts",
+                "content": "export const a = 1;\nexport const b = a;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/fixtures/reporter-markdown-pipe/lib.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985782538,
+              "ran": 1795985783135,
+              "completed": 1795985783137
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NpF352fcVY5VKFuMcpBk9P",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/reporter-markdown-pipe && node ../../src/cli.ts --reporter markdown 2>&1 | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "# Knip report\n\n## Duplicate exports (1)\n\n| Name | Location | Severity |\n| :--- | :------- | :------- |\n| a\\|b | lib.ts   | error    |\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985783135,
+              "ran": 1795985783488,
+              "completed": 1795985783957
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bda702ec28e8643a2af8c448fe73a5ecd013a372",
+          "end": "98657008342ff5e2444553c8894b32885589fca2",
+          "files": [
+            "packages/knip/fixtures/reporter-markdown-pipe/lib.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0077816000000000005,
+        "tokens": {
+          "input": 2,
+          "output": 253,
+          "reasoning": 0,
+          "cache": {
+            "read": 23076,
+            "write": 1176
+          }
+        }
+      },
+      {
+        "id": "msg_229183d4d001gjO3GPJWLj4Krt",
+        "time": {
+          "created": 1795985784143,
+          "firstToken": 1795985785088,
+          "streamed": 1795985787601,
+          "completed": 1795985788858
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Works. Update the test and run with bun."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KBVwaTDo47KQv1DyXqM3b3",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-153ba1e4/packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { exec } from '../helpers/exec.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/reporter-markdown-pipe');\n\ntest('knip --reporter markdown (escape pipes in symbols)', () => {\n  const markdown = `# Knip report\n\n## Duplicate exports (1)\n\n| Name | Location | Severity |\n| :--- | :------- | :------- |\n| a\\\\|b | lib.ts   | error    |`;\n  const out = exec('knip --reporter markdown', { cwd }).stdout;\n  assert.equal(out, markdown);\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985785089,
+              "ran": 1795985786682,
+              "completed": 1795985786687
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Cxc3bJDo1zUmqJ2wV5cmMj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && bun test test/cli/cli-reporter-markdown-pipe.test.ts test/cli/cli-reporter-markdown.test.ts test/cli/cli-reporter-markdown-short.test.ts 2>&1 | tail -15; git stash -q -- src && bun test test/cli/cli-reporter-markdown-pipe.test.ts 2>&1 | grep -E \"pass|fail\" ; git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 3 pass\n 0 fail\nRan 3 tests across 3 files. [493.00ms]\n(fail) knip --reporter markdown (escape pipes in symbols) [125.99ms]\n 0 pass\n 1 fail\n M src/reporters/markdown.ts\n?? fixtures/reporter-markdown-pipe/\n?? test/cli/cli-reporter-markdown-pipe.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985786683,
+              "ran": 1795985787600,
+              "completed": 1795985788676
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "98657008342ff5e2444553c8894b32885589fca2",
+          "end": "0f1e9b16ad49026f2770c9a511d5547cc93c7154",
+          "files": [
+            "packages/knip/test/cli/cli-reporter-markdown-pipe.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0091067,
+        "tokens": {
+          "input": 2,
+          "output": 567,
+          "reasoning": 0,
+          "cache": {
+            "read": 24252,
+            "write": 403
+          }
+        }
+      },
+      {
+        "id": "msg_229184fc1001ucJhEhYZSqFWXr",
+        "time": {
+          "created": 1795985788868,
+          "firstToken": 1795985792169,
+          "streamed": 1795985792174,
+          "completed": 1795985792326
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The markdown reporter now escapes `|` in symbols as `\\|`, so duplicate-export names like `a|b` no longer break the table. The new test and the two existing markdown reporter tests pass under bun. With the source change reverted, the new test fails. I didn't run the wider suite or `pnpm qa`.\n\n- **Cause:** duplicate exports get their symbol by joining names with `|` (`src/graph/analyze.ts`), for example `export const a = 1; export const b = a;` gives `a|b`. Unescaped, that pipe added an extra column to the row.\n- **Fix:** in `packages/knip/src/reporters/markdown.ts`, the escaped symbol is also used to work out the Name column width, so the columns still line up.\n- **Test:** I added `test/cli/cli-reporter-markdown-pipe.test.ts` and the fixture `fixtures/reporter-markdown-pipe`. The row now renders as `| a\\|b | lib.ts   | error    |`.\n\nThe test helper runs `dist/cli.js` under node, so `node --test` on these markdown tests fails with empty output until you run `pnpm build`. I ran them with `bun test`, which uses `src/cli.ts`."
+          }
+        ],
+        "snapshot": {
+          "start": "0f1e9b16ad49026f2770c9a511d5547cc93c7154",
+          "end": "0f1e9b16ad49026f2770c9a511d5547cc93c7154",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.008542,
+        "tokens": {
+          "input": 2,
+          "output": 403,
+          "reasoning": 0,
+          "cache": {
+            "read": 24655,
+            "write": 817
+          }
+        }
+      },
+      {
+        "id": "msg_229185d4a001ZagAFcd83o9kfF",
+        "time": {
+          "created": 1795985792330
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

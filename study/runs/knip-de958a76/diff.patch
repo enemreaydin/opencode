@@ -1,0 +1,50 @@
+diff --git a/packages/knip/src/run-cli.ts b/packages/knip/src/run-cli.ts
+index c08c85f37..683c84920 100644
+--- a/packages/knip/src/run-cli.ts
++++ b/packages/knip/src/run-cli.ts
+@@ -12,14 +12,19 @@ import {
+   isLoaderError,
+   isModuleNotFoundError,
+ } from './util/errors.ts';
+-import { logError } from './util/log.ts';
++import { logError, logWarning } from './util/log.ts';
+ import { perfObserver } from './util/Performance.ts';
+ import { createPreprocessor, toReporterOptions } from './util/preprocessor.ts';
+ import { runReporters } from './util/reporter.ts';
+ import { prettyMilliseconds } from './util/string.ts';
+ import { watchSession } from './session/watch.ts';
+ 
++const onUnhandledRejection = (reason: unknown) => {
++  logWarning(`Unhandled promise rejection (${reason instanceof Error ? reason.message : String(reason)})`);
++};
++
+ export const runCLI = async (args: ParsedCLIArgs) => {
++  process.on('unhandledRejection', onUnhandledRejection);
+   if (perfObserver.isEnabled || perfObserver.isDurationEnabled) perfObserver.startRun();
+   try {
+     const options = await createOptions({ args });
+diff --git a/packages/knip/test/cli/cli-plugin-config-errors.test.ts b/packages/knip/test/cli/cli-plugin-config-errors.test.ts
+index 5ea46993b..2ced1ca14 100644
+--- a/packages/knip/test/cli/cli-plugin-config-errors.test.ts
++++ b/packages/knip/test/cli/cli-plugin-config-errors.test.ts
+@@ -49,3 +49,20 @@ for (const [value, message] of [
+     });
+   }
+ }
++
++test('Floating rejection in config does not crash the run', async () => {
++  const cwd = await copyFixture('fixtures/plugins/next-page-extensions');
++  try {
++    const configPath = join(cwd, 'next.config.js');
++    const config = await readFile(configPath, 'utf8');
++    await writeFile(configPath, `Promise.reject(new Error('Floating'));\n${config}`);
++
++    const result = exec('knip --no-progress --reporter json --include files', { cwd });
++    assert.equal(result.status, 1);
++    assert.deepEqual(JSON.parse(result.stdout), {
++      issues: [{ file: 'src/unused.ts', files: [{ name: 'src/unused.ts' }] }],
++    });
++  } finally {
++    await rm(cwd, { recursive: true, force: true });
++  }
++});

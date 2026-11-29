@@ -1,0 +1,152 @@
+diff --git a/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-gitlab-reporter/package.json b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-gitlab-reporter/package.json
+new file mode 100644
+index 000000000..5c5391077
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-gitlab-reporter/package.json
+@@ -0,0 +1 @@
++{ "name": "mocha-gitlab-reporter" }
+diff --git a/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-multi-reporters/package.json b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-multi-reporters/package.json
+new file mode 100644
+index 000000000..d555ec046
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha-multi-reporters/package.json
+@@ -0,0 +1 @@
++{ "name": "mocha-multi-reporters" }
+diff --git a/packages/knip/fixtures/plugins/mocha3/node_modules/mocha/package.json b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha/package.json
+new file mode 100644
+index 000000000..828779379
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/mocha3/node_modules/mocha/package.json
+@@ -0,0 +1 @@
++{ "name": "mocha", "bin": "bin.js" }
+diff --git a/packages/knip/fixtures/plugins/mocha3/package.json b/packages/knip/fixtures/plugins/mocha3/package.json
+new file mode 100644
+index 000000000..1a678ac44
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/mocha3/package.json
+@@ -0,0 +1,18 @@
++{
++  "name": "@plugins/mocha3",
++  "mocha": {
++    "reporter": "mocha-gitlab-reporter",
++    "reporterOptions": [
++      "mochaFile=junit.xml"
++    ]
++  },
++  "scripts": {
++    "test": "mocha -R mocha-multi-reporters",
++    "test:spec": "mocha --reporter spec"
++  },
++  "devDependencies": {
++    "mocha": "*",
++    "mocha-gitlab-reporter": "*",
++    "mocha-multi-reporters": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/mocha3/test/index.js b/packages/knip/fixtures/plugins/mocha3/test/index.js
+new file mode 100644
+index 000000000..8b1378917
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/mocha3/test/index.js
+@@ -0,0 +1 @@
++
+diff --git a/packages/knip/src/plugins/mocha/index.ts b/packages/knip/src/plugins/mocha/index.ts
+index 0a0f0da01..8286a5894 100644
+--- a/packages/knip/src/plugins/mocha/index.ts
++++ b/packages/knip/src/plugins/mocha/index.ts
+@@ -17,6 +17,41 @@ const config = ['.mocharc.{js,cjs,json,jsonc,yml,yaml}', 'package.json'];
+ 
+ const entry = ['**/test/*.{js,cjs,mjs}'];
+ 
++const builtInReporters = new Set([
++  'base',
++  'Base',
++  'dot',
++  'Dot',
++  'doc',
++  'Doc',
++  'tap',
++  'TAP',
++  'json',
++  'JSON',
++  'html',
++  'HTML',
++  'list',
++  'List',
++  'min',
++  'Min',
++  'spec',
++  'Spec',
++  'nyan',
++  'Nyan',
++  'xunit',
++  'XUnit',
++  'markdown',
++  'Markdown',
++  'progress',
++  'Progress',
++  'landing',
++  'Landing',
++  'json-stream',
++  'JSONStream',
++  'github-actions',
++  'GithubActions',
++]);
++
+ const defaultExtensions = ['js', 'cjs', 'mjs'];
+ 
+ const resolveConfig: ResolveConfig<MochaConfig> = localConfig => {
+@@ -28,6 +63,8 @@ const resolveConfig: ResolveConfig<MochaConfig> = localConfig => {
+   inputs.push(...entryPatterns.map(id => toEntry(id)));
+   inputs.push(...files.map(id => toDeferResolveEntry(id)));
+   inputs.push(...require.map(id => toDeferResolve(id)));
++  if (typeof localConfig.reporter === 'string' && !builtInReporters.has(localConfig.reporter))
++    inputs.push(toDeferResolve(localConfig.reporter));
+   return inputs;
+ };
+ 
+@@ -85,6 +122,8 @@ const args = {
+         inputs.push(toEntry(`${value.replace(/\/$/, '')}/${parsed.recursive ? '**/' : ''}${suffix}`));
+       else inputs.push(toEntry(value));
+     }
++    if (typeof parsed.reporter === 'string' && !builtInReporters.has(parsed.reporter))
++      inputs.push(toDeferResolve(parsed.reporter));
+     for (const value of [parsed.ignore ?? []].flat()) inputs.push(toEntry(`!${String(value)}`));
+     return inputs;
+   },
+diff --git a/packages/knip/src/plugins/mocha/types.ts b/packages/knip/src/plugins/mocha/types.ts
+index 0b8868ee1..811e288ab 100644
+--- a/packages/knip/src/plugins/mocha/types.ts
++++ b/packages/knip/src/plugins/mocha/types.ts
+@@ -1,5 +1,6 @@
+ export interface MochaConfig {
+   file?: string | string[];
++  reporter?: string;
+   require?: string | string[];
+   spec?: string | string[];
+ }
+diff --git a/packages/knip/test/plugins/mocha3.test.ts b/packages/knip/test/plugins/mocha3.test.ts
+new file mode 100644
+index 000000000..2c2bc46f1
+--- /dev/null
++++ b/packages/knip/test/plugins/mocha3.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/mocha3');
++
++test('Find dependencies with the Mocha plugin (reporter)', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 1,
++    total: 1,
++  });
++});

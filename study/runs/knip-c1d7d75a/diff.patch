@@ -1,0 +1,185 @@
+diff --git a/packages/docs/src/content/docs/reference/configuration.md b/packages/docs/src/content/docs/reference/configuration.md
+index e8f17f9b..e03d9cf4 100644
+--- a/packages/docs/src/content/docs/reference/configuration.md
++++ b/packages/docs/src/content/docs/reference/configuration.md
+@@ -322,6 +322,21 @@ export default {
+ 
+ Suffix an item with `!` to enable it only in production mode.
+ 
++### `ignoreGlobalBinaries`
++
++By default, binaries that are expected to be globally available (like `git`,
++`node`, `rm` or `docker`) are never reported. Set this option to `false` to
++report them like any other binary that is not provided by a dependency. Use
++`ignoreBinaries` to exclude specific ones. Default value is `true`.
++
++```json title="knip.json"
++{
++  "ignoreGlobalBinaries": false
++}
++```
++
++This option can only be set at root level.
++
+ ### `ignoreDependencies`
+ 
+ Array of package names to exclude from the report. Regular expressions allowed.
+diff --git a/packages/knip/fixtures/dependencies/global-binaries/knip.json b/packages/knip/fixtures/dependencies/global-binaries/knip.json
+new file mode 100644
+index 00000000..b5906547
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/global-binaries/knip.json
+@@ -0,0 +1,4 @@
++{
++  "ignoreGlobalBinaries": false,
++  "ignoreBinaries": ["docker"]
++}
+diff --git a/packages/knip/fixtures/dependencies/global-binaries/package.json b/packages/knip/fixtures/dependencies/global-binaries/package.json
+new file mode 100644
+index 00000000..8d84f225
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/global-binaries/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@fixtures/global-binaries",
++  "scripts": {
++    "changes": "git diff --stat",
++    "clean": "rm -rf dist",
++    "compose": "docker compose up",
++    "greet": "say-hello"
++  }
++}
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index d8706c42..2c2841dc 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -24,6 +24,11 @@
+     "ignoreBinaries": {
+       "$ref": "#/definitions/ignoreBinaries"
+     },
++    "ignoreGlobalBinaries": {
++      "title": "Exclude globally available binaries (git, node, rm, docker, ...) from the report",
++      "type": "boolean",
++      "default": true
++    },
+     "ignoreDependencies": {
+       "$ref": "#/definitions/ignoreDependencies"
+     },
+diff --git a/packages/knip/src/DependencyDeputy.ts b/packages/knip/src/DependencyDeputy.ts
+index f91fb0db..68ce80ac 100644
+--- a/packages/knip/src/DependencyDeputy.ts
++++ b/packages/knip/src/DependencyDeputy.ts
+@@ -50,6 +50,7 @@ export class DependencyDeputy {
+   isProduction;
+   isStrict;
+   isReportDependencies;
++  isIgnoreGlobalBinaries;
+   _manifests: WorkspaceManifests = new Map();
+   workspacePkgNames: Set<string> = new Set();
+   referencedDependencies: Map<string, Set<string>>;
+@@ -57,10 +58,11 @@ export class DependencyDeputy {
+   installedBinaries: Map<string, InstalledBinaries>;
+   hasTypesIncluded: Map<string, Set<string>>;
+ 
+-  constructor({ isProduction, isStrict, isReportDependencies }: MainOptions) {
++  constructor({ isProduction, isStrict, isReportDependencies, isIgnoreGlobalBinaries }: MainOptions) {
+     this.isProduction = isProduction;
+     this.isStrict = isStrict;
+     this.isReportDependencies = isReportDependencies;
++    this.isIgnoreGlobalBinaries = isIgnoreGlobalBinaries;
+     this.referencedDependencies = new Map();
+     this.hostDependencies = new Map();
+     this.installedBinaries = new Map();
+@@ -260,7 +262,7 @@ export class DependencyDeputy {
+       }
+     }
+ 
+-    if (IGNORED_GLOBAL_BINARIES.has(binaryName)) return new Set();
++    if (this.isIgnoreGlobalBinaries && IGNORED_GLOBAL_BINARIES.has(binaryName)) return new Set();
+ 
+     return;
+   }
+@@ -396,11 +398,6 @@ export class DependencyDeputy {
+       const issueSet = issues[type][key];
+       for (const issueKey in issueSet) {
+         const issue = issueSet[issueKey];
+-        if (IGNORED_GLOBAL_BINARIES.has(issue.symbol)) {
+-          delete issueSet[issueKey];
+-          counters[type]--;
+-          continue;
+-        }
+         const manifest = this.getWorkspaceManifest(issue.workspace);
+         if (manifest) {
+           const ignoreItem = findMatch(manifest.ignoreBinaries, issue.symbol);
+diff --git a/packages/knip/src/schema/configuration.ts b/packages/knip/src/schema/configuration.ts
+index e4f7a337..e42d0fec 100644
+--- a/packages/knip/src/schema/configuration.ts
++++ b/packages/knip/src/schema/configuration.ts
+@@ -180,6 +180,22 @@ const rootConfigurationSchema = z.object({
+    * ```
+    */
+   ignoreBinaries: z.optional(stringOrRegexSchema),
++  /**
++   * By default, binaries that are expected to be globally available (like `git`,
++   * `node`, `rm` or `docker`) are never reported. Set this option to `false` to
++   * report them like any other binary that is not provided by a dependency. Use
++   * `ignoreBinaries` to exclude specific ones.
++   *
++   * @default true
++   *
++   * @example
++   * ```json title="knip.json"
++   * {
++   *   "ignoreGlobalBinaries": false
++   * }
++   * ```
++   */
++  ignoreGlobalBinaries: z.optional(z.boolean()),
+   /**
+    * Array of package names to exclude from the report. Regular expressions allowed.
+    *
+diff --git a/packages/knip/src/util/create-options.ts b/packages/knip/src/util/create-options.ts
+index da9dc08e..0cf6f866 100644
+--- a/packages/knip/src/util/create-options.ts
++++ b/packages/knip/src/util/create-options.ts
+@@ -166,6 +166,7 @@ export const createOptions = async (options: CreateOptions) => {
+     isFixUnusedExports: fixTypes.length === 0 || fixTypes.includes('exports'),
+     isFixUnusedTypes: fixTypes.length === 0 || fixTypes.includes('types'),
+     isFormat: args.format ?? options.isFormat ?? false,
++    isIgnoreGlobalBinaries: parsedConfig.ignoreGlobalBinaries ?? true,
+     isIncludeEntryExports: args['include-entry-exports'] ?? options.isIncludeEntryExports ?? false,
+     isProduction,
+     isReportDependencies:
+diff --git a/packages/knip/test/dependencies/global-binaries.test.ts b/packages/knip/test/dependencies/global-binaries.test.ts
+new file mode 100644
+index 00000000..0369bd0f
+--- /dev/null
++++ b/packages/knip/test/dependencies/global-binaries.test.ts
+@@ -0,0 +1,27 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/dependencies/global-binaries');
++
++test('Report globally available binaries when ignoreGlobalBinaries is disabled, unless in ignoreBinaries', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters, configurationHints } = await main(options);
++
++  assert(issues.binaries['package.json']['git']);
++  assert(issues.binaries['package.json']['rm']);
++  assert(issues.binaries['package.json']['say-hello']);
++  assert(!issues.binaries['package.json']['docker']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    binaries: 3,
++    processed: 0,
++    total: 0,
++  });
++
++  assert.deepEqual(configurationHints, []);
++});

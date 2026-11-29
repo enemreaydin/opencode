@@ -1,0 +1,19 @@
+fix(nx): track local generator and executor entry points (#2117)
+
+Issue: 💡 Nx plugin: read `generators` and `executors` from package.json
+
+### Suggest an idea for Knip
+
+```jsonc
+// package.json
+{ "generators": "./generators.json" }
+
+// generators.json
+{ "generators": { "foo": { "factory": "./src/foo/generator" } } }
+```
+
+knip reports `tools/my-plugin/src/foo/generator.ts` as unused. Nx runs it on `nx g my-plugin:foo`, and `@nx/plugin` creates this layout for local plugins.
+
+Could the plugin add each `factory` (and each `implementation` in `executors`) as an entry?
+
+knip 6.39.0, nx 23.2.1 · repro: https://github.com/drewbitt/knip-repros/tree/main/nx-generators

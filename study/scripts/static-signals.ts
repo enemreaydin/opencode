@@ -86,6 +86,20 @@ export function definedNames(text: string, lines: Set<number>) {
   return names
 }
 
+export type Session = {
+  messages: { content?: { type: string; name: string; time?: { created?: number }; state?: { input: unknown; content: unknown } }[] }[]
+}
+
+// Every tool call of the exported sessions (main session and subagents), in the order they were made. Exported parts
+// carry time.created (not time.start), so subagent calls interleave with the main session's calls.
+export function toolCalls(sessions: Session[]) {
+  return sessions
+    .flatMap((session) => session.messages.flatMap((message) => message.content ?? []))
+    .filter((part) => part.type === "tool")
+    .toSorted((a, b) => (a.time?.created ?? 0) - (b.time?.created ?? 0))
+    .map((part) => ({ name: part.name, input: part.state?.input, output: outputText(part.state?.content) }))
+}
+
 // Tool calls in time order: each output is a source for the names the agent writes later. A name's first write is the
 // first writing call (write, edit, patch, or a shell command) whose input contains it.
 export function seenBySession(parts: { name: string; input: unknown; output: string }[]) {
@@ -173,14 +187,7 @@ async function main() {
   const hunks = parseHunks(patch).filter((hunk) => isSourceHunk(repo, hunk))
   const files = finalFiles(source, meta.parent, path.join(runDir, "diff.patch"), [...new Set(parseHunks(patch).map((hunk) => hunk.file))])
 
-  const sessions: { messages: { content?: { type: string; name: string; time?: { start?: number }; state?: { input: unknown; content: unknown } }[] }[] }[] =
-    await Bun.file(path.join(runDir, "session.json")).json()
-  const parts = sessions
-    .flatMap((session) => session.messages.flatMap((message) => message.content ?? []))
-    .filter((part) => part.type === "tool")
-    .toSorted((a, b) => (a.time?.start ?? 0) - (b.time?.start ?? 0))
-    .map((part) => ({ name: part.name, input: part.state?.input, output: outputText(part.state?.content) }))
-  const seen = seenBySession(parts)
+  const seen = seenBySession(toolCalls(await Bun.file(path.join(runDir, "session.json")).json()))
 
   const addedBy = (file: string) => new Set(hunks.filter((hunk) => hunk.file === file).flatMap((hunk) => hunk.addedLines))
   const defined = new Set(
@@ -240,7 +247,7 @@ function finalFiles(source: string, parent: string, patch: string, files: string
 }
 
 // Which of the names occur anywhere in the repository at the parent commit (git grep, fixed strings).
-function existingNames(source: string, parent: string, names: string[]) {
+export function existingNames(source: string, parent: string, names: string[]) {
   if (!names.length) return new Set<string>()
   const result = Bun.spawnSync(["git", "grep", "-h", "-o", "-F", ...names.flatMap((name) => ["-e", name]), parent], { cwd: source, stdout: "pipe" })
   return new Set(result.stdout.toString().split("\n").filter(Boolean))

@@ -1,0 +1,80 @@
+diff --git a/packages/knip/fixtures/plugins/rsbuild/package.json b/packages/knip/fixtures/plugins/rsbuild/package.json
+index b127abdf6..f3fe00523 100644
+--- a/packages/knip/fixtures/plugins/rsbuild/package.json
++++ b/packages/knip/fixtures/plugins/rsbuild/package.json
+@@ -9,6 +9,8 @@
+     "@rsbuild/core": "*",
+     "@rsbuild/plugin-react": "*",
+     "@swc/plugin-emotion": "*",
++    "@swc/plugin-relay": "*",
++    "@swc/plugin-styled-components": "*",
+     "raw-loader": "*",
+     "development-loader": "*",
+     "production-loader": "*"
+diff --git a/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts b/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
+index 628ae5242..8fd6dfa3c 100644
+--- a/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
++++ b/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
+@@ -19,6 +19,7 @@ export default defineConfig({
+     preEntry: 'pre-entry-1.ts',
+   },
+   tools: {
++    swc: { jsc: { experimental: { plugins: [['@swc/plugin-styled-components', {}]] } } },
+     rspack: {
+       entry: './app-entry.ts',
+       module: {
+@@ -45,6 +46,10 @@ export default defineConfig({
+         preEntry: ['pre-entry-2.ts', 'pre-entry-3.ts'],
+       },
+       tools: {
++        swc: config => {
++          config.jsc = { experimental: { plugins: [['@swc/plugin-relay', {}]] } };
++          return config;
++        },
+         rspack: async (config, { isProd, target, isWebWorker }) => {
+           assert.equal(target, 'web-worker');
+           assert.equal(isWebWorker, true);
+diff --git a/packages/knip/src/plugins/rsbuild/index.ts b/packages/knip/src/plugins/rsbuild/index.ts
+index ec19444e6..46daac5be 100644
+--- a/packages/knip/src/plugins/rsbuild/index.ts
++++ b/packages/knip/src/plugins/rsbuild/index.ts
+@@ -74,6 +74,16 @@ const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (configOrFn, optio
+       }
+     }
+ 
++    if (localConfig.tools?.swc) {
++      const rules = [];
++      for (const swc of [localConfig.tools.swc].flat()) {
++        const base = {};
++        const options = typeof swc === 'function' ? ((await swc(base)) ?? base) : swc;
++        rules.push({ loader: 'builtin:swc-loader', options });
++      }
++      for (const input of await resolveRspackConfig({ module: { rules } }, options)) inputs.push(input);
++    }
++
+     if (!localConfig.tools?.rspack) return;
+     const target = localConfig.output?.target ?? config.output?.target ?? 'web';
+     const mode = localConfig.mode ?? config.mode;
+diff --git a/packages/knip/src/plugins/rsbuild/types.ts b/packages/knip/src/plugins/rsbuild/types.ts
+index d439fbb4d..d80d8631d 100644
+--- a/packages/knip/src/plugins/rsbuild/types.ts
++++ b/packages/knip/src/plugins/rsbuild/types.ts
+@@ -17,6 +17,10 @@ type RspackConfig =
+   | Configuration
+   | ((config: Configuration, utils: RspackConfigUtils) => Configuration | void | Promise<Configuration | void>);
+ 
++type SwcOptions = Record<string, unknown>;
++
++type SwcConfig = SwcOptions | ((config: SwcOptions) => SwcOptions | void);
++
+ type AliasObject = Record<string, string | false | (string | false)[]>;
+ 
+ type Alias = AliasObject | ((aliases: AliasObject) => AliasObject | void);
+@@ -31,6 +35,7 @@ export type RsbuildConfig = {
+   source?: { entry?: Entry; preEntry?: string | string[] };
+   tools?: {
+     rspack?: RspackConfig | RspackConfig[];
++    swc?: SwcConfig | SwcConfig[];
+   };
+   environments?: {
+     [k: string]: Omit<RsbuildConfig, 'environments'>;

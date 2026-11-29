@@ -1,0 +1,116 @@
+diff --git a/packages/knip/src/plugins/rsbuild/index.ts b/packages/knip/src/plugins/rsbuild/index.ts
+index c08a06f4f..8510401a0 100644
+--- a/packages/knip/src/plugins/rsbuild/index.ts
++++ b/packages/knip/src/plugins/rsbuild/index.ts
+@@ -3,7 +3,7 @@ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.
+ import { type Input, toProductionEntry } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';
+-import type { RsbuildConfig } from './types.ts';
++import type { RsbuildConfig, RsbuildConfigOrFn } from './types.ts';
+ 
+ // https://rsbuild.rs/config/
+ 
+@@ -15,7 +15,9 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];
+ 
+-const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {
++const commands = ['dev', 'build', 'preview'] as const;
++
++const resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (localConfig, options) => {
+   const entries = new Set<string>();
+   const inputs: Input[] = [];
+ 
+@@ -38,7 +40,7 @@ const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {
+     }
+   };
+ 
+-  const checkConfig = async (localConfig: RsbuildConfig) => {
++  const checkConfig = async (config: RsbuildConfig, localConfig: RsbuildConfig) => {
+     checkSource(localConfig.source);
+ 
+     if (!localConfig.tools?.rspack) return;
+@@ -73,11 +75,22 @@ const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {
+     }
+   };
+ 
+-  await checkConfig(config);
++  const configs: RsbuildConfig[] = [];
++  if (typeof localConfig === 'function') {
++    for (const command of commands) {
++      const env = command === 'dev' ? 'development' : 'production';
++      configs.push(await localConfig({ env, command, envMode: env }));
++    }
++  } else {
++    configs.push(localConfig);
++  }
+ 
+-  if (config.environments) {
+-    for (const environment of Object.values(config.environments)) {
+-      await checkConfig(environment);
++  for (const config of configs) {
++    await checkConfig(config, config);
++    if (config.environments) {
++      for (const environment of Object.values(config.environments)) {
++        await checkConfig(config, environment);
++      }
+     }
+   }
+ 
+diff --git a/packages/knip/src/plugins/rsbuild/types.ts b/packages/knip/src/plugins/rsbuild/types.ts
+index 8a2db57c7..5cc2c1948 100644
+--- a/packages/knip/src/plugins/rsbuild/types.ts
++++ b/packages/knip/src/plugins/rsbuild/types.ts
+@@ -29,3 +29,11 @@ export type RsbuildConfig = {
+     [k: string]: Omit<RsbuildConfig, 'environments'>;
+   };
+ };
++
++type RsbuildConfigParams = {
++  env: string;
++  command: 'dev' | 'build' | 'preview';
++  envMode: string;
++};
++
++export type RsbuildConfigOrFn = RsbuildConfig | ((params: RsbuildConfigParams) => RsbuildConfig | Promise<RsbuildConfig>);
+diff --git a/packages/knip/test/plugins/rsbuild.test.ts b/packages/knip/test/plugins/rsbuild.test.ts
+index e6fbe1c18..060a2ce84 100644
+--- a/packages/knip/test/plugins/rsbuild.test.ts
++++ b/packages/knip/test/plugins/rsbuild.test.ts
+@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ import { main } from '../../src/index.ts';
+ import rsbuild from '../../src/plugins/rsbuild/index.ts';
+-import type { RsbuildConfig } from '../../src/plugins/rsbuild/types.ts';
++import type { RsbuildConfig, RsbuildConfigOrFn } from '../../src/plugins/rsbuild/types.ts';
+ import type { PluginOptions } from '../../src/types/config.ts';
+ import baseCounters from '../helpers/baseCounters.ts';
+ import { createOptions } from '../helpers/create-options.ts';
+@@ -64,6 +64,26 @@ test('Read object and callback inputs from a tools.rspack array', async () => {
+   assert(inputs.some(input => input.specifier.endsWith('/pre-entry-1.ts')));
+ });
+ 
++test('Read inputs from sync and async function configs', async () => {
++  assert(rsbuild.resolveConfig);
++  const commands: string[] = [];
++  const sync: RsbuildConfigOrFn = ({ command }) => {
++    commands.push(command);
++    return { source: { entry: { index: './sync-entry.ts' } } };
++  };
++  const async: RsbuildConfigOrFn = async ({ env }) => ({
++    source: { entry: { index: env === 'development' ? './dev-entry.ts' : './prod-entry.ts' } },
++  });
++
++  const syncInputs = await rsbuild.resolveConfig(sync, pluginOptions);
++  assert(syncInputs.some(input => input.specifier.endsWith('/sync-entry.ts')));
++  assert.deepEqual(commands, ['dev', 'build', 'preview']);
++
++  const asyncInputs = await rsbuild.resolveConfig(async, pluginOptions);
++  assert(asyncInputs.some(input => input.specifier.endsWith('/dev-entry.ts')));
++  assert(asyncInputs.some(input => input.specifier.endsWith('/prod-entry.ts')));
++});
++
+ test('Find dependencies with the rsbuild plugin', async () => {
+   const nodeEnv = process.env.NODE_ENV;
+   const options = await createOptions({ cwd });

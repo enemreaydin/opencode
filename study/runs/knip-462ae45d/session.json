@@ -1,0 +1,1573 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6cdf659ffex6P96IfjCPbfS0",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.2554929,
+      "tokens": {
+        "input": 36,
+        "output": 7455,
+        "reasoning": 2148,
+        "cache": {
+          "read": 585509,
+          "write": 40336
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795987475007,
+        "updated": 1795987557956,
+        "busy": 1795987475318,
+        "idle": 1795987557964
+      },
+      "title": "knip-462ae45d",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-462ae45d"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_229320a65001o0BkgVNbnS3Rmk",
+        "time": {
+          "created": 1795987475341
+        },
+        "text": "fix: compile files with workspace-scoped compilers\n\nIssue: 🐛 Knip compiler registration process is not workspace-aware, leading to false positives in monorepos\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/caseycarroll/knip-marko-monorepo-repro\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWhen Knip registers plugin compilers, it stores them project-wide by file extension without retaining their workspace scope.\n\nThe Marko plugin correctly builds a tag-to-dependency map for each workspace using that workspace’s package.json and module-resolution path. However, Knip retains only the first compiler registered for .marko; later workspace-specific compilers are discarded.\n\nBecause Knip processes the root workspace first, when the root enables Marko, every .marko file is compiled using the root-derived tag map. Tags provided only by child-workspace dependencies are therefore not converted into synthetic imports, causing those dependencies to be reported as unused.\n\nA workspace-aware compiler registry and lookup could resemble: \n```\n.marko\n  ├── repository root → rootMarkoCompiler\n  ├── brandhub-ui     → brandhubMarkoCompiler\n  └── map-view        → mapViewMarkoCompiler\n```\n\nWhen compiling a file, Knip would select the compiler belonging to the workspace that owns that file.\nThis is not necessarily limited to Marko. Other plugins that construct workspace-specific compilers—such as Nuxt, whose compiler captures workspace-specific generated auto-import metadata—may be affected by the same project-wide compiler registry. Stateless compilers are not affected.\n\nhttps://github.com/webpro-nl/knip/blob/f21bcbb653377682dd690fb99b0f02977ac524d2/packages/knip/src/ProjectPrincipal.ts#L82-L95",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_229320b98001G4nCAJsb3zxWPT",
+        "time": {
+          "created": 1795987475358,
+          "firstToken": 1795987476546,
+          "streamed": 1795987477336,
+          "completed": 1795987477487
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_013ydZvSNEC18RnNAwzQTaB8",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts, lines 1-320\n1: import type { ParseResult, Visitor } from 'oxc-parser';\n2: import { extractSpecifiers } from './typescript/follow-imports.ts';\n3: import { _parseFile } from './typescript/ast-nodes.ts';\n4: import { CacheConsultant } from './CacheConsultant.ts';\n5: import { getCompilerExtensions } from './compilers/index.ts';\n6: import type { AsyncCompilers, SyncCompilers } from './compilers/types.ts';\n7: import { DEFAULT_EXTENSIONS } from './constants.ts';\n8: import type {\n9:   GetImportsAndExportsOptions,\n10:   IgnoreExportsUsedInFile,\n11:   PluginVisitorContext,\n12:   PluginVisitorObject,\n13: } from './types/config.ts';\n14: import type { FileNode, ModuleGraph } from './types/module-graph.ts';\n15: import type { Paths } from './types/project.ts';\n16: import { _getImportsAndExports } from './typescript/get-imports-and-exports.ts';\n17: import { createBunShellVisitor } from './typescript/visitors/script-visitors.ts';\n18: import { buildVisitor } from './typescript/visitors/walk.ts';\n19: import { createCustomModuleResolver, createGlobAliasResolver } from './typescript/resolve-module-names.ts';\n20: import type { ResolveGlobPattern } from './typescript/resolve-module-names.ts';\n21: import type { ResolveModule } from './typescript/ast-nodes.ts';\n22: import { SourceFileManager } from './typescript/SourceFileManager.ts';\n23: import { compact } from './util/array.ts';\n24: import type { MainOptions } from './util/create-options.ts';\n25: import { timerify } from './util/Performance.ts';\n26: import { extname, isInNodeModules, toAbsolute } from './util/path.ts';\n27: import type { ToSourceFilePath, WorkspacePackageTargetHandler } from './util/to-source-path.ts';\n28: \n29: export class ProjectPrincipal {\n30:   entryPaths = new Set<string>();\n31:   projectPaths = new Set<string>();\n32:   programPaths = new Set<string>();\n33:   skipExportsAnalysis = new Set<string>();\n34: \n35:   pluginCtx: PluginVisitorContext = {\n36:     filePath: '',\n37:     sourceText: '',\n38:     addScript: () => {},\n39:     addImport: () => {},\n40:     markImportExpressionHandled: () => {},\n41:     addImportGlob: () => {},\n42:     markExportRegistered: () => {},\n43:   };\n44:   pluginVisitorObjects: PluginVisitorObject[] = [];\n45:   private _visitor: Visitor | undefined;\n46:   private _localRefsVisitor: Visitor | undefined;\n47: \n48:   syncCompilers: SyncCompilers = new Map();\n49:   asyncCompilers: AsyncCompilers = new Map();\n50:   private paths = new Map<string, Record<string, string[]>>();\n51:   private rootDirs = new Map<string, string[]>();\n52:   private tsConfigFile: string | undefined;\n53:   private extensions = new Set(DEFAULT_EXTENSIONS);\n54: \n55:   cache: CacheConsultant<FileNode>;\n56:   toSourceFilePath: ToSourceFilePath;\n57:   private findWorkspacePackageTarget: WorkspacePackageTargetHandler | undefined;\n58: \n59:   fileManager: SourceFileManager;\n60:   private resolveModule: ResolveModule = () => undefined;\n61:   resolveGlobPattern: ResolveGlobPattern = pattern => [pattern];\n62: \n63:   resolvedFiles = new Set<string>();\n64:   deletedFiles = new Set<string>();\n65:   private onPathAdded: ((filePath: string) => void) | undefined;\n66: \n67:   constructor(\n68:     options: MainOptions,\n69:     toSourceFilePath: ToSourceFilePath,\n70:     findWorkspacePackageTarget?: WorkspacePackageTargetHandler\n71:   ) {\n72:     this.cache = new CacheConsultant('root', options);\n73:     this.toSourceFilePath = toSourceFilePath;\n74:     this.findWorkspacePackageTarget = findWorkspacePackageTarget;\n75:     this.tsConfigFile = options.tsConfigFile ? toAbsolute(options.tsConfigFile, options.cwd) : undefined;\n76:     this.pluginVisitorObjects.push(createBunShellVisitor(this.pluginCtx));\n77:     this.fileManager = new SourceFileManager({\n78:       compilers: [this.syncCompilers, this.asyncCompilers],\n79:     });\n80:     this.walkAndAnalyze = timerify(this.walkAndAnalyze.bind(this), 'walkAndAnalyze');\n81:   }\n82: \n83:   addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n84:     for (const [ext, compiler] of compilers[0]) {\n85:       if (!this.syncCompilers.has(ext)) {\n86:         this.syncCompilers.set(ext, compiler);\n87:         this.extensions.add(ext);\n88:       }\n89:     }\n90:     for (const [ext, compiler] of compilers[1]) {\n91:       if (!this.asyncCompilers.has(ext)) {\n92:         this.asyncCompilers.set(ext, compiler);\n93:         this.extensions.add(ext);\n94:       }\n95:     }\n96:   }\n97: \n98:   addPaths(paths: Paths, basePath: string, scope: string) {\n99:     if (!paths) return;\n100:     const scoped = this.paths.get(scope) ?? {};\n101:     for (const key in paths) {\n102:       const prefixes = paths[key].map(prefix => toAbsolute(prefix, basePath));\n103:       scoped[key] = key in scoped ? compact([...scoped[key], ...prefixes]) : prefixes;\n104:     }\n105:     this.paths.set(scope, scoped);\n106:   }\n107: \n108:   addRootDirs(rootDirs: string[] | undefined, scope: string) {\n109:     if (!rootDirs?.length) return;\n110:     const scoped = this.rootDirs.get(scope) ?? [];\n111:     this.rootDirs.set(scope, compact([...scoped, ...rootDirs]));\n112:   }\n113: \n114:   init() {\n115:     this.extensions = new Set([\n116:       ...DEFAULT_EXTENSIONS,\n117:       ...getCompilerExtensions([this.syncCompilers, this.asyncCompilers]),\n118:     ]);\n119:     const customCompilerExtensions = getCompilerExtensions([this.syncCompilers, this.asyncCompilers]);\n120:     const scopedPaths =\n121:       this.paths.size > 0 ? Array.from(this.paths, ([scope, paths]) => ({ scope, paths })) : undefined;\n122:     const scopedRootDirs =\n123:       this.rootDirs.size > 0 ? Array.from(this.rootDirs, ([scope, rootDirs]) => ({ scope, rootDirs })) : undefined;\n124:     this.resolveModule = createCustomModuleResolver(\n125:       { scopedPaths, scopedRootDirs },\n126:       customCompilerExtensions,\n127:       this.toSourceFilePath,\n128:       this.findWorkspacePackageTarget,\n129:       this.tsConfigFile\n130:     );\n131:     this.resolveGlobPattern = createGlobAliasResolver(scopedPaths);\n132:   }\n133: \n134:   readFile(filePath: string): string {\n135:     return this.fileManager.readFile(filePath);\n136:   }\n137: \n138:   private hasAcceptedExtension(filePath: string) {\n139:     return this.extensions.has(extname(filePath));\n140:   }\n141: \n142:   addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {\n143:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n144:       this.entryPaths.add(filePath);\n145:       this.projectPaths.add(filePath);\n146:       if (options?.skipExportsAnalysis) this.skipExportsAnalysis.add(filePath);\n147:       this.onPathAdded?.(filePath);\n148:     }\n149:   }\n150: \n151:   addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {\n152:     for (const filePath of filePaths) this.addEntryPath(filePath, options);\n153:   }\n154: \n155:   addProgramPath(filePath: string) {\n156:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n157:       this.programPaths.add(filePath);\n158:       this.onPathAdded?.(filePath);\n159:     }\n160:   }\n161: \n162:   addProjectPath(filePath: string) {\n163:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n164:       this.projectPaths.add(filePath);\n165:       this.deletedFiles.delete(filePath);\n166:     }\n167:   }\n168: \n169:   removeProjectPath(filePath: string) {\n170:     this.entryPaths.delete(filePath);\n171:     this.projectPaths.delete(filePath);\n172:     this.invalidateFile(filePath);\n173:     this.deletedFiles.add(filePath);\n174:   }\n175: \n176:   async runAsyncCompilers() {\n177:     const add = timerify(this.fileManager.compileAndAddSourceFile.bind(this.fileManager));\n178:     for (const filePath of this.projectPaths) if (this.asyncCompilers.has(extname(filePath))) await add(filePath);\n179:   }\n180: \n181:   walkAndAnalyze(\n182:     analyzeFile: (\n183:       filePath: string,\n184:       parseResult: ParseResult | undefined,\n185:       sourceText: string,\n186:       cachedFile?: FileNode\n187:     ) => Iterable<string> | undefined\n188:   ) {\n189:     this.resolvedFiles.clear();\n190:     const visited = new Set([...this.entryPaths, ...this.programPaths]);\n191:     this.onPathAdded = p => visited.add(p);\n192: \n193:     try {\n194:       for (const filePath of visited) {\n195:         const isProjectPath = this.projectPaths.has(filePath);\n196: \n197:         // Cached project files: skip read+parse and pass the cached FileNode through.\n198:         const cachedFile = isProjectPath ? this.cache.getCachedFile(filePath) : undefined;\n199: \n200:         if (cachedFile) {\n201:           const internalPaths = analyzeFile(filePath, undefined, '', cachedFile);\n202:           if (internalPaths) for (const p of internalPaths) visited.add(p);\n203:           continue;\n204:         }\n205: \n206:         const sourceText = this.fileManager.readFile(filePath);\n207:         if (!sourceText) {\n208:           if (isProjectPath) analyzeFile(filePath, undefined, '');\n209:           continue;\n210:         }\n211: \n212:         try {\n213:           const result = _parseFile(filePath, sourceText);\n214:           this.fileManager.sourceTextCache.delete(filePath);\n215: \n216:           if (isProjectPath) {\n217:             const internalPaths = analyzeFile(filePath, result, sourceText);\n218:             if (internalPaths) for (const p of internalPaths) visited.add(p);\n219:           } else {\n220:             for (const specifier of extractSpecifiers(result, sourceText, filePath)) {\n221:               const resolved = this.resolveSpecifier(specifier, filePath);\n222:               if (resolved && !isInNodeModules(resolved)) visited.add(resolved);\n223:             }\n224:           }\n225:         } catch {\n226:           // Parse error — skip this file\n227:         }\n228:       }\n229:     } finally {\n230:       this.onPathAdded = undefined;\n231:     }\n232: \n233:     this.resolvedFiles = visited;\n234:   }\n235: \n236:   getUsedResolvedFiles() {\n237:     this.resolvedFiles.clear();\n238:     const visited = new Set([...this.entryPaths, ...this.programPaths]);\n239: \n240:     for (const filePath of visited) {\n241:       const sourceText = this.fileManager.readFile(filePath);\n242:       if (!sourceText) continue;\n243: \n244:       try {\n245:         const result = _parseFile(filePath, sourceText);\n246:         for (const specifier of extractSpecifiers(result, sourceText, filePath)) {\n247:           const resolved = this.resolveSpecifier(specifier, filePath);\n248:           if (resolved && !isInNodeModules(resolved)) visited.add(resolved);\n249:         }\n250:       } catch {\n251:         // Parse error — skip this file\n252:       }\n253:     }\n254: \n255:     this.resolvedFiles = visited;\n256:     return Array.from(this.projectPaths).filter(filePath => visited.has(filePath));\n257:   }\n258: \n259:   private resolveSpecifier(specifier: string, containingFile: string): string | undefined {\n260:     return this.resolveModule(specifier, containingFile)?.resolvedFileName;\n261:   }\n262: \n263:   getUnreferencedFiles() {\n264:     return Array.from(this.projectPaths).filter(filePath => !this.resolvedFiles.has(filePath));\n265:   }\n266: \n267:   analyzeSourceFile(\n268:     filePath: string,\n269:     options: GetImportsAndExportsOptions,\n270:     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n271:     parseResult?: ParseResult,\n272:     sourceText?: string,\n273:     cachedFile?: FileNode\n274:   ) {\n275:     if (cachedFile) return cachedFile;\n276: \n277:     const cached = this.cache.getCachedFile(filePath);\n278:     if (cached) return cached;\n279: \n280:     sourceText ??= this.fileManager.readFile(filePath);\n281: \n282:     const skipExports = this.skipExportsAnalysis.has(filePath);\n283: \n284:     if (options.isFixExports || options.isFixTypes) {\n285:       const ext = extname(filePath);\n286:       if (!DEFAULT_EXTENSIONS.has(ext) && (this.syncCompilers.has(ext) || this.asyncCompilers.has(ext))) {\n287:         options = { ...options, isFixExports: false, isFixTypes: false };\n288:       }\n289:     }\n290: \n291:     const visitor = ignoreExportsUsedInFile\n292:       ? (this._localRefsVisitor ??= buildVisitor(this.pluginVisitorObjects, true))\n293:       : (this._visitor ??= buildVisitor(this.pluginVisitorObjects, false));\n294: \n295:     return _getImportsAndExports(\n296:       filePath,\n297:       sourceText,\n298:       this.resolveModule,\n299:       options,\n300:       ignoreExportsUsedInFile,\n301:       skipExports,\n302:       visitor,\n303:       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,\n304:       parseResult\n305:     );\n306:   }\n307: \n308:   invalidateFile(filePath: string) {\n309:     this.fileManager.invalidate(filePath);\n310:   }\n311: \n312:   reconcileCache(graph: ModuleGraph) {\n313:     for (const [filePath, file] of graph) {\n314:       const fd = this.cache.getFileDescriptor(filePath);\n315:       if (!fd?.meta) continue;\n316:       fd.meta.data = { ...file, internalImportCache: undefined, importedBy: undefined };\n317:     }\n318:     this.cache.reconcile();\n319:   }\n320: }"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987476548,
+              "ran": 1795987476593,
+              "completed": 1795987476601
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SwvinaVgVveprRjbJ95wkV",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "registerCompilers|syncCompilers|asyncCompilers|compilers",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src",
+                "include": "*.ts",
+                "limit": 80
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 80 matches\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/tsrx.ts:\n  Line 1: import { collectImports } from './compilers.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/style-preprocessors.ts:\n  Line 1: import { getStyleLang, styleExtractor } from './compilers.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/types/config.ts:\n  Line 4: import type { AsyncCompilers, CompilerSync, HasDependency, SyncCompilers } from '../compilers/types.ts';\n\n  Line 85:   syncCompilers: SyncCompilers;\n\n  Line 86:   asyncCompilers: AsyncCompilers;\n\n  Line 183: /** Plugin compilers are registered if the plugin is enabled, but might be gated by `hasDependency` */\n\n  Line 235:   registerCompilers?: RegisterCompilers;\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/schema/configuration.ts:\n  Line 2: import type { CompilerAsync, CompilerSync } from '../compilers/types.ts';\n\n  Line 11: const compilersSchema = z.record(z.string(), compilerSchema);\n\n  Line 342:    * Override built-in compilers or add custom compilers for additional file types.\n\n  Line 344:    * @see {@link https://knip.dev/features/compilers | Compilers}\n\n  Line 346:   compilers: z.optional(compilersSchema),\n\n  Line 348:   syncCompilers: z.optional(z.record(z.string(), syncCompilerSchema)),\n\n  Line 350:   asyncCompilers: z.optional(z.record(z.string(), asyncCompilerSchema)),\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/unplugin-auto-import/index.ts:\n  Line 13: const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler }) => {\n\n  Line 24:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/svelte/compiler.ts:\n  Line 1: import { importsWithinScripts } from '../../compilers/compilers.ts';\n\n  Line 2: import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';\n\n  Line 3: import { dynamicImportsWithinTemplate } from '../../compilers/svelte.ts';\n\n  Line 4: import type { CompilerSync } from '../../compilers/types.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/svelte/index.ts:\n  Line 16: const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n\n  Line 25:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/vue/index.ts:\n  Line 50: const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n\n  Line 62:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/storybook/index.ts:\n  Line 1: import MDX from '../../compilers/mdx.ts';\n\n  Line 80: const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n\n  Line 97:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/fumadocs/index.ts:\n  Line 1: import MDX from '../../compilers/mdx.ts';\n\n  Line 15: const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n\n  Line 24:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/mdx.ts:\n  Line 1: import { fencedCodeBlockMatcher, frontmatterMatcher, inlineCodeMatcher } from './compilers.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/index.ts:\n  Line 9:   AsyncCompilers,\n\n  Line 23:   const syncCompilers: Record<string, CompilerSync | true> = {};\n\n  Line 24:   const asyncCompilers: Record<string, CompilerAsync> = {};\n\n  Line 26:   for (const extension in rawLocalConfig.compilers) {\n\n  Line 28:     const compilerFn = rawLocalConfig.compilers[extension];\n\n  Line 30:       if (!rawLocalConfig.asyncCompilers?.[ext] && isAsyncCompiler(compilerFn)) {\n\n  Line 31:         asyncCompilers[ext] = compilerFn as CompilerAsync;\n\n  Line 33:         syncCompilers[ext] = compilerFn as CompilerSync;\n\n  Line 36:       syncCompilers[ext] = true;\n\n  Line 40:   for (const extension in rawLocalConfig.asyncCompilers) {\n\n  Line 42:     asyncCompilers[ext] = rawLocalConfig.asyncCompilers[extension] as CompilerAsync;\n\n  Line 45:   return { ...rawLocalConfig, syncCompilers, asyncCompilers };\n\n  Line 48: const compilers = [\n\n  Line 57:   syncCompilers: RawSyncCompilers,\n\n  Line 58:   asyncCompilers: AsyncCompilers,\n\n  Line 62:   for (const { extensions, dependencies: compilerDependencies, compiler } of compilers) {\n\n  Line 72:       const existingCompiler = syncCompilers.get(extension);\n\n  Line 74:         syncCompilers.set(extension, compiler);\n\n  Line 78:   return [syncCompilers as SyncCompilers, asyncCompilers];\n\n  Line 81: export const getCompilerExtensions = (compilers: [SyncCompilers, AsyncCompilers]) => [\n\n  Line 82:   ...compilers[0].keys(),\n\n  Line 83:   ...compilers[1].keys(),\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/types.ts:\n  Line 8: export type AsyncCompilers = Map<FileExtension, CompilerAsync>;\n\n  Line 9: export type Compilers = [SyncCompilers, AsyncCompilers];\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/stencil/index.ts:\n  Line 2: import scss from '../../compilers/scss.ts';\n\n  Line 26: const registerCompilers: RegisterCompilers = ({ hasDependency, registerCompiler }) => {\n\n  Line 80:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/svelte.ts:\n  Line 1: import { scriptExtractor, styleExtractor } from './compilers.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/marko/compiler.ts:\n  Line 1: import { getStyleLang, styleExtractor } from '../../compilers/compilers.ts';\n\n  Line 2: import { compiler as lessCompiler } from '../../compilers/less.ts';\n\n  Line 3: import { compiler as scssCompiler } from '../../compilers/scss.ts';\n\n  Line 4: import { compiler as stylusCompiler } from '../../compilers/stylus.ts';\n\n  Line 5: import type { CompilerSync } from '../../compilers/types.ts';\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/marko/index.ts:\n  Line 62: const registerCompilers: RegisterCompilers = async ({ cwd, registerCompiler, hasDependency }) => {\n\n  Line 76:   registerCompilers,\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ConfigurationChief.ts:\n  Line 2: import type { SyncCompilers } from './compilers/types.ts';\n\n  Line 64:   syncCompilers: new Map(),\n\n  Line 65:   asyncCompilers: new Map(),\n\n  Line 154:     const { syncCompilers, asyncCompilers } = rawConfig;\n\n  Line 176:       syncCompilers: new Map(Object.entries(syncCompilers ?? {})) as SyncCompilers,\n\n  Line 177:       asyncCompilers: new Map(Object.entries(asyncCompilers ?? {})),\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts:\n  Line 5: import { getCompilerExtensions } from './compilers/index.ts';\n\n  Line 6: import type { AsyncCompilers, SyncCompilers } from './compilers/types.ts';\n\n  Line 48:   syncCompilers: SyncCompilers = new Map();\n\n  Line 49:   asyncCompilers: AsyncCompilers = new Map();\n\n  Line 78:       compilers: [this.syncCompilers, this.asyncCompilers],\n\n  Line 83:   addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n\n  Line 84:     for (const [ext, compiler] of compilers[0]) {\n\n  Line 85:       if (!this.syncCompilers.has(ext)) {\n\n\n(Results are truncated: showing first 80 results. Consider using a more specific path or pattern.)"
+                }
+              ],
+              "metadata": {
+                "matches": 80,
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795987476594,
+              "ran": 1795987477333,
+              "completed": 1795987477378
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "end": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.020722599999999997,
+        "tokens": {
+          "input": 4,
+          "output": 256,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7044
+          }
+        }
+      },
+      {
+        "id": "msg_2293213f7001GFBOrTKNuejxOi",
+        "time": {
+          "created": 1795987477498,
+          "firstToken": 1795987478341,
+          "streamed": 1795987479480,
+          "completed": 1795987479599
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Yan4efHJiSuuuAWdnSp9ke",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "addCompilers|fileManager|compileAndAddSourceFile|runAsyncCompilers|syncCompilers|asyncCompilers",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 66 matches\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts:\n  Line 2: import type { AsyncCompilers, SyncCompilers } from '../compilers/types.ts';\n\n  Line 8:   compilers: [SyncCompilers, AsyncCompilers];\n\n  Line 13:   syncCompilers: SyncCompilers;\n\n  Line 14:   asyncCompilers: AsyncCompilers;\n\n  Line 17:     this.syncCompilers = compilers[0];\n\n  Line 18:     this.asyncCompilers = compilers[1];\n\n  Line 25:     const compiler = this.syncCompilers.get(ext);\n\n  Line 46:   async compileAndAddSourceFile(filePath: string) {\n\n  Line 50:     const compiler = this.asyncCompilers.get(ext);\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/index.ts:\n  Line 9:   AsyncCompilers,\n\n  Line 23:   const syncCompilers: Record<string, CompilerSync | true> = {};\n\n  Line 24:   const asyncCompilers: Record<string, CompilerAsync> = {};\n\n  Line 30:       if (!rawLocalConfig.asyncCompilers?.[ext] && isAsyncCompiler(compilerFn)) {\n\n  Line 31:         asyncCompilers[ext] = compilerFn as CompilerAsync;\n\n  Line 33:         syncCompilers[ext] = compilerFn as CompilerSync;\n\n  Line 36:       syncCompilers[ext] = true;\n\n  Line 40:   for (const extension in rawLocalConfig.asyncCompilers) {\n\n  Line 42:     asyncCompilers[ext] = rawLocalConfig.asyncCompilers[extension] as CompilerAsync;\n\n  Line 45:   return { ...rawLocalConfig, syncCompilers, asyncCompilers };\n\n  Line 57:   syncCompilers: RawSyncCompilers,\n\n  Line 58:   asyncCompilers: AsyncCompilers,\n\n  Line 72:       const existingCompiler = syncCompilers.get(extension);\n\n  Line 74:         syncCompilers.set(extension, compiler);\n\n  Line 78:   return [syncCompilers as SyncCompilers, asyncCompilers];\n\n  Line 81: export const getCompilerExtensions = (compilers: [SyncCompilers, AsyncCompilers]) => [\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/types.ts:\n  Line 8: export type AsyncCompilers = Map<FileExtension, CompilerAsync>;\n\n  Line 9: export type Compilers = [SyncCompilers, AsyncCompilers];\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts:\n  Line 6: import type { AsyncCompilers, SyncCompilers } from './compilers/types.ts';\n\n  Line 48:   syncCompilers: SyncCompilers = new Map();\n\n  Line 49:   asyncCompilers: AsyncCompilers = new Map();\n\n  Line 59:   fileManager: SourceFileManager;\n\n  Line 77:     this.fileManager = new SourceFileManager({\n\n  Line 78:       compilers: [this.syncCompilers, this.asyncCompilers],\n\n  Line 83:   addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n\n  Line 85:       if (!this.syncCompilers.has(ext)) {\n\n  Line 86:         this.syncCompilers.set(ext, compiler);\n\n  Line 91:       if (!this.asyncCompilers.has(ext)) {\n\n  Line 92:         this.asyncCompilers.set(ext, compiler);\n\n  Line 117:       ...getCompilerExtensions([this.syncCompilers, this.asyncCompilers]),\n\n  Line 119:     const customCompilerExtensions = getCompilerExtensions([this.syncCompilers, this.asyncCompilers]);\n\n  Line 135:     return this.fileManager.readFile(filePath);\n\n  Line 176:   async runAsyncCompilers() {\n\n  Line 177:     const add = timerify(this.fileManager.compileAndAddSourceFile.bind(this.fileManager));\n\n  Line 178:     for (const filePath of this.projectPaths) if (this.asyncCompilers.has(extname(filePath))) await add(filePath);\n\n  Line 206:         const sourceText = this.fileManager.readFile(filePath);\n\n  Line 214:           this.fileManager.sourceTextCache.delete(filePath);\n\n  Line 241:       const sourceText = this.fileManager.readFile(filePath);\n\n  Line 280:     sourceText ??= this.fileManager.readFile(filePath);\n\n  Line 286:       if (!DEFAULT_EXTENSIONS.has(ext) && (this.syncCompilers.has(ext) || this.asyncCompilers.has(ext))) {\n\n  Line 309:     this.fileManager.invalidate(filePath);\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/graph/build.ts:\n  Line 160:       new Map(chief.config.syncCompilers),\n\n  Line 161:       new Map(chief.config.asyncCompilers),\n\n  Line 173:     principal.addCompilers(compilers);\n\n  Line 561:   if (principal.asyncCompilers.size > 0) {\n\n  Line 563:     await principal.runAsyncCompilers();\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/schema/configuration.ts:\n  Line 348:   syncCompilers: z.optional(z.record(z.string(), syncCompilerSchema)),\n\n  Line 350:   asyncCompilers: z.optional(z.record(z.string(), asyncCompilerSchema)),\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ConfigurationChief.ts:\n  Line 64:   syncCompilers: new Map(),\n\n  Line 65:   asyncCompilers: new Map(),\n\n  Line 154:     const { syncCompilers, asyncCompilers } = rawConfig;\n\n  Line 176:       syncCompilers: new Map(Object.entries(syncCompilers ?? {})) as SyncCompilers,\n\n  Line 177:       asyncCompilers: new Map(Object.entries(asyncCompilers ?? {})),\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/util/watch.ts:\n  Line 96:           const cached = principal.fileManager.sourceTextCache.get(filePath);\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/types/config.ts:\n  Line 4: import type { AsyncCompilers, CompilerSync, HasDependency, SyncCompilers } from '../compilers/types.ts';\n\n  Line 85:   syncCompilers: SyncCompilers;\n\n  Line 86:   asyncCompilers: AsyncCompilers;\n"
+                }
+              ],
+              "metadata": {
+                "matches": 66,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987478341,
+              "ran": 1795987479138,
+              "completed": 1795987479233
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013wf9JCmBJYY5wDCbTn1Vyg",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts, lines 1-65\n1: import { readFileSync } from 'node:fs';\n2: import type { AsyncCompilers, SyncCompilers } from '../compilers/types.ts';\n3: import { FOREIGN_FILE_EXTENSIONS } from '../constants.ts';\n4: import { debugLog } from '../util/debug.ts';\n5: import { extname, isInternal } from '../util/path.ts';\n6: \n7: interface SourceFileManagerOptions {\n8:   compilers: [SyncCompilers, AsyncCompilers];\n9: }\n10: \n11: export class SourceFileManager {\n12:   sourceTextCache = new Map<string, string>();\n13:   syncCompilers: SyncCompilers;\n14:   asyncCompilers: AsyncCompilers;\n15: \n16:   constructor({ compilers }: SourceFileManagerOptions) {\n17:     this.syncCompilers = compilers[0];\n18:     this.asyncCompilers = compilers[1];\n19:   }\n20: \n21:   readFile(filePath: string): string {\n22:     const cachedSourceText = this.sourceTextCache.get(filePath);\n23:     if (cachedSourceText !== undefined) return cachedSourceText;\n24:     const ext = extname(filePath);\n25:     const compiler = this.syncCompilers.get(ext);\n26:     if (FOREIGN_FILE_EXTENSIONS.has(ext) && !compiler) {\n27:       this.sourceTextCache.set(filePath, '');\n28:       return '';\n29:     }\n30:     const contents = this.readRawFile(filePath);\n31:     if (contents === undefined) {\n32:       if (isInternal(filePath)) debugLog('*', `Unable to read ${filePath}`);\n33:       this.sourceTextCache.set(filePath, '');\n34:       return '';\n35:     }\n36:     const compiled = compiler ? compiler(contents, filePath) : contents;\n37:     if (compiler) debugLog('*', `Compiled ${filePath}`);\n38:     this.sourceTextCache.set(filePath, compiled);\n39:     return compiled;\n40:   }\n41: \n42:   invalidate(filePath: string) {\n43:     this.sourceTextCache.delete(filePath);\n44:   }\n45: \n46:   async compileAndAddSourceFile(filePath: string) {\n47:     const contents = this.readRawFile(filePath);\n48:     if (contents === undefined) throw new Error(`Unable to read ${filePath}`);\n49:     const ext = extname(filePath);\n50:     const compiler = this.asyncCompilers.get(ext);\n51:     if (compiler) {\n52:       const compiled = await compiler(contents, filePath);\n53:       debugLog('*', `Compiled ${filePath}`);\n54:       this.sourceTextCache.set(filePath, compiled);\n55:     }\n56:   }\n57: \n58:   private readRawFile(filePath: string): string | undefined {\n59:     try {\n60:       return readFileSync(filePath, 'utf8');\n61:     } catch {\n62:       return undefined;\n63:     }\n64:   }\n65: }"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987479139,
+              "ran": 1795987479478,
+              "completed": 1795987479482
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "end": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0274155,
+        "tokens": {
+          "input": 2,
+          "output": 253,
+          "reasoning": 0,
+          "cache": {
+            "read": 12490,
+            "write": 9453
+          }
+        }
+      },
+      {
+        "id": "msg_229321c38001IpV7dagkdKOHJ9",
+        "time": {
+          "created": 1795987479611,
+          "firstToken": 1795987480230,
+          "streamed": 1795987481747,
+          "completed": 1795987481853
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017tsb4sohLF4YiEZ6w8woBm",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/graph/build.ts",
+                "offset": 90,
+                "limit": 110
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/graph/build.ts, lines 90-199\n90: \n91:   const { rootManifest, getManifest } = scriptParserContext;\n92: \n93:   for (const workspace of workspaces) {\n94:     const { name, dir, manifestPath, manifestStr } = workspace;\n95:     const manifest = chief.getManifestForWorkspace(name);\n96:     if (!manifest) continue;\n97: \n98:     deputy.addWorkspace({\n99:       name,\n100:       dir,\n101:       manifestPath,\n102:       manifestStr,\n103:       manifest,\n104:       ...chief.getIgnores(name),\n105:     });\n106:   }\n107: \n108:   deputy.setWorkspacePkgNames(chief.availableWorkspacePkgNames);\n109: \n110:   collector.addIgnorePatterns(chief.config.ignore.map(id => ({ pattern: prependDir(options.cwd, id), id })));\n111:   collector.addIgnoreFilesPatterns(chief.config.ignoreFiles.map(id => ({ pattern: prependDir(options.cwd, id), id })));\n112: \n113:   if (options.configFilePath) {\n114:     principal.addEntryPath(options.configFilePath, { skipExportsAnalysis: true });\n115:   }\n116: \n117:   for (const workspace of workspaces) {\n118:     const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n119: \n120:     streamer.cast('Analyzing workspace', name);\n121: \n122:     const manifest = chief.getManifestForWorkspace(name);\n123:     if (!manifest) continue;\n124: \n125:     const dependencies = deputy.getDependencies(name);\n126: \n127:     const tsConfigFilePath = join(dir, options.tsConfigFile ?? 'tsconfig.json');\n128:     const {\n129:       isFile,\n130:       compilerOptions,\n131:       fileNames,\n132:       include,\n133:       exclude,\n134:       sourceMapPairs,\n135:       paths: tsConfigPaths,\n136:     } = await loadTSConfig(tsConfigFilePath);\n137:     const [definitionPaths, tscSourcePaths] = partition(fileNames, filePath => IS_DTS.test(filePath));\n138: \n139:     const worker = new WorkspaceWorker({\n140:       name,\n141:       dir,\n142:       config: baseConfig,\n143:       manifest,\n144:       dependencies,\n145:       rootManifest,\n146:       handleInput: (input: Input) => handleInput(input, workspace),\n147:       findWorkspaceByFilePath: chief.findWorkspaceByFilePath.bind(chief),\n148:       getManifest,\n149:       negatedWorkspacePatterns: chief.getNegatedWorkspacePatterns(name),\n150:       ignoredWorkspacePatterns: chief.getIgnoredWorkspacesFor(name),\n151:       enabledPluginsInAncestors: ancestors.flatMap(ancestor => enabledPluginsStore.get(ancestor) ?? []),\n152:       readFile: (filePath: string) => principal.readFile(filePath),\n153:       configFilesMap,\n154:       options,\n155:     });\n156: \n157:     await worker.init();\n158: \n159:     const compilers = getIncludedCompilers(\n160:       new Map(chief.config.syncCompilers),\n161:       new Map(chief.config.asyncCompilers),\n162:       dependencies,\n163:       dep => deputy.addReferencedDependency(name, dep)\n164:     );\n165:     const registerCompiler: RegisterCompiler = async ({ extension, compiler }) => {\n166:       const ext = normalizeCompilerExtension(extension);\n167:       if (compilers[0].has(ext)) return;\n168:       compilers[0].set(ext, compiler);\n169:     };\n170: \n171:     await worker.registerCompilers(registerCompiler);\n172: \n173:     principal.addCompilers(compilers);\n174: \n175:     const extensions = getCompilerExtensions(compilers);\n176:     const extensionGlobStr = `.{${[...DEFAULT_EXTENSIONS, ...extensions].map(ext => ext.slice(1)).join(',')}}`;\n177:     const config = chief.getConfigForWorkspace(name, extensions);\n178:     worker.config = config;\n179: \n180:     const pluginSourceMaps = await worker.resolveSourceMaps();\n181:     augmentWorkspace(workspace, dir, isFile ? compilerOptions : undefined, [...pluginSourceMaps, ...sourceMapPairs]);\n182: \n183:     const inputs = new Set<Input>();\n184: \n185:     if (definitionPaths.length > 0) {\n186:       debugLogArray(name, 'Definition paths', definitionPaths);\n187:       for (const id of definitionPaths)\n188:         inputs.add(toProductionEntry(tryRealpath(id), { containingFilePath: tsConfigFilePath }));\n189:     }\n190: \n191:     const sharedGlobOptions = { cwd: options.cwd, dir, gitignore: options.gitignore };\n192: \n193:     const fn = (id: string) => ({ pattern: prependDir(options.cwd, prependDir(name, id)), id, workspaceName: name });\n194:     collector.addIgnorePatterns(config.ignore.map(fn));\n195:     collector.addIgnoreFilesPatterns(config.ignoreFiles.map(fn));\n196: \n197:     const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest);\n198:     const label = 'entry paths from package.json';\n199:     for (const filePath of await toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {\n[Output truncated. Continue reading with offset: 200]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795987480230,
+              "ran": 1795987480803,
+              "completed": 1795987480807
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019JjZjoV97Ey7n5ww82NB3z",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "pattern": "principal|Principal",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/PrincipalFactory.ts"
+              },
+              "error": {
+                "type": "tool.execution",
+                "message": "Search path does not exist: /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/PrincipalFactory.ts"
+              }
+            },
+            "time": {
+              "created": 1795987480804,
+              "ran": 1795987481418,
+              "completed": 1795987481421
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Sk66Nkjx8GsM4wZfjygeV8",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/index.ts, lines 1-84\n1: import type { RawConfiguration } from '../types/config.ts';\n2: import type { DependencySet } from '../types/workspace.ts';\n3: import LESS from './less.ts';\n4: import MDX from './mdx.ts';\n5: import SCSS from './scss.ts';\n6: import STYLUS from './stylus.ts';\n7: import TSRX from './tsrx.ts';\n8: import type {\n9:   AsyncCompilers,\n10:   CompilerAsync,\n11:   CompilerSync,\n12:   Compilers,\n13:   RawSyncCompilers,\n14:   SyncCompilers,\n15: } from './types.ts';\n16: \n17: // TODO This does not detect functions returning a promise (just the async keyword)\n18: const isAsyncCompiler = (fn?: CompilerSync | CompilerAsync) => (fn ? fn.constructor.name === 'AsyncFunction' : false);\n19: \n20: export const normalizeCompilerExtension = (ext: string) => ext.replace(/^\\.*/, '.');\n21: \n22: export const partitionCompilers = (rawLocalConfig: RawConfiguration) => {\n23:   const syncCompilers: Record<string, CompilerSync | true> = {};\n24:   const asyncCompilers: Record<string, CompilerAsync> = {};\n25: \n26:   for (const extension in rawLocalConfig.compilers) {\n27:     const ext = normalizeCompilerExtension(extension);\n28:     const compilerFn = rawLocalConfig.compilers[extension];\n29:     if (typeof compilerFn === 'function') {\n30:       if (!rawLocalConfig.asyncCompilers?.[ext] && isAsyncCompiler(compilerFn)) {\n31:         asyncCompilers[ext] = compilerFn as CompilerAsync;\n32:       } else {\n33:         syncCompilers[ext] = compilerFn as CompilerSync;\n34:       }\n35:     } else if (compilerFn === true) {\n36:       syncCompilers[ext] = true;\n37:     }\n38:   }\n39: \n40:   for (const extension in rawLocalConfig.asyncCompilers) {\n41:     const ext = normalizeCompilerExtension(extension);\n42:     asyncCompilers[ext] = rawLocalConfig.asyncCompilers[extension] as CompilerAsync;\n43:   }\n44: \n45:   return { ...rawLocalConfig, syncCompilers, asyncCompilers };\n46: };\n47: \n48: const compilers = [\n49:   { extensions: ['.mdx'], ...MDX },\n50:   { extensions: ['.sass', '.scss'], ...SCSS },\n51:   { extensions: ['.less'], ...LESS },\n52:   { extensions: ['.styl', '.stylus'], ...STYLUS },\n53:   { extensions: ['.tsrx'], ...TSRX },\n54: ];\n55: \n56: export const getIncludedCompilers = (\n57:   syncCompilers: RawSyncCompilers,\n58:   asyncCompilers: AsyncCompilers,\n59:   dependencies: DependencySet,\n60:   onReferencedDependency?: (packageName: string) => void\n61: ): Compilers => {\n62:   for (const { extensions, dependencies: compilerDependencies, compiler } of compilers) {\n63:     let hasCompilerDependency = false;\n64:     for (const dependency of compilerDependencies) {\n65:       if (dependencies.has(dependency)) {\n66:         hasCompilerDependency = true;\n67:         if (onReferencedDependency) onReferencedDependency(dependency);\n68:         else break;\n69:       }\n70:     }\n71:     for (const extension of extensions) {\n72:       const existingCompiler = syncCompilers.get(extension);\n73:       if (existingCompiler === true || (existingCompiler === undefined && hasCompilerDependency)) {\n74:         syncCompilers.set(extension, compiler);\n75:       }\n76:     }\n77:   }\n78:   return [syncCompilers as SyncCompilers, asyncCompilers];\n79: };\n80: \n81: export const getCompilerExtensions = (compilers: [SyncCompilers, AsyncCompilers]) => [\n82:   ...compilers[0].keys(),\n83:   ...compilers[1].keys(),\n84: ];"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987481419,
+              "ran": 1795987481746,
+              "completed": 1795987481749
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "end": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0152258,
+        "tokens": {
+          "input": 2,
+          "output": 324,
+          "reasoning": 0,
+          "cache": {
+            "read": 21943,
+            "write": 3915
+          }
+        }
+      },
+      {
+        "id": "msg_229322505001k91zNnsfKF9rtS",
+        "time": {
+          "created": 1795987481863,
+          "firstToken": 1795987482658,
+          "streamed": 1795987491239,
+          "completed": 1795987491499
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795987482659,
+              "completed": 1795987490133
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019BenMhR4fdCsTwt8wsxZQg",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "export const",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/util/path.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 13 matches\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/util/path.ts:\n  Line 6: export const isAbsolute = path.isAbsolute;\n\n  Line 8: export const dirname = path.posix.dirname;\n\n  Line 10: export const extname = path.posix.extname;\n\n  Line 12: export const basename = path.posix.basename;\n\n  Line 14: export const join = path.posix.join;\n\n  Line 16: export const toPosix = isWin ? (value: string) => value.split(path.sep).join(path.posix.sep) : (value: string) => value;\n\n  Line 18: export const resolve = path.posix.resolve;\n\n  Line 20: export const relative = (from: string, to: string) => {\n\n  Line 30: export const isInNodeModules = (filePath: string) => filePath.includes('node_modules');\n\n  Line 32: export const toAbsolute = (id: string, base: string) => (isAbsolute(id) ? id : join(base, id));\n\n  Line 34: export const toRelative = (id: string, base: string) => (isAbsolute(id) ? relative(base, id) : id);\n\n  Line 36: export const isInternal = (id: string) => (id.startsWith('.') || isAbsolute(id)) && !isInNodeModules(id);\n\n  Line 38: export const normalize = path.posix.normalize;\n"
+                }
+              ],
+              "metadata": {
+                "matches": 13,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987490136,
+              "ran": 1795987490562,
+              "completed": 1795987490571
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01W3chy8kA65ByoyvKRfLhRT",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "new ProjectPrincipal|SourceFileManager\\(",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip",
+                "include": "*.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 2 matches\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/run.ts:\n  Line 72:   const principal = new ProjectPrincipal(options, toSourceFilePath, findWorkspacePackageTarget);\n\n\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts:\n  Line 77:     this.fileManager = new SourceFileManager({\n"
+                }
+              ],
+              "metadata": {
+                "matches": 2,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987490563,
+              "ran": 1795987491238,
+              "completed": 1795987491364
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "end": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0248223,
+        "tokens": {
+          "input": 2,
+          "output": 247,
+          "reasoning": 952,
+          "cache": {
+            "read": 25858,
+            "write": 4097
+          }
+        }
+      },
+      {
+        "id": "msg_229324ab4001Z10mI4RPaOvsET",
+        "time": {
+          "created": 1795987491511,
+          "firstToken": 1795987492327,
+          "streamed": 1795987505536,
+          "completed": 1795987505825
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795987492327,
+              "completed": 1795987495731
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QtgJbFBPrnZao9FBx4UDU1",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts",
+                "oldString": "interface SourceFileManagerOptions {\n  compilers: [SyncCompilers, AsyncCompilers];\n}\n\nexport class SourceFileManager {\n  sourceTextCache = new Map<string, string>();\n  syncCompilers: SyncCompilers;\n  asyncCompilers: AsyncCompilers;\n\n  constructor({ compilers }: SourceFileManagerOptions) {\n    this.syncCompilers = compilers[0];\n    this.asyncCompilers = compilers[1];\n  }\n\n  readFile(filePath: string): string {\n    const cachedSourceText = this.sourceTextCache.get(filePath);\n    if (cachedSourceText !== undefined) return cachedSourceText;\n    const ext = extname(filePath);\n    const compiler = this.syncCompilers.get(ext);",
+                "newString": "interface SourceFileManagerOptions {\n  compilers: [SyncCompilers, AsyncCompilers];\n}\n\ntype ScopedCompiler<T> = { dir: string; compiler: T };\n\nconst findScopedCompiler = <T>(scoped: Map<string, ScopedCompiler<T>[]>, ext: string, filePath: string) => {\n  const entries = scoped.get(ext);\n  if (!entries) return undefined;\n  let match: ScopedCompiler<T> | undefined;\n  for (const entry of entries) {\n    if (filePath.startsWith(entry.dir) && (!match || entry.dir.length > match.dir.length)) match = entry;\n  }\n  return match?.compiler;\n};\n\nexport class SourceFileManager {\n  sourceTextCache = new Map<string, string>();\n  syncCompilers: SyncCompilers;\n  asyncCompilers: AsyncCompilers;\n  private scopedSyncCompilers = new Map<string, ScopedCompiler<CompilerSync>[]>();\n  private scopedAsyncCompilers = new Map<string, ScopedCompiler<CompilerAsync>[]>();\n\n  constructor({ compilers }: SourceFileManagerOptions) {\n    this.syncCompilers = compilers[0];\n    this.asyncCompilers = compilers[1];\n  }\n\n  addScopedCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n    const scope = dir.endsWith('/') ? dir : `${dir}/`;\n    for (const [ext, compiler] of compilers[0]) {\n      const entries = this.scopedSyncCompilers.get(ext);\n      if (entries) entries.push({ dir: scope, compiler });\n      else this.scopedSyncCompilers.set(ext, [{ dir: scope, compiler }]);\n    }\n    for (const [ext, compiler] of compilers[1]) {\n      const entries = this.scopedAsyncCompilers.get(ext);\n      if (entries) entries.push({ dir: scope, compiler });\n      else this.scopedAsyncCompilers.set(ext, [{ dir: scope, compiler }]);\n    }\n  }\n\n  readFile(filePath: string): string {\n    const cachedSourceText = this.sourceTextCache.get(filePath);\n    if (cachedSourceText !== undefined) return cachedSourceText;\n    const ext = extname(filePath);\n    const compiler =\n      findScopedCompiler(this.scopedSyncCompilers, ext, filePath) ?? this.syncCompilers.get(ext);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/SourceFileManager.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/SourceFileManager.ts",
+                    "patch": "Index: packages/knip/src/typescript/SourceFileManager.ts\n===================================================================\n--- packages/knip/src/typescript/SourceFileManager.ts\n+++ packages/knip/src/typescript/SourceFileManager.ts\n@@ -7,23 +7,52 @@\n interface SourceFileManagerOptions {\n   compilers: [SyncCompilers, AsyncCompilers];\n }\n \n+type ScopedCompiler<T> = { dir: string; compiler: T };\n+\n+const findScopedCompiler = <T>(scoped: Map<string, ScopedCompiler<T>[]>, ext: string, filePath: string) => {\n+  const entries = scoped.get(ext);\n+  if (!entries) return undefined;\n+  let match: ScopedCompiler<T> | undefined;\n+  for (const entry of entries) {\n+    if (filePath.startsWith(entry.dir) && (!match || entry.dir.length > match.dir.length)) match = entry;\n+  }\n+  return match?.compiler;\n+};\n+\n export class SourceFileManager {\n   sourceTextCache = new Map<string, string>();\n   syncCompilers: SyncCompilers;\n   asyncCompilers: AsyncCompilers;\n+  private scopedSyncCompilers = new Map<string, ScopedCompiler<CompilerSync>[]>();\n+  private scopedAsyncCompilers = new Map<string, ScopedCompiler<CompilerAsync>[]>();\n \n   constructor({ compilers }: SourceFileManagerOptions) {\n     this.syncCompilers = compilers[0];\n     this.asyncCompilers = compilers[1];\n   }\n \n+  addScopedCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n+    const scope = dir.endsWith('/') ? dir : `${dir}/`;\n+    for (const [ext, compiler] of compilers[0]) {\n+      const entries = this.scopedSyncCompilers.get(ext);\n+      if (entries) entries.push({ dir: scope, compiler });\n+      else this.scopedSyncCompilers.set(ext, [{ dir: scope, compiler }]);\n+    }\n+    for (const [ext, compiler] of compilers[1]) {\n+      const entries = this.scopedAsyncCompilers.get(ext);\n+      if (entries) entries.push({ dir: scope, compiler });\n+      else this.scopedAsyncCompilers.set(ext, [{ dir: scope, compiler }]);\n+    }\n+  }\n+\n   readFile(filePath: string): string {\n     const cachedSourceText = this.sourceTextCache.get(filePath);\n     if (cachedSourceText !== undefined) return cachedSourceText;\n     const ext = extname(filePath);\n-    const compiler = this.syncCompilers.get(ext);\n+    const compiler =\n+      findScopedCompiler(this.scopedSyncCompilers, ext, filePath) ?? this.syncCompilers.get(ext);\n     if (FOREIGN_FILE_EXTENSIONS.has(ext) && !compiler) {\n       this.sourceTextCache.set(filePath, '');\n       return '';\n     }\n",
+                    "status": "modified",
+                    "additions": 30,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987495734,
+              "ran": 1795987501431,
+              "completed": 1795987501436
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UYdUUjB7NNRL2CZfaNRzp7",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts",
+                "oldString": "    const compiler = this.asyncCompilers.get(ext);",
+                "newString": "    const compiler =\n      findScopedCompiler(this.scopedAsyncCompilers, ext, filePath) ?? this.asyncCompilers.get(ext);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/SourceFileManager.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/SourceFileManager.ts",
+                    "patch": "Index: packages/knip/src/typescript/SourceFileManager.ts\n===================================================================\n--- packages/knip/src/typescript/SourceFileManager.ts\n+++ packages/knip/src/typescript/SourceFileManager.ts\n@@ -75,9 +75,10 @@\n   async compileAndAddSourceFile(filePath: string) {\n     const contents = this.readRawFile(filePath);\n     if (contents === undefined) throw new Error(`Unable to read ${filePath}`);\n     const ext = extname(filePath);\n-    const compiler = this.asyncCompilers.get(ext);\n+    const compiler =\n+      findScopedCompiler(this.scopedAsyncCompilers, ext, filePath) ?? this.asyncCompilers.get(ext);\n     if (compiler) {\n       const compiled = await compiler(contents, filePath);\n       debugLog('*', `Compiled ${filePath}`);\n       this.sourceTextCache.set(filePath, compiled);\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987501432,
+              "ran": 1795987502390,
+              "completed": 1795987502393
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LNsttGKQfqoZ6tVUdm1YtN",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/typescript/SourceFileManager.ts",
+                "oldString": "import type { AsyncCompilers, SyncCompilers } from '../compilers/types.ts';",
+                "newString": "import type { AsyncCompilers, CompilerAsync, CompilerSync, SyncCompilers } from '../compilers/types.ts';"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/SourceFileManager.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/SourceFileManager.ts",
+                    "patch": "Index: packages/knip/src/typescript/SourceFileManager.ts\n===================================================================\n--- packages/knip/src/typescript/SourceFileManager.ts\n+++ packages/knip/src/typescript/SourceFileManager.ts\n@@ -1,6 +1,6 @@\n import { readFileSync } from 'node:fs';\n-import type { AsyncCompilers, SyncCompilers } from '../compilers/types.ts';\n+import type { AsyncCompilers, CompilerAsync, CompilerSync, SyncCompilers } from '../compilers/types.ts';\n import { FOREIGN_FILE_EXTENSIONS } from '../constants.ts';\n import { debugLog } from '../util/debug.ts';\n import { extname, isInternal } from '../util/path.ts';\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987502391,
+              "ran": 1795987503317,
+              "completed": 1795987503320
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UzEdbkxQaRBLBtLuuWbhB5",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/ProjectPrincipal.ts",
+                "oldString": "  addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n    for",
+                "newString": "  addCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n    this.fileManager.addScopedCompilers(compilers, dir);\n    for"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/ProjectPrincipal.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/ProjectPrincipal.ts",
+                    "patch": "Index: packages/knip/src/ProjectPrincipal.ts\n===================================================================\n--- packages/knip/src/ProjectPrincipal.ts\n+++ packages/knip/src/ProjectPrincipal.ts\n@@ -79,9 +79,10 @@\n     });\n     this.walkAndAnalyze = timerify(this.walkAndAnalyze.bind(this), 'walkAndAnalyze');\n   }\n \n-  addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n+  addCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n+    this.fileManager.addScopedCompilers(compilers, dir);\n     for (const [ext, compiler] of compilers[0]) {\n       if (!this.syncCompilers.has(ext)) {\n         this.syncCompilers.set(ext, compiler);\n         this.extensions.add(ext);\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987503318,
+              "ran": 1795987504295,
+              "completed": 1795987504298
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017Vmrxesk3KozHxpsbes3Q3",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/graph/build.ts",
+                "oldString": "    principal.addCompilers(compilers);",
+                "newString": "    principal.addCompilers(compilers, dir);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/graph/build.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/graph/build.ts",
+                    "patch": "Index: packages/knip/src/graph/build.ts\n===================================================================\n--- packages/knip/src/graph/build.ts\n+++ packages/knip/src/graph/build.ts\n@@ -169,9 +169,9 @@\n     };\n \n     await worker.registerCompilers(registerCompiler);\n \n-    principal.addCompilers(compilers);\n+    principal.addCompilers(compilers, dir);\n \n     const extensions = getCompilerExtensions(compilers);\n     const extensionGlobStr = `.{${[...DEFAULT_EXTENSIONS, ...extensions].map(ext => ext.slice(1)).join(',')}}`;\n     const config = chief.getConfigForWorkspace(name, extensions);\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987504295,
+              "ran": 1795987505009,
+              "completed": 1795987505012
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VifE1jZAa6XEwwELvt4TPk",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "CompilerSync|CompilerAsync",
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 5 matches\n/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/compilers/types.ts:\n  Line 3: export type CompilerSync = (source: string, path: string) => string;\n\n  Line 4: export type CompilerAsync = (source: string, path: string) => Promise<string>;\n\n  Line 6: export type RawSyncCompilers = Map<FileExtension, CompilerSync | true>;\n\n  Line 7: export type SyncCompilers = Map<FileExtension, CompilerSync>;\n\n  Line 8: export type AsyncCompilers = Map<FileExtension, CompilerAsync>;\n"
+                }
+              ],
+              "metadata": {
+                "matches": 5,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987505009,
+              "ran": 1795987505535,
+              "completed": 1795987505553
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "070fa1cb0eb57bcded70cf0ebb1b40ce18ab4118",
+          "end": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "files": [
+            "packages/knip/src/ProjectPrincipal.ts",
+            "packages/knip/src/graph/build.ts",
+            "packages/knip/src/typescript/SourceFileManager.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0346945,
+        "tokens": {
+          "input": 2,
+          "output": 2202,
+          "reasoning": 499,
+          "cache": {
+            "read": 29955,
+            "write": 1874
+          }
+        }
+      },
+      {
+        "id": "msg_2293282a9001FhuwDDo4ZzeBSJ",
+        "time": {
+          "created": 1795987505836,
+          "firstToken": 1795987506601,
+          "streamed": 1795987507515,
+          "completed": 1795987507714
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkAcKEAgUGAI4AUIIdGhpbmtpbmcSDMTR+fCziikgenb7+RoM/OJ08FxCy1wuylGQIjDBwRdNdqgpD/+VRsV7r0PU/0FlFkDXcfuX1h3EI+tHtNdKgFAn2mrHtlzDyBXdKzEqrQbQb6H+a7NGkk2Os7ZPJzirhznE7MprE94+Pv55xIyK1HyTuObiClqLLN9No8z5DBhBIDsBHDwzDmVz+vVRIGZ3jf5Ci7PGCBGyMCOy8+b/Wjp+BzmzMP1w3HF5YZuTbE1H64YMIfov/a59NORpUXAzAOfyMq82yud1O+hUu3NRmvjoTF+5S9hbc7HxuNC5V+LywlV5tV71ADYC1S1jJBWYIl5LrDcTxFjsxQHLQHW6KbZVeCP8FHpj9qKwN6j7Y1iukJVEERwjLIHMdO8jj+L5novC6NtbdatvpOWvOIJUonYl3bx4wE+UBzqE530/sJKCEyt9h4bZ01RI/qkW5xw/0N+eVaVKSEoz92+GDwLTWTPM2dGdxrLIXBSSz7UepGkpo1iAovs4rQJNRXjoTVRkp0fKD4OEaWF8K6Ylods8hS2K6y4+oyFBDprx1OEd8R9DrdyocBA6TXMupi4lzxmWUmWWMxh2cKZkXgG/yoOWgSj8D98R8CbzdtmIKSY5MeBWLfK43920j6e9roPTiZXyPeu4fUeCj1O8IL6It6iVljTV7UVZQ2UV8ETO6YR6dGGoQsN92vSoj3mRb2VrBzAdNw6Xjr8VuQFj4km6VvCTdODgJwvP2691CPrXRMbRsiqLVXMrMrbsKFUkcrdz+nRh3+zkDbIsGSd6gMJRXg/zIMdtai5cO/Jv+JMaJvKeuYN0R3eejjQY+saZpoHM4MyQZd8DvYeKxrdwhVvDduUxRliUwDE88+sYv5KKtWGwbEMMR4ovsCO4uh8PYF/LAhR5ByQYZslbZneOlsfoDBySsyS1/Ke8+21f7Y8lDRlsAkVV744AABKavxXuxS+lCIrqLJXV5BSb9yFv+B3fGfG8Sc2I+zB+oq2cJRj97Si3Z3wN16eydxg7KCatLua5kl1j8gpNnLWqdGIQklKMTMJuo+bX91rg8OxdC2Kcjm9DnVlQUfgKRgLEeCMAdOakB4MQu/yzeAtqK9y7y72Zdr9eDMfqxuPeNNWq/vwnu7CvVCDvCQLCsmW000qVqJ7UuhMyS/VLmPL5IUIh2bOb3ansxAtg6HY7GKx/hXti6WkYAQ=="
+            },
+            "time": {
+              "created": 1795987506601,
+              "completed": 1795987506908
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MJUzBDv4L3JQyHaeb6KkoQ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && pnpm build 2>&1 | tail -15; ls fixtures/plugins | grep -i marko; cat test/plugins/marko.test.ts; find fixtures/plugins/marko -not -path '*/node_modules/*' -type f | head -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\nmarko\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/marko');\n\ntest('Find dependencies with the marko plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters, issues } = await main(options);\n\n  assert(issues.dependencies['package.json']['unused-library']);\n  assert(issues.dependencies['package.json']['@orchard/unused-legacy-marko-tags']);\n  assert(issues.dependencies['package.json']['@orchard/unused-marko-tags']);\n  assert(!issues.dependencies['package.json']['@orchard/marko-tags']);\n  assert(!issues.dependencies['package.json']['combined-marko-tags']);\n  assert(!issues.dependencies['package.json']['legacy-marko-tags']);\n  assert(issues.files['src/components/fruit-basket/seasonal-price-helper.ts']);\n  assert.deepEqual(issues.unlisted, {});\n  assert.deepEqual(issues.unresolved, {});\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 1,\n    dependencies: 3,\n    processed: 11,\n    total: 11,\n  });\n});\nfixtures/plugins/marko/package.json\nfixtures/plugins/marko/marko.json\nfixtures/plugins/marko/tsconfig.json\nfixtures/plugins/marko/src/fragments/fruit-summary.marko\nfixtures/plugins/marko/src/util/summarize-fruit.ts\nfixtures/plugins/marko/src/util/format-weight.ts\nfixtures/plugins/marko/src/styles/_palette.scss\nfixtures/plugins/marko/src/components/fruit-label.marko\nfixtures/plugins/marko/src/components/berry-tally/component.ts\nfixtures/plugins/marko/src/components/berry-tally/index.marko\nfixtures/plugins/marko/src/components/fruit-label.component.ts\nfixtures/plugins/marko/src/components/fruit-basket/marko-tag.json\nfixtures/plugins/marko/src/components/fruit-basket/transform.ts\nfixtures/plugins/marko/src/components/fruit-basket/index.marko\nfixtures/plugins/marko/src/components/fruit-basket/seasonal-price-helper.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987506910,
+              "ran": 1795987507514,
+              "completed": 1795987507604
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "end": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.013094399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 138,
+          "reasoning": 47,
+          "cache": {
+            "read": 31829,
+            "write": 3223
+          }
+        }
+      },
+      {
+        "id": "msg_229328a09001N67GabZWVU1sP9",
+        "time": {
+          "created": 1795987507724,
+          "firstToken": 1795987508702,
+          "streamed": 1795987509736,
+          "completed": 1795987509870
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Let me see how marko plugin and an existing workspace-style fixture look, to build a test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DGmH2sShVrcBp7Qd8tbyN7",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/marko/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/src/plugins/marko/index.ts, lines 1-79\n1: import type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';\n2: import { type Input, toDeferResolve, toProductionEntry } from '../../util/input.ts';\n3: import { join, relative } from '../../util/path.ts';\n4: import { hasDependency } from '../../util/plugin.ts';\n5: import { createCompiler } from './compiler.ts';\n6: import { getTaglibDependencies } from './taglibs.ts';\n7: import type { MarkoTagDef } from './types.ts';\n8: \n9: // https://markojs.com/docs/custom-tags/\n10: // https://markojs.com/docs/marko-json/\n11: \n12: const title = 'Marko';\n13: \n14: const enablers = ['marko'];\n15: \n16: const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n17: \n18: const config = ['**/marko.json', '**/marko-tag.json'];\n19: \n20: const tagDiscoveryDirs = ['components', 'tags'];\n21: const scriptExtensions = '{js,jsx,ts,tsx,mjs,cjs,mts,cts}';\n22: const styleExtensions = '{css,less,scss,sass,styl,stylus}';\n23: const tagFilePatterns = [\n24:   '**/*.marko',\n25:   `**/{component,component-browser}.${scriptExtensions}`,\n26:   `**/*.{component,component-browser}.${scriptExtensions}`,\n27:   `**/style.${styleExtensions}`,\n28:   `**/*.style.${styleExtensions}`,\n29: ];\n30: \n31: const tagProduction = tagFilePatterns.map(pattern => `**/{${tagDiscoveryDirs.join(',')}}/${pattern}`);\n32: const production = tagProduction;\n33: \n34: const tagDefFields = [\n35:   'template',\n36:   'renderer',\n37:   'parse',\n38:   'migrate',\n39:   'transform',\n40:   'analyze',\n41:   'translate',\n42: ] satisfies (keyof MarkoTagDef)[];\n43: \n44: const resolveConfig: ResolveConfig<MarkoTagDef> = (localConfig, options) => {\n45:   const { configFileName, configFileDir, cwd } = options;\n46:   const inputs: Input[] = [];\n47:   if (!localConfig) return inputs;\n48: \n49:   if (configFileName === 'marko.json') {\n50:     const dir = relative(cwd, configFileDir);\n51:     return tagProduction.map(pattern => toProductionEntry(join(dir, pattern)));\n52:   }\n53: \n54:   for (const field of tagDefFields) {\n55:     for (const id of [localConfig[field]].flat()) {\n56:       if (typeof id === 'string') inputs.push(toDeferResolve(join(configFileDir, id)));\n57:     }\n58:   }\n59:   return inputs;\n60: };\n61: \n62: const registerCompilers: RegisterCompilers = async ({ cwd, registerCompiler, hasDependency }) => {\n63:   if (hasDependency('marko')) {\n64:     const { tagDependencies, fallbackDependencies } = await getTaglibDependencies(cwd);\n65:     registerCompiler({ extension: '.marko', compiler: createCompiler(tagDependencies, fallbackDependencies) });\n66:   }\n67: };\n68: \n69: const plugin: Plugin = {\n70:   title,\n71:   enablers,\n72:   isEnabled,\n73:   config,\n74:   production,\n75:   resolveConfig,\n76:   registerCompilers,\n77: };\n78: \n79: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987508705,
+              "ran": 1795987509096,
+              "completed": 1795987509098
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018S45pKPdvX3Rtr791gxc4p",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/marko && cat package.json marko.json src/components/fruit-label.marko; ls node_modules node_modules/* 2>/dev/null | head -30; ls ../../../test | grep -i compil; which bun node"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@fixtures/marko\",\n  \"files\": [\"dist\", \"marko.json\"],\n  \"scripts\": {\n    \"build\": \"mtc\"\n  },\n  \"dependencies\": {\n    \"@orchard/marko-tags\": \"*\",\n    \"@orchard/unused-legacy-marko-tags\": \"*\",\n    \"@orchard/unused-marko-tags\": \"*\",\n    \"combined-marko-tags\": \"*\",\n    \"legacy-marko-tags\": \"*\",\n    \"unused-library\": \"*\"\n  },\n  \"devDependencies\": {\n    \"@marko/type-check\": \"*\",\n    \"marko\": \"*\",\n    \"sass\": \"*\"\n  }\n}\n{\n  \"exports\": \"./dist/components\"\n}\nexport interface Input {\n  label: string;\n}\n\n<span.fruit-label onClick(\"announce\")>${input.label}</span>\nnode_modules:\n@marko\n@orchard\ncombined-marko-tags\nlegacy-marko-tags\nmarko\nsass\nunused-library\n\nnode_modules/@marko:\ntype-check\n\nnode_modules/@orchard:\nmarko-tags\nunused-legacy-marko-tags\nunused-marko-tags\n\nnode_modules/combined-marko-tags:\nmarko.json\npackage.json\n\nnode_modules/legacy-marko-tags:\ndist\nmarko.json\npackage.json\n\nnode_modules/marko:\npackage.json\n\nnode_modules/sass:\ncompilers\n/opt/homebrew/bin/bun\n/opt/homebrew/bin/node\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987509096,
+              "ran": 1795987509735,
+              "completed": 1795987509752
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "end": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0087167,
+        "tokens": {
+          "input": 2,
+          "output": 246,
+          "reasoning": 0,
+          "cache": {
+            "read": 35052,
+            "write": 1099
+          }
+        }
+      },
+      {
+        "id": "msg_229329275001fv4cRE71JHHquw",
+        "time": {
+          "created": 1795987509880,
+          "firstToken": 1795987510811,
+          "streamed": 1795987512492,
+          "completed": 1795987512677
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS6ggKEAgUGAI4AUIIdGhpbmtpbmcSDMa+xbz2ftewf896QRoMlFgcrRQLZFiiPRgUIjDKDBVymSQOKXgmafML87lOT3KjuQt7TYuFC2BudoRdb4oeI0AcnI2BLi+9E9Uxz6wqhwhUJ3K3hG8y/tn/kSGZ6xxJLBUt9PQwmlv/x7nNXY7PcoXbflnw0qJqQmGHUnGj4Qx8QY7hS/THg5/54D2NeG4aHVFh6wmMEg3rULxB7xvH73blTz3TMcGFjr2rRVOB9bI/lUYJ0XBY+FcQuoydRL4V6xFloNSmWtka16lQW6lhl6m2PazzTNElykzSY6DLHHVSqSAUJcipDFvpNYswb3QEF60Z6zl8w5jaRpAhhOo0Jt/WkC/yZPB+iUQYTOpDHnNE02bUlfPE5rAPmJ+IkEazxoQeFtwSDcAu7MQv8hpnFQkIcpBoJ1OFULN0BcSGarChJWDLmua/5YFjh6cOK50jl7knHZ80V2LEIxH4InMTB7Ib+WH9USmjRNEHvq7G4rD5ZhWv0rtD0TJy4n6rjYSDfCtd2Sdp4/ok4Z6Y61F5nuxaKFSZAOy00Lks7oTSMHspJVrgWvic7ZA9mc9XP2nUv0enMHvseXL2W4neK59DUDgWc1E71teDpFwqi0K8sH0md6maKrfidd8GbCV4AqbSfnsYf53VyYoHlS3uPrq58JNh5Ar00JNAwueBd8jkNV2bvc4Iy8QFaP7wh4G06AXDyzbyInymCcnyu3QSyiBSyisWU8BougCWW8fm2NdIoV5Vx8f8/yV593uft5yF+A9pLrMRWtjDWbsCcDLH6XQk1rB1OUGd704wVBNXUntvebLgurlvgL0HQK/tu86RADSCOO+rAFxKsrkplHkKWIGUDCTFMeSRUur4LNqJ4Duwq4aV/qfU3at9DNCKL52s58canV1lrW7SyNbIxbD4m3krep0Cgsbx/AmgWr/zxZnE2BIxTpYu7c6kioQPWD9MoFZkZ6NZsC+GOAG++TFgt5t+ofG21KtBycHpF5+1cakSoIyJhtZlbq2C5Da2uEmYmbJ4XkoFxANx2BsQ5EAtKX9UhAt5WCg1sfbmJCj2WlHJTtVBjIYyQ2YaTtggbiTlEoM53r8XWHGbiISaXQTNmJx4Kpukf9S/xrOZm0qYTcO08TeLVR/6MlVaMEZIgeoUPJIcyQtUzZHi+136nXvV9YMkPIcW7/TnuLSwPnjeOICIxF88TjsHDXj/tOY/EaxnbbuGJVPImuS6vHdc587+mZCFQddRJejpcN82XoyTeXfwDL5otMQo7lbPKIMN87VpgXpms7nXpPGLlWz3aosUmxs5npsx5y0YfzozpldhG3boJgYDx9QLSyjdhdiC4sl/fABIsLbXvWvYnsJ6r/s29H0KkVfSGl2uFegyc7XMwqpGEX4EmWbSqeu+VdUewyJ54NvS6UJQG7P7fi7DqSoygfNf3UEAGMrEAxm/5I0GJ9z79VTWnmlLZ0p0nAyz/E6AdFfFQQZbGADipRgB"
+            },
+            "time": {
+              "created": 1795987510812,
+              "completed": 1795987511526
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WQZbLbMQua9HMJzihLf1vK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git check-ignore -v fixtures/plugins/marko/node_modules/marko/package.json; git ls-files fixtures/plugins/marko/node_modules | head -20; cat fixtures/plugins/marko/node_modules/combined-marko-tags/marko.json fixtures/plugins/marko/node_modules/combined-marko-tags/package.json fixtures/plugins/marko/node_modules/marko/package.json; cat src/plugins/marko/taglibs.ts | head -60"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "fixtures/plugins/marko/node_modules/@marko/type-check/bin.js\nfixtures/plugins/marko/node_modules/@marko/type-check/package.json\nfixtures/plugins/marko/node_modules/@orchard/marko-tags/dist/components/berry-badge/index.marko\nfixtures/plugins/marko/node_modules/@orchard/marko-tags/marko.json\nfixtures/plugins/marko/node_modules/@orchard/marko-tags/node_modules/transitive-marko-tags/marko.json\nfixtures/plugins/marko/node_modules/@orchard/marko-tags/node_modules/transitive-marko-tags/package.json\nfixtures/plugins/marko/node_modules/@orchard/marko-tags/package.json\nfixtures/plugins/marko/node_modules/@orchard/unused-legacy-marko-tags/dist/components/legacy-pear-banner.marko\nfixtures/plugins/marko/node_modules/@orchard/unused-legacy-marko-tags/marko.json\nfixtures/plugins/marko/node_modules/@orchard/unused-legacy-marko-tags/package.json\nfixtures/plugins/marko/node_modules/@orchard/unused-marko-tags/dist/tags/pear-banner.marko\nfixtures/plugins/marko/node_modules/@orchard/unused-marko-tags/marko.json\nfixtures/plugins/marko/node_modules/@orchard/unused-marko-tags/package.json\nfixtures/plugins/marko/node_modules/combined-marko-tags/marko.json\nfixtures/plugins/marko/node_modules/combined-marko-tags/package.json\nfixtures/plugins/marko/node_modules/legacy-marko-tags/dist/components/legacy-banner.marko\nfixtures/plugins/marko/node_modules/legacy-marko-tags/marko.json\nfixtures/plugins/marko/node_modules/legacy-marko-tags/package.json\nfixtures/plugins/marko/node_modules/marko/package.json\nfixtures/plugins/marko/node_modules/sass/package.json\n{\n  \"taglib-imports\": [\"../legacy-marko-tags/marko.json\"]\n}\n{\n  \"name\": \"combined-marko-tags\",\n  \"files\": [\"marko.json\"]\n}\n{ \"name\": \"marko\" }\nimport { readdirSync } from 'node:fs';\nimport { isFile, loadJSON } from '../../util/fs.ts';\nimport { basename, dirname, join } from '../../util/path.ts';\n\nconst dependencyFields = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];\nconst isRecord = (value: unknown): value is Record<string, unknown> =>\n  typeof value === 'object' && value !== null && !Array.isArray(value);\n\nconst getDependencies = async (cwd: string) => {\n  const manifest: unknown = await loadJSON(join(cwd, 'package.json'));\n  const dependencies = new Set<string>();\n  if (!isRecord(manifest)) return dependencies;\n  for (const field of dependencyFields) {\n    const values = manifest[field];\n    if (isRecord(values)) for (const packageName in values) dependencies.add(packageName);\n  }\n  return dependencies;\n};\n\nconst findConfig = (cwd: string, packageName: string) => {\n  let dir = cwd;\n  while (true) {\n    const filePath = join(dir, 'node_modules', packageName, 'marko.json');\n    if (isFile(filePath)) return filePath;\n    const parent = dirname(dir);\n    if (parent === dir) return;\n    dir = parent;\n  }\n};\n\nconst readDir = (dir: string) => {\n  try {\n    return readdirSync(dir, { withFileTypes: true });\n  } catch {\n    return [];\n  }\n};\n\nconst getTagName = (fileName: string) => (fileName.endsWith('.marko') ? basename(fileName, '.marko') : undefined);\nconst isTagDir = (dir: string, name: string) => isFile(dir, 'index.marko') || isFile(dir, `${name}.marko`);\n\nconst getTags = (dir: string) => {\n  const tags = new Set<string>();\n  for (const entry of readDir(dir)) {\n    if (entry.name.startsWith('.')) continue;\n    if (entry.isFile()) {\n      const name = getTagName(entry.name);\n      if (name) tags.add(name);\n      continue;\n    }\n    if (!entry.isDirectory()) continue;\n    const tagDir = join(dir, entry.name);\n    if (isTagDir(tagDir, entry.name)) {\n      tags.add(entry.name);\n      continue;\n    }\n    if (entry.name === 'tags' || entry.name === 'components') continue;\n    for (const child of readDir(tagDir)) {\n      if (child.isFile()) {\n        const name = getTagName(child.name);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987511527,
+              "ran": 1795987512492,
+              "completed": 1795987512546
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "end": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.012306600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 219,
+          "reasoning": 117,
+          "cache": {
+            "read": 36151,
+            "write": 2131
+          }
+        }
+      },
+      {
+        "id": "msg_229329d6d001JZcIrQVKv9gGQK",
+        "time": {
+          "created": 1795987512688,
+          "firstToken": 1795987513422,
+          "streamed": 1795987515611,
+          "completed": 1795987515753
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8gkKEAgUGAI4AUIIdGhpbmtpbmcSDG5vQ4/tZGgfYKeqMRoMy9xqy0VaylWWpriVIjBVkppZkWnaBgLBdvWrh4XlOMJZRODlYjKG86R4d97e2EF3HUdxmvOcnuhE6lWjktwqjwm4SPL29OSUSAQBw1Yl4s55XHBH1SHlRvRTX6ozMygfhpLgBU8x0uOUll8jU5h/tSOp6prgZRiMeZAmG3qGDVc7ZidaUQF+iGs3HKYAH8o5I+1CKBlj3LINrCxZw9we3NxTl7Ou1XAmfVJ2x05xt0jIFyoobBrnw4OaXMrcifv5ColBOj4/u1ZxDcHOoR9KpxI1oVKkJE7H+DxOVX9xDAWRk/68JxHhXJtnklQ4tRTBOEXdFqJzNgHcrhz0Qm9a7Xe6b20aNe6FVfVha7c1Ws8KVQsDYMuE0mjJwqGTu3sW3aLWfFWKt5GdhBM3BGuPPugycLv+jV8159BYwBGDzf5ki4shjTVHaKDFHfkvk70eR6Xc7orUZHGXgdjbGcvPnJI8L2Bj2sWvxaFy6yJu9/8REteK8DSlC8+3Vt9NiftLqAX+CXE0096a+aX5u4jQXlvdqR6WsP7F2CkFJWoLJlqiUe1GKe7cOR6UOWszO/kbRvhH5itCeHnDFdeK5g819rNGBdiSfPPDL461lr8RwuhYXydLQKidfEU5DWRwnTTEJCQZZw5tZiU96v+LXbavefyYJvANj1u4v5YhS0LBSbLTV21n9eRVFIxNTjqfAP4wR3BJD3b0oOAXdy/fhkP3QDLglnVljbaqw6dLgKiODVhgMhRpZpuyg3wIfNnhz5vRnILYbBRiQdYsXQVTXTmhJFZjtVnVeC1XVAdfkQj1wAaQjaU9J+O8lno17Fo8d91KL/+8K96nW2NvkUeaEhE3E6lGukDBVYDQ7MwDMigaOVaQubnDBPk1Vs0O0kDUwWnZJJcm4ZTFbiQ3r98t/M6jSdUI6CQKeQelV6hwzAR5Rk49CdiqNlPGp0jcSM85lfk81WFYEF2I8nk5/S+u1cgaKBKBQGkG/khQEzdW9Gcvqa5dhIKBxqGFWs6Pyzy+ZGASRPRXv7mmUQT1Mcdp6QHsuMwRyLlkb9PWGqjpUnx14857PtumRTYcJbJwumXTUKl7h4sQNhCuXNvmF5U7iuOqrl1Np9L+tScLfsIJmFIIp9Mctc0aMomZNOtwc7r4ePKNecwsQysHAwHRLgmTbIjwYE2AGQY38T47IrJQEzmQ+CJSe3t5Dx4YUhLsdz1IKpiK3+u1vjHP9mqA7Niu7A+zuXQKVzrf6Jm4MtGXxNNQoyz0/3JD93VG4/HKRdUda3n5xCNCMxYQjhR/YSOJtDOBymX7l/SJvRmM2M4Vq1pjlyZ9CmAO6JkFu+VpGHTbB6HDsAvr4+GyS4QB+SCkDOZv+/h3b/BVlvBdHTGltfzAjSSgOkaw5+RsVCyk87pw0Av/jba1AMKWRfMAnXav7dqq4ze343YUgwxbyq2CIH5ZJDfFz4WW9WE6jydVO3th5umezim81b1oyEcFqUPiKuytNJHzvUlvzAT9raw9FkpDng6dKbDoHQ8be9qyMrlIuYMYTAsyhdOQlD63Uiyf9V81wNdanAoplLrHeFlCq4MjnU2ll8Ddl14JQltIH+t9XDcXrYTf3y1cwrIKsAahHUy37Kt/VcJhUWgbScWqfT91yCYYAQ=="
+            },
+            "time": {
+              "created": 1795987513422,
+              "completed": 1795987514775
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01S3vmKJSxmCkA7Eg9Cp1aDZ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/marko && cat node_modules/@orchard/marko-tags/marko.json node_modules/@orchard/marko-tags/package.json; cat src/components/fruit-basket/index.marko tsconfig.json; ls ../ | grep -i -E \"workspace|monorepo\"; ls ../../ | grep -i workspaces | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"taglib-id\": \"orchard\",\n  \"exports\": \"./dist/components\"\n}\n{\n  \"name\": \"@orchard/marko-tags\",\n  \"files\": [\"dist\", \"marko.json\"],\n  \"dependencies\": {\n    \"transitive-marko-tags\": \"*\"\n  }\n}\nimport { formatWeight } from \"../../util/format-weight.ts\";\nimport FruitSummary from \"../../fragments/fruit-summary.marko\"\nimport DiscoveredLabel from \"<fruit-label>\"\n\n<!-- import ignored from \"html-comment-only\" -->\n\nexport interface Input {\n  weight?: number;\n}\n\nclass {\n  declare state: {\n    isOpen: boolean;\n  };\n\n  onCreate() {\n    this.state = { isOpen: false };\n  }\n\n  toggle() {\n    this.state.isOpen = !this.state.isOpen;\n  }\n}\n\n<div.fruit-basket title='import ignored from \"attribute-only\"' onClick(\"toggle\")>\n  <berry-badge count=input.weight/>\n  <berry-tally berries=input.weight/>\n  <fruit-label label=formatWeight(input.weight ?? 0)/>\n  <legacy-banner/>\n  <FruitSummary/>\n</div>\n\nstyle.scss {\n  @use \"../../styles/palette\";\n\n  .fruit-basket {\n    color: palette.$ink;\n  }\n}\n{\n  \"include\": [\"src/**/*\"],\n  \"compilerOptions\": {\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"outDir\": \"dist\",\n    \"rootDir\": \"src\",\n    \"target\": \"ESNext\"\n  }\n}\nbiome-workspace\ngithub-actions-workspaces\npnpm-workspace\nsveltekit-monorepo\nvercel-workspaces\nfix-workspaces\nworkspaces\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987514776,
+              "ran": 1795987515609,
+              "completed": 1795987515631
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "end": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.012529700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 173,
+          "reasoning": 196,
+          "cache": {
+            "read": 38282,
+            "write": 2003
+          }
+        }
+      },
+      {
+        "id": "msg_22932a971001mFDu6FJtq50idm",
+        "time": {
+          "created": 1795987515764,
+          "firstToken": 1795987517596,
+          "streamed": 1795987523929,
+          "completed": 1795987524426
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Create a workspace fixture."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WmdCmJus3bStazjRhSW9ZD",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins && mkdir -p marko-workspaces/packages/storefront/src/components/fruit-stand marko-workspaces/packages/pantry/src/components/jam-jar marko-workspaces/node_modules/marko marko-workspaces/node_modules/@orchard/marko-tags/dist/components/berry-badge marko-workspaces/node_modules/@pantry/marko-tags/dist/components/jam-label marko-workspaces/node_modules/@pantry/unused-marko-tags/dist/components/jam-lid\ncd marko-workspaces\ncat > package.json <<'E'\n{\n  \"name\": \"@fixtures/marko-workspaces\",\n  \"private\": true,\n  \"workspaces\": [\"packages/*\"],\n  \"devDependencies\": {\n    \"marko\": \"*\"\n  }\n}\nE\necho '{ \"name\": \"marko\" }' > node_modules/marko/package.json\nprintf '{\\n  \"taglib-id\": \"orchard\",\\n  \"exports\": \"./dist/components\"\\n}\\n' > node_modules/@orchard/marko-tags/marko.json\nprintf '{\\n  \"name\": \"@orchard/marko-tags\",\\n  \"files\": [\"dist\", \"marko.json\"]\\n}\\n' > node_modules/@orchard/marko-tags/package.json\nprintf '<span>${input.count}</span>\\n' > node_modules/@orchard/marko-tags/dist/components/berry-badge/index.marko\nprintf '{\\n  \"taglib-id\": \"pantry\",\\n  \"exports\": \"./dist/components\"\\n}\\n' > node_modules/@pantry/marko-tags/marko.json\nprintf '{\\n  \"name\": \"@pantry/marko-tags\",\\n  \"files\": [\"dist\", \"marko.json\"]\\n}\\n' > node_modules/@pantry/marko-tags/package.json\nprintf '<span>${input.text}</span>\\n' > node_modules/@pantry/marko-tags/dist/components/jam-label/index.marko\nprintf '{\\n  \"taglib-id\": \"pantry-unused\",\\n  \"exports\": \"./dist/components\"\\n}\\n' > node_modules/@pantry/unused-marko-tags/marko.json\nprintf '{\\n  \"name\": \"@pantry/unused-marko-tags\",\\n  \"files\": [\"dist\", \"marko.json\"]\\n}\\n' > node_modules/@pantry/unused-marko-tags/package.json\nprintf '<span>lid</span>\\n' > node_modules/@pantry/unused-marko-tags/dist/components/jam-lid/index.marko\ncat > packages/storefront/package.json <<'E'\n{\n  \"name\": \"@fixtures/marko-storefront\",\n  \"dependencies\": {\n    \"@orchard/marko-tags\": \"*\",\n    \"marko\": \"*\"\n  }\n}\nE\ncat > packages/pantry/package.json <<'E'\n{\n  \"name\": \"@fixtures/marko-pantry\",\n  \"dependencies\": {\n    \"@pantry/marko-tags\": \"*\",\n    \"@pantry/unused-marko-tags\": \"*\",\n    \"marko\": \"*\"\n  }\n}\nE\nprintf '<div.fruit-stand>\\n  <berry-badge count=3/>\\n</div>\\n' > packages/storefront/src/components/fruit-stand/index.marko\nprintf '<div.jam-jar>\\n  <jam-label text=\"plum\"/>\\n</div>\\n' > packages/pantry/src/components/jam-jar/index.marko\ncat ../marko/node_modules/../../../../.gitignore 2>/dev/null | head -3; cd /Users/Shared/opencode-study/active/knip-462ae45d && git status --short | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/coverage\n/dist\n/tmp\n M packages/knip/src/ProjectPrincipal.ts\n M packages/knip/src/graph/build.ts\n M packages/knip/src/typescript/SourceFileManager.ts\n?? packages/knip/fixtures/plugins/marko-workspaces/\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987517598,
+              "ran": 1795987523928,
+              "completed": 1795987524214
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2ebfdd41bae11fafec8336498aee3a2b08617b82",
+          "end": "e699a4a6219671f70b3ee0d9bb4a281d925fd1ab",
+          "files": [
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@orchard/marko-tags/dist/components/berry-badge/index.marko",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@orchard/marko-tags/marko.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@orchard/marko-tags/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/marko-tags/dist/components/jam-label/index.marko",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/marko-tags/marko.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/marko-tags/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/unused-marko-tags/dist/components/jam-lid/index.marko",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/unused-marko-tags/marko.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/@pantry/unused-marko-tags/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/node_modules/marko/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/packages/pantry/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/packages/pantry/src/components/jam-jar/index.marko",
+            "packages/knip/fixtures/plugins/marko-workspaces/packages/storefront/package.json",
+            "packages/knip/fixtures/plugins/marko-workspaces/packages/storefront/src/components/fruit-stand/index.marko"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0192825,
+        "tokens": {
+          "input": 2,
+          "output": 1281,
+          "reasoning": 0,
+          "cache": {
+            "read": 40285,
+            "write": 976
+          }
+        }
+      },
+      {
+        "id": "msg_22932cb58001c2JWjR4N4soNHJ",
+        "time": {
+          "created": 1795987524443,
+          "firstToken": 1795987525261,
+          "streamed": 1795987528470,
+          "completed": 1795987533639
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9wgKEAgUGAI4AUIIdGhpbmtpbmcSDGrrOVG+tv68p21VXBoMeAKT5K63q49D0J51IjD8G8lTZ9gf9V9c1uzjCxk9yl/883P3o31Id+Myc4kDfUH9mDtHZ2/5FQbY9DoRG00qlAhT6oQNfl1FpKklX7qbKcNYMJntzYoNITried9bV6r5EzfuJ5BBhT76HvbjFETBQIRxm0+9oHls7treK3UB72+Ml5s1F94rv0qbf5Tvqd15JDnGnl1yebgidh7+WGgQFZnI3fsC9JuqyzXACyXK12uW8ji+ZrKgFy5WxImP5UwpGp9A96jfxbg46kXcmGXuYSrXEWKBuOWrb859viBxD2+kQpOVRKRpl5p13THM0IU8OfPOnBGKG0XZhglf632I17yRS9CAzLODAZEWIM9zc/YNB6Alb4Jc8Jw2bgOMOxBs95cI/iszOtay/rY+jhdkPnNGBiVwSTl5pIUjEsNC8JBCh9bxqRZNbMIe3pA4nxO+NF9DYDp7M8jLYk8QBwHgs9XXXL/wgpmJUH/3fkjqm5uVcFi10jlQfEG187x0dO0GwQYRceBpHAvzpnvppfEKg9rU+cUMtrqtu35ZquzDBzAjrg2c8C0yK+plaDoD8uHHK2gDDxwOjiWa7djNyphluiAdIqsfj46izipNRsOq2fXeblOh0xWc3ser93+pVfYSVljagCzaLh1zZ1l7NtlUetMe4E6MHeN71gsDwAi8cWvFTKZh2UUH3kZrszHKJZ3+cQMaEIuQ6BefTf3HQ/ttdwrHSZrXsnS6X206spUvEdxtNWTME+bkVC6PWrQshxBirGoeNkXbusPnZJr3Yu/Ya0zUjUlOiTmh+rNfCSvCD75y5YMolQY7ETvng9Encil+w8M6ur448Wu/6At92XVEzmjevI21wrk1euOZ/JsCU2envaQozckkFgq8V81Jh49uhOkrJpMcSkcNa6qYALqT3DOKh+9MUralelFgB8BK6s5Id9VNZMcC0ZRNXfOaAt1LHm/e270zSsnrtOsHOGtFxHfNzurtKCu0VF+sKWxzKv7F7HS9h3iEmq/fMYTkbN4fcPskaJ6kybozg7C1dsnCXyrAyqlL0qMxOzEI78LLEoRxgy4q6wEryjXyb6TiBPbphKp7HJfkdFLg4Y/H9bDI11A/GpsPbPpI+UPw+P3tZXAqhyGz3uWN2xtRFvB7xlLaF8dEZQBJStyXYlLn0N0wwrsBhK1ooSbUow91gw3sPHSq+1J/dI7mkjyHe+/8rb0upoHf7M3YZxmSuGtQrXlMEwXhSIASD+9zA0kHFqm8YOWO4/06UKhQFJ+P2n5wJTM8PS/TrkVuW91l1eyWKUbBtZdBFk7QkKKjNjEqvhU8PNS4gHUtI4KXhpJQ5lV/wDTZJ0kMfBB5pfqwjAlUwtOJ3VOEo8jDi7tWJVtROEvS9GsHiOLNjRYGDfqqt9SlQn33zE3e3jGPm2qW7fvyFjbsHfpcaMFoe373yhSr/Mb3JbCRx4Gi9Y7msM3xp63A7UR4UWpE6xIYAQ=="
+            },
+            "time": {
+              "created": 1795987525262,
+              "completed": 1795987526010
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UjPV1PENhFFu9yKPoN1TKH",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat > test/plugins/marko-workspaces.test.ts <<'E'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/marko-workspaces');\n\ntest('Compile .marko files with the compiler of the workspace they belong to', async () => {\n  const options = await createOptions({ cwd });\n  const { counters, issues } = await main(options);\n\n  assert(issues.dependencies['packages/pantry/package.json']['@pantry/unused-marko-tags']);\n  assert(!issues.dependencies['packages/pantry/package.json']['@pantry/marko-tags']);\n  assert(!issues.dependencies['packages/storefront/package.json']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    dependencies: 1,\n    processed: 2,\n    total: 2,\n  });\n});\nE\nnode --test test/plugins/marko-workspaces.test.ts 2>&1 | tail -30; node --test test/plugins/marko.test.ts 2>&1 | tail -8; node_modules/.bin/tsc --noEmit -p . 2>&1 | tail"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\ntest at test/plugins/marko-workspaces.test.ts:10:1\n✖ Compile .marko files with the compiler of the workspace they belong to (69.207125ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    {\n      binaries: 0,\n      catalog: 0,\n      catalogReferences: 0,\n      cycles: 0,\n      dependencies: 1,\n  +   devDependencies: 1,\n  -   devDependencies: 0,\n      duplicates: 0,\n      enumMembers: 0,\n      exports: 0,\n      files: 0,\n      namespaceMembers: 0,\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/test/plugins/marko-workspaces.test.ts:18:10)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { files: 0, dependencies: 1, devDependencies: 1, optionalPeerDependencies: 0, unlisted: 0, binaries: 0, unresolved: 0, exports: 0, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, catalogReferences: 0, cycles: 0, processed: 2, total: 2 },\n    expected: { files: 0, dependencies: 1, devDependencies: 0, optionalPeerDependencies: 0, unlisted: 0, binaries: 0, unresolved: 0, exports: 0, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, catalogReferences: 0, cycles: 0, processed: 2, total: 2 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 616.375458\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987526012,
+              "ran": 1795987528470,
+              "completed": 1795987533299
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e699a4a6219671f70b3ee0d9bb4a281d925fd1ab",
+          "end": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "files": [
+            "packages/knip/test/plugins/marko-workspaces.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.014220100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 527,
+          "reasoning": 134,
+          "cache": {
+            "read": 41261,
+            "write": 1392
+          }
+        }
+      },
+      {
+        "id": "msg_22932ef55001FOGZklXxVszlua",
+        "time": {
+          "created": 1795987533657,
+          "firstToken": 1795987534464,
+          "streamed": 1795987537027,
+          "completed": 1795987537210
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkwkKEAgUGAI4AUIIdGhpbmtpbmcSDKZZsn9pu199qanDiBoMigYF3ZY6nyT7JQoXIjBI7U3DJ5TarcFaP0uOh/pKzn0e6SDcFBH/bPXQSCo5zCn5ig2VeJfCvESMYNxrhfkqsAhEoLtKR4fFqUhztijp/4Xc0pHvm3mM1Z5yTjQ3WcCz8m0DxDcrBJhQx6vetKLFcdFLHtRzJLmcjJ6aePbRZkfjg2H61r/yX85q62L3hJCIzrWnGiVHmXSWyGkLGzHNFkrn2qvn6WfV6uOei4bHKgxRERY9fg4LH0bhYZ2itjN/Towm+v43zqge/j7FiKjAk+tEyDx8RPWKlG07J/ibrqodVOw5q6zHX3TCGObl2TcrrLr7dNkdW7qOU9/9otIG2vtmnvLL8d4S1MgHAvvLvtjLyNdbJF1YmmjdK4/qMjp6DMyd7DO1tAaDtcH453XyO9p5ahN7+YpVBz0SWZRm1D3FTusq/aEjync0wXgScGdmafNLddp3LLQSDpdyQB8wAmh4Y7jpQO90cCaZEQ1iY1FF8EBa5MFYnEWJJoMpVeNYXCnbMMJ3UGQm9q7E2YUdAiuSf93qNkwD3yo6L3IVxxT2T5eg7qQRJf0y7F1/CttRnHDtdgTpgbjtp7w9OPGvJa1H8BezPodoM+Srhyy5ALNCrl5YlCBcS7BRZbdkICTYaP6/dSqogBSmW8RnuHbzUXBDbr3vQO+qf4MAWY8yykZq8Pg3+GM2TYl1sgxfqurjXlXLr+9e/JuXhSGtuT0hJoA4fiGjjbqtZS+vJyEMJWUk3dH4f1bDyLS+T3NHy7i6q9ARyuuaFGUxgjTshdazHsXh5QesmiWT7uhu24oJYZIpUnk5uBtQsQK/rflN2oXyboyI/AEmi89ZGfpZQQyKjCazTCDYDF0quQzKkHgTfjHtfG99mFcp2ydQUsVG4PJax1w4vbt7+vEaahYF9NmWIm7zpzPhCsoB1HNEWVS1afodNndtz1plIwBrpJsImthp0+q8psnodvPkbws7+yExIAv45EhaFV+8EVbqiIubiup4zpaJ990EBZ33C1extRqn/efiv0w9/dMHzYEHn3/8Ys6otKX9SAGG0bnfqBV8Hvmg96apMgW6ewtdzsoPhaVsiH38GeEMAkSKNTRo7ZelKFx/cedb1E/fh+u7+XdMt1IwB8p1fBe14SiI9Nzb4rqvaUMwqY5lTwCp+BFE+XBmJLjfxcSR6Kbn6p4rfxOQygZtnaHjD6pcRVyFQ/snOm0nC42+s/9HDHhCVoMMRsp3NTgG5g11blcBMI15YTQBoVEU83z3UvZflxNri0jGgmcVoQ6xu59vCxZCfAdzu9YWL48sLeTt+NHhieSG7aJsX4ArGQ6WjfPQeex8ALMJvdiuCjcdM/isO8Fu/QnZ7TDbBj2WmcTD7PyEeAMZwcluNY4jPdsJCNBnMznHtEGuGrIkMN1xVUlm77H3DJheCPg/2gyZI0cWay6YyB682CQdqJ7eqrCXBr8crx65O0D6VPdp2ZsAv0qFEezT0e/zhifJ20/qGkRbn+HSBVpEQbE1U0X3GAE="
+            },
+            "time": {
+              "created": 1795987534465,
+              "completed": 1795987535472
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01X29MqRdo95w5Q16BT843nQ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && sed -i \"s/    dependencies: 1,/    dependencies: 1,\\n    devDependencies: 1,/\" test/plugins/marko-workspaces.test.ts && node --test test/plugins/marko-workspaces.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; git stash -q -- src; node --test test/plugins/marko-workspaces.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; git stash pop -q; node --test test/plugins/marko.test.ts test/plugins/nuxt.test.ts test/compilers*.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; npx tsc --noEmit 2>&1 | tail -5; cd ../.. && git status --short"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795987535473,
+              "ran": 1795987537024,
+              "completed": 1795987537053
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "end": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0127093,
+        "tokens": {
+          "input": 2,
+          "output": 325,
+          "reasoning": 148,
+          "cache": {
+            "read": 42653,
+            "write": 1484
+          }
+        }
+      },
+      {
+        "id": "msg_22932fd49001it9lvAPKGEFdRQ",
+        "time": {
+          "created": 1795987537229,
+          "firstToken": 1795987538127,
+          "streamed": 1795987538773,
+          "completed": 1795987538911
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01S75araH9wW8zbjLgRLfkwu",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -i \"s/    dependencies: 1,/    dependencies: 1,\\n    devDependencies: 1,/\" test/plugins/marko-workspaces.test.ts && node --test test/plugins/marko-workspaces.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 2: \"test/plugins/marko-work ...\": undefined label 'est/plugins/marko-workspaces.test.ts'\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795987538128,
+              "ran": 1795987538772,
+              "completed": 1795987538788
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "end": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0073002,
+        "tokens": {
+          "input": 2,
+          "output": 158,
+          "reasoning": 0,
+          "cache": {
+            "read": 44137,
+            "write": 521
+          }
+        }
+      },
+      {
+        "id": "msg_2293303e70017dh7PlQucPXLtw",
+        "time": {
+          "created": 1795987538922,
+          "firstToken": 1795987539613,
+          "streamed": 1795987540354,
+          "completed": 1795987540518
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "BSD sed; use the edit tool."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01D1GyWNdtUHqDMNiVEjAyxa",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-462ae45d/packages/knip/test/plugins/marko-workspaces.test.ts",
+                "oldString": "    dependencies: 1,",
+                "newString": "    dependencies: 1,\n    devDependencies: 1,"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/marko-workspaces.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/marko-workspaces.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/marko-workspaces.test.ts\n===================================================================\n--- packages/knip/test/plugins/marko-workspaces.test.ts\n+++ packages/knip/test/plugins/marko-workspaces.test.ts\n@@ -17,8 +17,9 @@\n \n   assert.deepEqual(counters, {\n     ...baseCounters,\n     dependencies: 1,\n+    devDependencies: 1,\n     processed: 2,\n     total: 2,\n   });\n });\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795987539614,
+              "ran": 1795987540353,
+              "completed": 1795987540356
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "6a9d4eeda0334c3ebb9321f5a955bc39cff83c1d",
+          "end": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "files": [
+            "packages/knip/test/plugins/marko-workspaces.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0068098,
+        "tokens": {
+          "input": 2,
+          "output": 180,
+          "reasoning": 0,
+          "cache": {
+            "read": 44658,
+            "write": 216
+          }
+        }
+      },
+      {
+        "id": "msg_229330a31001rA28sEdFADVRyj",
+        "time": {
+          "created": 1795987540532,
+          "firstToken": 1795987541055,
+          "streamed": 1795987542041,
+          "completed": 1795987549533
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01AsGvQkUu1BPDhL1zjkFpyy",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node --test test/plugins/marko-workspaces.test.ts test/plugins/marko.test.ts test/plugins/nuxt.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; git stash push -q -- src && node --test test/plugins/marko-workspaces.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; git stash pop -q; npx tsc --noEmit 2>&1 | tail -5; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 3\nℹ fail 0\nℹ pass 0\nℹ fail 1\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n M src/ProjectPrincipal.ts\n M src/graph/build.ts\n M src/typescript/SourceFileManager.ts\n?? fixtures/plugins/marko-workspaces/\n?? test/plugins/marko-workspaces.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987541056,
+              "ran": 1795987542040,
+              "completed": 1795987549335
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "end": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007228900000000001,
+        "tokens": {
+          "input": 2,
+          "output": 219,
+          "reasoning": 0,
+          "cache": {
+            "read": 44874,
+            "write": 219
+          }
+        }
+      },
+      {
+        "id": "msg_229332d6c001AzamGfkDMXBrZ3",
+        "time": {
+          "created": 1795987549551,
+          "firstToken": 1795987550429,
+          "streamed": 1795987551345,
+          "completed": 1795987553519
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSuAcKEAgUGAI4AUIIdGhpbmtpbmcSDERgGqWfXf3QGNaSTBoMa/+bDhU3ltZAy5xtIjC87fRfbakslUKFS7mx6+2qpJ7GWcR9X7l6+KlHl3kN+5gNDzfONz8TA/3u4NdPph8q1QY/tn2Yzgfp8rFZTMx7snumXQKrmmNizPBzKPNMeJAQaEFtrBZoIYJJ04MTQ81gdA/FVd9znOJNZ0me5BmLt1MeaLcfeQ8mN3pvZ6Xc2sbbO1swze6zYzfnBO7tyKbkbQxDe1Dwgj9qnw4WUVe3hWP3hB6fKWvitLKr8YTzpc7Vkm3VTIdBI6/GAfJfXnzi3/MbpJxeKOorqDugqJjI2yptVmEH3cjIQBdT/Vw+HxnLk2knuY2aikCAsZOmhWr65lwAigPDIut3u9g1vPk+LvvaqipEh6Avj4TTcNpEFesuL8WABR/HT7KeMPwLUqcqmgjVKjqmhVtFJUSec9Gi+ozUR+4LLpPBnj7aGUnFF5iym/4rnSDnw+YLfFO0vtcZACxCX2EqM4Q8sGU6WE/VE7HQBQxCBjx9BjFP1GBbjjx+EyPJNd8+h32QrD4CTs1MWX5nN04LOhKO4vYs/bkHHzS7Oos/vsyuros3mLFlfIl785NI0Rq6ojK/eM4mL493t+Z+WQ1zEDoDq9S2JX15P55C4u4LEH7E/GKmMyMjMY2iM2g68scZB/HoWTpELLDbXNVhCkcNvmOQ01zc+nHSkUYbC4LBSxgqM+8VxPCXdxkoY4f86WRNFQfhdbIF4aWeZ7YsFYOcRpu2WllmOrhnvi7sgx6pdScM2rzDn96vQKEvun5PgLCf20ctqOMExljoAIuSunQOrGn9STw08npDSNNBwVDP5hC5YOxw8+Fac2Kz5RfQ4YFRjFCIIBodRR+qw8zmK8OfWI9lsWnj+QB59OV70eWFj/h6GfmqNfQSgqMjypAQyEIx5K+D6LKp8dA83lqXTpg8Ea0kIY1LMRS+1mlEDTmoOCBvy6WF9csdiSE4mLdZmuo7IwCt+Y8/fgP9Fy3yVlHyEFW0M4I//pKAQVgoZdsRO7DsCmaVax8eGnGSvjR52ISA9C0uw7/hCZ6QasQUvy+V9rC02PsJkjCRLGmUZnp+A+mwWg/itNVs9A52nk+a4CKkV2e4xPVgETaKpdKTU0FaOzXK0s/DBiUJUOhUQw5jonCinVsQOkdk+suqKHSWJfFRRPtw5aur1NwLHPVwEgOCmatntNgXYy7AW4+erBVUT0cbRMQ8AZftag6kOwgv8A8FGAE="
+            },
+            "time": {
+              "created": 1795987550429,
+              "completed": 1795987550669
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EABY6qDadoZeJyzwEY2P3w",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node --test test/compilers.test.ts test/plugins/vue.test.ts test/plugins/svelte.test.ts test/plugins/storybook.test.ts test/plugins/mdx.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"; ls test | grep -i compil"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 8\nℹ fail 0\ncompilers\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795987550670,
+              "ran": 1795987551344,
+              "completed": 1795987553303
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "end": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0077658,
+        "tokens": {
+          "input": 2,
+          "output": 158,
+          "reasoning": 55,
+          "cache": {
+            "read": 45093,
+            "write": 449
+          }
+        }
+      },
+      {
+        "id": "msg_229333cfa001olYhYD2gxnNXaX",
+        "time": {
+          "created": 1795987553534,
+          "firstToken": 1795987557796,
+          "streamed": 1795987557802,
+          "completed": 1795987557956
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Knip now compiles each file with the compiler registered by the workspace that owns it, instead of using the first one registered for that extension across the project.\n\nI added a new test and fixture for the Marko monorepo case. It fails without the fix and passes with it. The existing Marko and Nuxt tests, and a few others that use compilers (Vue, Svelte, Storybook, MDX), still pass. I couldn't type-check: `tsc` isn't installed here and `pnpm` wasn't on the PATH.\n\n- **`SourceFileManager.ts`:** it now keeps compilers per workspace directory as well as the existing project-wide map. When a file is read, it uses the compiler from the closest workspace directory containing the file. This covers both sync and async compilers. If no workspace matches, it falls back to the first-registered compiler, which is the old behaviour.\n- **`ProjectPrincipal.ts` and `graph/build.ts`:** `addCompilers` now takes the workspace `dir`, and `build.ts` passes it in.\n- **Test:** `test/plugins/marko-workspaces.test.ts` uses a new fixture, `fixtures/plugins/marko-workspaces`. The root enables Marko with no tag libraries, and two child workspaces each depend on different tag packages. It checks that tags used in each child workspace are no longer reported as unused.\n\nIf the workspace closest to a file has no compiler for that extension, the nearest ancestor workspace's compiler is used.\n\nThe new test expects one unused `devDependencies` entry, which is `marko` in the fixture's root `package.json`. I kept it there because that is what enables the plugin at the root and reproduces the bug."
+          }
+        ],
+        "snapshot": {
+          "start": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "end": "b99a1c45d3867dff009feae72c54b14d9b136cc5",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0106482,
+        "tokens": {
+          "input": 2,
+          "output": 549,
+          "reasoning": 0,
+          "cache": {
+            "read": 45542,
+            "write": 240
+          }
+        }
+      },
+      {
+        "id": "msg_229334e4c001UAGwJAvxUfiI8h",
+        "time": {
+          "created": 1795987557964
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

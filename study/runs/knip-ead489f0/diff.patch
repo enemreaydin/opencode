@@ -1,0 +1,72 @@
+diff --git a/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/action.yml b/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/action.yml
+index d5e35c91..34d2b897 100644
+--- a/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/action.yml
++++ b/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/action.yml
+@@ -16,3 +16,9 @@ runs:
+       shell: /bin/bash
+     - run: yarn workspace @apps/website playwright test --project=e2e
+       shell: /bin/bash
++    - run: node $GITHUB_ACTION_PATH/install-tools.js
++      shell: /bin/bash
++    - run: node "${GITHUB_ACTION_PATH}/check-env.js"
++      shell: /bin/bash
++    - run: node ${{ github.action_path }}/report.js
++      shell: /bin/bash
+diff --git a/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/check-env.js b/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/check-env.js
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/install-tools.js b/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/install-tools.js
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/report.js b/packages/knip/fixtures/plugins/github-actions/.github/actions/composite/report.js
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/src/plugins/github-actions/index.ts b/packages/knip/src/plugins/github-actions/index.ts
+index b73ac63e..fa527402 100644
+--- a/packages/knip/src/plugins/github-actions/index.ts
++++ b/packages/knip/src/plugins/github-actions/index.ts
+@@ -19,6 +19,8 @@ const config = ['.github/workflows/*.{yml,yaml}', '.github/**/action.{yml,yaml}'
+ 
+ const isString = (value: unknown): value is string => typeof value === 'string';
+ 
++const actionPathPattern = /\$\{\{\s*github\.action_path\s*\}\}|\$\{GITHUB_ACTION_PATH\}|\$GITHUB_ACTION_PATH(?![A-Za-z0-9_])/g;
++
+ export const getActionDependencies = (config: any, options: PluginOptions) => {
+   const { configFileDir, configFileName } = options;
+   const isActionManifest = configFileName === 'action.yml' || configFileName === 'action.yaml';
+@@ -29,7 +31,10 @@ export const getActionDependencies = (config: any, options: PluginOptions) => {
+ };
+ 
+ const resolveConfig: ResolveConfig = async (config, options) => {
+-  const { rootCwd, getInputsFromScripts, isProduction, getManifest } = options;
++  const { rootCwd, configFileDir, configFileName, getInputsFromScripts, isProduction, getManifest } = options;
++
++  const isCompositeAction =
++    (configFileName === 'action.yml' || configFileName === 'action.yaml') && config?.runs?.using === 'composite';
+ 
+   const inputs = new Set<Input>();
+ 
+@@ -46,7 +51,8 @@ const resolveConfig: ResolveConfig = async (config, options) => {
+       const dir = join(rootCwd, path && workingDir ? relative(workingDir, path) : workingDir ? workingDir : '.');
+       if (step.run) {
+         const manifest = getManifest(dir) ?? options.manifest;
+-        for (const input of getInputsFromScripts([step.run], { knownBinsOnly: true, manifest })) {
++        const run = isCompositeAction ? step.run.replace(actionPathPattern, relative(dir, configFileDir)) : step.run;
++        for (const input of getInputsFromScripts([run], { knownBinsOnly: true, manifest })) {
+           if (isDeferResolveEntry(input) && path && !workingDir) {
+             input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));
+           }
+diff --git a/packages/knip/test/plugins/github-actions.test.ts b/packages/knip/test/plugins/github-actions.test.ts
+index 818eefa7..0315c27e 100644
+--- a/packages/knip/test/plugins/github-actions.test.ts
++++ b/packages/knip/test/plugins/github-actions.test.ts
+@@ -31,7 +31,7 @@ test('Find dependencies with the GitHub Actions plugin', async () => {
+     ...baseCounters,
+     binaries: 8,
+     unresolved: 2,
+-    processed: 10,
+-    total: 10,
++    processed: 13,
++    total: 13,
+   });
+ });

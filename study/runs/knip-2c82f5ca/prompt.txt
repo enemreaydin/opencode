@@ -1,0 +1,54 @@
+Match Docusaurus plugin, theme and preset names to listed packages
+
+Issue: 🐛 Docusaurus plugin mis-resolves bare plugin names like docusaurus-lunr-search
+
+## Summary
+
+The Docusaurus plugin maps a bare plugin/theme name from `docusaurus.config.js` to `docusaurus-<type>-<name>` unless the name already contains `<type>-`. Community packages whose full name starts with `docusaurus-` but has no `plugin-` segment (e.g. `docusaurus-lunr-search`) are therefore mapped to a package that does not exist, and the real dependency is not matched.
+
+## Reproduction
+
+`package.json`:
+
+```json
+{ "dependencies": { "@docusaurus/core": "3.x", "docusaurus-lunr-search": "3.6.0" } }
+```
+
+`docusaurus.config.js`:
+
+```js
+module.exports = { plugins: ['docusaurus-lunr-search'] };
+```
+
+The site builds and the plugin loads, so Docusaurus resolves the bare name.
+
+## Actual
+
+Since 6.4x (`toDependency` in `plugins/docusaurus/helpers.js`; earlier `toDeferResolve`, reported as unresolved):
+
+```
+Unlisted dependencies (1)
+docusaurus-plugin-docusaurus-lunr-search  docusaurus.config.js
+```
+
+The declared `docusaurus-lunr-search` is also not credited as used.
+
+## Cause
+
+`resolveModuleName` in `plugins/docusaurus/helpers.js`:
+
+```js
+if (name.includes(`${type}-`)) return name;
+if (!name.startsWith('@')) {
+  const prefix = FIRST_PARTY_MODULES.has(name) ? '@docusaurus/' : 'docusaurus-';
+  return `${prefix}${type}-${name}`;   // docusaurus-plugin-docusaurus-lunr-search
+}
+```
+
+## Expected
+
+No unlisted dependency; the bare name `docusaurus-lunr-search` should be accepted as the package name (e.g. also try the name as-is, or prefer an installed/declared candidate).
+
+Workaround: `ignoreDependencies: ["docusaurus-plugin-docusaurus-lunr-search"]` plus `ignoreDependencies: ["docusaurus-lunr-search"]`.
+
+Knip version: 6.45.1

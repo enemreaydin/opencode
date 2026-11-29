@@ -1,0 +1,50 @@
+Track import().then() callback member usage
+
+Issue: 🐛 import().then(m => m.x) marks every export of the target as used (regression in v6)
+
+### Prerequisites
+
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://gist.github.com/dnalborczyk/635bfd38b24acbec8431b23904cb8849
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Good version
+
+5.88.1
+
+### Bad version
+
+6.0.0 (still in 6.44.0)
+
+### Description of the regression
+
+In v5, a member access or destructure inside a `.then()` callback on a dynamic import counted only that member as used. Since v6.0.0, every export of the target module counts as used, so unused exports in it are no longer reported.
+
+```ts
+// actions.ts
+export async function used(a: number) { return a }
+export async function unused(a: number) { return a }
+
+// index.ts
+export const run = () => import("./actions").then((mod) => mod.used(1))
+```
+
+`npx knip --include exports`
+
+| shape in `index.ts` | 5.88.1 | 6.0.0 / 6.44.0 |
+|---|---|---|
+| `import("./actions").then((mod) => mod.used(1))` | `unused` reported | not reported |
+| `import("./actions").then(({ used }) => used(1))` | `unused` reported | not reported |
+| `const mod = await import("./actions"); mod.used(1)` | reported | reported |
+
+It looks like the `.then()` shapes never reach `handleVariableDeclarator`, so `handleImportExpression` marks them `DYNAMIC | OPAQUE`. `fixtures/imports/basic` contains both shapes (`import-b`, `import-f`), but every export in those target modules is used, so the test doesn't catch it.
+
+In our codebase it hid a dead Next.js server action: the file was only reached through `import("./actions").then((mod) => mod.bulkX(...))` for other exports.

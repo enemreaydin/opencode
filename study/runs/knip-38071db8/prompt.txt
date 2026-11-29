@@ -1,0 +1,34 @@
+Support function configs in Rsbuild plugin
+
+Issue: 🐛 Rsbuild plugin ignores function configs
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/drewbitt/knip-repros/tree/main/rsbuild-function-config
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+```ts
+// rsbuild.config.ts
+export default () => ({ source: { entry: { index: './src/app.ts' } } });
+```
+
+knip reports `src/app.ts` as unused. Export the same config as a plain object and it's clean. An async function fails too.
+
+Rsbuild's `defineConfig` accepts an object or a [function](https://rsbuild.rs/guide/configuration/rsbuild#export-function) (sync or async), but the plugin reads `config.source` without calling it. The Vite plugin calls function configs once per command and mode, so that approach could work here too.
+
+Related: #2077 calls `tools.rspack` functions, but not a function-form config.
+
+knip 6.39.0, @rsbuild/core 2.2.11

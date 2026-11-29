@@ -1,0 +1,110 @@
+diff --git a/packages/knip/fixtures/plugins/jest5/config/babel-jest.config.json b/packages/knip/fixtures/plugins/jest5/config/babel-jest.config.json
+new file mode 100644
+index 00000000..3313ff9e
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/jest5/config/babel-jest.config.json
+@@ -0,0 +1,3 @@
++{
++  "presets": ["@babel/preset-env", "@babel/preset-typescript"]
++}
+diff --git a/packages/knip/fixtures/plugins/jest5/jest.config.js b/packages/knip/fixtures/plugins/jest5/jest.config.js
+new file mode 100644
+index 00000000..19d925b7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/jest5/jest.config.js
+@@ -0,0 +1,5 @@
++module.exports = {
++  transform: {
++    '^.+\\.[jt]sx?$': ['babel-jest', { configFile: './config/babel-jest.config.json' }],
++  },
++};
+diff --git a/packages/knip/fixtures/plugins/jest5/package.json b/packages/knip/fixtures/plugins/jest5/package.json
+new file mode 100644
+index 00000000..0dd6c1f4
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/jest5/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/jest5",
++  "scripts": {},
++  "devDependencies": {
++    "jest": "*",
++    "babel-jest": "*",
++    "@babel/core": "*",
++    "@babel/preset-env": "*",
++    "@babel/preset-typescript": "*"
++  }
++}
+diff --git a/packages/knip/src/plugins/jest/index.ts b/packages/knip/src/plugins/jest/index.ts
+index e1dd326d..d50d328a 100644
+--- a/packages/knip/src/plugins/jest/index.ts
++++ b/packages/knip/src/plugins/jest/index.ts
+@@ -1,7 +1,7 @@
+ import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';
+ import { arrayify } from '../../util/array.ts';
+ import { _glob, _dirGlob } from '../../util/glob.ts';
+-import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';
++import { type Input, toConfig, toDeferResolve, toEntry } from '../../util/input.ts';
+ import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { getDependenciesFromConfig } from '../babel/index.ts';
+@@ -26,7 +26,9 @@ const entry = ['**/__tests__/**/*.?(c|m)[jt]s?(x)', '**/?(*.)+(spec|test).?(c|m)
+ 
+ const rootDirRe = /<rootDir>/;
+ 
+-const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>
++type BabelJestOptions = BabelConfigObj & { configFile?: string | boolean; root?: string; cwd?: string };
++
++const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelJestOptions] =>
+   transformer[0] === 'babel-jest';
+ 
+ const resolveDependencies = async (
+@@ -87,7 +89,15 @@ const resolveDependencies = async (
+       transform.push(transformer);
+     } else {
+       transform.push(transformer[0]);
+-      if (isBabelJest(transformer)) transform.push(...getDependenciesFromConfig(transformer[1]));
++      if (isBabelJest(transformer)) {
++        const babelOptions = transformer[1];
++        transform.push(...getDependenciesFromConfig(babelOptions));
++        if (typeof babelOptions?.configFile === 'string') {
++          const base = (babelOptions.root ?? babelOptions.cwd ?? rootDir).replace(rootDirRe, rootDir);
++          const configFile = toAbsolute(babelOptions.configFile.replace(rootDirRe, rootDir), toAbsolute(base, rootDir));
++          transform.push(toConfig('babel', configFile, { containingFilePath: options.configFilePath }));
++        }
++      }
+     }
+   }
+   const moduleNameMapper = (
+diff --git a/packages/knip/test/plugins/jest5.test.ts b/packages/knip/test/plugins/jest5.test.ts
+new file mode 100644
+index 00000000..140d13c2
+--- /dev/null
++++ b/packages/knip/test/plugins/jest5.test.ts
+@@ -0,0 +1,26 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/jest5');
++
++test('Find dependencies with the Jest plugin (babel-jest configFile)', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert(!issues.devDependencies['package.json']?.['@babel/preset-env']);
++  assert(!issues.devDependencies['package.json']?.['@babel/preset-typescript']);
++
++  assert(issues.devDependencies['package.json']['jest']);
++  assert(issues.devDependencies['package.json']['@babel/core']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    devDependencies: 2,
++    processed: 1,
++    total: 1,
++  });
++});

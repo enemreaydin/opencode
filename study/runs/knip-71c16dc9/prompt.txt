@@ -1,0 +1,42 @@
+Skip `config` and `resolve` arguments without a value
+
+Issue: 6.44: dangling `--config` in a spawnSync() call crashes script parsing silently and drops the file's imports (lingui plugin)
+
+## Summary
+
+Since the lingui plugin was added in 6.44.0, a source file that spawns `lingui` with a `--config` argument whose value is not a string literal loses ALL of its imports in the module graph. Files only reachable through that file are then reported as "Unused files". 6.43.0 is clean. Still present in 6.44.1.
+
+## Reproduction
+
+`package.json`: a `@lingui/cli` devDependency (enables the plugin), `"type": "module"`.
+`knip.json`: `{"entry":["scripts/*.mjs"],"project":["scripts/**/*.mjs"]}`
+
+`scripts/check.mjs`:
+
+```js
+import { spawnSync } from "node:child_process";
+import { helper } from "./lib/helper.mjs";
+
+const config = "lingui.config.mjs";
+spawnSync("pnpm", ["exec", "lingui", "extract", "--config", config]);
+console.log(helper());
+```
+
+`scripts/lib/helper.mjs`: `export function helper() { return 1; }`
+
+6.43.0: `helper.mjs` is used. 6.44.1: `Unused files (1) scripts/lib/helper.mjs`. (Both versions also list `@lingui/cli` as an unused devDependency and `lingui` as an unlisted binary; that is only because the repro stubs the package, and it is the same on both.)
+
+Replacing `config` with a string literal, or dropping `"--config", config`, makes 6.44.1 pass.
+
+## Root cause
+
+- `getSafeScriptFromArgs` (typescript/ast-nodes.js) keeps only string-literal array elements, so the script becomes `pnpm exec lingui extract --config` with the value dropped.
+- `binaries/plugins.js` `resolve()` parses it with the lingui plugin's `args: { config: ['config'] }` (plugins/lingui/index.js, new in 6.44.0). `config` is not declared in `string`, so `--config` with no value parses as `config: true`, and `toConfig(pluginName, parsed.config)` yields `{ type: 'config', specifier: true }`.
+- `binaries/index.js:12` (`input.specifier.includes(SCRIPT_INTERPOLATION)`) throws `TypeError: input.specifier.includes is not a function`. It runs from `analyzeSourceFile` (graph/build.js:455).
+- `ProjectPrincipal.walkAndAnalyze` wraps the per-file analysis in `catch { }`, so the error is swallowed and the code that records `node.imports` for the file never runs.
+
+## Suggested fix
+
+Any of: declare `config` as a string option for plugins that map it to a config file (the `pluginArgs.config === true` path already does this), skip non-string `parsed[id]` values in `mapToConfigPattern`, and/or do not swallow the exception silently (surface it, at least under `--debug`).
+
+Versions: knip 6.44.0 and 6.44.1 affected, 6.43.0 not; Node as in CI.

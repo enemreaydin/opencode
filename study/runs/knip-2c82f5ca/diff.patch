@@ -1,0 +1,63 @@
+diff --git a/packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js b/packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js
+index 8adfe3a98..fec8513fc 100644
+--- a/packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js
++++ b/packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js
+@@ -25,6 +25,7 @@ export default {
+     '@docusaurus/plugin-content-pages',
+     ['sitemap', { changefreq: 'weekly' }],
+     'awesome',
++    'docusaurus-lunr-search',
+     'sass',
+     '@my-company',
+     '@my-company/awesome',
+diff --git a/packages/knip/fixtures/plugins/docusaurus/package.json b/packages/knip/fixtures/plugins/docusaurus/package.json
+index 3900bc71a..2bfb3107e 100644
+--- a/packages/knip/fixtures/plugins/docusaurus/package.json
++++ b/packages/knip/fixtures/plugins/docusaurus/package.json
+@@ -16,6 +16,7 @@
+     "@my-company/docusaurus-plugin": "*",
+     "@my-company/docusaurus-plugin-awesome": "*",
+     "@my-company/docusaurus-plugin-cool": "*",
++    "docusaurus-lunr-search": "*",
+     "docusaurus-plugin-awesome": "*"
+   },
+   "devDependencies": {
+diff --git a/packages/knip/src/plugins/docusaurus/helpers.ts b/packages/knip/src/plugins/docusaurus/helpers.ts
+index 7344a6335..489ba90d1 100644
+--- a/packages/knip/src/plugins/docusaurus/helpers.ts
++++ b/packages/knip/src/plugins/docusaurus/helpers.ts
+@@ -50,7 +50,7 @@ export const CORE_CLIENT_API = [
+ 
+ const resolveModuleName = (name: string, type: ModuleType): string => {
+   // If it's already a full package name, return it
+-  if (name.includes(`${type}-`)) return name;
++  if (name.includes(`${type}-`) || name.startsWith('docusaurus-')) return name;
+ 
+   if (!name.startsWith('@')) {
+     const prefix = FIRST_PARTY_MODULES.has(name) ? '@docusaurus/' : 'docusaurus-';
+diff --git a/packages/knip/test/plugins/docusaurus.test.ts b/packages/knip/test/plugins/docusaurus.test.ts
+index c41ac3ce8..fb655f090 100644
+--- a/packages/knip/test/plugins/docusaurus.test.ts
++++ b/packages/knip/test/plugins/docusaurus.test.ts
+@@ -16,6 +16,7 @@ test('Find dependencies and literal script entries with the docusaurus plugin',
+   assert(issues.unlisted['docusaurus.config.js']['@docusaurus/theme-search-algolia']);
+   assert(issues.unlisted['docusaurus.config.js']['@docusaurus/plugin-content-blog']);
+   assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);
++  assert(!issues.unlisted['docusaurus.config.js']['docusaurus-plugin-docusaurus-lunr-search']);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+@@ -33,11 +34,12 @@ test('Find dependencies with the docusaurus plugin (production)', async () => {
+   assert(!issues.dependencies['package.json']['@docusaurus/theme-mermaid']);
+   assert(!issues.dependencies['package.json']['@docusaurus/preset-classic']);
+   assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);
++  assert(issues.dependencies['package.json']['docusaurus-lunr-search']);
+   assert.deepEqual(Object.keys(issues.unlisted['docusaurus.config.js']), ['@docusaurus/theme-search-algolia']);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    dependencies: 7,
++    dependencies: 8,
+     unlisted: 1,
+     files: 1,
+     processed: 14,

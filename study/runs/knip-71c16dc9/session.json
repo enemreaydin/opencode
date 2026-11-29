@@ -1,0 +1,932 @@
+[
+  {
+    "info": {
+      "id": "ses_dd71b76e2ffelR98kyU46tJD5A",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.093201,
+      "tokens": {
+        "input": 28,
+        "output": 2795,
+        "reasoning": 207,
+        "cache": {
+          "read": 228475,
+          "write": 16111
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795982395923,
+        "updated": 1795982446263,
+        "busy": 1795982398432,
+        "idle": 1795982446271
+      },
+      "title": "knip-71c16dc9",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-71c16dc9"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_228e48a4f001vM60wlX7Q1Ndqw",
+        "time": {
+          "created": 1795982398470
+        },
+        "text": "Skip `config` and `resolve` arguments without a value\n\nIssue: 6.44: dangling `--config` in a spawnSync() call crashes script parsing silently and drops the file's imports (lingui plugin)\n\n## Summary\n\nSince the lingui plugin was added in 6.44.0, a source file that spawns `lingui` with a `--config` argument whose value is not a string literal loses ALL of its imports in the module graph. Files only reachable through that file are then reported as \"Unused files\". 6.43.0 is clean. Still present in 6.44.1.\n\n## Reproduction\n\n`package.json`: a `@lingui/cli` devDependency (enables the plugin), `\"type\": \"module\"`.\n`knip.json`: `{\"entry\":[\"scripts/*.mjs\"],\"project\":[\"scripts/**/*.mjs\"]}`\n\n`scripts/check.mjs`:\n\n```js\nimport { spawnSync } from \"node:child_process\";\nimport { helper } from \"./lib/helper.mjs\";\n\nconst config = \"lingui.config.mjs\";\nspawnSync(\"pnpm\", [\"exec\", \"lingui\", \"extract\", \"--config\", config]);\nconsole.log(helper());\n```\n\n`scripts/lib/helper.mjs`: `export function helper() { return 1; }`\n\n6.43.0: `helper.mjs` is used. 6.44.1: `Unused files (1) scripts/lib/helper.mjs`. (Both versions also list `@lingui/cli` as an unused devDependency and `lingui` as an unlisted binary; that is only because the repro stubs the package, and it is the same on both.)\n\nReplacing `config` with a string literal, or dropping `\"--config\", config`, makes 6.44.1 pass.\n\n## Root cause\n\n- `getSafeScriptFromArgs` (typescript/ast-nodes.js) keeps only string-literal array elements, so the script becomes `pnpm exec lingui extract --config` with the value dropped.\n- `binaries/plugins.js` `resolve()` parses it with the lingui plugin's `args: { config: ['config'] }` (plugins/lingui/index.js, new in 6.44.0). `config` is not declared in `string`, so `--config` with no value parses as `config: true`, and `toConfig(pluginName, parsed.config)` yields `{ type: 'config', specifier: true }`.\n- `binaries/index.js:12` (`input.specifier.includes(SCRIPT_INTERPOLATION)`) throws `TypeError: input.specifier.includes is not a function`. It runs from `analyzeSourceFile` (graph/build.js:455).\n- `ProjectPrincipal.walkAndAnalyze` wraps the per-file analysis in `catch { }`, so the error is swallowed and the code that records `node.imports` for the file never runs.\n\n## Suggested fix\n\nAny of: declare `config` as a string option for plugins that map it to a config file (the `pluginArgs.config === true` path already does this), skip non-string `parsed[id]` values in `mapToConfigPattern`, and/or do not swallow the exception silently (surface it, at least under `--debug`).\n\nVersions: knip 6.44.0 and 6.44.1 affected, 6.43.0 not; Node as in CI.",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_228e4941a0017SFIxh8RkRM2bT",
+        "time": {
+          "created": 1795982398503,
+          "firstToken": 1795982399452,
+          "streamed": 1795982399827,
+          "completed": 1795982400238
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_018MjXTvvWgkuBRe1M3b59UR",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "pluginArgs|toConfig",
+                "path": "/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 26 matches\n/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/command.ts:\n  Line 2: import { Plugins, pluginArgsMap } from '../plugins.ts';\n\n  Line 59:   if (pluginArgsMap.has(binary)) {\n\n\n/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/plugins.ts:\n  Line 2: import { pluginArgsMap } from '../plugins.ts';\n\n  Line 5: import { type Input, toBinary, toConfig, toDeferResolve, toDeferResolveEntry, toEntry } from '../util/input.ts';\n\n  Line 16: export const isWrapper = (binary: string) => !!pluginArgsMap.get(binary)?.[1].fromArgs || isFallbackWrapper(binary);\n\n  Line 20:   const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];\n\n  Line 22:   if (!pluginArgs) return fallbackResolve(binary, words, options);\n\n  Line 29:   const args = typeof pluginArgs.args === 'function' ? pluginArgs.args(values) : values;\n\n  Line 33:       ...(pluginArgs.nodeImportArgs ? ['import'] : []),\n\n  Line 34:       ...(pluginArgs.config === true ? ['config'] : []),\n\n  Line 35:       ...(pluginArgs.string ?? []),\n\n  Line 37:     boolean: ['quiet', 'verbose', 'watch', ...(pluginArgs.boolean ?? [])],\n\n  Line 39:       ...(pluginArgs.nodeImportArgs ? nodeLoadersArgs : {}),\n\n  Line 40:       ...(pluginArgs.config === true ? { config: ['c'] } : {}),\n\n  Line 41:       ...pluginArgs.alias,\n\n  Line 47:   if (pluginArgs.positional && parsed._[0]) {\n\n  Line 57:   const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n\n  Line 59:   const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n\n  Line 62:     typeof pluginArgs.fromArgs === 'function'\n\n  Line 63:       ? fromArgs(toWordArgs(pluginArgs.fromArgs(parsed, args), words))\n\n  Line 64:       : Array.isArray(pluginArgs.fromArgs)\n\n  Line 65:         ? fromArgs(pluginArgs.fromArgs.flatMap(mapToParsedKey).filter(Boolean))\n\n  Line 68:   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n\n  Line 71:       return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];\n\n  Line 73:     return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];\n\n  Line 77:   const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n"
+                }
+              ],
+              "metadata": {
+                "matches": 26,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795982399456,
+              "ran": 1795982399821,
+              "completed": 1795982399889
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "end": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0214951,
+        "tokens": {
+          "input": 4,
+          "output": 115,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7917
+          }
+        }
+      },
+      {
+        "id": "msg_228e49b030010b45hHpwcdDvRx",
+        "time": {
+          "created": 1795982400265,
+          "firstToken": 1795982401111,
+          "streamed": 1795982401352,
+          "completed": 1795982401798
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01NhwZSGKGJRPqNVWz1FQdFc",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/plugins.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/plugins.ts, lines 1-88\n1: import parseArgs from '../util/parse-args.ts';\n2: import { pluginArgsMap } from '../plugins.ts';\n3: import type { BinaryResolver } from '../types/config.ts';\n4: import { compact } from '../util/array.ts';\n5: import { type Input, toBinary, toConfig, toDeferResolve, toDeferResolveEntry, toEntry } from '../util/input.ts';\n6: import { extractBinary, isInNodeModulesBin } from '../util/modules.ts';\n7: import { dirname } from '../util/path.ts';\n8: import { isWrapper as isFallbackWrapper, resolve as fallbackResolve } from './fallback.ts';\n9: import { toCommandBinary, toWordArgs } from './util.ts';\n10: \n11: const isGlobLikeMatch = /(^!|[*+\\\\(|{^$])/;\n12: const isGlobLike = (value: string) => isGlobLikeMatch.test(value);\n13: \n14: const nodeLoadersArgs = { import: ['r', 'experimental-loader', 'require', 'loader'] };\n15: \n16: export const isWrapper = (binary: string) => !!pluginArgsMap.get(binary)?.[1].fromArgs || isFallbackWrapper(binary);\n17: \n18: export const resolve: BinaryResolver = (binary, words, options) => {\n19:   const { cwd, fromArgs, containingFilePath, manifest } = options;\n20:   const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];\n21: \n22:   if (!pluginArgs) return fallbackResolve(binary, words, options);\n23: \n24:   const inputOpts = {};\n25:   if (cwd && dirname(containingFilePath) !== cwd) Object.assign(inputOpts, { dir: cwd });\n26: \n27:   const values: string[] = [];\n28:   for (const word of words) values.push(word.value);\n29:   const args = typeof pluginArgs.args === 'function' ? pluginArgs.args(values) : values;\n30: \n31:   const parsed = parseArgs(args, {\n32:     string: [\n33:       ...(pluginArgs.nodeImportArgs ? ['import'] : []),\n34:       ...(pluginArgs.config === true ? ['config'] : []),\n35:       ...(pluginArgs.string ?? []),\n36:     ],\n37:     boolean: ['quiet', 'verbose', 'watch', ...(pluginArgs.boolean ?? [])],\n38:     alias: {\n39:       ...(pluginArgs.nodeImportArgs ? nodeLoadersArgs : {}),\n40:       ...(pluginArgs.config === true ? { config: ['c'] } : {}),\n41:       ...pluginArgs.alias,\n42:     },\n43:     '--': true,\n44:   });\n45: \n46:   const positionals = [];\n47:   if (pluginArgs.positional && parsed._[0]) {\n48:     const id = parsed._[0]; // let's start out safe, but sometimes we'll want more\n49:     if (isGlobLike(id)) positionals.push(toEntry(id));\n50:     else {\n51:       if (isInNodeModulesBin(id)) positionals.push(toBinary(extractBinary(id)));\n52:       else positionals.push(toDeferResolveEntry(id, { optional: true }));\n53:     }\n54:   }\n55: \n56:   const mapToParsedKey = (id: string) => parsed[id];\n57:   const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n58: \n59:   const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n60: \n61:   const resolvedFromArgs =\n62:     typeof pluginArgs.fromArgs === 'function'\n63:       ? fromArgs(toWordArgs(pluginArgs.fromArgs(parsed, args), words))\n64:       : Array.isArray(pluginArgs.fromArgs)\n65:         ? fromArgs(pluginArgs.fromArgs.flatMap(mapToParsedKey).filter(Boolean))\n66:         : [];\n67: \n68:   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n69:   const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {\n70:     if (typeof value === 'string')\n71:       return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];\n72:     const [id, fn] = value;\n73:     return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];\n74:   };\n75:   const configFilePaths = config.flatMap(mapToConfigPattern);\n76: \n77:   const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n78: \n79:   return [\n80:     toCommandBinary(binary, options, inputOpts),\n81:     ...positionals,\n82:     ...resolved.map(id => toDeferResolve(id)),\n83:     ...resolvedImports.map(id => toDeferResolve(id)),\n84:     ...resolvedFromArgs,\n85:     ...configFilePaths,\n86:     ...inputs,\n87:   ];\n88: };"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795982401113,
+              "ran": 1795982401349,
+              "completed": 1795982401361
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "end": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0053903,
+        "tokens": {
+          "input": 2,
+          "output": 88,
+          "reasoning": 0,
+          "cache": {
+            "read": 13363,
+            "write": 1268
+          }
+        }
+      },
+      {
+        "id": "msg_228e4a11b001eFjU3mJcoSh6So",
+        "time": {
+          "created": 1795982401826,
+          "firstToken": 1795982402699,
+          "streamed": 1795982403915,
+          "completed": 1795982404405
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSgAcKEAgUGAI4AUIIdGhpbmtpbmcSDJxY644cCOhuvT1XLxoMnq0pOAJ4Tg+7VhWxIjDLs3EEQBRLotjbd8O2dgXJ0GL5mn1hq6eLWYnHQHjgvaVx3GbewPOIvEdyfX5QyR0qnQY4kLcRPteTPMENMQp61Yp5CVtAroNiUA8uMkM7A3W8g9dQluPDlShVjOV2VtvjMA1puIWu3X/9rT7YIGBLJc6dwxvSOL4iOwBvuAyctTqDx/Hj+yBbwqlZw7pMKFV8xYwbdwST+Xr5CLL2Rqz9qMr5XmqECmOsMvcglVyefdFQU+d/GXquhZha++3XkuRHdBoT7yve5KnfJp830d4B71bBr3lmmmVqzXAB39j0M27IkjuOfb2pNGCdT+KGWiClCJGUrXDkYpTAHJJYrvUcUG1RDdwPADINikBtzNHdYvH1A0VU/pGr0lyx2qarwXtqlfpt2Zgbp4tIpje/M+y2ixiCjPDjqbWibu6V3igkY9HZudcmRSkAy+kohPWuhKsmMM88zid19a5u41ZiI0pciXeCE+9UAxNKivyMBrr7LC34Qz4tAzIvIfBQIsBdZom1TbkVWDnrr3j1UcAxWB5umntjDl69nmlwyycz7nQDk+A5coGcdic2L0s8YYu1iB/gaH5tfg3qhcR6aPUASH0IixXgLMI/zLAxpve6ni+vgGOOPmHWiCXgglL3NVgeEFJYOSbiNpUh+v02iolqTLroneYprvGnRzTJZeMnAo259GkC5e/h33HyjEMqYlNey3PdyXUfCKnWnEiXjUFZrg/wJSPuGoal2fRCbwIEnHGbv2qj87qQJBQ1va3bB7xfUX0P7Adggn0tOk+n3zqyD0/PcSgrtIppsunwP32Qa2QsgjO6FUNYTGwVwwSO3WJLu0dQ+P1KTi+znKGr0q9ice8BOuE555ghqdg9GXJ/49CoayxXTNRbFXDgs5DEyL7BeNOj2RfsKCkm+zOhy/5LV8vEBaRKHTmd0aWWQl7vELRLqYaA3dvwM+FtfGoJvVVoDGuQmYLCgYkLcdJKQIaq9+leKjF8wEJc5w7U11CNXcnG36q+rfE5q3Hpi37rmPng0JZhKuYXnkmS3KZxvKXY2zOZil9+WNuFZUFUNZOcpMLuP38Y/z8/GbFZfPVhvfTHX8vh1pzbdPwPhkaL6X8bJqy3BeT+fuF/ChpWkXGhcQ5TLBgB"
+            },
+            "time": {
+              "created": 1795982402710,
+              "completed": 1795982403108
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0138hFTfnLuhtxZzCc695izU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/util/parse-args.ts | head -20; grep -n \"export const toConfig\\|export const toDeferResolve \" -A4 src/util/input.ts; ls test/binaries* test/plugins/lingui 2>/dev/null | head -30; git log --oneline -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { parseArgs as nodeParseArgs } from 'node:util';\nimport type { Word } from 'unbash';\n\ntype ParsedValue = any;\n\nconst isHex = /^0x[0-9a-f]+$/i;\nconst isDecimal = /^[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(e[-+]?\\d+)?$/;\nconst coerce = (value: string): string | number => (isHex.test(value) || isDecimal.test(value) ? Number(value) : value);\n\nexport interface ParsedArgs {\n  _: string[];\n  '--'?: string[];\n  positionalIndices?: number[];\n  [key: string]: ParsedValue;\n}\n\ninterface Opts {\n  isStorePositions?: boolean;\n  string?: string[];\n  boolean?: string[];\n97:export const toConfig = (pluginName: PluginName, specifier: string, options: Options = {}): ConfigInput => ({\n98-  type: 'config',\n99-  specifier,\n100-  pluginName,\n101-  ...options,\n--\n120:export const toDeferResolve = (specifier: string, options: Options = {}): Input => ({\n121-  type: 'deferResolve',\n122-  specifier,\n123-  ...options,\n124-});\n2fd0461ad Fix grammar errors and typos (#2313)\neb2f3a0a2 Find payload.config.js in the Payload CMS plugin (#2311)\naf1dd66e6 Find JavaScript root and route files and remix.config.mjs in the Remix plugin (#2304)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982403115,
+              "ran": 1795982403912,
+              "completed": 1795982404108
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "end": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008929600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 146,
+          "reasoning": 89,
+          "cache": {
+            "read": 14631,
+            "write": 2045
+          }
+        }
+      },
+      {
+        "id": "msg_228e4ab47001qHgcGqWNJZwbo3",
+        "time": {
+          "created": 1795982404429,
+          "firstToken": 1795982405314,
+          "streamed": 1795982408185,
+          "completed": 1795982408819
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkwYKEAgUGAI4AUIIdGhpbmtpbmcSDKiLClpwDmcR6dj/bBoMjtQ2cYkixtOBjjDPIjBexMq4HD11FBr0CZocbH0kUdilpqQM57FQ7CwtkYyBt6DqSdNHmffOO/2hUu+Vw+UqsAWuz9UHfjVHjUTgT2jRY1mtrbWmrWPF1iYkK5C0D05ZqoLyI0+tDuOINDieipdLSgLy4INFeDloCc6/LDfJQmLcy2PMEXehxBgwajh0v7qhAnKXFZ1kKz8Fe85vresjWj2rXdIpn6q+vGlGaozBJQs9xRrNqVOp4USrnY984bN3XOISBCjylO/KWRlcaHes5U7MNJTJZOZC+aJNARBbUAoiAckAm98PiPBH055o3q6Z11lELmCdPEY+nPs9eR0YxMgSV6jzAzK79nPIrnqXRtnCl8anGjOy8/u74ZxRcilkQC+//kje0NZEHpzNvAaxoULkPsx3eNvfFbgpYiTLlOwHXBO8hBG5OYTorTb7VL5yEQPZZMsWe1Pj/dUSyJi2a/ayg2qFcraN4bplVqa3XIPDfEj+beuXFHgAQh3hHI/ZriEO9OXS9q16aFl3IR3lrulsiMfc+CApMyKuUF1hL9fQACx/ePzekcrtUqhHL2yGsHLWaFyZhDk1WwV9sPb47QT+dYNzd+tmoXcz++qnI1gat1Eq/ZBXSiMWqM1ySv4PSHyTqHqudSkVkOD6X8UK4m16pYGY39My3Zgi/9lfRQwjpBOe0yVhHqioeJRxc7wo3bnMMnSCyT3XaijIC6bNdkvN6j7okWXrz0j6LYy+He1AHN6CVZbvvMTdFJ2DYIVPcB5IMKaCFDUPJNA+UJJO9XaPIbq/u4U3vLZEG3LOLhhDUlA9IFmeWcUWYkrINh2lnNBt1O7hicaigkZQDOAxUsL5fzIR7Cdu5jpzGIvK9I3t2gYmQrI7t9s5X91UBZLAJy81YS9gQVno9AHEdoX8OGZqIMh3BSY+u3C9FFLbPYn+4GWPWCdKmFzJ0EoZIyDZHSgUq8Z6knD0N9Ht6Y81Ssj5geFgzmCeMd8lem9/MLDzGAE="
+            },
+            "time": {
+              "created": 1795982405315,
+              "completed": 1795982405370
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Qq1Gm2EFfkpYMRQAakaqcs",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/plugins.ts",
+                "oldString": "  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);",
+                "newString": "  const resolved: string[] = [];\n  if (pluginArgs.resolve) {\n    for (const id of pluginArgs.resolve.flatMap(mapToParsedKey)) if (typeof id === 'string' && id) resolved.push(id);\n  }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/plugins.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/plugins.ts",
+                    "patch": "Index: packages/knip/src/binaries/plugins.ts\n===================================================================\n--- packages/knip/src/binaries/plugins.ts\n+++ packages/knip/src/binaries/plugins.ts\n@@ -53,9 +53,12 @@\n     }\n   }\n \n   const mapToParsedKey = (id: string) => parsed[id];\n-  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n+  const resolved: string[] = [];\n+  if (pluginArgs.resolve) {\n+    for (const id of pluginArgs.resolve.flatMap(mapToParsedKey)) if (typeof id === 'string' && id) resolved.push(id);\n+  }\n \n   const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n \n   const resolvedFromArgs =\n",
+                    "status": "modified",
+                    "additions": 4,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795982405372,
+              "ran": 1795982406599,
+              "completed": 1795982406643
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01R1H4h41kJUB68Rgvd4Av7H",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-71c16dc9/packages/knip/src/binaries/plugins.ts",
+                "oldString": "    if (typeof value === 'string')\n      return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];\n    const [id, fn] = value;\n    return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];",
+                "newString": "    const id = typeof value === 'string' ? value : value[0];\n    const arg = parsed[id];\n    if (!arg || typeof arg !== 'string' || !pluginName) return [];\n    return [toConfig(pluginName, typeof value === 'string' ? arg : value[1](arg), inputOpts)];"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/binaries/plugins.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/binaries/plugins.ts",
+                    "patch": "Index: packages/knip/src/binaries/plugins.ts\n===================================================================\n--- packages/knip/src/binaries/plugins.ts\n+++ packages/knip/src/binaries/plugins.ts\n@@ -69,12 +69,12 @@\n         : [];\n \n   const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n   const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {\n-    if (typeof value === 'string')\n-      return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];\n-    const [id, fn] = value;\n-    return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];\n+    const id = typeof value === 'string' ? value : value[0];\n+    const arg = parsed[id];\n+    if (!arg || typeof arg !== 'string' || !pluginName) return [];\n+    return [toConfig(pluginName, typeof value === 'string' ? arg : value[1](arg), inputOpts)];\n   };\n   const configFilePaths = config.flatMap(mapToConfigPattern);\n \n   const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n",
+                    "status": "modified",
+                    "additions": 4,
+                    "deletions": 4
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795982406602,
+              "ran": 1795982408183,
+              "completed": 1795982408191
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9f3126f3d14d78cc14165c5ce29a2e0325e7c075",
+          "end": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "files": [
+            "packages/knip/src/binaries/plugins.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0100266,
+        "tokens": {
+          "input": 2,
+          "output": 615,
+          "reasoning": 31,
+          "cache": {
+            "read": 16676,
+            "write": 758
+          }
+        }
+      },
+      {
+        "id": "msg_228e4bc8f001zbjSWIJzrnCRpE",
+        "time": {
+          "created": 1795982408857,
+          "firstToken": 1795982409669,
+          "streamed": 1795982410942,
+          "completed": 1795982412495
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSgwcKEAgUGAI4AUIIdGhpbmtpbmcSDJIM8Vh5diZbIyBlqBoMy3bXFVNDbcJBTtF5IjCVkvhKl0VTqfMIN1DO2n+GQocJRgDgITMI6YaCxo7pJNBl1gE0wwMo7p+UOeMzOcYqoAaxpFk8QlHPrnJBMDV777IspnmPL1t/Y+RQaL2g4ClV6V8RR97Ckz4q6P6xfDBT5JpuRqw6WsPTzmf2dhkyt4b+fPkn4TnRrDB7/uJJw30B2STpZA0WvAN/ibhC4pQyTIDLO9u+CgwFBHfU4EXArrl7c/ILE0VyCPZSTtpvv8EeFE8w2AAaIfMSh8f3YlaYVBTOVi59IPsE5isZTB28xByb6BSf8vcjVaEls+lLH0GoMXl23w0YZuCBKkuPiLKu4KIAGL6RSmLzZqa3kSMkIhprRJWFqNhoOr7tpnQkssvLnqKFY9zUVhrakFOQWL5SIZwcglUU9ub1Zz6i/TT3iMh1dt7FazHDUxMTSXqbe0g31/jnCdQ5XyAAabZ3TJvphSV50RFvz/8WJtKMtwxRawoAcEj11DD9FtbN3laQjo88YGeZ0cbasCXMSeLHquDV25xGBniQYxdXpe0fiRQ5FPc9W3NPuqTWLxVov9qGPPGudNNz7Wx86nx649HaZRPS+yi8BzyQSXKT6wY6ZXtNC4LAcnXsB4Dj0+5X9z2hdYoOkcHjweYCsCE6KXVSsE6eEyK62dso8VPvEtwPepzInEwE3ob0wgvaTCnlBbsMEAG+9qSPU1P/Fqy/LANMl9BoTuUYE219CiDtj67wLMPGHMK0sJA2NuhMHy+PVjd8xbxMJq27icA5C/BwmhgTzoan6fAyVoz5uxtmiks8gZTb4DWGH9uOo/R/GBUzCJe2LkPIqm2TN4KFzBylfutNGtPOuiRl/A0Z2eal6S1UGcgrglrSPGGOX+4fFXZcjpHH7t29Xps/1SQG9vp0NUvwrm3ECTBX2tP6zHtvVl7UZfkpfZgzakNnHg6Zp48rsB3ayf1sWXifAliX6jItXVniXX0wunOPHN8MKcivU7/E1M1OZ1EjIu+OP9JRxDiVfTbr0nj6g4mafey2TM/TteYJTCSCF2H46DjARU1nrJalgoKXDRrYx5GWGK+t3coWWj+a6If/mwkJlW7oD6r3nUMIGUueksqsmnxjpCLIT5RzGOBkkca6VTDVftXK2vVvryuG/GTYVBgB"
+            },
+            "time": {
+              "created": 1795982409670,
+              "completed": 1795982410080
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NuK4PYPuZkRX5tm6Sjpz9Y",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -n \"compact\" src/binaries/plugins.ts; ls test/binaries 2>/dev/null; grep -rln \"lingui\" test fixtures --include=*.ts --include=package.json -l | head; grep -n \"TESTS\\|binar\" ../../.agents/TESTS.md | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "4:import { compact } from '../util/array.ts';\ntest/plugins/lingui.test.ts\nfixtures/plugins/lingui/lingui.config.ts\nfixtures/plugins/lingui/package.json\nfixtures/plugins/lingui2/config/catalogs.ts\nfixtures/plugins/lingui2/node_modules/@lingui/cli/package.json\nfixtures/plugins/lingui2/package.json\n35:   (incl. peer, catalog, binaries), `types` (incl. enum members, dts).\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982410081,
+              "ran": 1795982410940,
+              "completed": 1795982412196
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "end": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005777399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 155,
+          "reasoning": 59,
+          "cache": {
+            "read": 17434,
+            "write": 756
+          }
+        }
+      },
+      {
+        "id": "msg_228e4cadd001IgvkWn4R1zctd2",
+        "time": {
+          "created": 1795982412513,
+          "firstToken": 1795982413317,
+          "streamed": 1795982414253,
+          "completed": 1795982414892
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_016xcdWSNe2YhRYpaVFTXhLV",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -i \"/^import { compact } from/d\" src/binaries/plugins.ts && cat test/plugins/lingui.test.ts; ls test/util | head -30; grep -n \"lingui\\|--config\" test/util/get-inputs-from-scripts.test.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 1: \"src/binaries/plugins.ts\n\": unescaped newline inside substitute pattern\nbinary-policy.test.ts\ncli-arguments.test.ts\ncodeowners.test.ts\ncomment-tags.test.ts\ncompiler-registry.test.ts\nconfiguration.test.ts\nconvert-gitignore-patterns.test.ts\nfile-entry-cache.test.ts\nfind-and-parse-gitignores.test.ts\nget-included-issue-types.test.ts\nget-inputs-from-scripts.test.ts\ngit-common-dir.test.ts\nglob.test.ts\ngraph-sequencer.test.ts\nhas-strictly-ns-references.test.ts\nload.test.ts\nmise-paths.test.ts\nmodule-graph.test.ts\nmodules.test.ts\nnpm-exec.test.ts\nnpx.test.ts\npackage-json.test.ts\nparse-args.test.ts\nperformance.test.ts\nremove-export.test.ts\nresolve.test.ts\nscripts.test.ts\nserialize.test.ts\nsource-file-manager.test.ts\nstring.test.ts\n221:  t('bun run orval --config orval.config.ts', [toBinary('bun'), toBinary('orval', opt)]);\n450:  t('rollup --configPlugin @rollup/plugin-typescript', [toBinary('rollup'), toDeferResolve('@rollup/plugin-typescript')]);\n545:  t('nx exec -- vitest --config vitest.int.config.ts', [toBinary('nx'), toBinary('vitest'), toConfig('vitest', 'vitest.int.config.ts')]);\n551:  t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982413318,
+              "ran": 1795982414251,
+              "completed": 1795982414289
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "end": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0042555,
+        "tokens": {
+          "input": 2,
+          "output": 144,
+          "reasoning": 0,
+          "cache": {
+            "read": 18190,
+            "write": 397
+          }
+        }
+      },
+      {
+        "id": "msg_228e4d457001Lm8v0CUOHtlpBF",
+        "time": {
+          "created": 1795982414950,
+          "firstToken": 1795982415839,
+          "streamed": 1795982416732,
+          "completed": 1795982418231
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Sed failed (BSD); the lingui test file didn't print either. Fixing both."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SvfWKsAEBD7htKpXT1zZXX",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -i '' \"/^import { compact } from/d\" src/binaries/plugins.ts && git diff --stat; sed -n 540,556p test/util/get-inputs-from-scripts.test.ts; grep -n \"lingui\" src/plugins/lingui/index.ts | head -3; grep -n \"args\" -A6 src/plugins/lingui/index.ts | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/src/binaries/plugins.ts | 14 ++++++++------\n 1 file changed, 8 insertions(+), 6 deletions(-)\n\ntest('getInputsFromScripts (plugins → double-dash)', () => {\n  t('eslint --fix -- src/', [toBinary('eslint')]);\n  t('vitest -c vitest.unit.config.ts -- --bail 1', [toBinary('vitest'), toConfig('vitest', 'vitest.unit.config.ts')]);\n  t('tsc -p tsconfig.lib.json -- --verbose', [toBinary('tsc'), toConfig('typescript', 'tsconfig.lib.json')]);\n  t('nx exec -- vitest --config vitest.int.config.ts', [toBinary('nx'), toBinary('vitest'), toConfig('vitest', 'vitest.int.config.ts')]);\n});\n\ntest('getInputsFromScripts (plugins → config)', () => {\n  t('tsc -p tsconfig.app.json', [toBinary('tsc'), toConfig('typescript', 'tsconfig.app.json')]);\n  t('tsup -c tsup.server.json', [toBinary('tsup'), toConfig('tsup', 'tsup.server.json')]);\n  t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);\n});\n\ntest('getInputsFromScripts (find -exec)', () => {\n  t(\"find blah -exec node -r {} ';'\", [toBinary('find'), toBinary('node')]);\n  t('find blah -exec node -r {} \\\\;', [toBinary('find'), toBinary('node')]);\n4:// https://lingui.dev/ref/conf\n5:// https://github.com/lingui/js-lingui/blob/v6.10.1/packages/conf/src/getConfig.ts\n9:const enablers = ['@lingui/cli'];\n15:const args = {\n16-  config: ['config'],\n17-};\n18-\n19-const plugin: Plugin = {\n20-  title,\n21-  enablers,\n--\n24:  args,\n25-};\n26-\n27-export default plugin;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982415872,
+              "ran": 1795982416708,
+              "completed": 1795982417008
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0e67bbe63dcd306cc0abb6c2f4de481eb3cde007",
+          "end": "d84a2a125be6459cad1f7a33af5da87553f28ef4",
+          "files": [
+            "packages/knip/src/binaries/plugins.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0058151999999999995,
+        "tokens": {
+          "input": 2,
+          "output": 207,
+          "reasoning": 0,
+          "cache": {
+            "read": 18587,
+            "write": 753
+          }
+        }
+      },
+      {
+        "id": "msg_228e4e1510010x47LoASq5UChL",
+        "time": {
+          "created": 1795982418267,
+          "firstToken": 1795982419059,
+          "streamed": 1795982420686,
+          "completed": 1795982425914
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GgJ73kUvFDPpMpXcUExLTo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'E'\np='test/util/get-inputs-from-scripts.test.ts'\ns=open(p).read()\na=\"  t('prettier --write --config=my-prettier-settings.js', [toBinary('prettier'), toConfig('prettier', 'my-prettier-settings.js')]);\\n\"\ns=s.replace(a,a+\"  t('lingui extract --config', [toBinary('lingui')]);\\n  t('prettier --config', [toBinary('prettier')]);\\n\",1)\nopen(p,'w').write(s)\nE\nbun test test/util/get-inputs-from-scripts.test.ts 2>&1 | tail -15; git stash -q -- src; bun test test/util/get-inputs-from-scripts.test.ts 2>&1 | grep -E \"error|pass|fail\" | head; git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 35 pass\n 0 fail\nRan 35 tests across 1 file. [2.15s]\n(fail) getInputsFromScripts (plugins → config) [1.97ms]\n 34 pass\n 1 fail\n M src/binaries/plugins.ts\n M test/util/get-inputs-from-scripts.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982419063,
+              "ran": 1795982420682,
+              "completed": 1795982424993
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d84a2a125be6459cad1f7a33af5da87553f28ef4",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": [
+            "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007723,
+        "tokens": {
+          "input": 2,
+          "output": 339,
+          "reasoning": 0,
+          "cache": {
+            "read": 19340,
+            "write": 958
+          }
+        }
+      },
+      {
+        "id": "msg_228e4ff88001YK9UrZnb6D4lPs",
+        "time": {
+          "created": 1795982426047,
+          "firstToken": 1795982428052,
+          "streamed": 1795982428075,
+          "completed": 1795982428935
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01CD6kEwucyQdPRiZ1xF2oJg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && bun test test/util test/plugins/lingui.test.ts 2>&1 | tail -6; npx tsc --noEmit -p . 2>&1 | tail -5; cd ../.. && pnpm exec oxlint packages/knip/src/binaries 2>&1 | tail -3; pnpm fmt >/dev/null 2>&1; git status --short"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795982428056,
+              "ran": 1795982428070,
+              "completed": 1795982428105
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0049463,
+        "tokens": {
+          "input": 2,
+          "output": 173,
+          "reasoning": 0,
+          "cache": {
+            "read": 20298,
+            "write": 473
+          }
+        }
+      },
+      {
+        "id": "msg_228e50b310017cCxpDg4E500wN",
+        "time": {
+          "created": 1795982428992,
+          "firstToken": 1795982429660,
+          "streamed": 1795982430107,
+          "completed": 1795982438711
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_013rYMJWBCrFr1DQsjTACYRB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && bun test test/util test/plugins/lingui.test.ts 2>&1 | tail -6; npx tsc --noEmit -p . 2>&1 | tail -5; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 253 pass\n 0 fail\nRan 253 tests across 36 files. [1206.00ms]\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n M src/binaries/plugins.ts\n M test/util/get-inputs-from-scripts.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982429665,
+              "ran": 1795982430105,
+              "completed": 1795982438077
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0037736,
+        "tokens": {
+          "input": 2,
+          "output": 114,
+          "reasoning": 0,
+          "cache": {
+            "read": 20771,
+            "write": 221
+          }
+        }
+      },
+      {
+        "id": "msg_228e5315a001PyIlhz9c0G40MK",
+        "time": {
+          "created": 1795982438763,
+          "firstToken": 1795982439595,
+          "streamed": 1795982439926,
+          "completed": 1795982440228
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01L6eeQAWkWBMFZmF34utCH6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && pnpm build 2>&1 | tail -5; cd ../.. && pnpm run ci 2>&1 | tail -8"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795982439597,
+              "ran": 1795982439923,
+              "completed": 1795982439930
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0038282000000000004,
+        "tokens": {
+          "input": 2,
+          "output": 95,
+          "reasoning": 0,
+          "cache": {
+            "read": 20992,
+            "write": 310
+          }
+        }
+      },
+      {
+        "id": "msg_228e53733001S5rzLEhOAYPTdm",
+        "time": {
+          "created": 1795982440248,
+          "firstToken": 1795982441164,
+          "streamed": 1795982441485,
+          "completed": 1795982441819
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8gYKEAgUGAI4AUIIdGhpbmtpbmcSDJE9qMkkSxX2WW64JhoMPGR34+yrejediLN/IjCxasHZ5xGmNExIrKBpOfX5ZJzWqIggTXYqwM0jXPJh+rKr1REwM8mbbj/qBjiGLLIqjwaLSwVHPBlVkmLAlSbBYw9k2KVF/vUP0T575698R/R3kzJ7/yFY3HErIqKcEeZPQWZAmPw1JdqhLLvLHRGs/I1QuXzX5EJBN+Xegn0njN1D1LHUZCIRiGOnXj+UPszvBfMqAkm/4RpGnSx+ysXVA0Zcvs2LnQs1GBtD7/zj+liIXWghK+6BprJmPyFihf1M9EL8ygRjjyiB//184XWq07pesPgZx6otROzSEvyMfLpKBv7vbmSDzy/HvsKNmpX7fy5GFeWQtO5nVyUyUwYuBSQWy5mQT75L86zLQYJCTTh84eWn2Nf0yqDh/cbd5BF293LLeGetFn9nquBxNl9/9n5HB12xuJnhu2JQX7ex6scwPmdeeJ0o6eYC/p5yMHMIAZ/RE+lfipXDPe9Z99WAaEcGBqD9S2pOFrqJsApFudkqD9U4hPOUi+uyN7xXLEBwKagYG4vJXjAQpWtz7SGaizZlNHnlXUQP97+cKuOnQWJYYlkNJbYwpNCnMi0n7wyRrfzm5ZMznDpf3uo+ah/aDrVUZBinlW2dh0EP4dszg43ql2meeu6jn717fyPT0QErZeY3uyZ4RMByf3HNa+i1ZXMOr9lnc0lc8zbLVcPQr/qrg8ohu22dSkLqujyuqjVlU/43ryqk3wmJ91iH5jMBoJP45tLs/DUP5f7Tvhd+wG33GuoJKhUWwUJ5Ukdtl0WrQrfeIqO3eEzLVS5xzI4EoJ7IZYfsip0q107ZPXqVU9JfH7iQ/l1gJQ8vQjg1zQqEy5mF5QNlzAR7TWZJArQLtFgexsjP4OZ+IwgTZxhfMmh4OHR/WIuJUSbeSD/OULPOMvBOyOtOU7lv8WfKSFVnrkbVZEskmJK3pU6Y8UIO2IKPi2sMVKf8gB86imuM/OoLXTovLeOR5U++GKprWYN5WO3N1xAGe3mwDRJVAYilwn04Ldw/QYGiTLlNjrUxcV0Y9+sp3DaiYCdXSgakTCF69XIfgE3rssF65qAd5ghF7x+JiuLBhHBNSmm+RkLmmvnQCYUDsymeDe5FJ1LyyULuWjcYAQ=="
+            },
+            "time": {
+              "created": 1795982441165,
+              "completed": 1795982441261
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XkDpMfUVTNCJiST8g2iq7X",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm run ci 2>&1 | tail -8"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795982441263,
+              "ran": 1795982441483,
+              "completed": 1795982441506
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0034117,
+        "tokens": {
+          "input": 2,
+          "output": 64,
+          "reasoning": 28,
+          "cache": {
+            "read": 21302,
+            "write": 143
+          }
+        }
+      },
+      {
+        "id": "msg_228e53d69001EdDEohgTKbPfpE",
+        "time": {
+          "created": 1795982441838,
+          "firstToken": 1795982445924,
+          "streamed": 1795982445939,
+          "completed": 1795982446263
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "I couldn't run the build or lint in this environment, because `pnpm` and `tsc` aren't installed here. The bun tests ran and passed.\n\nKnip no longer crashes on a script like `lingui extract --config` where the value was dropped. I didn't reproduce the original `helper.mjs` case end to end. The new tests cover the script-parsing step where it crashed.\n\n**The fix** is in `packages/knip/src/binaries/plugins.ts`:\n- **`config`:** `mapToConfigPattern` now only creates a config input when the parsed value is a non-empty string. A dangling `--config` parses as `true`, which is what used to reach `input.specifier.includes()` and throw.\n- **`resolve`:** the values collected from a plugin's `resolve` args are filtered the same way. They only become `deferResolve` inputs when they are non-empty strings. This is the same kind of bug, so I fixed it too.\n- **Cleanup:** I removed the `compact` import, which nothing uses any more.\n\n**Tests:** I added two cases to the \"plugins → config\" test in `packages/knip/test/util/get-inputs-from-scripts.test.ts`: `lingui extract --config` and `prettier --config`. Both now return only the binary. With the source change stashed, that test fails, so it catches the reported problem. `test/util` and `test/plugins/lingui.test.ts` pass with the fix (253 tests).\n\nI didn't change the empty `catch` in `ProjectPrincipal.walkAndAnalyze`, which the issue also suggests. Surfacing errors under `--debug` would be a separate change, so say if you want it."
+          }
+        ],
+        "snapshot": {
+          "start": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "end": "000743f59dd4d5f2699c9ec5ea436b7313116729",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0078285,
+        "tokens": {
+          "input": 2,
+          "output": 540,
+          "reasoning": 0,
+          "cache": {
+            "read": 21445,
+            "write": 112
+          }
+        }
+      },
+      {
+        "id": "msg_228e54ebf001Z9XhDFFJtAV4t9",
+        "time": {
+          "created": 1795982446271
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+Consume only the default export of inline dynamic import loaders
+
+Issue: 💡 Opt-in issue type for unreferenced exports in opaquely-imported modules
+
+### Suggest an idea for Knip
+
+Using knip 6.29.0.
+
+I am measuring dead code in a service that defers ~100 modules behind `lazy(() => import("./x.js"))`.  Bundlers don't shake exports out of a dynamically imported module - `import()` resolves to a namespace object, so the full export surface stays in the deployed artifact.  That makes dead exports there a real byte cost, and I hoped knip would find them.
+
+It doesn't, and I think that's by design. `() => import("./x.js")` puts the `ImportExpression` inside an arrow function in call-argument position, so it never reaches `handleVariableDeclarator` and falls through to `handleImportExpression` (`src/typescript/visitors/imports.ts`), which marks the import `DYNAMIC | OPAQUE`. `isReferenced` then short-circuits on
+
+```ts
+(file.import.get(OPAQUE) && !hasOnlyNsRefs(file)) || ...
+```
+
+and every export of the target module counts as referenced.
+
+I scanned some of the past issues (#855, #1039 #1155, #1230 #1352 #1368 and #1636)... and it sure looks like being conservative is a wise choice.  
+
+I'm looking to understand if it would be reasonable to have a distinct, opt-in [off-by-default] type of issue: for modules imported opaquely, report exports whose identifier appears nowhere else in the program.  It would be purely syntactic.
+
+I'm going to build something cheap and easy for myself.  Happy to open a PR if it seems generally useful to others.

@@ -1,0 +1,49 @@
+Treat dynamic import namespace passed as a value as used
+
+Issue: 🔄 Operations on a dynamic imports now flag exporta as unused
+
+### Prerequisites
+
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/joshkel/knip-dynamic-import-namespace-arg
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Good version
+
+6.44.0
+
+### Bad version
+
+6.44.1
+
+### Description of the regression
+
+Since #2264 (“Track import().then() callback member usage”), Knip correctly tracks member accesses on the imported namespace. However, if the namespace is passed whole as a value, Knip reports all its exports as unused, apart from any members accessed directly:
+
+```js
+// All exports of then.ts are now reported as unused
+export const fromThen = () => import('./then.ts').then((module) => wrap(module));
+
+// Only `init` counts as used
+export const fromThenWithMember = () =>
+  import('./then-member.ts').then((module) => {
+    module.init();
+    return wrap(module);
+  });
+```
+
+Before 6.44.1, the `.then()` form marked all exports as used, which is still how Knip handles a static namespace passed the same way (`import * as ns from './static.ts'; wrap(ns)`).
+
+Possibly related: an awaited dynamic import passed as an argument (const module = await import('./await.ts'); wrap(module)) is reported the same way, and already was in 6.44.0. #2264 reused that await code path, which is probably how the .then() form picked up this behavior.
+
+If I understand correctly, this issue was mentioned in https://github.com/webpro-nl/knip/pull/2264#pullrequestreview-5721828474, but I didn't see that it was tracked anywhere as a standalone issue.
+
+Thank you.

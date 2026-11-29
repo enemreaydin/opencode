@@ -1,0 +1,31 @@
+Resolve `reporter` in the Mocha plugin
+
+Issue: 💡 Mocha plugin: resolve the `reporter` option
+
+### Suggest an idea for Knip
+
+The Mocha plugin reads `spec`, `file` and `require` from `.mocharc.*` and `package.json#mocha`, but ignores `reporter`. A third-party reporter package is then reported as an unused devDependency.
+
+Example from a monorepo where each package has a `.mocharc.js`:
+
+```js
+module.exports = {
+  reporter: "mocha-gitlab-reporter",
+  reporterOptions: ["mochaFile=junit.xml", "consoleReporter=spec"],
+};
+```
+
+With `mocha-gitlab-reporter` in `devDependencies`, Knip reports it as unused. The same applies to `mocha -R mocha-multi-reporters` in a `package.json` script. The current workaround is `ignoreDependencies`.
+
+Mocha resolves a reporter by looking it up in its built-in map first, then `require(name)`, then a path relative to cwd ([lib/mocha.js][1]). Everything that isn't a built-in name is a package or a local file, which maps to `toDeferResolve` in Knip.
+
+Proposal:
+
+- `resolveConfig`: add `reporter` as a `deferResolve` input unless it's one of Mocha's built-in reporter names.
+- `args`: do the same for `--reporter`/`-R` in scripts.
+- Built-in names are a hardcoded list taken from [lib/reporters/index.cjs][2], like the Jest and Vitest plugins do for their reporters.
+
+I'm happy to raise a PR to implement this.
+
+[1]: https://github.com/mochajs/mocha/blob/v12.0.3/lib/mocha.js
+[2]: https://github.com/mochajs/mocha/blob/v12.0.3/lib/reporters/index.cjs
