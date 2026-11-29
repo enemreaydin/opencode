@@ -1,0 +1,22 @@
+{
+  "task": "knip-73a2d7dd",
+  "status": "suggested by Claude Opus on 2026-11-29, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-73a2d7dd.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/openclaw.test.ts > Treat public OpenClaw package entries as production entries",
+        "test/plugins/openclaw.test.ts > Enable from the native manifest",
+        "test/plugins/openclaw.test.ts > Discover entries from the native plugin manifest",
+        "test/plugins/openclaw.test.ts > Enable from OpenClaw package metadata"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/openclaw/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "All 4 tests: the agent enables the plugin by an `openclaw` dependency (human: package.json has an `openclaw` key / native manifest) and its resolveConfig misses hooks, channel state, assetScripts and staticAssets entries that the human reads."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "task": "knip-37b26426",
+  "status": "suggested by Claude Opus on 2026-11-29, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-37b26426.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugin-config/load-error-only.test.ts > Plugin config load errors exit 2 without findings even with --no-exit-code",
+        "test/plugin-config/load-error.test.ts > Plugin config that throws on load exits 2 even with --no-exit-code",
+        "test/plugin-config/resolve-config-error.test.ts > Plugin resolveConfig errors exit 2 without findings even with --no-exit-code"
+      ],
+      "hunks": [
+        "packages/knip/src/cli.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The 3 tests run with --no-exit-code and expect exit code 2; the agent's condition `!args['no-exit-code'] && hasConfigLoadError` lets the flag suppress exit 2."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/session/session.preprocessor.test.ts > session runs configured preprocessors for issues and results"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "Missing code / naming gap: the test expects a results key `hasConfigLoadErrors`; the agent passes the flag on another route (run() return value, hasConfigLoadError) and the task text names neither."
+    }
+  ]
+}

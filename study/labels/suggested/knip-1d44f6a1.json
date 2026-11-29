@@ -1,0 +1,31 @@
+{
+  "task": "knip-1d44f6a1",
+  "status": "suggested by Claude Opus on 2026-11-29, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-1d44f6a1.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/next-turbopack-loaders.test.ts > Find Next.js Turbopack loaders and alias targets (production: true)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/next/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent pushes toDeferResolve(target) without production: true (the human sets it), so in production mode adapter.ts, browser.ts and empty-module.ts are reported unused. The production: false variant passes after the recheck (it failed only because of the agent's own shims/*.ts fixtures), so { dir } is not what fails."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/next-turbopack-loaders.test.ts > Find alias targets in both conditional Turbopack branches (production: false)",
+        "test/plugins/next-turbopack-loaders.test.ts > Find alias targets in both conditional Turbopack branches (production: true)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/next/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "findProperty(node, 'turbopack') does not follow `turbopack: cond ? {...} : {...}`; the human collects both branches. no-external.ts and browser.ts are reported unused."
+    }
+  ]
+}
