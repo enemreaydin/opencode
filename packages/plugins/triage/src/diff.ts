@@ -1,6 +1,37 @@
 // The diff's hunks for display: study/scripts/diff-hunks.ts parseHunks (ids, sizes, added lines) plus each hunk's
 // lines with their old and new line numbers, which parseHunks does not keep.
+import fs from "fs"
+import os from "os"
+import path from "path"
 import { parseHunks } from "../../../../study/scripts/diff-hunks.ts"
+
+// Everything changed since `base`, new files included: the commands of study/scripts/run-task.ts agentDiff
+// (`git add -A`, `git diff --cached --binary`), run on a copy of the index so the user's staging is never touched.
+export async function agentDiff(directory: string, base: string) {
+  const top = (await git(directory, ["rev-parse", "--show-toplevel"])).trim()
+  const real = (await git(top, ["rev-parse", "--path-format=absolute", "--git-path", "index"])).trim()
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "triage-index-"))
+  const index = path.join(scratch, "index")
+  if (fs.existsSync(real)) fs.copyFileSync(real, index)
+  const env = { ...process.env, GIT_INDEX_FILE: index }
+  try {
+    await git(top, ["add", "-A"], env)
+    return {
+      root: top,
+      commit: (await git(top, ["rev-parse", base])).trim(),
+      patch: await git(top, ["diff", "--cached", "--binary", base], env),
+    }
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true })
+  }
+}
+
+async function git(cwd: string, args: string[], env?: Record<string, string | undefined>) {
+  const child = Bun.spawn(["git", ...args], { cwd, env, stdin: "ignore", stdout: "pipe", stderr: "pipe" })
+  const [stdout, stderr, exit] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
+  if (exit !== 0) throw new Error(`git ${args.join(" ")} failed: ${stderr.trim()}`)
+  return stdout
+}
 
 export function displayHunks(patch: string) {
   const parsed = parseHunks(patch)

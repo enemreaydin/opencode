@@ -283,6 +283,8 @@ function verdict(hunk, key, value, computed) {
 }
 
 function lineChips(hunk, key, index) {
+  // Out of scope is about the file, not lines.
+  if (key === "out_of_scope") return ""
   const coverage = hunk.coverage?.lines ?? []
   const lines =
     key === "not_executed"
