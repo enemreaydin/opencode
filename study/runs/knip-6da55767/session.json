@@ -1,0 +1,1877 @@
+[
+  {
+    "info": {
+      "id": "ses_dda71870cffe9fItwdGvcgSXWF",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.2644996000000001,
+      "tokens": {
+        "input": 50,
+        "output": 7083,
+        "reasoning": 2325,
+        "cache": {
+          "read": 748121,
+          "write": 38203
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795926423855,
+        "updated": 1795926515682,
+        "busy": 1795926423994,
+        "idle": 1795926515685
+      },
+      "title": "knip-6da55767",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-6da55767"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2258e7936001BS3mGC4Pqf4kzQ",
+        "time": {
+          "created": 1795926424001
+        },
+        "text": "Add Railway plugin",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_2258e79c6001Mj9FlZANkga5g4",
+        "time": {
+          "created": 1795926424008,
+          "firstToken": 1795926424861,
+          "streamed": 1795926426404,
+          "completed": 1795926426648
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSpQUKEAgUGAI4AUIIdGhpbmtpbmcSDBykrrKbjHvZjxVdFhoMDJTPAhAt+7Lj6aWRIjD3ltzz9MHbbm9dLbsHWxluxwGZ1QeCywqSHV7IShlJdji/dEuYZz22Jd0TjVPTneEqwgTrBDZcdFNOGy5IF5fDTxQWK+GlWFUS8HxCI4NpgorQ7VyJtboiJaQ1KOxE1nA69VFAhrLY1NwCsDFtsn99EhPjNrhFlSweQlx9BYMPYzJM1UKjBX+aAUDzmf6bUeNfC23nigbHBngXSfoFThfe2L+YK13WzncFtYQNnlmG0hzrQEmmzN7zvAtIUwage60E+Yfxk5/tU7BgqNiXp804tEbzBbmsMFlE2IDx/6b0mwykKmf+PLmb2WaPR4FKwjnPOK6puhcPlIsCnY6SfROjlDmM3E6YqgzvxpAlUq1Tb3k5Qjlp4MSPrpszZhdg90hube3thT7fWTRHNH8l9dGEteJBIfjQxeK9lHpFqgcUlHLhRF7hhrfex/cst3ZnzF2K1mNZzHnlLX6W8gWPkn1PMGcrnpKFFSoVm/pgOyJfrt4BEPHluEmBhnxcQyydb07LhHJGeh6w3UhktLg4rMN0ZbcKQv4M7oqOOiiiS/y78zxTkyL9N1pBNbnrpYqN3XpUSKj3+MODiYpvbwm6SAJkkG3TRo4HR5LAZVkuVPKRovPupoIFiZtbR34KCVvgvJSxq1FT7mQpk6hAGNiwQyGke2tAvHKpXd4mYACYpOguSOkx0YMTTij9xpMemCu0/jd0gurhBMKPolR1wcExkidC1IncAKzeSIKg+9JI7Erk6x15kIdeg22gUARSxIuyN3g5gwbqRDzygwgAmAj63d0M961ITxPENeJ+5yAKtYkI37hmaU2/3hD5jde8jFldE+8gCUb2MRgB"
+            },
+            "time": {
+              "created": 1795926424862,
+              "completed": 1795926424977
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by reading the plugin guide and looking at how existing plugins are set up."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MpLaqazjB1vNskbjWWJdxZ",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-6da55767/.agents/PLUGINS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-6da55767/.agents/PLUGINS.md, lines 1-79\n1: # Plugins\n2: \n3: ## General\n4: \n5: Read the writing-a-plugin docs first:\n6: \n7: - [Writing A Plugin][1] — plugin responsibilities, lifecycle, `resolveConfig`\n8: - [Inputs][2] — the `Input` type and helpers like `toEntry` and `toDependency`\n9: - [Argument Parsing][3] — `Plugin.args` for binaries and arguments in scripts\n10: \n11: Consider implementing `resolve*` functions only for custom plugin-specific needs\n12: (core takes care of module resolution, imports, exports, external dependencies).\n13: \n14: ## Creating a new plugin\n15: \n16: - Come up with a kebab-cased `name`.\n17: - Run `pnpm create-plugin --name [name]` from `packages/knip`. Use `--force` if\n18:   files already exist from a partial run.\n19: - Clean up the generated template: remove unused arrays (`config`, `entry`,\n20:   `production`), `resolveConfig`, and `types.ts` if not needed.\n21: - Consult similar plugins and the tool's website before implementation.\n22: - Run tests individually first: `bun test test/plugins/[name].test.ts`\n23: \n24: ## `entry` and `config`\n25: \n26: - `entry` — files to mark as entries but not parse (e.g. `src/routes/**/*.tsx`).\n27:   Core handles module graph; `resolveConfig` / `resolveFromAST` does not run.\n28: - `config` — files the plugin parses to extract references (inputs, entries,\n29:   plugins, etc.). `resolveConfig` / `resolveFromAST` run on these; they're\n30:   auto-added as entries.\n31: \n32: ## `resolveConfig` and `resolveFromAST`\n33: \n34: Prefer `resolveFromAST` (fast, AST-only, no execution) over `resolveConfig`\n35: (loads and executes the config). Use `resolveConfig` only when the config is\n36: JSON or when execution is unavoidable (e.g. function configs).\n37: \n38: `resolveConfig` should include `entry` and `production` items, either from the\n39: parsed config or the plugin defaults (so they can be overriden). Include the\n40: default `entry` and `production` in the plugin export for the docs generator.\n41: \n42: See `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using\n43: `collectPropertyValues`. See `ast-helpers.ts` for available utilities.\n44: \n45: ## Script parsing\n46: \n47: Don't walk and parse `manifest.scripts` manually. Use `Plugin.args` and find\n48: what core script parser handles. See [Argument Parsing][3] and other plugins\n49: like prisma, vitest, webpack.\n50: \n51: ## Compilers (`registerCompilers`)\n52: \n53: Non-JS/TS files (`.css`, `.mdx`, `.vue`) are invisible until a compiler\n54: registers their extension: it makes `**/*.<ext>` project files (unreferenced →\n55: unused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:\n56: mdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on\n57: `hasDependency`. Regex extractors, not parsers. The same scope and tradeoffs\n58: apply when adding new compilers; read [COMPILERS.md][4] first.\n59: \n60: ## Visitors (`registerVisitors`)\n61: \n62: Library-specific AST patterns that generic traversal misses are caught by\n63: visitors in core's single walk. A `create*Visitor(ctx)` feeds the graph via\n64: `ctx`: `addImport` (knex, pino), `addImportGlob` (vite `import.meta.glob`,\n65: webpack/rspack `require.context`), `addScript` (execa, nano-spawn),\n66: `markExportRegistered` (custom elements: lit/fast/stencil/catalyst).\n67: Enabled-only, zero cost when off. Factories in `plugins/[name]/visitors/`,\n68: shared in `_custom-elements/`.\n69: \n70: ## Fixtures\n71: \n72: - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n73:   `'index.ts'` or `'main.ts'`) so the test actually verifies the plugin resolves\n74:   them — default entry patterns would pick those up regardless.\n75: \n76: [1]: ../packages/docs/src/content/docs/writing-a-plugin/index.md\n77: [2]: ../packages/docs/src/content/docs/writing-a-plugin/inputs.md\n78: [3]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md\n79: [4]: ./COMPILERS.md"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795926425280,
+              "ran": 1795926425603,
+              "completed": 1795926425615
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VbmV6K9eQicZsSfJdZBdJM",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "railway",
+                "caseSensitive": false,
+                "path": "/Users/Shared/opencode-study/active/knip-6da55767",
+                "include": "!node_modules",
+                "limit": 30
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "No matches found"
+                }
+              ],
+              "metadata": {
+                "matches": 0,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795926425605,
+              "ran": 1795926426399,
+              "completed": 1795926426553
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "end": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0192926,
+        "tokens": {
+          "input": 4,
+          "output": 270,
+          "reasoning": 27,
+          "cache": {
+            "read": 5446,
+            "write": 6308
+          }
+        }
+      },
+      {
+        "id": "msg_2258e841f001Q280qVGea11e1Y",
+        "time": {
+          "created": 1795926426658,
+          "firstToken": 1795926427959,
+          "streamed": 1795926429807,
+          "completed": 1795926430435
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlAgKEAgUGAI4AUIIdGhpbmtpbmcSDIBAQ5xrPes+BBQ36hoMKPiHmqeqvJuNbu9NIjAXGdTwWqHLuh9Lgbjv9OzwfeqLFUD7tpVs7N1AEC3SvFmpDhapQobdKAF0rsnjzncqsQfC0lIDgfPMKYh6ebP20l9aHGOFchyw934qE7SYHmWw0fHfsTAUQTLLnqzX/MiQ5ERGP6CNdkCDfcE95Xl74qqdgj8MYVLFOwLnnSm4Rx0q202kqHf7OJVM/rJYfRzn9ddd6KOFiSHv34/1KPwYnV6aT16Q04gMXQ3s0Kmpd8etdl3huwK/iDtXx8O5H+Yk8m1gvwbjBq4s1aP7AAO4jAdSmxong6Yp63dT+Kxhv5Iq79xeOAtoTqW7IEjhKoKrf0kyYVRet1qFJ2QYss0i8rT9GTRD0RZn5MCE1v+l0Qw2AtdE+uCt1Uw+MpaDXZu+0tyBFmfBQILmE/c8/bH13hErEYHzk2jk+BKV0h7RtbSO8EoTuWifGoHpjrox2zGDnmfGOalXFEFzYiPlfPo+WnVyZkGXmd93XNuTwfR18uywImkar47yuKvLXKdJxDk/hjessgzjd+umKwCBRtWdO1ig8WNea5w9upJxFWK8e44Dbj1cPLKgU0Q1av6haqU82MHWHrXI/giGeivsvCSAX0A6V0uw/DlBW/xyH16FmLPvyfj7K8kut7DJSsivFpgav+YoD3ls+ZFFTFpB9hnCcdJcAw6kr2g6wlaGQxVE5mYyp9iEkr2oGGWU4NC8Zhz8XqpQ0M3aQp9pDTu/j6VsNULNV1Vy0tKiqObGLBKoU39gze8r9Uxoa6AFx732AyZnxLofyU8e7/MVI2xqlDNrdIYE9UKyJ8xuFTlIqn2d1Bn99KZTs3FwB8TbNwqf9SV5mXQfWYSWpKzEeGwoOFXrVp+GwnX2fD5lef4bFyqR+ief9ZFUaH8NjejXxqiI+hGanGX8XUK8gqBCe6gNU1hVmgDe/0sA1VVIPtvGVGn3CN4+XBfnqVkIk4vOvgfoLRK/BdHAt4WcIuTgSeWq4jFXyPGVwekb7PpzlrMNu2LwEazNRtfINOzSZ2v1SQmE9eEXlJVsiBYauSpxvs2yYkelMVfZ/byQMIy4Dn1imhDA7mDX+eb4kxZx+DigtvbEKu2tecosFjDiURPGLPGrYNzkpgQC9MraJpaLD1GPQyOUkQNWpkQWbXIMc/anp05JcyCAzWctzeL4aE1m59klWoNZ9lyqFhn5KZ7jhM0ZpmuDs4kn+uE99HPlOcnVnnR//w2mdBTSBKK6Ihuw2Z/gBE42exeAnk1FD1JAGfgvaiqLev40l/S3emrVFG5/oQonNP520AnbaKv7TdvMVLadB3x9NGskbNl0nmKXOrN5IijfvwLFmsEYAQ=="
+            },
+            "time": {
+              "created": 1795926427959,
+              "completed": 1795926428758
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01715txmjAtByRxyUZuBFT2Y",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat package.json | grep -n \"create-plugin\"; ls scripts; ls src/plugins | grep -iE \"vercel|netlify|wrangler|fly|nx|heroku|render|firebase|lefthook\"; git log --oneline -3; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "93:    \"create-plugin\": \"node ./scripts/create-new-plugin.ts\",\n94:    \"postcreate-plugin\": \"pnpm run build && (oxfmt schema.json schema-jsonc.json src/schema/plugins.ts || true)\",\ncreate-new-plugin.ts\ngenerate-plugin-defs.js\nrun-test.js\ntsconfig.json\nlefthook\nnetlify\nnx\nvercel\nvercel-og\nwrangler\nc0e42f83 Release knip@6.38.0\n25a380c9 Fix config → entry in plop plugin\n7b582511 Resolve mdx content mapper providerImportSource\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926428762,
+              "ran": 1795926429603,
+              "completed": 1795926429893
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VRdHTWynRRDA8Mt2vVSJdd",
+            "name": "webfetch",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "url": "https://docs.railway.com/reference/config-as-code"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "---\ntitle: Config as Code\ndescription: Learn how to manage and deploy apps on Railway using config as code with toml and json files.\n---\n<Banner variant=\"warning\">\n**Config as Code is deprecated.** Prefer [Infrastructure as Code](/infrastructure-as-code). Existing files keep working for legacy services until **2027-01-01**; migrate with the guide in [Infrastructure as Code](/infrastructure-as-code#migrating-from-config-as-code).\n</Banner>\n\nRailway supports defining the configuration for a single deployment in a file\nalongside your code. By default, we will look for a `railway.toml` or\n`railway.json` file.\n\nEverything in the build and deploy sections of the service\nsettings can be specified in this configuration file.\n\n## How does it work?\n\nWhen a new deployment is triggered, Railway will look for any config files in your\ncode and combine these values with the settings from the dashboard.\n\nThe resulting build and deploy config will be used **only for the current deployment**.\n\nThe settings in the dashboard will not be updated with the settings defined in\ncode.\n\nConfiguration defined in code will always override values from the\ndashboard.\n\n## Config source location\n\nOn the deployment details page, all the settings that a deployment went out with are shown. For settings that come from a configuration file, there is a little file icon. Hovering over the icon will show exactly what part of the file the values originated from.\n\n<Image\nsrc=\"https://res.cloudinary.com/railway/image/upload/v1743195106/docs/configuration_emrjth.png\"\nalt=\"Screenshot of Deployment Details Pane\"\nlayout=\"responsive\"\nwidth={1200} height={631} quality={100} />\n\n## Configurable settings\n\n### Specify the builder\n\nSet the builder for the deployment.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"builder\": \"RAILPACK\"\n  }\n}\n```\n\nPossible values are:\n\n- `RAILPACK` (default)\n- `DOCKERFILE`\nNote: Railway will always build with a Dockerfile if it finds one. New services default to Railpack unless otherwise specified.\n\nRead more about Builds [here](/builds).\n\n### Watch patterns\n\nArray of patterns used to conditionally trigger a deploys.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"watchPatterns\": [\"src/**\"]\n  }\n}\n```\n\nRead more about watch patterns [here](/builds/build-configuration#configure-watch-paths).\n\n### Build command\n\nBuild command to pass to the builder.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"buildCommand\": \"yarn run build\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about the build command [here](/builds/build-and-start-commands#build-command).\n\n### Dockerfile path\n\nLocation of non-standard Dockerfile.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"dockerfilePath\": \"Dockerfile.backend\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\nMore about building from a Dockerfile [here](/builds/dockerfiles).\n\n### Railpack version\n\nMust be a valid [Railpack version](https://github.com/railwayapp/railpack/releases).\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"railpackVersion\": \"0.7.0\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\nYou can also use the `RAILPACK_VERSION` [configuration\nvariable](/variables/reference#user-provided-configuration-variables)\nto set the Railpack version.\n\n### Start command\n\nThe command to run when starting the container.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"startCommand\": \"node index.js\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about the start command [here](/builds/build-and-start-commands#start-command).\n\n### Pre-deploy command\n\nThe command to run before starting the container.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"preDeployCommand\": [\"npm run db:migrate\"]\n  }\n}\n```\n\nThis field can be omitted.\n\nRead more about the pre-deploy command [here](/deployments/pre-deploy-command).\n\n### Multi-region configuration\n\nHorizontal scaling across multiple regions, with two replicas in each region.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"multiRegionConfig\": {\n      \"us-west2\": {\n        \"numReplicas\": 2\n      },\n      \"us-east4-eqdc4a\": {\n        \"numReplicas\": 2\n      },\n      \"europe-west4-drams3a\": {\n        \"numReplicas\": 2\n      },\n      \"asia-southeast1-eqsg3a\": {\n        \"numReplicas\": 2\n      }\n    }\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about horizontal scaling with multiple regions [here](/deployments/scaling#multi-region-replicas).\n\n### Healthcheck path\n\nPath to check after starting your deployment to ensure it is healthy.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"healthcheckPath\": \"/health\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about the healthcheck path [here](/deployments/healthchecks).\n\n### Healthcheck timeout\n\nNumber of seconds to wait for the healthcheck path to become healthy.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"healthcheckPath\": \"/health\",\n    \"healthcheckTimeout\": 300\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about the healthcheck timeout [here](/deployments/healthchecks).\n\n### Restart policy type\n\nHow to handle the deployment crashing.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"restartPolicyType\": \"ALWAYS\"\n  }\n}\n```\n\nPossible values are:\n\n- `ON_FAILURE`\n- `ALWAYS`\n- `NEVER`\n\nRead more about the Restart policy [here](/deployments/restart-policy).\n\n### Restart policy max retries\n\nSet the max number of retries for the restart policy.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"restartPolicyType\": \"ALWAYS\",\n    \"restartPolicyMaxRetries\": 5\n  }\n}\n```\n\nThis field can be set to `null`.\n\nRead more about the Restart policy [here](/deployments/restart-policy).\n\n### cron schedule\n\n[Cron schedule](/cron-jobs) of the deployed service.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"cronSchedule\": \"*/15 * * * *\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\n### Setting environment overrides\n\nConfiguration can be overridden for a specific environment by nesting it in a\n`environments.[name]` block.\n\nWhen resolving the settings for a deployment, Railway will use this priority order:\n\n1. Environment specific config in code\n2. Base config in code\n3. Service settings\n\nThe following example changes the start command just in the production\nenvironment.\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"environments\": {\n    \"staging\": {\n      \"deploy\": {\n        \"startCommand\": \"npm run staging\"\n      }\n    }\n  }\n}\n```\n\n#### PR environment overrides\n\nDeployments for pull requests can be configured using a special `pr` environment. This configuration is applied only to deploys that belong to an ephemeral environment. When resolving the settings for a PR deployment, the following priority order is used:\n\n1. Environment with the name of the ephemeral environment\n2. Environment with the hardcoded name \"pr\"\n3. Base environment of the pull request\n4. Base config as code\n5. Service settings\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"environments\": {\n    \"pr\": {\n      \"deploy\": {\n        \"startCommand\": \"npm run pr\"\n      }\n    }\n  }\n}\n```\n\n### Deployment teardown\n\nYou can configure [Deployment Teardown](/deployments/deployment-teardown) settings to tune the behavior of zero downtime deployments on Railway.\n\n#### Overlap seconds\n\nTime in seconds that the previous deploy will overlap with the newest one being deployed. Read more about the deployment's lifecycle [here](/deployments).\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"overlapSeconds\": \"60\"\n  }\n}\n```\n\nThis field can be set to `null`.\n\n#### Draining seconds\n\nThe time in seconds between when the previous deploy is sent a SIGTERM to the time it is sent a SIGKILL. Read more about the deployment's lifecycle [here](/deployments).\n\n```json\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"deploy\": {\n    \"drainingSeconds\": \"10\"\n  }\n}\n```\n\nThis field can be set to `null`."
+                }
+              ],
+              "metadata": {
+                "contentType": "text/markdown; charset=utf-8",
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795926429605,
+              "ran": 1795926429806,
+              "completed": 1795926430327
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "end": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009801899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 202,
+          "reasoning": 140,
+          "cache": {
+            "read": 11754,
+            "write": 2081
+          }
+        }
+      },
+      {
+        "id": "msg_2258e92ea001e797H6Y4071i0M",
+        "time": {
+          "created": 1795926430444,
+          "firstToken": 1795926431594,
+          "streamed": 1795926432401,
+          "completed": 1795926432524
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQStwYKEAgUGAI4AUIIdGhpbmtpbmcSDOI7EEuCWasPc2KsVBoMOVRJAxrYI6WmsrOIIjDwJwRGFyh2o+K4k0ZgIkO2R1UysaxqPYEvg7yFhPoOtkWA9iieIGsrADkaXsFSNhUq1AU7DyS+JUwMTMACCpns/PHc5hjB1x2ZFpToh0suaGScwoiiojvpOvu80vJdaYdcehVS9Hmyw0gj7iePMeaIysa2zPjwLcUTROF56zZ71KSveBxMMFaGD6SP1rL/UhQ3VnBk1osZapyq7UHWEGYYrlZVW1EvwHbMzOzjuXUkfmtGDLZPfZBg0o/TigC4aSjh9K72P62YktYqPRDZgyiNXNjJm6qIQdxjC4akXhjoZpb5LUfLZyw8S1yDi1y+blEFL1/lFG5nIm0QWjec4KQPqUoI/Pqa3xBrt9utQOuSewoyoNQXhzn41JDAI6q0/lxPJy6uBWsxGjuL+9diGFcgxk2xZCwRxcUiHO2se2pvYxk96zyUFzowrtwKA+6HLoSb4nUB1TUijZnDSUndsnFxNL/vkxfEWH4VIPx65sB1+qx2IBzeBGurL73pzL649MxODuX5kqgOoxxFQhapuV8EAoEJCHnnRUeg8iGCA9lllAkaS+s+b/94hJwXgrzlCFmXYKXtKtfJ9gzQEsKT0EreTE49qncqe/z7V7yo0N5rPGP4n+lqjYyIEJAyxQATf5uquZrj8GBEujs9JqWN4WLqkdUEoKkv1FSpGqzGvQIeUcbaIuEUlCLfMc5DZqfxv42No8KwKpSQ33o5OhI6RwOM5mc3E3N2ZW41SgOO/Lt/pY/KJFOopKkzDELmUTKQ2/JtxLR5AEX8MqvasS9b9WQQDekXuvMTyI26u2jc95Sej21BRIoscLkAkmkrZ+Fwq4kE31IvRk623QMYQXfap3a+uz0uiCzWiTH2ttVY0MtpcSoDA9noBvCtzWdEv/+XE5cDNxKQFNhx7opFKpALHQ1v9WBS+pzPzGRsGLPPbEWJjwF5UJ4H0edpy7n0pTcdQNM+c0V6cnI1wQGv+iU6tsvi+Jz5LUC4ouXVJSgYreJEaON43cj4SejI0lTCFtvcQajaH76rNPBQGAE="
+            },
+            "time": {
+              "created": 1795926431596,
+              "completed": 1795926431906
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PJDmhjrx3yH6YeUYTatEjH",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins && ls netlify vercel wrangler lefthook; cat netlify/index.ts; cat vercel/index.ts; grep -rn \"toml\" ../util/*.ts ../*.ts | head -20; cat ../../scripts/create-new-plugin.ts | head -80"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "lefthook:\nindex.ts\n\nnetlify:\nhelpers.ts\nindex.ts\ntypes.ts\n\nvercel:\nindex.ts\n\nwrangler:\nindex.ts\ntypes.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { toDependency, toProductionEntry } from '../../util/input.ts';\nimport { join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { extractFunctionsConfigProperty } from './helpers.ts';\nimport type { NetlifyConfig } from './types.ts';\n\n// https://docs.netlify.com\n// https://docs.netlify.com/functions/get-started/\n\nconst title = 'Netlify';\n\nconst enablers = [/^@netlify\\/plugin-/, 'netlify-cli', '@netlify/functions'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['netlify.toml'];\n\nconst NETLIFY_FUNCTIONS_DIR = 'netlify/functions';\nconst NETLIFY_FUNCTIONS_EXTS = 'js,mjs,cjs,ts,mts,cts';\n\nconst production = [`${NETLIFY_FUNCTIONS_DIR}/**/*.{${NETLIFY_FUNCTIONS_EXTS}}`];\n\nconst resolveConfig: ResolveConfig<NetlifyConfig> = async localConfig => {\n  return [\n    ...extractFunctionsConfigProperty(localConfig.functions || {}, 'included_files'),\n    join(localConfig.functions?.directory ?? NETLIFY_FUNCTIONS_DIR, `**/*.{${NETLIFY_FUNCTIONS_EXTS}}`),\n  ]\n    .filter(file => !file.startsWith('!'))\n    .map(id => toProductionEntry(id))\n    .concat([\n      ...(localConfig?.plugins?.map(plugin => plugin.package) ?? []).map(id => toDependency(id)),\n      ...extractFunctionsConfigProperty(localConfig.functions || {}, 'external_node_modules').map(id =>\n        toDependency(id)\n      ),\n    ]);\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  production,\n  resolveConfig,\n};\n\nexport default plugin;\nimport type { IsPluginEnabled, Plugin } from '../../types/config.ts';\nimport { hasDependency } from '../../util/plugin.ts';\n\n// https://vercel.com/docs/project-configuration\n\nconst title = 'Vercel';\n\nconst enablers = ['@vercel/config'];\n\nconst entry = ['vercel.{js,mjs,cjs,ts,mts}'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  entry,\n};\n\nexport default plugin;\n../util/fs.ts:4:import { parse as parseTOML } from 'smol-toml';\n../util/loader.ts:40:    if (ext === '.toml') {\n../util/plugin-config.ts:21:      // Allow for .json, .yaml, .yml, .toml etc\n../util/plugin-config.ts:55:  ['json', 'jsonc', 'json5', 'yaml', 'yml', 'js', 'ts', 'mjs', 'cjs', 'mts', 'cts', 'toml'],\nimport fs from 'node:fs/promises';\n// oxlint-disable-next-line no-restricted-imports\nimport path from 'node:path';\nimport { parseArgs } from 'node:util';\n\nconst {\n  values: { name, force = false, graceful = !force },\n} = parseArgs({\n  options: {\n    name: { type: 'string' },\n    force: { type: 'boolean' },\n    graceful: { type: 'boolean' },\n  },\n});\n\nconst errorOnExist = force ? false : !graceful;\n\nif (!name) {\n  console.error('Usage: pnpm create-plugin --name [name]');\n  process.exit(1);\n}\n\nif (!/[a-z][a-z0-9_-]+/.test(name)) {\n  console.error('Name must contain only lowercased letters, dashes and underscores (you can adjust the title later)');\n  process.exit(1);\n}\n\nconst cwd = process.cwd();\nconst pluginsDir = path.join(cwd, 'src/plugins');\nconst templateDir = path.join(pluginsDir, '_template');\nconst newPluginDir = path.join(pluginsDir, name);\nconst newPluginFile = path.join(newPluginDir, 'index.ts');\nconst schemaFilePath = path.join(cwd, 'schema.json');\nconst pluginTestsDir = path.join(cwd, 'test/plugins');\nconst pluginSchemaPath = path.join(cwd, 'src/schema/plugins.ts');\nconst pluginTestTemplateFilePath = path.join(pluginTestsDir, '_template.test.ts');\nconst pluginTestFilePath = path.join(pluginTestsDir, `${name}.test.ts`);\nconst pluginTestFixturesDir = path.join(cwd, 'fixtures/plugins');\nconst pluginTestFixtureTemplateDir = path.join(pluginTestFixturesDir, '_template');\nconst pluginTestFixturePluginDir = path.join(pluginTestFixturesDir, name);\nconst pluginTestFixtureManifest = path.join(pluginTestFixturePluginDir, 'package.json');\n\nconst relative = (to: string) => path.relative(cwd, to);\n\n// Copy plugin implementation\nawait fs.cp(templateDir, newPluginDir, {\n  recursive: true,\n  errorOnExist,\n  force,\n});\n\n// Add plugin to Zod validator\nconst validatorContent = String(await fs.readFile(pluginSchemaPath));\nconst pluginsPrefix = 'const pluginsSchema = z.object({';\nconst pluginsReplacement = `${pluginsPrefix}\\n'${name}': pluginSchema,`;\nawait fs.writeFile(pluginSchemaPath, validatorContent.replace(pluginsPrefix, pluginsReplacement));\n\n// Copy fixtures\nawait fs.cp(pluginTestFixtureTemplateDir, pluginTestFixturePluginDir, {\n  recursive: true,\n  errorOnExist,\n  force,\n});\n\n// Copy test file\nawait fs.cp(pluginTestTemplateFilePath, pluginTestFilePath, {\n  errorOnExist,\n  force,\n});\n\n// String replacements\nfor (const filePath of [newPluginFile, pluginTestFilePath, pluginTestFixtureManifest]) {\n  try {\n    const content = String(await fs.readFile(filePath));\n    await fs.writeFile(filePath, content.replaceAll('_template', name).replaceAll('__PLUGIN_NAME__', name));\n  } catch {}\n}\n\n// Add plugin to JSON Schema\nconst schema = JSON.parse(String(await fs.readFile(schemaFilePath)));\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926431909,
+              "ran": 1795926432400,
+              "completed": 1795926432430
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "end": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0127175,
+        "tokens": {
+          "input": 2,
+          "output": 150,
+          "reasoning": 50,
+          "cache": {
+            "read": 13835,
+            "write": 3732
+          }
+        }
+      },
+      {
+        "id": "msg_2258e9b12001bHsG8eq5GJizGi",
+        "time": {
+          "created": 1795926432531,
+          "firstToken": 1795926433646,
+          "streamed": 1795926435771,
+          "completed": 1795926435943
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSuAgKEAgUGAI4AUIIdGhpbmtpbmcSDESepgNmW4bhrtMK7RoM5hkkDxpGMnshUos2IjBwmQUTdeePDxJkT4otm/NCcbsdGR+s3ZeSsGMVuREixTO7XkxHTdDntsIwlU6aFdcq1Qfi0+B0WEsg6IDZcl0pa9qitzUq/eiKRAdYlCB7+L70pvJh5HuAp5fvjIFNw2wC/CzMhQmkStAKQBrHNLtF2SpR7f0IVOFegUH2y9rsBP1rQJCs+nKGJXPaW8AJpUYtz5su8Px4klA3HIOoSU/GDpp019pMUG7PpipOrDFqS6BiJEWTGnSzgYA8OpZ5WN3p9Vclw4F/kPneQq06+rCqLT1PaUI/mHAQ319OyBDykNcbCFttMKP1dhqLWMqtoHORZdza4SV73DRPkuB+Dct/t9C1gDnb/+FpbHSr890jMJoN7uwUtlQhS6jnw325rhn25te4FDs+yA9DskYR4IhWfPl1W4PbapoKaRsEjZI4e6tRi/6OVHI8ZKoalmd6COkBUqDzm9rjTRuy/p1ASI2kNICjX7uqVqMaKmC84XUvVVeic2WUex0eSJB1QOIZmgDOxRZxIkGJ3earZHzdOWQH98IrjH0WqsRiultn/ST+yGr/ZGBF94QFZbe+OBPQKLf9drl/e9ubXKKZgOtWL1qIcSKFig+ssVZ1GtwTqhB8OT4kDHEkTG2JU2nuo/I4oBeejkw4qLFUfCUMndGKx17sipk+Qy88KOTslMz356/Er5JMwC1x8jbnXWqi/vpKRtdLvXqZYCioV99lEj42r4YdQ/nbMxly9datiuOgS0xEIwnO3iqTKgn6VxITvgBsdPXYBlOmoha0UDjRzUiPLiM42n9bBs8/aLcGCIuY1iJzDhRZdYZwm5p2Ow8XJGGoJyU/W5ekC6B7W2rs1BEhDRoBgI+WaNOQ4BlCBzTHdQ6MRydqHLLr/E0wzLFUWs7FX6md91/brmbCnNcyQ9mdq9V3yIF8rd0v+/unkvlFEO1iYCO4xDuBtHZDO4ZHNdijNoYsNepMF138b3jIRFACKAXnrTOEWMjKEpm2m1kxdTvEMMg4u9k5tAs3ILzpsr1B+irYw8Y7WA+crgPYbk+0rCQxcwufl2U9hUGTw6Iak8vzu+fJATdOYPeYc8lIcQNJqqolnahHk73BrZkvt6UUhahEuB/AMEzcY68iPqEMXPT73f8pisZRJ6bcIQLLRNW8p0eB0+BlbYZk3wAQpcgtI2wZlyGc9Vpd0JtjF9I7rRFiT+gEGGmyXCu7T6qKTv/bNevQxgxbvFfDN0LH0RnwHP9dMXwnbBN0wnPyTvENAhzgj0AMNZFJZVKJOjqjm4FlC2MvOCfoSxz32qnU9V+5nvr2sONR396qXt/FpzqQvcVn2j4Z6+DymhFRkM7WF55PKyp9L15xhPnG/g5AV+XQOJ+J34qQzi0MjIwYAQ=="
+            },
+            "time": {
+              "created": 1795926433648,
+              "completed": 1795926434388
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CMMovPvKaWMDadpvQmpFGL",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && pnpm create-plugin --name railway 2>&1 | tail -20; git status --short; cat src/plugins/railway/index.ts; cat test/plugins/railway.test.ts; find fixtures/plugins/railway -type f | grep -v node_modules"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\ncat: src/plugins/railway/index.ts: No such file or directory\ncat: test/plugins/railway.test.ts: No such file or directory\nfind: fixtures/plugins/railway: No such file or directory\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795926434393,
+              "ran": 1795926435085,
+              "completed": 1795926435261
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UZdB8wRARQu5BRDYbn7yes",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/lefthook/index.ts; grep -rln \"toDeferResolveEntry\\|toScriptInput\\|toInput(\" src/plugins | head; cat src/util/input.ts | grep -n \"export const\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { getGitHookPaths } from '../../util/git.ts';\nimport { fromBinary, toDependency } from '../../util/input.ts';\nimport { findByKeyDeep } from '../../util/object.ts';\nimport { extname } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\n\n// https://github.com/evilmartians/lefthook\n// https://lefthook.dev/configuration/#config-file-name\n\nconst title = 'Lefthook';\n\nconst enablers = ['lefthook', '@arkweid/lefthook', '@evilmartians/lefthook'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst configFiles = [\n  'lefthook.{yml,yaml,json,jsonc,toml}',\n  '.lefthook.{yml,yaml,json,jsonc,toml}',\n  '.config/lefthook.{yml,yaml,json,jsonc,toml}',\n  'lefthook-local.{yml,yaml,json,jsonc,toml}',\n  '.lefthook-local.{yml,yaml,json,jsonc,toml}',\n  '.config/lefthook-local.{yml,yaml,json,jsonc,toml}',\n];\n\ntype Command = {\n  run: string;\n  root: string;\n};\n\nconst resolveConfig: ResolveConfig = async (localConfig, options) => {\n  if (options.isProduction) return [];\n\n  const { manifest, configFileName, cwd, getInputsFromScripts } = options;\n\n  const inputs = manifest.devDependencies ? Object.keys(manifest.devDependencies).map(id => toDependency(id)) : [];\n\n  if (extname(configFileName) !== '') {\n    const scripts = findByKeyDeep<Command>(localConfig, 'run').flatMap(command => {\n      const deps = getInputsFromScripts([command.run], { ...options, optionalBinaries: true });\n      const dir = command.root ?? cwd;\n      return deps.flatMap(dependency => ({ ...dependency, dir }));\n    });\n\n    const lefthook = process.env.CI\n      ? enablers.filter(dependency => inputs.some(d => d.specifier === dependency)).map(id => toDependency(id))\n      : [];\n\n    return [...scripts, ...lefthook];\n  }\n\n  const script = localConfig;\n\n  if (!script) return [];\n\n  const scriptInputs = getInputsFromScripts(script);\n  const matches = scriptInputs.find(dep => inputs.some(d => d.specifier === fromBinary(dep)));\n  return matches ? [matches] : [];\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config: options => [...configFiles, ...getGitHookPaths('.git/hooks', true, options.cwd)],\n  resolveConfig,\n};\n\nexport default plugin;\nsrc/plugins/mocha/index.ts\nsrc/plugins/angular/index.ts\nsrc/plugins/webpack/index.ts\nsrc/plugins/karma/helpers.ts\nsrc/plugins/textlint/helpers.ts\n59:export const fromBinary = (input: Input) => input.specifier;\n61:export const toBinary = (specifier: string, options: Options = {}): Input => ({\n67:export const isBinary = (input: Input) => input.type === 'binary';\n69:export const toCatalog = (specifier: string, catalogName: string): CatalogInput => ({\n75:export const isCatalog = (input: Input): input is CatalogInput => input.type === 'catalog';\n77:export const toEntry = (specifier: string): Input => ({ type: 'entry', specifier });\n79:export const isEntry = (input: Input) => input.type === 'entry' && !input.production;\n81:export const toProject = (specifier: string): Input => ({ type: 'project', specifier });\n83:export const isProject = (input: Input) => input.type === 'project';\n85:export const toProductionEntry = (specifier: string, options: Options = {}): Input => ({\n92:export const isProductionEntry = (input: Input) => input.type === 'entry' && input.production === true;\n94:export const toConfig = (pluginName: PluginName, specifier: string, options: Options = {}): ConfigInput => ({\n101:export const isConfig = (input: Input): input is ConfigInput => input.type === 'config';\n103:export const toDependency = (specifier: string, options: Options = {}): Input => ({\n109:export const isDependency = (input: Input) => input.type === 'dependency';\n111:export const toProductionDependency = (specifier: string): Input => ({\n117:export const toDeferResolve = (specifier: string, options: Options = {}): Input => ({\n123:export const isDeferResolve = (input: Input) => input.type === 'deferResolve';\n125:export const toDeferResolveProductionEntry = (specifier: string, options: Options = {}): Input => ({\n132:export const isDeferResolveProductionEntry = (input: Input) =>\n135:export const toDeferResolveEntry = (specifier: string, options: Options = {}): Input => ({\n141:export const isDeferResolveEntry = (input: Input) => input.type === 'deferResolveEntry';\n143:export const toAlias = (specifier: string, prefix: string | string[], options: Options = {}): AliasInput => ({\n150:export const isAlias = (input: Input): input is AliasInput => input.type === 'alias';\n152:export const toIgnore = (specifier: string, issueType: IssueType): IgnoreInput => ({\n158:export const isIgnore = (input: Input): input is IgnoreInput => input.type === 'ignore';\n160:export const toDebugString = (input: Input, cwd: string) =>\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926435087,
+              "ran": 1795926435768,
+              "completed": 1795926435849
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "end": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.012345700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 266,
+          "reasoning": 130,
+          "cache": {
+            "read": 17567,
+            "write": 2650
+          }
+        }
+      },
+      {
+        "id": "msg_2258ea86e001rtjALfnKwuef6Q",
+        "time": {
+          "created": 1795926435952,
+          "firstToken": 1795926436980,
+          "streamed": 1795926437550,
+          "completed": 1795926438106
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "pnpm isn't on PATH, so I'll run the script directly with node."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01N9Q8gWJKRvNtjmU9Tf5BW7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node ./scripts/create-new-plugin.ts --name railway 2>&1 | tail -20; git status --short; cat src/plugins/railway/index.ts; cat test/plugins/railway.test.ts; find fixtures/plugins/railway -type f | grep -v node_modules"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✔️  Created new plugin in src/plugins/railway\n✔️  Created a test file at test/plugins/railway.test.ts\n✔️  Added plugin to schema.json\n\nDocumentation: https://knip.dev/guides/writing-a-plugin\n M schema.json\n M src/schema/plugins.ts\n?? fixtures/plugins/railway/\n?? src/plugins/railway/\n?? test/plugins/railway.test.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { toDeferResolve } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { PluginConfig } from './types.ts';\n\n// link to railway docs\n\nconst title = 'railway';\n\nconst enablers = ['railway'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config: string[] = [];\n\nconst entry: string[] = [];\n\nconst production: string[] = [];\n\nconst resolveConfig: ResolveConfig<PluginConfig> = async config => {\n  const inputs = config?.plugins ?? [];\n  return Array.from(inputs, id => toDeferResolve(id));\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  entry,\n  production,\n  resolveConfig,\n};\n\nexport default plugin;\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/railway');\n\ntest('Find dependencies with the railway plugin', async () => {\n  /**\n   * Ideally, plugin tests have no `issues` left and only `total` and `processed` values in `counters`.\n   * This means for instance that a dependency used in a file, is also listed in package.json, resulting in zero issues.\n   *\n   * Missing binaries? Add: node_modules/pkg/package.json with bin → ./index.js\n   *\n   * Failures in \"Publish preview & run ecosystem tests\" can usually be ignored, unless related to your changes.\n   * All other workflows should be green though.\n   *\n   * Docs: https://knip.dev/writing-a-plugin\n   *\n   * Please remove this comment! 🔥\n   */\n\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 0,\n    total: 0,\n  });\n});\nfixtures/plugins/railway/package.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926436985,
+              "ran": 1795926437548,
+              "completed": 1795926437958
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f31a0398be6bec5fc5c7a7bec56fd679c5b1157c",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": [
+            "packages/knip/fixtures/plugins/railway/package.json",
+            "packages/knip/schema.json",
+            "packages/knip/src/plugins/railway/index.ts",
+            "packages/knip/src/plugins/railway/types.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/test/plugins/railway.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010045700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 172,
+          "reasoning": 0,
+          "cache": {
+            "read": 20217,
+            "write": 2520
+          }
+        }
+      },
+      {
+        "id": "msg_2258eb0e00015m6fRnD18MAMdC",
+        "time": {
+          "created": 1795926438114,
+          "firstToken": 1795926438977,
+          "streamed": 1795926440269,
+          "completed": 1795926440519
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017NzeaWcfNX3W7aHru77BrA",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git diff; cat fixtures/plugins/railway/package.json; ls -a fixtures/plugins/_template; cat src/plugins/_template/types.ts 2>/dev/null; ls src/plugins/railway; grep -n \"lefthook\\|netlify\" -r src --include=*.ts -l | grep -v \"plugins/\\(lefthook\\|netlify\\)/\"; grep -rn \"netlify\" ../docs/src --include=* -l | head; grep -n \"getInputsFromScripts\" src/types/config.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "diff --git a/packages/knip/schema.json b/packages/knip/schema.json\nindex 1a1fe4ab..9e1ce87c 100644\n--- a/packages/knip/schema.json\n+++ b/packages/knip/schema.json\n@@ -41,17 +41,24 @@\n     },\n     \"ignoreWorkspaces\": {\n       \"title\": \"Workspaces to exclude from the report\",\n-      \"examples\": [\"packages/ignore-me\"],\n+      \"examples\": [\n+        \"packages/ignore-me\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"include\": {\n       \"title\": \"Include issue types in the report\",\n-      \"examples\": [\"files\", \"dependencies\"],\n+      \"examples\": [\n+        \"files\",\n+        \"dependencies\"\n+      ],\n       \"$ref\": \"#/definitions/issueTypes\"\n     },\n     \"exclude\": {\n       \"title\": \"Exclude issue types from the report\",\n-      \"examples\": [\"enumMembers\"],\n+      \"examples\": [\n+        \"enumMembers\"\n+      ],\n       \"$ref\": \"#/definitions/issueTypes\"\n     },\n     \"ignoreExportsUsedInFile\": {\n@@ -61,8 +68,13 @@\n       \"title\": \" Ignore specific issue types for specific file patterns\",\n       \"examples\": [\n         {\n-          \"src/generated/**\": [\"exports\", \"types\"],\n-          \"**/*.generated.ts\": [\"exports\"]\n+          \"src/generated/**\": [\n+            \"exports\",\n+            \"types\"\n+          ],\n+          \"**/*.generated.ts\": [\n+            \"exports\"\n+          ]\n         }\n       ],\n       \"type\": \"object\",\n@@ -75,7 +87,12 @@\n       \"examples\": [\n         {\n           \"dynamicImports\": true,\n-          \"allow\": [[\"src/a.ts\", \"src/b.ts\"]]\n+          \"allow\": [\n+            [\n+              \"src/a.ts\",\n+              \"src/b.ts\"\n+            ]\n+          ]\n         }\n       ],\n       \"type\": \"object\",\n@@ -102,7 +119,11 @@\n     },\n     \"tags\": {\n       \"title\": \"Exclude (-) or include (+) exports with the specified JSDoc/TSDoc tags\",\n-      \"examples\": [\"+custom\", \"-lintignore\", \"-@internal\"],\n+      \"examples\": [\n+        \"+custom\",\n+        \"-lintignore\",\n+        \"-@internal\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"workspaces\": {\n@@ -178,7 +199,14 @@\n     },\n     \"preprocessor\": {\n       \"title\": \"Preprocess the results before providing them to the reporter(s)\",\n-      \"oneOf\": [{ \"type\": \"string\" }, { \"$ref\": \"#/definitions/list\" }]\n+      \"oneOf\": [\n+        {\n+          \"type\": \"string\"\n+        },\n+        {\n+          \"$ref\": \"#/definitions/list\"\n+        }\n+      ]\n     },\n     \"preprocessorOptions\": {\n       \"title\": \"Extra options to pass to the preprocessor\",\n@@ -203,7 +231,11 @@\n     },\n     \"ignoreBinaries\": {\n       \"title\": \"Binaries to exclude from the report (regex allowed)\",\n-      \"examples\": [\"rm\", \"docker-compose\", \"curl\"],\n+      \"examples\": [\n+        \"rm\",\n+        \"docker-compose\",\n+        \"curl\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"ignoreGlobalBinaries\": {\n@@ -214,18 +246,28 @@\n     },\n     \"ignoreDependencies\": {\n       \"title\": \"Dependencies to exclude from the report (regex allowed)\",\n-      \"examples\": [\"husky\", \"lint-staged\"],\n+      \"examples\": [\n+        \"husky\",\n+        \"lint-staged\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"ignoreFiles\": {\n       \"title\": \"Unused files to exclude from the report\",\n-      \"examples\": [\"husky\", \"lint-staged\", \"**/fixtures/**\", \"mocks/**\"],\n+      \"examples\": [\n+        \"husky\",\n+        \"lint-staged\",\n+        \"**/fixtures/**\",\n+        \"mocks/**\"\n+      ],\n       \"default\": [],\n       \"$ref\": \"#/definitions/globPatterns\"\n     },\n     \"ignoreUnresolved\": {\n       \"title\": \"Unresolved imports to exclude from the report (regex allowed)\",\n-      \"examples\": [\"#/virtual\"],\n+      \"examples\": [\n+        \"#/virtual\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"includeEntryExports\": {\n@@ -279,7 +321,10 @@\n     },\n     \"ignoreMembers\": {\n       \"title\": \"Enum and namespace members to exclude from the report (regex allowed)\",\n-      \"examples\": [\"render\", \"on.*\"],\n+      \"examples\": [\n+        \"render\",\n+        \"on.*\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"issueTypes\": {\n@@ -326,27 +371,41 @@\n       \"properties\": {\n         \"entry\": {\n           \"title\": \"The entry files target the starting point(s) to resolve the rest of the imported code.\",\n-          \"example\": [\"lib/index.ts\"],\n-          \"default\": [\"index.{js,ts,tsx}\", \"src/index.{js,ts,tsx}\"],\n+          \"example\": [\n+            \"lib/index.ts\"\n+          ],\n+          \"default\": [\n+            \"index.{js,ts,tsx}\",\n+            \"src/index.{js,ts,tsx}\"\n+          ],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n         \"project\": {\n           \"title\": \"The project files should contain all files to match against the files resolved from the entry files, including potentially unused files.\",\n-          \"example\": [\"lib/**/*.ts\"],\n-          \"default\": [\"**/*.{js,ts,tsx}\"],\n+          \"example\": [\n+            \"lib/**/*.ts\"\n+          ],\n+          \"default\": [\n+            \"**/*.{js,ts,tsx}\"\n+          ],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n         \"paths\": {\n           \"title\": \"\",\n           \"example\": {\n-            \"~\": [\".\"]\n+            \"~\": [\n+              \".\"\n+            ]\n           },\n           \"default\": {},\n           \"$ref\": \"#/definitions/paths\"\n         },\n         \"ignore\": {\n           \"title\": \"Files to exclude from the report (any issue type)\",\n-          \"example\": [\"**/fixtures/**\", \"mocks/**\"],\n+          \"example\": [\n+            \"**/fixtures/**\",\n+            \"mocks/**\"\n+          ],\n           \"default\": [],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n@@ -375,8 +434,13 @@\n           \"title\": \" Ignore specific issue types for specific file patterns (relative to the workspace root)\",\n           \"examples\": [\n             {\n-              \"src/generated/**\": [\"exports\", \"types\"],\n-              \"**/*.generated.ts\": [\"exports\"]\n+              \"src/generated/**\": [\n+                \"exports\",\n+                \"types\"\n+              ],\n+              \"**/*.generated.ts\": [\n+                \"exports\"\n+              ]\n             }\n           ],\n           \"type\": \"object\",\n@@ -403,12 +467,17 @@\n           \"properties\": {\n             \"config\": {\n               \"title\": \"The custom dependency resolver of this plugin is applied to the files listed here. Also see https://knip.dev/explanations/plugins\",\n-              \"examples\": [\".eslintrc.json\"],\n+              \"examples\": [\n+                \".eslintrc.json\"\n+              ],\n               \"$ref\": \"#/definitions/globPatterns\"\n             },\n             \"entry\": {\n               \"title\": \"The entry files target the starting point(s) to resolve its imported dependencies, like regular source code.\",\n-              \"examples\": [\"**/*.story.ts\", \"**/*.spec.ts\"],\n+              \"examples\": [\n+                \"**/*.story.ts\",\n+                \"**/*.spec.ts\"\n+              ],\n               \"$ref\": \"#/definitions/globPatterns\"\n             },\n             \"project\": {\n@@ -838,6 +907,10 @@\n           \"title\": \"qwik plugin configuration (https://knip.dev/reference/plugins/qwik)\",\n           \"$ref\": \"#/definitions/plugin\"\n         },\n+        \"railway\": {\n+          \"title\": \"railway plugin configuration (https://knip.dev/reference/plugins/railway)\",\n+          \"$ref\": \"#/definitions/plugin\"\n+        },\n         \"react-cosmos\": {\n           \"title\": \"react-cosmos plugin configuration (https://knip.dev/reference/plugins/react-cosmos)\",\n           \"$ref\": \"#/definitions/plugin\"\n@@ -1163,7 +1236,11 @@\n     },\n     \"ruleValue\": {\n       \"type\": \"string\",\n-      \"enum\": [\"error\", \"warn\", \"off\"]\n+      \"enum\": [\n+        \"error\",\n+        \"warn\",\n+        \"off\"\n+      ]\n     }\n   }\n-}\n+}\n\\ No newline at end of file\ndiff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts\nindex be030231..67d9a02e 100644\n--- a/packages/knip/src/schema/plugins.ts\n+++ b/packages/knip/src/schema/plugins.ts\n@@ -13,6 +13,7 @@ export const pluginSchema = z.union([\n ]);\n \n export const pluginsSchema = z.object({\n+'railway': pluginSchema,\n   angular: pluginSchema,\n   astro: pluginSchema,\n   'astro-db': pluginSchema,\n{\n  \"name\": \"@plugins/railway\"\n}\n.\n..\npackage.json\nexport type PluginConfig = {\n  plugins?: string[];\n  entryPathsOrPatterns?: string[];\n};\nindex.ts\ntypes.ts\nsrc/types/PluginNames.ts\nsrc/plugins/vite-plugin-pwa/index.ts\nsrc/plugins/vite-pwa-assets-generator/index.ts\nsrc/plugins/index.ts\nsrc/schema/plugins.ts\n../docs/src/content/docs/reference/plugins.md\n142:  getInputsFromScripts: GetInputsFromScriptsPartial;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926438979,
+              "ran": 1795926440267,
+              "completed": 1795926440425
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007342700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 227,
+          "reasoning": 0,
+          "cache": {
+            "read": 22737,
+            "write": 1118
+          }
+        }
+      },
+      {
+        "id": "msg_2258eba4d0017mWyE1wlmYAZF2",
+        "time": {
+          "created": 1795926440527,
+          "firstToken": 1795926441759,
+          "streamed": 1795926443947,
+          "completed": 1795926444277
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSzAgKEAgUGAI4AUIIdGhpbmtpbmcSDKopSONJ+ZjUUZSZ+RoMmznSluYXjf+iffalIjDnQlWg13TRQsA7TW527ELyD/6dx8wh0sO0Xfrmv6lJg86XET68wZApG1wt/0Zz5U4q6QcJb7jQjoLfvHeV4ou8fRgKXYN/P9zF+9DoBjXqz4SvQd3wz3BnKCweP0jzYO1ao34Jy5/Rz0DF7TixTVXXlnj/m+9CXfa9TfxSqWBDOUU99N8/11J51G+XiEmO9aD97JkpORWBTxv2rsn31Di0CWCcOmsIldF1cqTjtJ38FkEssoQTmTNRkHELTT69QdqI037CQbR6newUxNxo7e4gcM77PAauGZQ/GD/m2mKZ215vBAy+OTwogXjWfnyMccKriEitUc8cyM2TtpktNAewp82o8jaRpzYYRqrxTrSkcuQjPH2PFgpsXAEYL5xJNRuaIdnmS4tSzI7MqH1P5Svt0JoxXdhCk1vM9+ql0NZVZ6Egbrhnz5Bk1hCFvGcPeIW1jzeOOuE+hJSupTbLtcsjHUOB9Xs7nvJbugH844fYM6LPMqYNm0i3pE80MFqoG+I6aPYCLCWnXzKvH8GI+9uyFlqnl7wCSEzIff3DPe/VQkgp5W9CmZI3N5YDEqdVyPUBHy1mlxFgOjnPb3cfxOMx3qdtUkG5iRtNVucIEpTczTgfRWrRihJlZt7KSN0tYXabTyaevwc18tSw7BnN3R9wD9uWh2FmmB7a/xEjxu5YErJoncsdfG8rSGJRUr+Sna8cDjn8SP+8Tf0JsGU6ixGmDVMxyxxCj+CcRvX6tP73PpWTM9pTkDyFYf9OLfphLQZRHqCvoql6/ENRJicF4WGpO96qp+e/HP7NVRNc2ZG+fXLT0rhQ3ZNu27OJkneHcwWeXRMksqV1rzGImvvznR8uEia5KZW2VF5XUsbV7KDtDOEYiY6OEIvoYCdhSWWEOLrS8Jmj5RZ6kw7MI4dCJcJvqaOchLtMriuGLymGMHCXjcDSKY5FQrmK5sBzE2XxN5T5g8Vka9meo1cndj4J0YGEnS5RWyrpefeIvGC9WzkLHOOphV+XiJkGlYObRpe4Z3LLueothZR10jLOnE1ZMiPaYuixYYEl2v6TN22rVbECtx+hLmAtXHBrIVr2uZTXmxEcXcNTrRRi68KvNPW82DBHyW9LcsM8ACeNjlarSSLL5ylea8QhXHl7j6NukQ6GMz3ogo9JOXr9HI8IFARpAHss0CY09iJAcfy+Skmc22Dhmd1z+71ZiuebpbUP6zJI1RAdrxS6TArRNU+2fr77SSFuRGZbCUMI2c9WB0rq45rXHaSBGOabLD9kkbYoAcQIFPxun3fW6CucNG2TIaowL18a6+xJAYuLfW8amxm7h2GiZCAf557QslBQP0OTGsZFnnOeeT0TLxFcPZ1g9FGEqCvoVjLkY8N9DZQmlB0NAYqS9IidafR0muxT0HbwahgB"
+            },
+            "time": {
+              "created": 1795926441762,
+              "completed": 1795926442600
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014aK9S6zgGLVD8grrKA4eK7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git log --oneline --diff-filter=A -3 -- src/plugins/lefthook/index.ts src/plugins/plop/index.ts; git log -1 --stat --format=%h%n%s $(git log --diff-filter=A --format=%h -1 -- src/plugins/plop/index.ts); cat scripts/generate-plugin-defs.js | head -30; ls ../docs/src/content/docs/reference/plugins | head -3; grep -n \"build\\\"\\|\\\"format\\|oxfmt\" package.json ../../package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "060b28d3 Add plop plugin (#851)\n5cf05685 Go monorepo\n060b28d3\nAdd plop plugin (#851)\n\n packages/knip/fixtures/plugins/plop/package.json | 11 ++++++++++\n packages/knip/fixtures/plugins/plop/plopfile.js  | 27 ++++++++++++++++++++++++\n packages/knip/fixtures/plugins/plop/template.hbs |  1 +\n packages/knip/src/plugins/index.ts               |  2 ++\n packages/knip/src/plugins/plop/index.ts          | 19 +++++++++++++++++\n packages/knip/src/schema/plugins.ts              |  1 +\n packages/knip/src/types/PluginNames.ts           |  2 ++\n packages/knip/test/plugins/plop.test.ts          | 23 ++++++++++++++++++++\n 8 files changed, 86 insertions(+)\nimport fs from 'node:fs';\nimport { EOL } from 'node:os';\n// oxlint-disable-next-line no-restricted-imports\nimport path from 'node:path';\n\nconst HEADER = '// This file is generated (no need to edit)';\nconst cc = str => str.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (_m, char) => char.toUpperCase());\n\nconst pluginsDir = path.resolve('src/plugins');\nconst outputFileTypes = path.resolve('src/types/PluginNames.ts');\nconst outputFilePlugins = path.resolve('src/plugins/index.ts');\nconst outputFileSchema = path.resolve('src/schema/plugins.ts');\n\nconst pluginNames = fs\n  .readdirSync(pluginsDir, { withFileTypes: true })\n  .filter(dirent => dirent.isDirectory() && !dirent.name.startsWith('_'))\n  .map(dirent => dirent.name)\n  .sort();\n\nconst typeDefinition = `export type PluginName = ${pluginNames.map(name => `'${name}'`).join(' | ')};`;\n\nconst values = `export const pluginNames = [${pluginNames.map(name => `'${name}'`).join(',')}] as const;`;\n\nfs.writeFileSync(outputFileTypes, HEADER + EOL + typeDefinition + EOL + EOL + values);\n\nconst imports = pluginNames.map(name => `import { default as ${cc(name)} } from './${name}/index.ts';`).join(EOL);\nconst pluginsObj = `export const Plugins = {${pluginNames\n  .map(name => (name === cc(name) ? `${name},` : `'${name}': ${cc(name)},`))\n  .join(EOL)} };`;\n\npackage.json:87:    \"fmt\": \"oxfmt -c ../../.oxfmtrc.json --ignore-path ../../.prettierignore\",\npackage.json:89:    \"prebuild\": \"pnpm run generate-plugin-defs && node rmdir.js dist\",\npackage.json:90:    \"build\": \"tsc\",\npackage.json:94:    \"postcreate-plugin\": \"pnpm run build && (oxfmt schema.json schema-jsonc.json src/schema/plugins.ts || true)\",\npackage.json:95:    \"generate-plugin-defs\": \"node ./scripts/generate-plugin-defs.js && (oxfmt src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts || true)\"\npackage.json:99:    \"formatly\": \"^0.7.0\",\n../../package.json:24:    \"fmt\": \"oxfmt\",\n../../package.json:26:    \"ci\": \"oxlint && oxfmt --check && installed-check --ignore-dev && ./scripts/check-line-endings.sh\",\n../../package.json:35:    \"oxfmt\": \"^0.68.0\",\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926442603,
+              "ran": 1795926443945,
+              "completed": 1795926444131
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.015187,
+        "tokens": {
+          "input": 2,
+          "output": 232,
+          "reasoning": 122,
+          "cache": {
+            "read": 23855,
+            "write": 3703
+          }
+        }
+      },
+      {
+        "id": "msg_2258ec8fc001s2QtWbKW0135Pi",
+        "time": {
+          "created": 1795926444286,
+          "firstToken": 1795926445537,
+          "streamed": 1795926450222,
+          "completed": 1795926450430
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSmBEKEAgUGAI4AUIIdGhpbmtpbmcSDE9wZllZ2sbMA1PMlhoMhObZllblXZMnfiNRIjDzwdSMIwdeNGZG6xoyJLQAyciZVAnITxUiHfyMxCGarT2aDBIWUvZHju+v7gwJGmAqtRBMuQT8MIOwgUjoDXT2IqoKjkl4K8/KPi+S0fC74HPx6bxvsDPQ5svLsG2VR8Z9HR3MRQ0eSUZQW3+ypXLO8wZV0DqVrA4qTzgeMj4pFCe1pPhaPQh3KhOi1Q5nfZJSEFi2CciwsKhZ7daTDU+tx+Mwy+uUvZ6R5sat7AeH5Yy18jPGwu66QzkWgJF5EB/GOwy3s4ES15Sp+mDTF+tsxkaAYuIZiLCUJ/OfFBNTTrihnes1NSJv6ptvkfx9VqH1m2CJBq/EU2YAAPecp8Yg4veerXozqS8OrrY1C3biJRYqHpn/MJde60n5pRw9dFE+RXsf0XsowQgA/X0Fwrl/oG9sHzTXo7xwZE0O1IMacHw/r/XQllX7NEnHT4p3A5JPW0FDnLdplaXQrboQRzK6/aStHpM5XhzQvpmBSEfNt59wlpUZH4+NtaDeZzeFSeSCY28TJpXlzjSV7vlIVc77J0fRnWBMAcN7Jt+RE4OPZHqBVQB9h8qZCC0yKC0ekHEDfuuwGT72EWOfVIW/Z0k96RAfhP4iwW8k5v9tDBuLcFkf0H4neNcNdAtLd1HlBpPlYcz+ohu7zaGRfCrv20xsWD58grFrX58UsQb/Hxea9nuH8y/kx+sdHtBmOGF/4lOhQe7TIy25zNKvrsF+vwLZdgdBsIjmx/7kelr50lUOrDEE3AvDXukn3ncvvtu0F9jscIRO/2y0Q3OAL1N7vYC8Ch84bhD6W5xtlVa5PaOrz1qzjj/7kkv3MXf4hXLJusDMCL2g6hgg1Ea7ypUQEtvpgnujkDcwxAYvwwfaCShr8oPYljM2niOV1KZ+QHOgh4gXYXlDG5y32dP/WvKa4HqKf6qf+N2wsrnqA6VqQJ6By7YZn46pt5mzALlDYiV50bhxZHQc5uUZ5e1CgLhVWlCrJBSJqG7E1qb7YLtdcFJWP1Q13OtiD5YpPQUjVWiB5U/OyIYh1niyck4I8JrySFCg8s4RKTDMYu92dPx35VSr9cPx7yhEytPCZNVf/iJOLMVQRu+guYGOd1jx3M98l04ZZQrVoY6C3DisOReA9lJvPhQAJ2Y2IyIBEC6yGok5W7Lt/MwB7BfjOuGzawyt43zIFj98HgV3iSyUXLPaMRNijOhB8yF7jglAHnMTtMxbuXZ5MiIuYukKxRZgrXpXS4wJ+iwICrPjxZMEJGfpDEfOkkXTDoZkU7b6kAXZiNXL5LTs2ryXjF5sYuHcdsVIsdFI9M/FntZYiDht2+phXq3Pom/2rDITP/BtOT+rFkEHORmu9kA16ppQ8nbNOz8E3x2gl0zBuY+gF131ISeXyFZ/6WGF9uEUZVNPM+d8qNIALGxZi1LmPJXKhy4jY66GFKADKAIohvG/Ou529aUNH2s8P6bogfh6ZAQ+EoyIMfTOlNw5W6jgF1AutDLumw5aV/WDwV7DnLXG1G6LM+tM9bYj/fInc7BBwt8UAwTmKo7y58mRcTr+V7HXkaRbZ5KKt/uCbDs+I3f4JVEa90IciAFMeUvNDxcNyw3SbHoB87L8WyznyjtQ41ltGfiSiYlyAJnNePBNkQzeVLwBqxunMzkZKQF2ohYG6yB8LDBTbb0TQc74vFxg91osSj92CNAdm1AT+TA+hAVP3rhU1RnknEHADLvaGVW4fKlmSZEFnF6ugN3/JusrbQTzzFY+L1YbnofS+n0WpJdUmfazr2ze/jVWaxcAwiO8KP9RlCjy9kNWES29I6FwIQ6UsajfwcwbOcQhSTnf1rrrYYGJor1MCarBXkBcAdK1+cZn6t5C2XmWVVkHfdgB6yfqbe7LKtyTg2Jn7589IG5sV7OyNyWlW4mrVs91iqFsBJde0R6anvVsjMulCthDx1rK+/M+FyV+6bydNv/Cgt5PsCHh5JAtyAP9KySrHqaH3jaAALrRwQic5h7rG9cOEOZV11BC8pbSOW5e+Ra3I5Mo/jzp+ErACQHD+3d6c40aW+a1JskbV96vu3VKi0vl4e/xRUzf87UTQO3075XSxvBVw3lRW+wKNfr0pE//ie+7WSXeaL89wiUZuQm0FWv8awWc0Klse6oe9Gi01JRm6G/1ZEleSunY+Ao/+JibWH8kWF6vDsQLlSDEjkMFxVopyhEzDdm0kylj1EEWmnYjzqG6S8KydjQ/8QYv1hNloccOgUxF+6A8zaPCiVBsCVHT4bAewjSUpFx3dt714CnZRToQzSJ2saQbjIfPFpQr5Cfn3Y2+DzJeWUSo0eQ/6CqRxgjoW1dFsC/SdWtHZ+XuK9HPYpTwCu2KSIUj2ipPief0A8lKEkYeVdtesCSK8K+Vg9VEUVAI/bFN11NUEsQQDg1p6w1d4/5Ps0kSbVDX0iLtVskYUPAYtl+6Se8EnYRTGzQuh5O7OU5e5eb6tICjYYnaNk9/Qjwqdo+BfNGHTeSYQYF494LDWif/u7tnfX16h8ADt8JB3xlxBYycQh+VfpYBWLRtGpJW6bD9CbwOCOHB9z8LnhwR60Ox+4voeXE0jHbZAzcjQsYS0w0qHtmfaFuDlVMLNBpnwMBzzbVIUghpsCCgxBKhrbA2NNBi6Dxzmb1owHwziE/eXFg7GexcrbBxNmRHxxZtwwK7AMyDaH8r7OtOsu5JT0MsEQB1CdKDXFSPi7JgkFjRbEDWhAnAf/O+EHgIODdPs13p7S0dKmhSAQQgvZVUsW9W8nQTO7R+o1rfYMoFI/Q/9S8z3lps3eufdcHRHoB7yPH+i2ilygpc7zbDqYRtbSzKQsf2KFOlK3ITw7v03w3wW3P+ex3m5soOxITRzOC7MhKKh2IAT022EOW5GAE="
+            },
+            "time": {
+              "created": 1795926445540,
+              "completed": 1795926449673
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012bVL2ta6dgH1rqoxUHqxQu",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"optionalBinaries\" src | head; cat ../docs/src/content/docs/writing-a-plugin/argument-parsing.md | head -60; cat src/util/object.ts | grep -n \"findByKeyDeep\" "
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/types/config.ts:18:  optionalBinaries?: boolean;\nsrc/plugins/taskfile/index.ts:115:          optionalBinaries: true,\nsrc/plugins/lefthook/index.ts:40:      const deps = getInputsFromScripts([command.run], { ...options, optionalBinaries: true });\nsrc/plugins/ava/index.ts:37:  return files.concat(options.getInputsFromScripts(fakeCommand, { optionalBinaries: true }));\nsrc/plugins/tauri/index.ts:38:    for (const input of options.getInputsFromScripts(script, { optionalBinaries: true, cwd: dir, manifest })) {\nsrc/plugins/vite-plus/resolveFromAST.ts:37:    for (const input of options.getInputsFromScripts(command, { optionalBinaries: true })) inputs.push(input);\nsrc/plugins/husky/index.ts:33:  return options.getInputsFromScripts(String(script), { optionalBinaries: true });\nsrc/plugins/travis/index.ts:25:  return options.getInputsFromScripts(scripts, { optionalBinaries: true });\nsrc/plugins/github-actions/index.ts:53:        for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest })) {\nsrc/binaries/util.ts:8:  { optionalBinaries }: GetInputsFromScriptsOptions,\n---\ntitle: Argument Parsing\ndescription: Reference for a Knip plugin `arg` object to parse a tool's command-line arguments and find dependencies and entry files in scripts.\n---\n\nSome plugins have an `arg` object in their implementation. It's a way for\nplugins to customize how command-line arguments are parsed for their tool's\nexecutables. Argument parsing in plugins help Knip identify dependencies and\nentry files from scripts.\n\nKnip parses these arguments with a built-in parser. The options below customize\nhow a tool's scripts are parsed. Here's an example:\n\n```ts\nconst args = {\n  args: (args) => args  // modify/filter the array of raw args\n  config: true,         // shorthand to add `--config [config file]` (and shortcut `-c`) as a `config` file\n  fromArgs: ['exec'],   // re-parse what's behind `exec` as a new script\n};\n\nexport default {\n  title: 'my-plugin',\n  args\n}\n```\n\nAlso see [type definitions][1] and [examples in existing plugins][2].\n\n- [alias][3]\n- [args][4]\n- [binaries][5]\n- [boolean][6]\n- [config][7]\n- [fromArgs][8]\n- [nodeImportArgs][9]\n- [positional][10]\n- [resolve][11]\n- [resolveInputs][12]\n- [string][13]\n\n## alias\n\nDefine aliases.\n\nExample:\n\n```ts\n{\n  require: ['r'];\n}\n```\n\nAlso see [nodeImportArgs][9].\n\n## args\n\nModify or filter arguments before parsing. For edge cases preprocessing is\nuseful, e.g. if the parser has trouble parsing or to modify/discard arguments.\n\nExample:\n17:export const findByKeyDeep = <T>(obj: any, key: string): T[] => {\n26:          objects.push(...findByKeyDeep(item, key));\n29:        objects.push(...findByKeyDeep(value, key));\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926449675,
+              "ran": 1795926450219,
+              "completed": 1795926450316
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.013724799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 133,
+          "reasoning": 552,
+          "cache": {
+            "read": 27558,
+            "write": 1646
+          }
+        }
+      },
+      {
+        "id": "msg_2258ee104001iE0ELUiGp5JdCy",
+        "time": {
+          "created": 1795926450439,
+          "firstToken": 1795926452341,
+          "streamed": 1795926454120,
+          "completed": 1795926454325
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrwkKEAgUGAI4AUIIdGhpbmtpbmcSDNznuoA302TRG3x8sxoM8qPODx0kIxsUCWieIjBrxF0PlMO+aA9wmIubjU0Dfsbq7fu+9UObl9JmyQ8oY3x+MgUH142Qo+FzEvvicIwqzAjVLXpyZ7AiE1185UNn0HKGcqs2HJTScKIge6+qHjNCQHyILifARUkwGPnPX/GaYmQzTkEyrGs6/dk5BRpgfvPJsHVptE+aWYBsP2wSz0qi6OOYFhQC4mQWCtnRqpHr+2LBLMnXRvDk3TS3jGQyVQIq7XC/GafsxTBkTPRzB770gpubia2e8SHbIQhZO4ZyPiLea1x5DDjJ2dJK9pKeGSO/dTxm7jfJRhZPFkE11VChKfXVS8z0FeF8mJuyLTcY/dnl7/2gaYEB1MtbiXKIBRcRWyrjC9OgcIISarcbN9g/0sjgUYZlXipRloTgNWiNeeq7oFW4m8Cfzjq96XBZHoGAvoqcJqH5zxd+the3nVwInmY/zpurxujun7niLNAY8qjK9+y9TpvOofpIpio7FP5JI8pdhDp8mwu1c4UvrLoPfMc2nqtsPvOQeplF6sdqnHg8rQgjRl7HiV0BKycxouTOVfNNG+5Ae1I6TVBDVbIyU0r8Q4vNUNusjBjfD2EIkcbNuzYGCHWEigKvQdR6Gsd3bKqAkGzCscRqEQd3VkNBX8hdc4Nyo1s/E1OAXLYGlIeSc82QeFY62RuPlSXf3A/y52M7R46ZZFzUX9W+iSqDc+r17iMZ2+s08JJB8j3OH28k5zF6o8Qwo/zGond8Qm+ht0rXpsTBJWCrp+QZCpv5LcQgPkkb61euG7z4ZdbMDdwlQVCrnS+PXclhxMwnqUw4mfniVSqWo0p38lz8c+9d/AoClLZYvC1sUOXlvDNkkJBXwDGLUhmWIw5BJkfo89cZ0Xp0sQGWsvsQjmccqajf526ysbrJcHE1rHb0J403RIe/BwkhPp/1TShXA2ExbooTuVXd7eJdhf/ukXS9EA5SnkLjMIgmNnfEvYTIDM9J1GExe7Q9o/8SuFfuiaez8QHhzwMpdXvlTBFr+A/DlqMDI7F/r0+kbfxVWw0FZWc6r0uElE+mjsQrNlaLORDbPfpAwpC7nOoofhRoRPlWsW0BQIPLsTTXxukeko4AUuFfwse5++CZHvMgjIY9qtab+LTBTGahDy3c/QFt+wDHZRmWPBmsdZ893s9lOPSXfL9IWnq/swZwxPFguVOFC8gSde1E/CDJIhZkCBaA0l0zeQTSoIu3vzQDfqn7rHs6urDW0nKzgViGFVyu4SLjjWqhdgGFHViF/tFklSrzbVOdsBeSMFgV3ShX6SYsfk8ky+wG1A/mTyQFS31gZ0s7A367YFQbFLIZoNGdOlCZs3YMBP+4OVd+sSGyK1osuE2tm3v9ph/YH5j8jjpqJel7YZWu2qlHMcZ6gXgJifJG+g6D6aoIOQXxgERHxKajPRGrwdKi6VQEMB5nBMjFl3pagT35+Bg+MFhUWgBixLhMpwIqy8o5zZECh0GgV/ymzGPUE3ijJDVzPs2LxLdKcrVI9KMlcV69dAN4uSClBcZYHpt+vDk8v2fNuo1kn8eTXRfq0xgB"
+            },
+            "time": {
+              "created": 1795926452344,
+              "completed": 1795926453695
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SJst51PrhDLvQUGh3Ttpn7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"fromArgs\" src | head -20; sed -n 1,40p src/types/config.ts; grep -n \"^const\\|^export\" src/plugins/tauri/index.ts | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/types/args.ts:85:   * @example fromArgs: [\"exec\"] and `nodemon --exec \"node index.js\"` to also parse `node index.js`\nsrc/types/args.ts:87:   * @example fromArgs: (parsed: ParsedArgs, args: string[]) => argsFrom(args, parsed._[0]);\nsrc/types/args.ts:92:  fromArgs?: string[] | ((parsed: ParsedArgs, args: string[]) => string[]);\nsrc/types/config.ts:38:  fromArgs: FromArgs;\nsrc/plugins/mise/scripts.ts:81:          const fromArgs: FromArgs = args => fromScript(toScript(args));\nsrc/plugins/mise/scripts.ts:84:            { ...options, fromArgs }\nsrc/plugins/dotenv/index.ts:10:  fromArgs: (parsed: ParsedArgs, args: string[]) => (parsed._[0] ? argsFrom(args, parsed._[0]) : (parsed['--'] ?? [])),\nsrc/plugins/c8/index.ts:12:  fromArgs: (parsed: ParsedArgs, args: string[]) => (parsed._[0] ? argsFrom(args, parsed._[0]) : (parsed['--'] ?? [])),\nsrc/plugins/varlock/index.ts:27:  fromArgs: parsed => (parsed._[0] === 'run' ? (parsed['--'] ?? []) : []),\nsrc/plugins/nx/index.ts:116:  fromArgs: (parsed: ParsedArgs) => (parsed._[0] === 'exec' ? [...parsed._.slice(1), ...(parsed['--'] ?? [])] : []),\nsrc/plugins/rollup/index.ts:29:  fromArgs: ['_exec'],\nsrc/plugins/glob/index.ts:10:  fromArgs: ['cmd'],\nsrc/plugins/nodemon/index.ts:9:  fromArgs: ['exec'],\nsrc/binaries/fallback.ts:26:  const { fromArgs } = options;\nsrc/binaries/fallback.ts:35:  const newCommand = parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--')) : [];\nsrc/binaries/fallback.ts:36:  const commands = positionalBinaries.has(binary) ? parsed._.flatMap(cmd => fromArgs([cmd])) : [];\nsrc/binaries/bash-parser.ts:29:  const fromArgs: FromArgs = (args, opts): Input[] => {\nsrc/binaries/bash-parser.ts:71:    return getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);\nsrc/binaries/resolvers/npx.ts:11:  const { fromArgs } = options;\nsrc/binaries/resolvers/npx.ts:22:  const command = parsed.call ? fromArgs([parsed.call]) : [];\nimport type { Program, VisitorObject } from 'oxc-parser';\nimport type { Word } from 'unbash';\nimport type { z } from 'zod/mini';\nimport type { Compiler, HasDependency, RawCompilers } from '../compilers/types.ts';\nimport type { knipConfigurationSchema, workspaceConfigurationSchema } from '../schema/configuration.ts';\nimport type { pluginSchema } from '../schema/plugins.ts';\nimport type { ParsedCLIArgs } from '../util/cli-arguments.ts';\nimport type { Input } from '../util/input.ts';\nimport type { Manifest } from '../util/package-json.ts';\nimport type { Args } from './args.ts';\nimport type { IssueType, SymbolType } from './issues.ts';\nimport type { Tags } from './options.ts';\nimport type { PluginName } from './PluginNames.ts';\nimport type { PackageJson } from './package-json.ts';\n\nexport interface GetInputsFromScriptsOptions extends BaseOptions {\n  isForwardedArgs?: boolean;\n  optionalBinaries?: boolean;\n  containingFilePath: string;\n  expandedScripts?: Set<string>;\n}\n\nexport type GetInputsFromScripts<T = GetInputsFromScriptsOptions> = (\n  npmScripts: string | string[] | Set<string>,\n  options: T\n) => Input[];\n\nexport type GetInputsFromScriptsPartial = (\n  npmScripts: string | string[] | Set<string>,\n  options?: Partial<GetInputsFromScriptsOptions>\n) => Input[];\n\nexport type ScriptArg = string | Word;\n\nexport type FromArgs = (args: ScriptArg[], options?: Partial<GetInputsFromScriptsOptions>) => Input[];\n\nexport interface BinaryResolverOptions extends GetInputsFromScriptsOptions {\n  fromArgs: FromArgs;\n}\n\n9:const title = 'Tauri';\n11:const enablers = ['@tauri-apps/cli'];\n13:const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n15:const config = [\n23:const resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) => {\n46:const plugin: Plugin = {\n54:export default plugin;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926453700,
+              "ran": 1795926454116,
+              "completed": 1795926454208
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0103569,
+        "tokens": {
+          "input": 2,
+          "output": 120,
+          "reasoning": 174,
+          "cache": {
+            "read": 29204,
+            "write": 1797
+          }
+        }
+      },
+      {
+        "id": "msg_2258ef03b001dDhwtGxj9anjks",
+        "time": {
+          "created": 1795926454333,
+          "firstToken": 1795926456109,
+          "streamed": 1795926460148,
+          "completed": 1795926460316
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSxw4KEAgUGAI4AUIIdGhpbmtpbmcSDGD5zyCfuRmJhnNlkRoM5zCdfxgALAID+feBIjAEXsvn+sc0iLhN3fHXf3KxzGN++duwjNHRbL0I4Vn9CV/BiIw7jx7srMKsZ7TDMfEq5A2brKrpr5DTje+fb5LxHZNnNi+6DiMnbcXVq3QCRdYD/gAvEEAYwRwODWiYMuB0UBHc5uV3YdDJ3ZTlVo7r9plGmQnXVlGglusQitokSUsQZfpVXxYmLfcS+AgFah9HenDTzHITmAufxDdCYnI0R6eFPjKrWGOGsREIM67xqfgr49u8fGSFSjX0GqBRCp7yW/xZ4fjkGKda+nBoSVSP64k3j4rhE8MsCPwvfiRCWZtEPLKjcUuXA6iCKOiLyUCjqDtYsrKW5Isp43fZlBQu2yAhvwjLANzHDajyhuPoVpcEPb6N+0I6CdGYq6iVnngcxTNnKlEognaZd4Q3sopx8iGW1BwrAqMEoyZaT5rSY4SKJoL6lYKZMw2hSwij+GT601mMJO1vF67m3jvHlhlRM+/fFQXUVO5OVeas5UStZjfIO442+ygODvrPgQUOjyChzusOmBlSisntapcxIuMUFLKXSAdOtlPc/3ATRFGfusDCbCTurAFoeKrkM2BBxuy5T9mNIJjfkjoXzHQJXR7a0NfC5F8zMXHtq1mkbE7I5Rti65sOQWIn4oTRXyrsoPaZBfU3O8uU5TzzbHgnqWxCxjdvboHCtzWjGaVU0jrsIicJ8//63RJg7/0KX9lvu4Wzt/zJC6acMFOYvF4A/o/Ku9kXYpqvEM1cSlaQFzYAEvrEr7Aps5jD3krQtzM4/mKzl31UZMwv72br+sqnD00kMbZTEUIrZ77RpTgeXwZ/BYOqDuCAU0kPuY0ZW2CzxFKjtPq/3DsgME7+uoLqGXgg6gy6RHJIL7WGXcuabxzE/1I6OAPxQw0bLqZHA6/qSx4ggK5tmx8xJdtZsUHFQrENQmg8scF3NPXMp/gXvoMhM9RhiXm+5QkT8/5e871gZOzDmyVdqA2pw/8besyrXs9ttT7GjrFTTz640iY0BE586AjNpWn3PCBJY4yV21NUvL6mdYoPlVGyBvZyXc5gNR/YJidFYySSu7scFVY6ye2N73Q9JvbU2Ig4nYvVEBBaG0NYRdh7JoWUQrqfMKoDAvBbwxapMro9D3H1knYvxzTrQ7FZUc51kfu+A28SF1Z5Qf+DmWi64ffULAHnJOB6rXMdLXwX29CBN12AGwgdSwaGMBda9Zybb8TQ5aADpy91TGP6mkBVNeAeS622cDVK8XiKFVZJQZ0Mj/U/mNqgYA5VsHmBgCHvthhmOlbz7hJiVOTRXzgnj4bzOKE4eqGsLCDM5pQ90rtN2t5jsCozMDy4v5wKF2D73Jveeb50uNIJg3f8VTxH5mufuJl4pRUmgHIGGGQM272jAZx8HvcFAvjWrKsYFZ5AiRFYE8q4+8IRvdnIzDBvuXP7wvEyUxTzE7P4aLGdBOfiR67EcLZKGqqoJbK/gN1zLNNcw/R9j2aJTtFZEuiZ9DlpFnLnmWZuZ3p+R/qNmrzIdO3nPNmQ8OMEUh9yy+GPn9ZBCOeoy1N72LrLyeF1sIEDNfpgpNVezQzg+HQzLaSQoXZMVGVGAI0Dr0RKJl1FFPDJAgZSGq7wsrk2hPK65z6+4vyBa52QBtVcvubu1scV7OCshKBIpqMs1OrrVhv2SiijSdUqCZWAvvi2GA34ExvJRJ5eU1/3v7IMdOjxwyvHiuamhfQvxfOsgBUSrXc/oV3uV60epqVI3814dHVVxZikmbQ4cEHZifK3j/luOTYn0MHtp3r7/r/HNSclPqIuxA73K5UPN2hB0c0n2uoEv7iSMy7IA5x3Edj/x8Mu8R/6h8thmJwn5Y2mU6TIku7FxsWb1wZz58gqfpFEG1XAf4A6qVGnURv1UAwCjsvkw7ivD+8xHL4nSEADEvjv4t9UU/LrktZDMSuY12Xs1oWrU1D4ppZ2Mg5zm7I9uths3OROrjhih7LFKc33mDHLBWKQBfLpbNL5+G/aVS4UViXy+8iBweSwIQWGSifUmWyFny0QfFfoJoZTvs+WZ9NxNj5A+hrPblHqKYvoGcrvHjAuGRoKakvgikyy/1JvlxQa7kQLip+1+jbJgyxT/p3JXAbdPrVYsfnwGY1T+bQQp2S9VjcQU2Kww4DCIjh2vzNFgn3owAGeqgVXX57WlvRfCbZJ6HbaD7hsFEVSL5c21e96q/A5ykCydTCCfKW4TaRbU3hT3P6u8tCx5UA2tpeJMLwR0nmgnc/cYQrnznO3lQqmRpqmUFEXoUSxBpQf3Zb5bPpzIL6BqGqrrWDhwPI9zpMe3DZp5T3xZxCp8vIpBwqpiAErH9lCiE+lAg7yqMhGJ7iYVRr4DCTXTkvM/TKpAplOaAFy66roMu9XQnmI0wL4Vkf7bAmKJSHg6GOMTcr4NQMngM0GHMAdhQ3wFrvxp+fyUkcYAQ=="
+            },
+            "time": {
+              "created": 1795926456111,
+              "completed": 1795926459446
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XxBRYXHU7Lev6qnBNm65t7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/varlock/index.ts | sed -n 1,40p; cat src/plugins/tauri/index.ts | sed -n 15,46p; ls fixtures/plugins/varlock fixtures/plugins/varlock/node_modules 2>/dev/null; cat test/plugins/varlock.test.ts | tail -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';\nimport { arrayify } from '../../util/array.ts';\nimport { get } from '../../util/object.ts';\nimport type { Manifest } from '../../util/package-json.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { scanVarlockFiles } from './scan.ts';\n\n// https://varlock.dev/guides/plugins/\n\nconst title = 'Varlock';\n\nconst enablers = ['varlock'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst getLoadPaths = (manifest: Manifest) => arrayify(get(manifest, 'varlock.loadPath'));\n\nconst resolve: Resolve = options => {\n  const loadPaths = getLoadPaths(options.manifest);\n  return scanVarlockFiles(loadPaths.length > 0 ? loadPaths : ['.'], options.cwd);\n};\n\nconst args: Args = {\n  alias: { path: ['p'] },\n  string: ['path', 'env'],\n  fromArgs: parsed => (parsed._[0] === 'run' ? (parsed['--'] ?? []) : []),\n  resolveInputs: (parsed, { cwd, manifest }) => {\n    const paths = arrayify(parsed.path);\n    const loadPaths = getLoadPaths(manifest);\n    const environment = arrayify(parsed.env).at(-1);\n    return scanVarlockFiles(\n      paths.length > 0 ? paths : environment ? (loadPaths.length > 0 ? loadPaths : ['.']) : [],\n      cwd\n    );\n  },\n};\n\nconst plugin: Plugin = {\n  title,\nconst config = [\n  'src-tauri/tauri.conf.{json,json5}',\n  'src-tauri/tauri.{macos,linux,windows,android,ios}.conf.{json,json5}',\n  'src-tauri/Tauri.toml',\n  'src-tauri/Tauri.{macos,linux,windows,android,ios}.toml',\n  'tauri.conf.{json,json5}',\n];\n\nconst resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) => {\n  const build = localConfig.build;\n  const commands = [\n    build?.beforeDevCommand ?? build?.['before-dev-command'],\n    build?.beforeBuildCommand ?? build?.['before-build-command'],\n    build?.beforeBundleCommand ?? build?.['before-bundle-command'],\n  ];\n\n  const inputs: Input[] = [];\n  for (const command of commands) {\n    if (!command) continue;\n    const script = typeof command === 'string' ? command : command.script;\n    if (!script) continue;\n    const dir = typeof command === 'string' || !command.cwd ? options.cwd : join(options.cwd, command.cwd);\n    const manifest = options.getManifest(dir) ?? options.manifest;\n    for (const input of options.getInputsFromScripts(script, { optionalBinaries: true, cwd: dir, manifest })) {\n      inputs.push({ ...input, dir });\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\nfixtures/plugins/varlock:\napp.js\nenvironment\nlocal-plugin\nlocal-plugin.js\nnode_modules\npackage.json\n\nfixtures/plugins/varlock/node_modules:\nvarlock\n  assert(!issues.unresolved['.env.schema']['./optional.env']);\n  assert(!issues.unresolved['.env.schema']['./disabled.env']);\n  assert(!issues.unresolved['.env.schema']['./conditional.env']);\n  assert(!issues.unlisted['.env.schema']['after-header-plugin']);\n  assert(!issues.unlisted['.env.schema']['comment-plugin']);\n  assert(!issues.unlisted['.env.schema']['trailing-comment-plugin']);\n  assert(!issues.unlisted['.env.local']);\n  assert(!issues.unlisted['.env.malformed']);\n  assert(!issues.unlisted['.env.staging']);\n  assert(!issues.files['app.js']);\n  assert(!issues.files['local-plugin/index.js']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    unlisted: 2,\n    unresolved: 1,\n    processed: 3,\n    total: 3,\n  });\n});\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926459449,
+              "ran": 1795926460145,
+              "completed": 1795926460181
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.014216600000000001,
+        "tokens": {
+          "input": 2,
+          "output": 169,
+          "reasoning": 418,
+          "cache": {
+            "read": 31001,
+            "write": 2097
+          }
+        }
+      },
+      {
+        "id": "msg_2258f07a2001a11Sx2lZ17ZgdL",
+        "time": {
+          "created": 1795926460324,
+          "firstToken": 1795926461581,
+          "streamed": 1795926468144,
+          "completed": 1795926468397
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now I'll write the plugin, fixtures and test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QyiJQwghp3vHfq2kcEYVGC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && rm src/plugins/railway/types.ts && cat > src/plugins/railway/types.ts <<'EOF'\ntype Command = string | string[] | null;\n\ntype RailwayEnvironment = {\n  build?: { buildCommand?: Command };\n  deploy?: { startCommand?: Command; preDeployCommand?: Command };\n};\n\nexport type RailwayConfig = RailwayEnvironment & {\n  environments?: Record<string, RailwayEnvironment>;\n};\nEOF\ncat > src/plugins/railway/index.ts <<'EOF'\nimport type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport type { Input } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { RailwayConfig } from './types.ts';\n\n// https://docs.railway.com/reference/config-as-code\n// https://docs.railway.com/cli/run\n\nconst title = 'Railway';\n\nconst enablers = ['@railway/cli'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['railway.{json,toml}'];\n\nconst args: Args = {\n  fromArgs: parsed => (parsed._[0] === 'run' ? [...parsed._.slice(1), ...(parsed['--'] ?? [])] : []),\n};\n\nconst resolveConfig: ResolveConfig<RailwayConfig> = async (localConfig, options) => {\n  const inputs: Input[] = [];\n  const environments = [localConfig];\n  for (const name in localConfig.environments) environments.push(localConfig.environments[name]);\n\n  for (const environment of environments) {\n    const commands = [\n      environment.build?.buildCommand,\n      environment.deploy?.startCommand,\n      environment.deploy?.preDeployCommand,\n    ];\n    for (const command of commands) {\n      if (!command) continue;\n      for (const input of options.getInputsFromScripts(command, { optionalBinaries: true })) inputs.push(input);\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  args,\n  resolveConfig,\n};\n\nexport default plugin;\nEOF\ncd fixtures/plugins/railway\nmkdir -p node_modules/@railway/cli node_modules/rimraf node_modules/tsx src\ncat > package.json <<'EOF'\n{\n  \"name\": \"@plugins/railway\",\n  \"scripts\": {\n    \"deploy\": \"railway run node scripts/seed.js\"\n  },\n  \"devDependencies\": {\n    \"@railway/cli\": \"*\",\n    \"rimraf\": \"*\",\n    \"tsx\": \"*\"\n  }\n}\nEOF\ncat > railway.json <<'EOF'\n{\n  \"$schema\": \"https://railway.com/railway.schema.json\",\n  \"build\": {\n    \"builder\": \"RAILPACK\",\n    \"buildCommand\": \"rimraf dist && node scripts/build.js\"\n  },\n  \"deploy\": {\n    \"startCommand\": \"node dist/server.js\",\n    \"preDeployCommand\": [\"tsx scripts/migrate.ts\"]\n  },\n  \"environments\": {\n    \"staging\": {\n      \"deploy\": {\n        \"startCommand\": \"tsx scripts/staging.ts\"\n      }\n    }\n  }\n}\nEOF\nmkdir -p scripts\nfor f in scripts/build.js scripts/seed.js scripts/migrate.ts scripts/staging.ts; do : > $f; done\ncat ../playwright/package.json | head -5; ls ../tsx/node_modules 2>/dev/null; find ../tsx ../rimraf -maxdepth 3 -name package.json | head; cat ../../../.gitignore 2>/dev/null | head; git check-ignore -v node_modules/x"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@plugins/playwright\",\n  \"scripts\": {\n    \"test\": \"playwright test\"\n  },\ntsx\nfind: ../rimraf: No such file or directory\n../tsx/node_modules/tsx/package.json\n../tsx/package.json\n/coverage\n/dist\n/tmp\n/node_modules\n!/fixtures/**\n/fixtures/**/.DS_Store\n.cache\nbin/knip\nbin/knip-bunpackages/knip/.gitignore:5:!/fixtures/**\tnode_modules/x\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926461586,
+              "ran": 1795926468142,
+              "completed": 1795926468229
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a61b1b2f61c4c11c4db5544d04b88a9acfc4fe99",
+          "end": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "files": [
+            "packages/knip/fixtures/plugins/railway/package.json",
+            "packages/knip/fixtures/plugins/railway/railway.json",
+            "packages/knip/fixtures/plugins/railway/scripts/build.js",
+            "packages/knip/fixtures/plugins/railway/scripts/migrate.ts",
+            "packages/knip/fixtures/plugins/railway/scripts/seed.js",
+            "packages/knip/fixtures/plugins/railway/scripts/staging.ts",
+            "packages/knip/src/plugins/railway/index.ts",
+            "packages/knip/src/plugins/railway/types.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0225488,
+        "tokens": {
+          "input": 2,
+          "output": 1392,
+          "reasoning": 0,
+          "cache": {
+            "read": 33098,
+            "write": 2126
+          }
+        }
+      },
+      {
+        "id": "msg_2258f2733001oJkxedHZln1t1D",
+        "time": {
+          "created": 1795926468406,
+          "firstToken": 1795926470017,
+          "streamed": 1795926471092,
+          "completed": 1795926471248
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSjgcKEAgUGAI4AUIIdGhpbmtpbmcSDKmV12CvyJdBqV5/BhoM2UvNO5p857+E+9/yIjBOjzM/Blr+RoT5Ur4fTLS5K3oVXscx32WaDE4QJgVJbyZp2mxirY9D0qi/X3+aOjsqqwa3NV6iZoflikb/SrBTHuOPUS2i8CHwqCk5fYtap5WqW2dKotye7mvTjHxGGCq3DIEpPA61uYmiPeHsrGsvyHrRC0KIkJMsbKqUQn1W5ZsvfzFM/RZK7vBNuLC2Ifdhax5wHYQTT96yoQMLciXWGTAA2DbPboti5be48lF7l2E8EOGSb6me2nkLif07yj/4Jx8nRzyoTKdVbDMDxZlRtRp4F3Ucw1oQ7DIYrkr3g1iikFMQ7jV9j02+0J48NX1Hgd6m7ST9StVMwmDYhgkj+JbjC01wej4S0epByrfY66WiiXIn6kqmZtFR3LOwyisczBuJ8AyEXofk1wo7yEwXgskpyQlQT402nNFRNny3/5tXI4EYEnfaMmyCfyi0w1tKuS68xh8PBX9A0ErFGjUuQqRI3MR+8f7ZwCsg0fe7t8TmCNy9vAjJ5dfI9g5rKGiJNfW+2z8ajsq4rWC0jL12uxmPrhbcSboG1ghI1Ciet6/SruIeCU+oKZ70zarkRxtSOyDB1YEiykeNpHbMk+k4H+dkXwZhW+VkZ50j56Ju8ZS3xvqVgn42F7fD3qNl5jfOx/wxuLFPhQ6N3EzzT808LoZoubRz/TXqGO4TGGFzFoTHaY7cN3p14JGAI5RtXinCoGT4bDPJ5DqBDpWhvwOHFXXbuKEvt/y4OG4za1du6hLx8dKz2XYeeBpII5SK5nsTzqMzP871bAu0Z+ukCA+j8AkMie4VtBT+JKl/ZfTHx2CqT8xUeyELxY9nkdz8o5Y/jcdKqB3o3nu81C5irn18TIaYz3pJBPBovzWbkR1SfSSut1sOaMhW+iPpbhmt2fIYl6faRVLGkQEVH3CBb0T1ZRRF3AEzGwfg1i3UjXMbilnsegInYir1+kco9tvXSC/fEBmn9ZF4oPsAb0y8hWrnEr9P2WN2vAPXXSvV2aQwCU2+1bn1X78Ps6BI5cgJY10ZgFNdzzj4KOyOei1ypeQcTuQOlanr11zxwobDzwSFRMidnbyp+/M3G0WC5Z3+beIwdQLHKj78McB7CFqH2fdlCP9HWPfNcqYHqcNBbTOKRVvifRYfcwhEWRDVPaccGAE="
+            },
+            "time": {
+              "created": 1795926470019,
+              "completed": 1795926470218
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014t7U4hMJJiPmse3KYfx23v",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins && cat tsx/node_modules/tsx/package.json; find varlock/node_modules -type f | head; cat varlock/node_modules/varlock/package.json; rmdir railway/node_modules/@railway/cli railway/node_modules/@railway railway/node_modules/rimraf railway/node_modules/tsx railway/src 2>&1; ls railway/node_modules"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n    \"name\": \"tsx\",\n    \"bin\": \"./index.js\"\n}varlock/node_modules/varlock/package.json\n{\n  \"name\": \"varlock\",\n  \"bin\": \"cli.js\"\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926470222,
+              "ran": 1795926471090,
+              "completed": 1795926471125
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "end": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0097964,
+        "tokens": {
+          "input": 2,
+          "output": 187,
+          "reasoning": 46,
+          "cache": {
+            "read": 35224,
+            "write": 1576
+          }
+        }
+      },
+      {
+        "id": "msg_2258f3255001mnf0QZnP0Oy1on",
+        "time": {
+          "created": 1795926471255,
+          "firstToken": 1795926472578,
+          "streamed": 1795926475229,
+          "completed": 1795926475374
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrAcKEAgUGAI4AUIIdGhpbmtpbmcSDCl20Iuy+Bpvas1wWxoMJwRI/b4OAQ6JU91OIjBWPfHw81pOrAKZcMvTclteJ45MA4/5158k6jY3AdzeHBgF2SbAwlcVGHGlAADZVW0qyQZF44bvQmCxVwZm66/WGWkE8G5LAeLmSXzcesNFIkrBm37h8tQlOY30AIRPPentZhG8Vx8QRCws8LcVrDrBklI5apNqK5YpquZveDOP9slLb+nQ9zSTcW0dmeZO3TS4kFa0Nh9BUqr2Edwzg1809ANQvxOyhGNTkzdaUC3Frp/o3XbFxb7jKsQ9vxoC1WKNmdzgYhvvppsiC0Bfr3OsDoriHopDqN37oP95lO1NCRuXyoqSEpnDyjCqAXpDA8DF7a6baJ/aidkHd4Zz8spdpllX17oUbp0SoFQ7CJEsrznfRvGp1X0pfRUuDNFRJ5Kc8lFX2WSyMidjXeqSa/hdrWPUAy0DUddQbj4ywjyHF+0pRBNB+zV3tpWkMSnB6Edd8IjXkbrtbPe83OZPaT3MaDF1jhO5+ziCqiS4s+lP8WUqoNC1GXzslKOoJrPoVX7kXZ6iH+Vn51IhMFtoBLYL2I854phL9cpGuCJPPQoSHbAYHK2Hu2Vmgc7Lp6gbij19tC/yJ4vivc0p4fTR8aCFCz2sfS7Yw1rl1wGf3DZmuCVSeQ+VXno5ognl9C3eQ5w57d9mKsl+fK/zImQwiHtVfEkoJVJmUEn3CXkHJFmxB7qLaIFLc5m5bD8wDC8+F3eC8W4yqtrwVs7R/64lh2AMZ1ixz9JJ2weWV0UFRj8uzSN2Jrwgj7CfvKgqzi+47aEUdvQFvUZKvgrMfQtwhJVqRp1uJzeI4HpjhcUEnjjZq6UXAEmdqqZAPT6/F9hBLDbg/JPuT7CjBMe1PCm1DKYGpgFAU7avjJEVGyjEYZD/hWlZP3SkZwYMun8Du3W0PxVNqSkESMpu0oVk5+truVCXbBpK53C+Flf0AhutN6smmV9yeEpmXuVPT7MTEUFJ8OzT4DBzoDZGFCtmDIiyGJa5AY2HjEZykZywdmUjT3e007XmoOmKS7yDX6KjXKpJGdf9JAVKmiHNV7c8D2fqYJ1nKdyp5piH9/2LQLxW4AGcZQwAz/Y4ymPi17KJqnu1iDIdtm5E1X6ksKWDpN/3N6KdCL5YyUG2PiUUQEOObf5mO0vcUFAbHP7O7ZIqsBsQKdLxCmdtmZ4CUXAV3U6FpHoEMzDrhK+2upd7pOMxGAE="
+            },
+            "time": {
+              "created": 1795926472579,
+              "completed": 1795926473195
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YWL4sCBjLaYpYQoo1c4de2",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/railway && mkdir -p node_modules/@railway/cli node_modules/rimraf node_modules/tsx\necho '{ \"name\": \"@railway/cli\", \"bin\": { \"railway\": \"./index.js\" } }' > node_modules/@railway/cli/package.json\necho '{ \"name\": \"rimraf\", \"bin\": \"./index.js\" }' > node_modules/rimraf/package.json\necho '{ \"name\": \"tsx\", \"bin\": \"./index.js\" }' > node_modules/tsx/package.json\ncd ../../.. && cat > test/plugins/railway.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/railway');\n\ntest('Find dependencies with the railway plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 4,\n    total: 4,\n  });\n});\nEOF\nbun test test/plugins/railway.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795926473197,
+              "ran": 1795926475228,
+              "completed": 1795926475234
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "end": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010309,
+        "tokens": {
+          "input": 2,
+          "output": 519,
+          "reasoning": 67,
+          "cache": {
+            "read": 36800,
+            "write": 306
+          }
+        }
+      },
+      {
+        "id": "msg_2258f4274001BoNGDdBPW9Z6Up",
+        "time": {
+          "created": 1795926475382,
+          "firstToken": 1795926476760,
+          "streamed": 1795926477200,
+          "completed": 1795926477347
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_015zhVipgiodLcYHLn7CiqJ6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && ls fixtures/plugins/railway fixtures/plugins/railway/node_modules; ls test/plugins/railway.test.ts; which bun node"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "fixtures/plugins/railway:\nnode_modules\npackage.json\nrailway.json\nscripts\n\nfixtures/plugins/railway/node_modules:\ntest/plugins/railway.test.ts\n/opt/homebrew/bin/bun\n/opt/homebrew/bin/node\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926476761,
+              "ran": 1795926477198,
+              "completed": 1795926477223
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "end": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065696,
+        "tokens": {
+          "input": 2,
+          "output": 127,
+          "reasoning": 0,
+          "cache": {
+            "read": 37106,
+            "write": 634
+          }
+        }
+      },
+      {
+        "id": "msg_2258f4a2a001a2g6g8Tf7BqeDs",
+        "time": {
+          "created": 1795926477356,
+          "firstToken": 1795926478675,
+          "streamed": 1795926481516,
+          "completed": 1795926481709
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqQcKEAgUGAI4AUIIdGhpbmtpbmcSDO7xHtAvHn/dg29slhoM0cP6yDaYindPa6D0IjC3XMC63ZJukVBiBJU+QA790UA9laZoiylwDkvjfzwJ4yhNsxxuO4PjIw2jSLH8CtQqxgaQB7w7eBGf3RgbnnkrWe9xt/EfEM/0qKPK49Sgnda6w/1EbP7RIJstEzU1pTr9brJ38xpOm/vUcsIfVEH2AxM7GH4j/u8ModF5CSZnIRg25KgSjzjFt9aKQnxXiCCETpCnm6XgxzB7nqMGXWPW8K7FJPYGxQWarnPJCfCxcC3QtyAdVeGNhQExCHA+LAM1N0+HsgZtk8uZ+RUIKiKoqWAzMxI68QFgimVaWLBO0ORW/b2aOqehReyBV6rugewNGdjGNcBxDiY1xPxxsq98QVzkNm8WaoMaf9IMtSGORXsSZ/CPuyM9O74W0ALzN1LXpww4ynx0x6ccKnmvMiRfnqZ18eUKlWR7cH0hwq1z5uIfkp40BbiPl7dYANry1iknjx2YXlcCaJnDKdqY75OOvidnQLwmy6QhFOgjOwv/LVYX08xbETfkxNEy4p82gF+Xjx0Y3zVxEn9YUGME33aR+asMmo+xjPvv/AKcqi4CsxGbJwJtqa5jZwmObjr4ibTrjUuThsyWbqfh8SvfyBJFqvj4h+gTiwl6+VxEHOK+fQvzWG1F7RIBVXiJaQ+x/fOf8ckd2Q4LFZIb49oNpkl/rLhL5MgoZ9TzaZySgnX11/Nh1PgYxbDwPyjWd3CRNPshARvp4J2vPVvljQQc/GRySNW4QzvU4nlr17zvJpuYqIbPN2EAQ7omaOaagYP7CDn2grXWIU2ylPGFlqV96mwnjXGxilRiuWJBg9My+314R19qI16+Yj7XRBSA5OOx+buYXyreL3i7MR0e7unBmsFYHy7by3z8OVy9g1b27FzQwuHNzj2iVgPvcxNispnaJMlCha9mNwkBmfSHDSUdSKsihNeBEogXWNnNHQQHVQFjdW25I7EgPXhzWnfq5OVgC5NBAM/4xVfJCkj4uYFr8v3/GX60xCdfq95shKdxBcBSZC29dwfBtTdSGVh1SH+yErLipVssx6ofRuwvA0QFfdlf+uOYjEMR/dtJ88ZZcC8tffi6fMbRWhQEsOtVnvP80LZg0i20hfagr5nZFt3oCNg3RNjN9dJyHaw2SWAScp2jBudLgKeOXxJYc9WPVDeCztJcnKWmX/QPuWaTVSSgyph0T9aIjMeF9eudGAE="
+            },
+            "time": {
+              "created": 1795926478677,
+              "completed": 1795926479291
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012mR4Fj333YNADw5Ye576Wo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip/fixtures/plugins/railway && mkdir -p node_modules/@railway/cli node_modules/rimraf node_modules/tsx && echo '{ \"name\": \"@railway/cli\", \"bin\": { \"railway\": \"./index.js\" } }' > node_modules/@railway/cli/package.json && echo '{ \"name\": \"rimraf\", \"bin\": \"./index.js\" }' > node_modules/rimraf/package.json && echo '{ \"name\": \"tsx\", \"bin\": \"./index.js\" }' > node_modules/tsx/package.json && find node_modules -type f"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "node_modules/rimraf/package.json\nnode_modules/@railway/cli/package.json\nnode_modules/tsx/package.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926479296,
+              "ran": 1795926480233,
+              "completed": 1795926480261
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0157yZBJ3h1UcKowqk73A8WJ",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-6da55767/packages/knip/test/plugins/railway.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/railway');\n\ntest('Find dependencies with the railway plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 4,\n    total: 4,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/test/plugins/railway.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795926480235,
+              "ran": 1795926481514,
+              "completed": 1795926481521
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "fde45197bcfc3d80bb4ef7ac3a5bd284dbaddbd6",
+          "end": "355183ba8834664572e27cb4604fce4e6d095cd5",
+          "files": [
+            "packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json",
+            "packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json",
+            "packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json",
+            "packages/knip/test/plugins/railway.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010768,
+        "tokens": {
+          "input": 2,
+          "output": 592,
+          "reasoning": 51,
+          "cache": {
+            "read": 37740,
+            "write": 224
+          }
+        }
+      },
+      {
+        "id": "msg_2258f5b320010o6OXP5oubO4oL",
+        "time": {
+          "created": 1795926481716,
+          "firstToken": 1795926483273,
+          "streamed": 1795926484928,
+          "completed": 1795926486365
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9ggKEAgUGAI4AUIIdGhpbmtpbmcSDDfSzcX56SvoYqEf1BoMMelQDbS7NQRHNVH9IjCyKdv1vFEJMIZnmOoEvBCUX4yEQKaZv6vZAKpnpccz5lbD/qVE1YNTTCKQtbIpVowqkwilKH60SO5WfsE+Gdgu36Dl++jmnGedE5A2LLYorc+uYeOYE6WPLLBVRGnL933M+CVMIGDiTe20sOPmf43imX3/hJNtj84DpyuU4RR3LauD1X9zSwN/Djg4fGl8dsYNlI0Fa3hi2APB26a4M25XGkG1MUwFvW+mDXrvuxIRk4Gn6SV8WX93eh1nF+Gcpm3zrST48yln8riUYfdjCQ+sq/qe2EkRggJr5pgn072hswB5PQwlfrBrYFR//lDtUj9QB1u7mLy+EGXB7Yz8rT0oNIPixY7xrRlI1OyBFmvbGbQIFYck/a7ZwrlXFn7s8HfnkmHEukE/m1+zlGFgCQRlOrlMsnELWWkkbX27bN+VULCoDmOjLcLuwvm8zmHYnFUk+sCkuIMOLy1h20sbdN1miLQmt8XRSDftOKIDCGKMCtiF6wxNGOcIr0WAKLJjIRizv5CzCxN4Mg/jTWcmstX8AQW3nGSv7J7TarK9i5gjC4uQVK2YlaX2UirgtyTlMcwYVlJxOOuuQTC8Sm3EjT0lGLU88Q+/q/DQdDD7bl3ihz85HD008dMzzedo+VGrvks3PHN7TLarC/WHkLSeHQTER1tr+S+XA4RNfvGTeoytEgdNCnpQcc52zN3vgwfg/+tzlqLkVbQgFT831pFSEDp80k+DKtsVgYscgcseUIUHHjakxkwIYfKfmWtdinBtWGnxSXnjovtVX4jM/nSiKtDwNrBLC9jt18jFyoAYKq9no+nasJjqg4popE3ISYrpPkSfTcwXUMUjK8z9Ai1wZpjd2niescGKd1Y/druK/BRaai5HZYWD7Eeeb1OJXiCr9e44/9VuH1MM9PlyKcvwUEq5KDM4OGZZ0dY0bCB1RBiJT/FRdKl8SzhjwcEXrruuiEVv/3iEYAxqmXwi8PJcCPyc71agEQwFJyVesG0Q31MJC8IhvH32juUsyV61dNNHLZKdwgMiaQHxfsrPb/G765SjmCgWLlWhUoT36JJpyYSKvDWojVJIawiryxhBhdVYwS6mDGUp0BibCmLtPv2+uNLU+ROtn8FA/oGMweDGH8Olb6yzTUsGxVbE2Y58BYdiusNtfz8+2jOHyvrbcfJOZZn/UKUswdqIDyhRoWviMdQp34WTAZR+ytUnE6qCzb6d2KvQgwZDz10MJNw9bIg1iWRqJvRf1JmGNWTSTlNOPI1MMeGlf00tc7kv0yZUBcA2IOfo7I+4JjlClTmf47DB99Ds2hyFgFzKyz23iwU4nE3KgTmshbsZi25PF3OYDTGcrbcwiBjkrPyUd3sGu2J46DaVZIFaPv4Gcf9JV/g9SPbGO2Ip3870aFUzIkPQKiFKIPgIKBP8vPMLIwbXmj4dVgnDu50kIIt/LqG1bPA9lntLUTCje7dcHBgB"
+            },
+            "time": {
+              "created": 1795926483275,
+              "completed": 1795926484466
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01A7ZayyaPhR5kxZym3BZCXL",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && ls fixtures/plugins/railway/scripts; node ./scripts/generate-plugin-defs.js; git status --short; bun test test/plugins/railway.test.ts 2>&1 | tail -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "build.js\nmigrate.ts\nseed.js\nstaging.ts\n M schema.json\n M src/plugins/index.ts\n M src/schema/plugins.ts\n M src/types/PluginNames.ts\n?? fixtures/plugins/railway/\n?? src/plugins/railway/\n?? test/plugins/railway.test.ts\nbun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [953.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926484471,
+              "ran": 1795926484925,
+              "completed": 1795926486203
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "355183ba8834664572e27cb4604fce4e6d095cd5",
+          "end": "a5fc64263a9f296bfaf602a61133d69874e81cc3",
+          "files": [
+            "packages/knip/src/plugins/index.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/src/types/PluginNames.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0084879,
+        "tokens": {
+          "input": 2,
+          "output": 147,
+          "reasoning": 130,
+          "cache": {
+            "read": 37964,
+            "write": 767
+          }
+        }
+      },
+      {
+        "id": "msg_2258f6d64001AZP2CDvU73pAOq",
+        "time": {
+          "created": 1795926486375,
+          "firstToken": 1795926487655,
+          "streamed": 1795926489411,
+          "completed": 1795926489591
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsAkKEAgUGAI4AUIIdGhpbmtpbmcSDK6oCdE254Qi+5tcAhoM7s7u2VmYQYOilCYCIjB/U0YgDiaRdLwb86euuelS0RykpTopsoFat4YZRRMmlmI/wYCdq0fkJ+lHf+KpBu0qzQjaNbF3qV3Tten6S5pOFSF1Ff5w/lcMFmy1VL+DEQMTlG4BECQioCbAYmoPY5c5PobvYQjzLkdgowyxq6YHUoUBJ8N2Ll9rEwYknElzBdz+ow2LFTDCKmvuCRgeWYfJznPQVxhykMo5bgVi12oq0nE3cuTOnugcbhLeauKGnZJVWdqALHLw3nAftXbXM4DGJi6pSHMqrIn9aGQqHqVjVOl+fDFmOoOSP6gEFpe2yvZMK3Xj/EyyQCVs0J3sJN3KqgWUnmgMz+fnJbMWseW52pPFFB25qRCaq9j515RJ7BkM3+doNTeedWiDf1q0ge1PH0VlfSYsZh4Q8s5bBi8Z9mh+Rt2Sn3jJ59zxwO8PoFOmuT0EaDLiUIp09+ydiuA9jnnm+WLIUvuO3OJET7mj32DTtLmg2C8SQeRlYHhfmBWUeYDNhpMQZ4rmAXrHxFGsSEb1fgHrOmuKiD9cSohzmz/Va1AwqPblRybQVGS7v0mAHATH/yvQSIlLEBnWyy7210bG8cBtKInb4Zv20yTENMZ2HtyaI8DVaeEL1CybSBiaoUotGBU3zJlDqqfPrT7k8J6eK8kEoI5JMy22t62RZ+yGC0bKFtznMcSH9qBqddYPzqQ7oXHGYcsM0/WYO4DrICCFDYE73QBe6LzwVHAoF9tNN+pgTgo6/f0nKwr8LnoIXcmEfMIZAleo2p6W4gSnS5sMzg4Qh/4w/TJJPU8WrFPgFRb1251+NDvg/gfwwfl9UNXOEGQsOUr04fBYbrkTSDYyWCg1SCKAYrNA6qyBlMihQYdiYK1kEzuIT93jjLJvMo/ZR8ytzOQ2cFSdhw88o+1/Prl+1RdZ/vJ4Dyhc6U021vTZthtMH+n1DKRPDl+jQ16VgMPTiZKD3uEwActLhYaxU1ZrG8Pz2zs0ZknNEkOPPvIPGm9HZTwQ40q3L8kmWQQPUPHQUgvQ1Z2r8AQHwpdKqgzY1oJL9iA6yo4Jexihc3yzY7QsYxflJPe5MkdFrQGwOtJPitonIA1rBuUORYwCI+XRSsRyE4OBciLAuVR9eo+wzFvVnjp4V6VHaXUsBgBkjAio0SPu4Tq6Cgx9HXFfJ8Df3x5YtvpD2+lhrqPQtmJqrF5jsXOiUZGDLKtfrCxTsBkKF4OyTCFDuGrnf5tdPlrSBUDp9ZWQ8jLKWnkHKQF3245PD5seRHaVjk7Antjbi9L56Pe/Cpp6qaIyNo3d3ScaqPsk1bzwuPG1RDuiNPVn6z9vnx4KTQNXyRFa1WgUhPdtv6P2kJFoeeJXte7XdnlvYd+9EP0Hy0/LsweHbxYLGSvLyiOdZN8jAO8E6Swwpk1Y75UkP+zW4Ce75X+h5RewsAurZXdTcgn2p7JxkqSrO4ckPr+gu3ZWrKHNbERhMh8Kl8ILbPFWppYgBCGvnYFRxv8kw6HDrL14hqjToExE+kIuA2wEO1cRm76juU9FA7+IMRP3DW2RvdkYAQ=="
+            },
+            "time": {
+              "created": 1795926487657,
+              "completed": 1795926488750
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013WXPKEr1QMBZsSVa2R1R8j",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767 && ls node_modules/.bin 2>/dev/null | grep -E \"oxfmt|oxlint|tsc\"; grep -rn \"plop\\|Plop\" packages/docs/src --include=*.md* --include=*.ts --include=*.astro --include=*.json -l | head; git diff --stat"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "oxfmt\noxlint\npackages/docs/src/content/docs/reference/plugins.md\n packages/knip/schema.json              | 127 ++++++++---\n packages/knip/src/plugins/index.ts     | 378 ++++++++++++++++----------------\n packages/knip/src/schema/plugins.ts    | 377 ++++++++++++++++----------------\n packages/knip/src/types/PluginNames.ts | 379 +--------------------------------\n 4 files changed, 481 insertions(+), 780 deletions(-)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926488753,
+              "ran": 1795926489404,
+              "completed": 1795926489495
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a5fc64263a9f296bfaf602a61133d69874e81cc3",
+          "end": "a5fc64263a9f296bfaf602a61133d69874e81cc3",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0083446,
+        "tokens": {
+          "input": 2,
+          "output": 172,
+          "reasoning": 163,
+          "cache": {
+            "read": 38731,
+            "write": 447
+          }
+        }
+      },
+      {
+        "id": "msg_2258f79fc001EBKRNFcHhstQGS",
+        "time": {
+          "created": 1795926489599,
+          "firstToken": 1795926491015,
+          "streamed": 1795926492022,
+          "completed": 1795926492854
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Those generated files need formatting. I'll run oxfmt on them directly, as the repo's own scripts do."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0172o7bwVDQP922RgA4zWVek",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && ../../node_modules/.bin/oxfmt schema.json src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts src/plugins/railway test/plugins/railway.test.ts fixtures/plugins/railway; ls schema-jsonc.json; git diff --stat; grep -n \"plop\" -B2 -A8 ../docs/src/content/docs/reference/plugins.md | head -40"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 4ms on 13 files using 8 threads.\nschema-jsonc.json\n packages/knip/schema.json              | 13 ++++++++++++-\n packages/knip/src/plugins/index.ts     |  2 ++\n packages/knip/src/schema/plugins.ts    |  1 +\n packages/knip/src/types/PluginNames.ts |  2 ++\n 4 files changed, 17 insertions(+), 1 deletion(-)\n280-[92]: /reference/plugins/playwright-ct\n281-[93]: /reference/plugins/playwright-test\n282:[94]: /reference/plugins/plop\n283-[95]: /reference/plugins/pm2\n284-[96]: /reference/plugins/pnpm\n285-[97]: /reference/plugins/postcss\n286-[98]: /reference/plugins/preconstruct\n287-[99]: /reference/plugins/prettier\n288-[100]: /reference/plugins/prisma\n289-[101]: /reference/plugins/quasar\n290-[102]: /reference/plugins/qwik\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926491029,
+              "ran": 1795926492019,
+              "completed": 1795926492714
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a5fc64263a9f296bfaf602a61133d69874e81cc3",
+          "end": "8729e2aa81d86a2ff0860e0cbbab3d2050c9d468",
+          "files": [
+            "packages/knip/schema.json",
+            "packages/knip/src/plugins/index.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/src/types/PluginNames.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0078218,
+        "tokens": {
+          "input": 2,
+          "output": 259,
+          "reasoning": 0,
+          "cache": {
+            "read": 39178,
+            "write": 524
+          }
+        }
+      },
+      {
+        "id": "msg_2258f86bd001EaYngb8fkJ0wlY",
+        "time": {
+          "created": 1795926492863,
+          "firstToken": 1795926494030,
+          "streamed": 1795926494885,
+          "completed": 1795926495174
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_019miA1M3Xudboc1aiKtVkV3",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && git diff schema.json; git status --short ../..; ls ../docs/src/content/docs/reference/plugins | head -3; grep -rn \"generate\\|plugins.md\" ../docs/package.json; git diff HEAD --stat -- schema-jsonc.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "diff --git a/packages/knip/schema.json b/packages/knip/schema.json\nindex 1a1fe4ab..3e26958f 100644\n--- a/packages/knip/schema.json\n+++ b/packages/knip/schema.json\n@@ -178,7 +178,14 @@\n     },\n     \"preprocessor\": {\n       \"title\": \"Preprocess the results before providing them to the reporter(s)\",\n-      \"oneOf\": [{ \"type\": \"string\" }, { \"$ref\": \"#/definitions/list\" }]\n+      \"oneOf\": [\n+        {\n+          \"type\": \"string\"\n+        },\n+        {\n+          \"$ref\": \"#/definitions/list\"\n+        }\n+      ]\n     },\n     \"preprocessorOptions\": {\n       \"title\": \"Extra options to pass to the preprocessor\",\n@@ -838,6 +845,10 @@\n           \"title\": \"qwik plugin configuration (https://knip.dev/reference/plugins/qwik)\",\n           \"$ref\": \"#/definitions/plugin\"\n         },\n+        \"railway\": {\n+          \"title\": \"railway plugin configuration (https://knip.dev/reference/plugins/railway)\",\n+          \"$ref\": \"#/definitions/plugin\"\n+        },\n         \"react-cosmos\": {\n           \"title\": \"react-cosmos plugin configuration (https://knip.dev/reference/plugins/react-cosmos)\",\n           \"$ref\": \"#/definitions/plugin\"\n M schema.json\n M src/plugins/index.ts\n M src/schema/plugins.ts\n M src/types/PluginNames.ts\n?? fixtures/plugins/railway/\n?? src/plugins/railway/\n?? test/plugins/railway.test.ts\n../docs/package.json:14:    \"prebuild\": \"node ./scripts/generate-plugin-docs.ts\",\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926494032,
+              "ran": 1795926494883,
+              "completed": 1795926495081
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8729e2aa81d86a2ff0860e0cbbab3d2050c9d468",
+          "end": "8729e2aa81d86a2ff0860e0cbbab3d2050c9d468",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007181700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 164,
+          "reasoning": 0,
+          "cache": {
+            "read": 39702,
+            "write": 627
+          }
+        }
+      },
+      {
+        "id": "msg_2258f8fcc001Sn51P0eDpe1SpW",
+        "time": {
+          "created": 1795926495182,
+          "firstToken": 1795926496458,
+          "streamed": 1795926498270,
+          "completed": 1795926498522
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQStgcKEAgUGAI4AUIIdGhpbmtpbmcSDDKZ4VPiM1KQiHAG1hoMJvRG4ZjH3bg33+zaIjBzjpJHVNNb95HyIPgOgi0WeaPJQoR2Liap00uCN/EhNqFguL7jcKlRmqQ2Fs7/6hIq0wbOikSa5ls+T9gBDh81GBx9P1Me3uBxcczo18DX3NpJ7ZNqJU+lV0/7DnguLfM2avPPu4+dCI8fN0QMHkHnLBdt199f35IPWKR1E6fQKL7l4Uy75PB/y0Lx/hEDQlQpBVvRcSkHXeLGtE/cFWFAEa/B/03e5J5tFbimBdoqF7v3dJy2wM1NyJX6fp66KeOF7adAVGg3gVtVHJcY0alk0xAMwZmKr8ZmFfVzB202rLz9sKsqW/LYxmaxYQAR3ue/r6H8TFPAtt3OAtfVOjj6jyI5r3rimBRJHSozQN/jmsDZb9p/K0fI+MmEX845p8UBEni10TQ5gwgO+N10AJ/RC92bNu+3xtcy8kOZTagcUb9IFtz8h2sZFz8gJgWHBaTodBmtrenYjSaYcAiFdAVW402Mx3AK6FXNPBckvlWkEPZTCW8aVBSWzwCXkYwHKX8VUnQ/IB8ugYNLBTjRktlP+JmO1Lk49qD6cCFoNym7AGEtHjJIS19G/hk92l1vMmrzinl1fHx3aPMHK8/xz1ILmzYftfOkDNoTAqA/E+nRyhPCP9GszDdomjsCr1BPr40edhIK2koGS9EB9CUs73zjsD7sXqkflY0BphjRpcPItVjqoAh+NJx0XAmjxg/EBm2NthAfFh5qlZwWdN5q4X+S21I5WGgBV3/NJ6VeUPDTPW6/fxWp8lFdBVNr18Mg3RyjDvklH4lXeXYSX6it/b1wXlG1Wq++wXxNJ1KPHvJNnOREaCgJO4SIBgxqqqvd/GuHPM9TVv+NjIJ3hft+lKoLkC2vtkbugthFc73LSBXE9ZIGTFEj1DP/f0lpgxGvCxRXLGV9Zc7ElMUoDG8dGTOknaTeMF2HCW89L/p7SXpbzODMbPj1F93+UOGOKotm7Lqt1fInT6/BsEc6hsraebZUOwRrPUgDsyerxmpqag5w7JH8TWjn44NECKH61BgL1yUxub4Bc9ocgJBMeNX4zLvL37HkXfgw24lZ1o9nhiX4r+ArNqZYplgCO9+v4f9BXNFqFdm3AflCd5aQVPx6k3VveQ6x0jTEpRCWqRAJUrieIbi5ZqpXZbF8rmM3rdPY1AMk5BdS/xgxzxItPuSGUXiGj1L17tcrX7BWXkWejsBg5BE9ShYryRgB"
+            },
+            "time": {
+              "created": 1795926496459,
+              "completed": 1795926496939
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012y8wkXdswL1G2PnJVYzx6f",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && python3 - <<'EOF'\np='schema.json'\ns=open(p).read()\nnew='''\"oneOf\": [\n        {\n          \"type\": \"string\"\n        },\n        {\n          \"$ref\": \"#/definitions/list\"\n        }\n      ]'''\nassert new in s\nopen(p,'w').write(s.replace(new,'\"oneOf\": [{ \"type\": \"string\" }, { \"$ref\": \"#/definitions/list\" }]'))\nEOF\ngit diff --stat schema.json; grep -c qwik schema-jsonc.json; ls ../docs/src/content/docs/reference/plugins | wc -l; git check-ignore -v ../docs/src/content/docs/reference/plugins/plop.md ../docs/src/content/docs/reference/plugins.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/schema.json | 4 ++++\n 1 file changed, 4 insertions(+)\n0\n       0\npackages/docs/.gitignore:6:src/content/docs/reference/plugins/\t../docs/src/content/docs/reference/plugins/plop.md\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926496943,
+              "ran": 1795926498265,
+              "completed": 1795926498374
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8729e2aa81d86a2ff0860e0cbbab3d2050c9d468",
+          "end": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "files": [
+            "packages/knip/schema.json"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009796899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 329,
+          "reasoning": 53,
+          "cache": {
+            "read": 40329,
+            "write": 776
+          }
+        }
+      },
+      {
+        "id": "msg_2258f9ce0001l8Z2GwyfZMNjAH",
+        "time": {
+          "created": 1795926498530,
+          "firstToken": 1795926499941,
+          "streamed": 1795926501056,
+          "completed": 1795926501626
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSvAcKEAgUGAI4AUIIdGhpbmtpbmcSDM0wzCYVIF1GdlU/choMAddnF5n8RFFy6oIoIjD7MxOvuAoeUJKp1q/fkmzBKyVaI63BZhmTfBJN35I8s0a3+BgQtkSRENGiPiX3BzYq2QYKYyR9+xVJJq7bvUYfzfzoo5/WZ//r61Q0wfOY+3DXeSrt0r18WeWCdw9etRSrrkUkisWx8GmWbo5+n7GWAzLOeUK0HStW37ASnESFaa4w8j2OoC3OhsdeVNe9/+nwn8e2kquLz2jgJMyhIuT5NYR/K0L5Xfg9liKBDYbBW7xjDvCT5wfz4rdXnkjtp+fS64z4MRFJkYyCH6ZMeZWdiX2KUR9a/zkqlGS0+aVR/lJ1U2egcb1SOEDkWLkCb5VTDKz5ADFtcPAvdOtbfPp3B0aJoq480ehBebpwWJwdGNPcXTWX0YwA4xHzkY0Kig/GHHO+bPIht/vp0R3YIDdBjbrUg+WYY9Me0yhDEr97sy4CRMO33Vf9td1HU+bO+j/Orix1+9G+QgcaJVAM1Ceai4k/9YY+RgXQKxm3fkIYH3AewMSxytBVWyewnsoaC7YPiqCtQrupcvUJRLQ21puU1e55pWY8FHyCdmrFFGn3okxrsjONZO69biA8h1y+hjBv7bvqc7WmMPM2wenY85ob8mKcKDS3aaoc7aoZa0S1okEvYNJbweKQa01Fe40wCE+s2IRxA2i9JcddhzqzmrYPH3KFIBlishBhxAS9DcW1QW47kO9ZQe1JCGTSDf5KbisxplsMvLBnlR9AxXZW28qM73wouz2HMIbp9l/3PlNG7tia/Vks8v3v5Wr/k/pnOmwe9eJ+IatT/Ol0x7Ud9vIXnqHX4O61+5EBqGEV71cPUcOv98oopi3d1nV0S9ON8aInEheiDEz+Zv8OhFIioYR9uqAoLNvONw2aRZ7TPrkSLIWc2Sx2duhiMQnnVR+wGIta6CeTQsz+2YfbkSkR2l25nCOv9+xp9L4gzl+hC2iv/2OxUQpGCbsBqDbb9xyyCURaDHPFlII17ZJOjKfnvaes5rzmJwHIgWFIKNoUtmRnRhhukX/UnZZtJE5dhbUy/DYKkt8XrAGGlfeE3cBIMN1Ud/YfsPyaLzIOcICPdH5iMiEuqRdjSzowaUJ3SLpy9TjpzQxhwjA5zLKa8+NutnAgmlPAi8uEBOoKD5ZtcHVvzhmqINE7Qlnvpva5vFQsVf2Zkzf/qj4w5eRy1jQCdvbsPziUeWaC4TN9XCS7R9opfPsq0zoTCEacX/2H7hgB"
+            },
+            "time": {
+              "created": 1795926499942,
+              "completed": 1795926500742
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VcnuKAARdAypxM1rybPX26",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/docs && grep -n \"plugins.md\\|writeFile\" scripts/generate-plugin-docs.ts | head; node ./scripts/generate-plugin-docs.ts 2>&1 | tail -5; git status --short .; git diff . | head -60"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "81:          'See [Plugins](../../explanations/plugins.md) for more details about plugins and their `entry` and `config` options.',\n120:    await fs.writeFile(path.join(referenceDocsDir, `plugins/${pluginName}.md`), output);\n139:console.log('Writing plugin list to plugins.md');\n140:await fs.writeFile(path.join(referenceDocsDir, 'plugins.md'), indexOutput);\nWriting starlight docs to plugins/starlight.md\nWriting jest docs to plugins/jest.md\nWriting github-actions docs to plugins/github-actions.md\nWriting drizzle docs to plugins/drizzle.md\nWriting plugin list to plugins.md\n M src/content/docs/reference/plugins.md\ndiff --git a/packages/docs/src/content/docs/reference/plugins.md b/packages/docs/src/content/docs/reference/plugins.md\nindex 4a30fd56..3b47f142 100644\n--- a/packages/docs/src/content/docs/reference/plugins.md\n+++ b/packages/docs/src/content/docs/reference/plugins.md\n@@ -1,365 +1,198 @@\n ---\n-title: Plugins (177)\n-description: 'The full list of Knip plugins for frameworks, build tools, test runners and linters, each linking to its reference page.'\n+title: Plugins (188)\n+description: \"The full list of Knip plugins for frameworks, build tools, test runners and linters, each linking to its reference page.\"\n tableOfContents: false\n ---\n \n :::section{.columns.min200}\n \n-- [Angular][1]\n-- [Astro][2]\n-- [Astro DB][3]\n-- [Astro Markdoc][4]\n-- [astro-og-canvas][5]\n-- [Ava][6]\n-- [Babel][7]\n-- [Biome][8]\n-- [bumpp][9]\n-- [Bun][10]\n-- [c8][11]\n-- [Capacitor][12]\n-- [Catalyst][13]\n-- [Changelogen][14]\n-- [Changelogithub][15]\n-- [Changesets][16]\n-- [Commitizen][17]\n-- [commitlint][18]\n-- [Convex][19]\n-- [create-typescript-app][20]\n-- [CSpell][21]\n-- [Cucumber][22]\n-- [Cypress][23]\n-- [Danger][24]\n-- [dependency-cruiser][25]\n-- [Docusaurus][26]\n-- [dotenv][27]\n-- [Drizzle][28]\n-- [electron-vite][29]\n-- [Eleventy][30]\n-- [esbuild][31]\n-- [ESLint][32]\n-- [eve][33]\n-- [execa][34]\n-- [Expo][35]\n-- [Expressive Code][36]\n-- [FAST][37]\n-- [Fumadocs][38]\n-- [Gatsby][39]\n-- [GitHub Action][40]\n-- [GitHub Actions][41]\n-- [glob][42]\n-- [GraphQL Codegen][43]\n-- [Hardhat][44]\n-- [husky][45]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926500747,
+              "ran": 1795926501053,
+              "completed": 1795926501495
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "end": "8fc695f2a6498fae96729a315527d63d45577854",
+          "files": [
+            "packages/docs/src/content/docs/reference/plugins.md"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0076145,
+        "tokens": {
+          "input": 2,
+          "output": 159,
+          "reasoning": 71,
+          "cache": {
+            "read": 41105,
+            "write": 480
+          }
+        }
+      },
+      {
+        "id": "msg_2258fa901001gmyyJifkEsGsyT",
+        "time": {
+          "created": 1795926501635,
+          "firstToken": 1795926502855,
+          "streamed": 1795926505076,
+          "completed": 1795926506498
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShwkKEAgUGAI4AUIIdGhpbmtpbmcSDO4Yt1GBaWHDgtRUDxoMUDvy086/C2EbHOJUIjCgFkczHld2j9W01/8gH+p0nM+QTuz6c+R1ZgZtHnXwhZsKjwHVmkaH3RkKH6u6cl0qpAhZqgB6yH6lCj74G88X/rlhDJFiI7xe/Cvmn1UKTJTG4cIP3HjaZy3b2+34nNLo2Q+ps7R4TPacgGjx9nPI/SrolFXInn3/xLlC22pyXQpEn2IwT4MiwxV2pJu4ZsmSNTJbbLtWFQ+G/5Okauih6GzycyXUj4iSWal5DyCsJ/hDc0mT/Xp1PBqkBnljWLW/gdLfzOZfUjYrF1M/QowP5IO6y/nRKP4PZ5tgpqYPGjbkNnd09uRlZo1bF0C/cOCql0HDEOAgh3BqugwJNnbGLO22hvXW9PIkyd6O1JyyiJjVYL/qOfWXKhRVIHNSEZ56H5LU/tKPsImhA9A7zq5IB9xPmDh00O1a7nZQWigrrztMa2Jwh7vxvHnPXP4/D0pP50uNbM5t0JcCsshpgovS2cSflT8b2DsqDAPpBW8vGc5XGjY42QDmKxnmhSYVYlxZlQlH17gt9tquqHXiKODPUi3tRwpujDo5ZQutIHvKcRkQM0DrgNf5LHpCvIw1jafy2sCoGsys2Blgx3YRqAvTKofWdwfOe44/DYDvxgdAsxDo9t/XpE8xYDDpkFXRBkCVqqG5oyQNwv1jhpbWmEO7zX9JAnkqd2UcGo3E2aqRoMbl4VJ5flLhfmmew/PFE9KhH36U/01ftp1udyDFl0McFmXYmn+UvR4BA+BPT9L3BxFt5WuDnYUQyqROQXOkLeQakUBB5pIJG0o+bzwOXj6hZibQfDAzfZmSp8npiY1z4yxvG+sX+62RcOaCanTX5vwI/uhTZkDx4ALLgk4t9tGunoYVIxmY9iBkr8ndGiaICRWuEBZaAC5YyISDH2wdmOIcdZNjJad3UBbLzNKMZV2NoP0UWCGj2ePjtnoNDMuYHzwU1/Hk3WT+yKThoGK/mnCt6YuvAvX66C1cf0IIMClIm+mW5B2AAgwGvvaW6R/mKQ9/HRw0xgxisbDYgXH3E4Oz2JyjPqSyk4B2oRSHGSvGOx6cAubKdn3m82xDoCKQA7OK1elLGfFsijvFCttV4EFIQAiLYnIrDXWgV/P+/uENWL1pjafhPLfeftCrR4KkX3qOKzZTLfgt8VkwFVZh3FrnnKiend4Y54giRPDWE1H7t1g3FgtDOpjtodjvQrORett4qfzc2soBw5lqeZ8kcy6ZvZDJrzkXmUxdBuCA8swrFjJOwYXBse41qbE0RGyrkrAJiVMfjTSo5aYcPjqn2BIoc9KUqGcKvjDj8N8zTPN69bVeXEskn5DEeNHf1YAjZbCtNxXXQcCHzQ8fiZDavJI/XJNKYVBtCRpJV9za0T8Q+oiTMRPfm4wPBsBP+l1ywfsbQxzrQLg9KL8HjH6kItbN8OA2KAHH+ckFhv1658F6amBRWlZ0flpT+ik7gGwTVmwig4r33WXj398WrmCSTfaEF9c4Sdb8GAE="
+            },
+            "time": {
+              "created": 1795926502857,
+              "completed": 1795926504021
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TBFFkpFyeZxruDFo1k9Mrf",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767 && git checkout packages/docs && git status --short && cd packages/knip && ../../node_modules/.bin/tsc --noEmit 2>&1 | tail; ../../node_modules/.bin/oxlint src/plugins/railway test/plugins/railway.test.ts 2>&1 | tail -5; ../../node_modules/.bin/oxfmt --check src test/plugins/railway.test.ts fixtures/plugins/railway 2>&1 | tail -3; bun test test/plugins/railway.test.ts 2>&1 | tail -4"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Updated 1 path from the index\n M packages/knip/schema.json\n M packages/knip/src/plugins/index.ts\n M packages/knip/src/schema/plugins.ts\n M packages/knip/src/types/PluginNames.ts\n?? packages/knip/fixtures/plugins/railway/\n?? packages/knip/src/plugins/railway/\n?? packages/knip/test/plugins/railway.test.ts\nzsh:1: no such file or directory: ../../node_modules/.bin/tsc\n\nAll matched files use the correct format.\nFinished in 17ms on 529 files using 8 threads.\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [151.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926504023,
+              "ran": 1795926505074,
+              "completed": 1795926506375
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8fc695f2a6498fae96729a315527d63d45577854",
+          "end": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "files": [
+            "packages/docs/src/content/docs/reference/plugins.md"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.01128,
+        "tokens": {
+          "input": 2,
+          "output": 258,
+          "reasoning": 131,
+          "cache": {
+            "read": 41585,
+            "write": 1291
+          }
+        }
+      },
+      {
+        "id": "msg_2258fbc0900195sSGH6oXAHfs7",
+        "time": {
+          "created": 1795926506507,
+          "firstToken": 1795926507791,
+          "streamed": 1795926508328,
+          "completed": 1795926509923
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01R4xYDGvYqzEvYvcuwSMGp1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-6da55767/packages/knip && ls node_modules/.bin | grep -E \"^tsc$|tsgo\"; node_modules/.bin/tsc --noEmit 2>&1 | tail"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "tsc\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926507793,
+              "ran": 1795926508325,
+              "completed": 1795926509830
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "end": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071841000000000006,
+        "tokens": {
+          "input": 2,
+          "output": 131,
+          "reasoning": 0,
+          "cache": {
+            "read": 42876,
+            "write": 633
+          }
+        }
+      },
+      {
+        "id": "msg_2258fc96a001UPYSI9l0ic1SW3",
+        "time": {
+          "created": 1795926509932,
+          "firstToken": 1795926515552,
+          "streamed": 1795926515566,
+          "completed": 1795926515682
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "I added the Railway plugin. Its new test passes, and `tsc --noEmit`, `oxlint` and `oxfmt --check` are clean. I haven't run the rest of the test suite.\n\n**What it does** (`packages/knip/src/plugins/railway/`):\n- **Enabled by:** the `@railway/cli` dependency.\n- **Config files:** `railway.json` and `railway.toml`.\n- **Commands it parses:** `build.buildCommand`, `deploy.startCommand` and `deploy.preDeployCommand`. This covers the top level and every `environments.*` override. `preDeployCommand` can be a string or an array.\n- **Binaries and files:** each command goes through the core script parser, so Knip finds the binaries and entry files in them (for example `node scripts/build.js` or `tsx scripts/migrate.ts`). I set `optionalBinaries: true`, because Railway runs these in its own container, where tools may not be listed in `package.json`.\n- **`railway run`:** it parses the command after `railway run`, for example in a `package.json` script.\n\n**Other changes:**\n- **Generated files:** I regenerated `PluginNames.ts`, `plugins/index.ts`, `schema/plugins.ts` and `schema.json` for `railway`. `pnpm` isn't installed here, so I ran the generator and `oxfmt` directly. I reverted an unrelated reformat that `oxfmt` made to the `preprocessor` entry in `schema.json`.\n- **Fixture:** `fixtures/plugins/railway/` has a `railway.json` that exercises all three commands plus a staging override, and a `package.json` script using `railway run`.\n- **Test:** `test/plugins/railway.test.ts` expects 4 processed files and no issues. Those four script files would show up as unused without the plugin.\n\nI didn't commit the docs plugin list (`packages/docs/.../reference/plugins.md`). Regenerating it produced a large, unrelated diff because the committed copy is already stale (177 plugins against 188 now). The per-plugin docs page is generated from the plugin code at docs build time."
+          }
+        ],
+        "snapshot": {
+          "start": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "end": "d935513c91ce97f9c5d08fbe955c70e32a61fe52",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.011764900000000002,
+        "tokens": {
+          "input": 2,
+          "output": 706,
+          "reasoning": 0,
+          "cache": {
+            "read": 43509,
+            "write": 140
+          }
+        }
+      },
+      {
+        "id": "msg_2258fdfe5001hkbGprCyMtN0M7",
+        "time": {
+          "created": 1795926515685
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

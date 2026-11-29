@@ -118,11 +118,18 @@ export function install(repo: Repo, dir: string) {
 }
 
 export function runTests(repo: Repo, dir: string, files: string[]) {
+  return runTestsWithReport(repo, dir, files).results
+}
+
+// Also returns the runner's raw report (vitest JSON or bun JUnit XML): its failure messages carry the stack traces
+// that point a failing hidden test at a hunk.
+export function runTestsWithReport(repo: Repo, dir: string, files: string[]) {
   const report = path.join(os.tmpdir(), `study-tests-${repo.name}-report`)
   fs.rmSync(report, { force: true })
   run(repo.command(files, report), path.join(dir, repo.testRoot))
-  if (!Bun.file(report).size) return new Map<string, string>()
-  return repo.parse(fs.readFileSync(report, "utf8"), dir)
+  if (!Bun.file(report).size) return { results: new Map<string, string>(), report: "" }
+  const text = fs.readFileSync(report, "utf8")
+  return { results: repo.parse(text, dir), report: text }
 }
 
 function parseVitest(text: string, dir: string) {

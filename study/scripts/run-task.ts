@@ -22,7 +22,7 @@ import path from "path"
 import { parseArgs } from "util"
 import { checkLeaks, type SessionExport } from "./leak-check"
 import { collectSecrets, findSecrets, maskSecrets } from "./mask-secrets"
-import { git, install, repoNamed, run, runTests } from "./repos"
+import { git, install, repoNamed, run, runTests, runTestsWithReport } from "./repos"
 
 const studyDir = path.join(import.meta.dir, "..")
 const outside = path.join(studyDir, "../..")
@@ -125,7 +125,8 @@ console.log(`${id}: running ${args.model} (max $${maxCost}, ${maxSteps} steps)`)
 const agent = await runAgent()
 const sessions = exportSessions(agent.sessionID)
 const diff = agentDiff()
-const tests = runHiddenTests(diff.files)
+const hiddenRun = runHiddenTests(diff.files)
+const tests = hiddenRun.summary
 // Reading or searching the home folder (which holds the fork, the task repositories, the worklog and package caches)
 // is a leak, except OpenCode's own output folders for this task.
 const leak = checkLeaks(
@@ -185,6 +186,7 @@ const files = {
   "session.json": JSON.stringify(sessions, null, 2) + "\n",
   "diff.patch": diff.patch,
   "hidden-tests.json": JSON.stringify(tests, null, 2) + "\n",
+  [`hidden-tests-report.${hiddenRun.report.trimStart().startsWith("<") ? "xml" : "json"}`]: hiddenRun.report,
   "leak.json": JSON.stringify(leak, null, 2) + "\n",
 }
 const masked = Object.entries(files).map(([name, text]) => [name, maskSecrets(text, secrets)] as const)
@@ -333,17 +335,22 @@ function runHiddenTests(changedByAgent: string[]) {
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, Bun.spawnSync(["git", "show", `${task.commit}:${change.file}`], { cwd: source }).stdout)
   }
-  const first = runTests(repo, workspace, task.test_files)
+  const firstRun = runTestsWithReport(repo, workspace, task.test_files)
+  const first = firstRun.results
   const second = runTests(repo, workspace, task.test_files)
   const status = (test: string) => (first.get(test) === "passed" && second.get(test) === "passed" ? "passed" : (first.get(test) ?? "missing"))
   const failToPass = task.fail_to_pass.map((test) => ({ test, status: status(test) }))
   return {
-    resolved: failToPass.every((item) => item.status === "passed"),
-    fail_to_pass: failToPass,
-    // Other tests in the hidden test files (they passed on the human solution too).
-    other: [...first.keys()].filter((test) => !task.fail_to_pass.includes(test)).map((test) => ({ test, status: status(test) })),
-    // Test files the agent edited itself; the hidden version replaced them (the agent's version is in diff.patch).
-    agent_test_files_replaced: changedByAgent.filter((file) => changes.some((change) => change.file === file)),
+    summary: {
+      resolved: failToPass.every((item) => item.status === "passed"),
+      fail_to_pass: failToPass,
+      // Other tests in the hidden test files (they passed on the human solution too).
+      other: [...first.keys()].filter((test) => !task.fail_to_pass.includes(test)).map((test) => ({ test, status: status(test) })),
+      // Test files the agent edited itself; the hidden version replaced them (the agent's version is in diff.patch).
+      agent_test_files_replaced: changedByAgent.filter((file) => changes.some((change) => change.file === file)),
+    },
+    // Raw report of the first run, kept for its stack traces (hunk labels).
+    report: firstRun.report,
   }
 }
 

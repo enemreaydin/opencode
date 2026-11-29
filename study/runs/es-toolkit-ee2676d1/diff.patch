@@ -1,0 +1,198 @@
+diff --git a/src/compat/array/findLast.spec.ts b/src/compat/array/findLast.spec.ts
+index 0abe391f..5dd290e2 100644
+--- a/src/compat/array/findLast.spec.ts
++++ b/src/compat/array/findLast.spec.ts
+@@ -63,6 +63,18 @@ describe('findLast', () => {
+     expect(args).toEqual(['a', 0, array]);
+   });
+ 
++  it('should not treat `length` as an element of array-likes', () => {
++    const arrayLike: ArrayLike<any> = { 0: 'a', 1: 'b', length: 2 };
++
++    expect(findLast(arrayLike, value => value === 2)).toBe(undefined);
++
++    const keys: any[] = [];
++    findLast(arrayLike, (_value, key) => {
++      keys.push(key);
++    });
++    expect(keys).toEqual([1, 0]);
++  });
++
+   it(`should work with an object for \`collection\``, () => {
+     const actual = findLast({ a: 1, b: 2, c: 3 }, n => n < 3);
+ 
+diff --git a/src/compat/array/findLast.ts b/src/compat/array/findLast.ts
+index d9076dca..c404ce59 100644
+--- a/src/compat/array/findLast.ts
++++ b/src/compat/array/findLast.ts
+@@ -1,8 +1,10 @@
+ import { identity } from '../../function/identity.ts';
++import { range } from '../../math/range.ts';
+ import { ListIterateeCustom } from '../_internal/ListIterateeCustom.ts';
+ import { ListIteratorTypeGuard } from '../_internal/ListIteratorTypeGuard.ts';
+ import { ObjectIterateeCustom } from '../_internal/ObjectIteratee.ts';
+ import { ObjectIteratorTypeGuard } from '../_internal/ObjectIterator.ts';
++import { isArrayLike } from '../predicate/isArrayLike.ts';
+ import { iteratee } from '../util/iteratee.ts';
+ import { toInteger } from '../util/toInteger.ts';
+ 
+@@ -129,7 +131,8 @@ export function findLast<T>(
+     return undefined;
+   }
+ 
+-  const length = Array.isArray(collection) ? collection.length : Object.keys(collection).length;
++  const keys: PropertyKey[] = isArrayLike(collection) ? range(0, collection.length) : Object.keys(collection);
++  const length = keys.length;
+ 
+   fromIndex = toInteger(fromIndex ?? length - 1);
+ 
+@@ -141,27 +144,11 @@ export function findLast<T>(
+ 
+   const doesMatch = iteratee(_doesMatch);
+ 
+-  if (!Array.isArray(collection)) {
+-    const keys = Object.keys(collection) as Array<keyof T>;
++  for (let i = fromIndex; i >= 0; i--) {
++    const key = keys[i];
++    const value = (collection as Record<PropertyKey, T>)[key];
+ 
+-    for (let i = fromIndex; i >= 0; i--) {
+-      const key = keys[i];
+-      const value = collection[key] as T;
+-
+-      if (doesMatch(value, key as number, collection)) {
+-        return value;
+-      }
+-    }
+-
+-    return undefined;
+-  }
+-
+-  const subArray = collection.slice(0, fromIndex + 1);
+-
+-  for (let i = subArray.length - 1; i >= 0; i--) {
+-    const value = subArray[i];
+-
+-    if (doesMatch(value, i, subArray)) {
++    if (doesMatch(value, key as number, collection)) {
+       return value;
+     }
+   }
+diff --git a/src/compat/array/some.spec.ts b/src/compat/array/some.spec.ts
+index 6f16e89d..1d843d91 100644
+--- a/src/compat/array/some.spec.ts
++++ b/src/compat/array/some.spec.ts
+@@ -194,6 +194,15 @@ describe('some', () => {
+     expect(some(args, value => value === 1)).toBe(true);
+   });
+ 
++  it('should not treat `length` as an element of array-likes', () => {
++    const arrayLike: ArrayLike<any> = { 0: { id: 1 }, length: 1 };
++
++    expect(some(arrayLike, value => value === 1)).toBe(false);
++    expect(some(arrayLike, { length: 1 })).toBe(false);
++    expect(some(arrayLike, ['length', 1])).toBe(false);
++    expect(some(arrayLike, 'length')).toBe(false);
++  });
++
+   it('should handle sparse arrays correctly', () => {
+     // eslint-disable-next-line no-sparse-arrays
+     const sparseArray = [1, , 3, , 5] as any[];
+diff --git a/src/compat/array/some.ts b/src/compat/array/some.ts
+index 4d601f25..2fc70230 100644
+--- a/src/compat/array/some.ts
++++ b/src/compat/array/some.ts
+@@ -4,6 +4,7 @@ import { ListIterateeCustom } from '../_internal/ListIterateeCustom.ts';
+ import { ObjectIterateeCustom } from '../_internal/ObjectIteratee.ts';
+ import { objectValues } from '../_internal/objectValues.ts';
+ import { property } from '../object/property.ts';
++import { isArrayLike } from '../predicate/isArrayLike.ts';
+ import { matches } from '../predicate/matches.ts';
+ import { matchesProperty } from '../predicate/matchesProperty.ts';
+ 
+@@ -93,11 +94,12 @@ export function some<T>(
+     predicate = identity;
+   }
+ 
+-  const values = Array.isArray(source) ? source : objectValues(source);
++  const isList = isArrayLike(source);
++  const values: any = isList ? source : objectValues(source);
+ 
+   switch (typeof predicate) {
+     case 'function': {
+-      if (!Array.isArray(source)) {
++      if (!isList) {
+         const keys = Object.keys(source) as Array<keyof T>;
+ 
+         for (let i = 0; i < keys.length; i++) {
+@@ -113,51 +115,35 @@ export function some<T>(
+       }
+ 
+       for (let i = 0; i < source.length; i++) {
+-        if (predicate(source[i] as T, i, source)) {
++        if (predicate(values[i] as T, i, source)) {
+           return true;
+         }
+       }
+       return false;
+     }
+     case 'object': {
+-      if (Array.isArray(predicate) && predicate.length === 2) {
+-        const key = predicate[0];
+-        const value = predicate[1];
++      const matchFunc =
++        Array.isArray(predicate) && predicate.length === 2
++          ? matchesProperty(predicate[0], predicate[1])
++          : matches(predicate);
+ 
+-        const matchFunc = matchesProperty(key, value);
+-        if (Array.isArray(source)) {
+-          for (let i = 0; i < source.length; i++) {
+-            if (matchFunc(source[i])) {
+-              return true;
+-            }
+-          }
+-          return false;
+-        }
+-        return values.some(matchFunc);
+-      } else {
+-        const matchFunc = matches(predicate);
+-        if (Array.isArray(source)) {
+-          for (let i = 0; i < source.length; i++) {
+-            if (matchFunc(source[i])) {
+-              return true;
+-            }
+-          }
+-          return false;
+-        }
+-        return values.some(matchFunc);
+-      }
++      return someValues(values, isList, matchFunc);
+     }
+     default: {
+-      const propFunc = property(predicate);
+-      if (Array.isArray(source)) {
+-        for (let i = 0; i < source.length; i++) {
+-          if (propFunc(source[i])) {
+-            return true;
+-          }
+-        }
+-        return false;
++      return someValues(values, isList, property(predicate));
++    }
++  }
++}
++
++function someValues(values: any, isList: boolean, predicate: (value: any) => unknown): boolean {
++  if (isList) {
++    for (let i = 0; i < values.length; i++) {
++      if (predicate(values[i])) {
++        return true;
+       }
+-      return values.some(propFunc);
+     }
++    return false;
+   }
++
++  return values.some(predicate);
+ }

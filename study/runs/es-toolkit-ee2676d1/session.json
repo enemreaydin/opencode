@@ -1,0 +1,994 @@
+[
+  {
+    "info": {
+      "id": "ses_dda736e46ffeMwUVBGu48zneZe",
+      "projectID": "7203b56367b325560568c1cec4bd4c5d8f2b0a8a",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.1467684,
+      "tokens": {
+        "input": 28,
+        "output": 5055,
+        "reasoning": 1172,
+        "cache": {
+          "read": 276024,
+          "write": 22736
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795926299132,
+        "updated": 1795926402239,
+        "busy": 1795926299271,
+        "idle": 1795926402244
+      },
+      "title": "es-toolkit-ee2676d1",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/es-toolkit-ee2676d1"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2258c920b001GVLQqKLqM62KLq",
+        "time": {
+          "created": 1795926299281
+        },
+        "text": "fix(compat/findLast, compat/some): do not treat length as an element of array-likes",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_2258c9297001iGLqvKFV1Exrfy",
+        "time": {
+          "created": 1795926299290,
+          "firstToken": 1795926300287,
+          "streamed": 1795926300980,
+          "completed": 1795926301175
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_018kX7rEVAaHziuiTLjw1VcU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd src/compat && cat array/findLast.ts array/some.ts; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { identity } from '../../function/identity.ts';\nimport { ListIterateeCustom } from '../_internal/ListIterateeCustom.ts';\nimport { ListIteratorTypeGuard } from '../_internal/ListIteratorTypeGuard.ts';\nimport { ObjectIterateeCustom } from '../_internal/ObjectIteratee.ts';\nimport { ObjectIteratorTypeGuard } from '../_internal/ObjectIterator.ts';\nimport { iteratee } from '../util/iteratee.ts';\nimport { toInteger } from '../util/toInteger.ts';\n\n/**\n * Finds the last element in a collection that satisfies the predicate.\n *\n * @template T, S\n * @param collection - The collection to search.\n * @param predicate - The predicate function with type guard.\n * @param [fromIndex] - The index to start searching from.\n * @returns The last element that satisfies the predicate.\n *\n * @example\n * const users = [{ user: 'barney', age: 36 }, { user: 'fred', age: 40 }, { user: 'pebbles', age: 18 }];\n * findLast(users, (o): o is { user: string; age: number } => o.age < 40);\n * // => { user: 'pebbles', age: 18 }\n */\nexport function findLast<T, S extends T>(\n  collection: ArrayLike<T> | null | undefined,\n  predicate: ListIteratorTypeGuard<T, S>,\n  fromIndex?: number\n): S | undefined;\n\n/**\n * Finds the last element in a collection that satisfies the predicate.\n *\n * @template T\n * @param collection - The collection to search.\n * @param [predicate] - The predicate function, partial object, property-value pair, or property name.\n * @param [fromIndex] - The index to start searching from.\n * @returns The last element that satisfies the predicate.\n *\n * @example\n * const users = [{ user: 'barney', age: 36 }, { user: 'fred', age: 40 }, { user: 'pebbles', age: 18 }];\n * findLast(users, o => o.age < 40);\n * // => { user: 'pebbles', age: 18 }\n *\n * findLast(users, { age: 36 });\n * // => { user: 'barney', age: 36 }\n *\n * findLast(users, ['age', 18]);\n * // => { user: 'pebbles', age: 18 }\n *\n * findLast(users, 'age');\n * // => { user: 'pebbles', age: 18 }\n */\nexport function findLast<T>(\n  collection: ArrayLike<T> | null | undefined,\n  predicate?: ListIterateeCustom<T, boolean>,\n  fromIndex?: number\n): T | undefined;\n\n/**\n * Finds the last element in an object that satisfies the predicate with type guard.\n *\n * @template T, S\n * @param collection - The object to search.\n * @param predicate - The predicate function with type guard.\n * @param [fromIndex] - The index to start searching from.\n * @returns The last element that satisfies the predicate.\n *\n * @example\n * const obj = { a: 1, b: 'hello', c: 3 };\n * findLast(obj, (value): value is string => typeof value === 'string');\n * // => 'hello'\n */\nexport function findLast<T extends object, S extends T[keyof T]>(\n  collection: T | null | undefined,\n  predicate: ObjectIteratorTypeGuard<T, S>,\n  fromIndex?: number\n): S | undefined;\n\n/**\n * Finds the last element in an object that satisfies the predicate.\n *\n * @template T\n * @param collection - The object to search.\n * @param [predicate] - The predicate function, partial object, property-value pair, or property name.\n * @param [fromIndex] - The index to start searching from.\n * @returns The last element that satisfies the predicate.\n *\n * @example\n * const obj = { a: { id: 1, name: 'Alice' }, b: { id: 2 }, c: { id: 3, name: 'Bob' } };\n * findLast(obj, o => o.id > 1);\n * // => { id: 3, name: 'Bob' }\n *\n * findLast(obj, { name: 'Bob' });\n * // => { id: 3, name: 'Bob' }\n *\n * findLast(obj, 'name');\n * // => { id: 3, name: 'Bob' }\n */\nexport function findLast<T extends object>(\n  collection: T | null | undefined,\n  predicate?: ObjectIterateeCustom<T, boolean>,\n  fromIndex?: number\n): T[keyof T] | undefined;\n\n/**\n * Finds the last item in an object that has a specific property, where the property name is provided as a PropertyKey.\n *\n * @template T\n * @param collection - The array or object to search through.\n * @param [_doesMatch=identity] - The criteria to match. It can be a function, a partial object, a key-value pair, or a property name.\n * @param [fromIndex] - The index to start the search from, defaults to collection.length-1 for arrays or Object.keys(collection).length-1 for objects.\n * @returns The last property value that has the specified property, or `undefined` if no match is found.\n *\n * @example\n * // Using a property name\n * const obj = { a: { id: 1, name: 'Alice' }, b: { id: 2 }, c: { id: 3, name: 'Bob' } };\n * const result = findLast(obj, 'name');\n * console.log(result); // { id: 3, name: 'Bob' }\n */\nexport function findLast<T>(\n  collection: ArrayLike<T> | Record<any, any> | null | undefined,\n  _doesMatch:\n    | ((item: T, index: number, arr: any) => unknown)\n    | Partial<T>\n    | [keyof T, unknown]\n    | PropertyKey = identity,\n  fromIndex?: number\n): T | undefined {\n  if (!collection) {\n    return undefined;\n  }\n\n  const length = Array.isArray(collection) ? collection.length : Object.keys(collection).length;\n\n  fromIndex = toInteger(fromIndex ?? length - 1);\n\n  if (fromIndex < 0) {\n    fromIndex = Math.max(length + fromIndex, 0);\n  } else {\n    fromIndex = Math.min(fromIndex, length - 1);\n  }\n\n  const doesMatch = iteratee(_doesMatch);\n\n  if (!Array.isArray(collection)) {\n    const keys = Object.keys(collection) as Array<keyof T>;\n\n    for (let i = fromIndex; i >= 0; i--) {\n      const key = keys[i];\n      const value = collection[key] as T;\n\n      if (doesMatch(value, key as number, collection)) {\n        return value;\n      }\n    }\n\n    return undefined;\n  }\n\n  const subArray = collection.slice(0, fromIndex + 1);\n\n  for (let i = subArray.length - 1; i >= 0; i--) {\n    const value = subArray[i];\n\n    if (doesMatch(value, i, subArray)) {\n      return value;\n    }\n  }\n\n  return undefined;\n}\nimport { identity } from '../../function/identity.ts';\nimport { isIterateeCall } from '../_internal/isIterateeCall.ts';\nimport { ListIterateeCustom } from '../_internal/ListIterateeCustom.ts';\nimport { ObjectIterateeCustom } from '../_internal/ObjectIteratee.ts';\nimport { objectValues } from '../_internal/objectValues.ts';\nimport { property } from '../object/property.ts';\nimport { matches } from '../predicate/matches.ts';\nimport { matchesProperty } from '../predicate/matchesProperty.ts';\n\n/**\n * Checks if predicate returns truthy for any element of collection.\n *\n * @template T\n * @param collection - The collection to iterate over.\n * @param [predicate] - The function invoked per iteration.\n * @returns Returns `true` if any element passes the predicate check, else `false`.\n *\n * @example\n * some([null, 0, 'yes', false], Boolean);\n * // => true\n */\nexport function some<T>(\n  collection: ArrayLike<T> | null | undefined,\n  predicate?: ListIterateeCustom<T, boolean>\n): boolean;\n\n/**\n * Checks if predicate returns truthy for any element of collection.\n *\n * @template T\n * @param collection - The object to iterate over.\n * @param [predicate] - The function invoked per iteration.\n * @returns Returns `true` if any element passes the predicate check, else `false`.\n *\n * @example\n * some({ 'a': 0, 'b': 1, 'c': 0 }, function(n) { return n > 0; });\n * // => true\n */\nexport function some<T extends object>(\n  collection: T | null | undefined,\n  predicate?: ObjectIterateeCustom<T, boolean>\n): boolean;\n\n/**\n * Checks if there is an element in an array that matches the given predicate.\n *\n * Iteration is stopped once there is an element that matches `predicate`.\n *\n * @template T\n * @param source The source to iterate over.\n * @param [predicate=identity] The function invoked per iteration.\n * If a property name or an object is provided it will be used to create a predicate function.\n * @returns Returns `true` if any element passes the predicate check, else `false`.\n *\n * @example\n * some([1, 2, 3, 4], n => n % 2 === 0);\n * // => true\n *\n * some([{ a: 1 }, { a: 2 }, { a: 3 }], { a: 2 });\n * // => true\n *\n * some([{ a: 1 }, { a: 2 }, { a: 3 }], ['a', 2]);\n * // => true\n *\n * some([{ a: 1 }, { a: 2 }, { a: 3 }], 'a');\n * // => true\n *\n * some({ a: 1, b: 2, c: 3 }, n => n % 2 === 0);\n * // => true\n *\n * some({ a: { id: 1, name: 'Alice' }, b: { id: 2, name: 'Bob' } }, { name: 'Bob' });\n * // => true\n *\n * some({ a: { id: 1, name: 'Alice' }, b: { id: 2, name: 'Bob' } }, ['name', 'Alice']);\n * // => true\n *\n * some({ a: { id: 1, name: 'Alice' }, b: { id: 2, name: 'Bob' } }, 'name');\n * // => true\n */\nexport function some<T>(\n  source: ArrayLike<T> | Record<any, any> | null | undefined,\n  predicate?: ((item: T, index: number, arr: any) => unknown) | Partial<T> | [keyof T, unknown] | PropertyKey,\n  guard?: unknown\n): boolean {\n  if (!source) {\n    return false;\n  }\n  if (guard && isIterateeCall(source, predicate, guard)) {\n    predicate = undefined;\n  }\n\n  if (predicate == null) {\n    predicate = identity;\n  }\n\n  const values = Array.isArray(source) ? source : objectValues(source);\n\n  switch (typeof predicate) {\n    case 'function': {\n      if (!Array.isArray(source)) {\n        const keys = Object.keys(source) as Array<keyof T>;\n\n        for (let i = 0; i < keys.length; i++) {\n          const key = keys[i];\n          const value = source[key];\n\n          if (predicate(value as T, key as number, source)) {\n            return true;\n          }\n        }\n\n        return false;\n      }\n\n      for (let i = 0; i < source.length; i++) {\n        if (predicate(source[i] as T, i, source)) {\n          return true;\n        }\n      }\n      return false;\n    }\n    case 'object': {\n      if (Array.isArray(predicate) && predicate.length === 2) {\n        const key = predicate[0];\n        const value = predicate[1];\n\n        const matchFunc = matchesProperty(key, value);\n        if (Array.isArray(source)) {\n          for (let i = 0; i < source.length; i++) {\n            if (matchFunc(source[i])) {\n              return true;\n            }\n          }\n          return false;\n        }\n        return values.some(matchFunc);\n      } else {\n        const matchFunc = matches(predicate);\n        if (Array.isArray(source)) {\n          for (let i = 0; i < source.length; i++) {\n            if (matchFunc(source[i])) {\n              return true;\n            }\n          }\n          return false;\n        }\n        return values.some(matchFunc);\n      }\n    }\n    default: {\n      const propFunc = property(predicate);\n      if (Array.isArray(source)) {\n        for (let i = 0; i < source.length; i++) {\n          if (propFunc(source[i])) {\n            return true;\n          }\n        }\n        return false;\n      }\n      return values.some(propFunc);\n    }\n  }\n}\n9c0cac2e fix(compat/pickBy): do not treat objects with a numeric length as array-like (#2165)\n2950de59 fix[clone]: preserve DataView offset and length (#2166)\nd79f9bb6 v1.53.0 (#2164)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926300288,
+              "ran": 1795926300975,
+              "completed": 1795926301152
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "end": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0206526,
+        "tokens": {
+          "input": 4,
+          "output": 79,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7724
+          }
+        }
+      },
+      {
+        "id": "msg_2258c99fe001A3TUgHApSoHhUU",
+        "time": {
+          "created": 1795926301184,
+          "firstToken": 1795926302522,
+          "streamed": 1795926303928,
+          "completed": 1795926304197
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5wYKEAgUGAI4AUIIdGhpbmtpbmcSDHbu0OwxRNjOEC/u0hoMFmly0JB6NebZuTTFIjDB/9rWwtnHzUm42b9MW+9/6K7rDAUS2hk/mWTmAbhInA9Nz2SQecrtZR8oVVxd3t4qhAZx3V7QDmdXeNd2PQH1hyZKEUUm+v1oJd1221mDyDtc40OvJ/8u4MZSEiT0Glkp9kJlbpOByfyV5Dw63cBsnHSHV/SzBa4Y42VLtsFZerMwG3YqjAhaL3O6YhaUaJ6U3dAdfEkVuBjikfiVKPIPzj0du3xvzgR5hgm6KbGjok+NcWGUvrTjJmpyEXMwYqzmY9dP/IcaZhy1+wmk/9gtgL5M5g61/GXVJfs0rSmsojUff9ZyBSeL8GXJQGl8f6jxM//fBskJdgA7UpLwm4jG1sm10/4/8KzUSU1LlW9T4w1UabbwynHxrnre3P7Ba5SctrGPY9dT9dJb+FxrZsvC2G7YUFiaNj2eQ6H775TjC2medur9StGjMg6sgixh5S4D0aN9Iv1pDNdRYMLBkBTwZoNKnIM33Ni85K+Jgc2XatytE1xyUfD7XxDF3wQ/KHusdlJzxbO5Ri4tn4u4KXygIDxyjyarZLGV9S3/9/zXqzeRYkwrOuKwMB+Jj10SdaJHyLAw120Qvv/HMSSlKe8BUJ2uz1xuAZ/jA9ieSyNd0eT1ttZ6yCYVunkxtKHysD+P1ZxHk2V4M84999iCpCQxzj3V/0w8kR+1estLes2cHX0Ol/sRxjFFfgcizZOwUunf76Pp5A2KBvI4daTjwph9V4bBBsS6/6Pz5CXcz8qsnR09U658gLRlwah9s9J9gNHn0DB1YDXDjQ1tklqfbwzpdwLxuiSQG34gxmFUAz4tMPIWtmQXQ5+soBcyQ2YVGaB7K25ThaoBtNArZC9xqGoo2+TVXzaEGKWKC2xB/aZi5grfw7P5gLb1MeNNgfbRyuyg+o1W9HREZmgdKOk/lPNDUS0ftioo9gHE6h6rq17C556UpvsVJ+nbhZ4O0xLnDgLlY70gnVRQ7nUtsh0Lfe1QcTUbqgUpf8JAVBd55WiOBa184/g+QsV+SDplvvkbZmguIfN+1UNb5gRaoRBe64qvbQ+csFZGIx8BvpR9HQy/luGcSrBzfdrB9PMmSZLMjqSvMGLJuLsIGAE="
+            },
+            "time": {
+              "created": 1795926302524,
+              "completed": 1795926303261
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HyFUiVGf5RAeUME9acRt6F",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd src/compat && cat _internal/objectValues.ts; git show HEAD --stat | head -20; cat array/find.ts | sed -n '/^export function find<T>(/,$p' | tail -60; ls array | grep -E \"^(findLast|some|find)\\.\"; node -e \"console.log(1)\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/**\n * Returns the values of the own enumerable string-keyed properties of `object`, like `Object.values`,\n * which is not available on ES2015 engines.\n *\n * @template T - The type of the values.\n * @param object - The object to query.\n * @returns An array of the property values.\n */\nexport function objectValues<T>(object: Record<PropertyKey, T>): T[];\nexport function objectValues(object: object): any[];\nexport function objectValues(object: any): any[] {\n  const keys = Object.keys(object);\n  const result = new Array(keys.length);\n\n  for (let i = 0; i < keys.length; i++) {\n    result[i] = object[keys[i]];\n  }\n\n  return result;\n}\ncommit 9c0cac2ee6c0f807099723d7b226f3b65e976d5c\nAuthor: frogscooper <frogscooper@gmail.com>\nDate:   Sun Oct 25 18:18:34 2026 -0700\n\n    fix(compat/pickBy): do not treat objects with a numeric length as array-like (#2165)\n\n src/compat/object/pickBy.spec.ts | 18 ++++++++++++++++++\n src/compat/object/pickBy.ts      |  4 +---\n 2 files changed, 19 insertions(+), 3 deletions(-)\nexport function find<T extends object>(\n  collection: T | null | undefined,\n  predicate?: ObjectIterateeCustom<T, boolean>,\n  fromIndex?: number\n): T[keyof T] | undefined;\n\n/**\n * Finds the first item in an object that has a specific property, where the property name is provided as a PropertyKey.\n *\n * @template T\n * @param collection - The source array or object to search through.\n * @param [doesMatch=identity] - The criteria to match. It can be a function, a partial object, a key-value pair, or a property name.\n * @param [fromIndex=0] - The index to start the search from, defaults to 0.\n * @returns The first property value that has the specified property, or `undefined` if no match is found.\n *\n * @example\n * // Using a property name\n * const obj = { a: { id: 1, name: 'Alice' }, b: { id: 2, name: 'Bob' } };\n * const result = find(obj, 'name');\n * console.log(result); // { id: 1, name: 'Alice' }\n */\nexport function find<T>(\n  collection: ArrayLike<T> | Record<any, any> | null | undefined,\n  _doesMatch:\n    | ((item: T, index: number, arr: any) => unknown)\n    | Partial<T>\n    | [keyof T, unknown]\n    | PropertyKey = identity,\n  fromIndex = 0\n): T | undefined {\n  if (!collection) {\n    return undefined;\n  }\n\n  const doesMatch = iteratee(_doesMatch);\n\n  const keys: PropertyKey[] = isArrayLike(collection)\n    ? range(0, collection.length)\n    : (Object.keys(collection) as Array<keyof T>);\n\n  fromIndex = toInteger(fromIndex);\n  if (!fromIndex) {\n    fromIndex = 0;\n  }\n\n  if (fromIndex < 0) {\n    fromIndex = Math.max(keys.length + fromIndex, 0);\n  }\n\n  for (let i = fromIndex; i < keys.length; i++) {\n    const key = keys[i];\n    const value = (collection as Record<PropertyKey, T>)[key];\n\n    if (doesMatch(value, key, collection)) {\n      return value;\n    }\n  }\n\n  return undefined;\n}\nfind.spec.ts\nfind.ts\nfindLast.spec.ts\nfindLast.ts\nsome.spec.ts\nsome.ts\n1\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926303266,
+              "ran": 1795926303925,
+              "completed": 1795926304179
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "end": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.015026,
+        "tokens": {
+          "input": 2,
+          "output": 148,
+          "reasoning": 92,
+          "cache": {
+            "read": 13170,
+            "write": 4522
+          }
+        }
+      },
+      {
+        "id": "msg_2258ca5cb001JpLW5zZwgHOE7F",
+        "time": {
+          "created": 1795926304205,
+          "firstToken": 1795926305349,
+          "streamed": 1795926307346,
+          "completed": 1795926307420
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsAkKEAgUGAI4AUIIdGhpbmtpbmcSDB+c8H+S1h942oCRixoMpOku+reZXy9XpEgTIjBCppYCwIW2JooaMFvmK705I13Uq37niuOW6Vqa1p0C/OX0eLknmOX8PQfVVYH38v0qzQiai0IK3VOF0AjX3glxkD/yib8Jd9yhKvXrPyuPon0n98R1/1VG9eLwJ6a9TDfJexk7HkU6ckzOp3/IojBCqlIlm0itQpIdIbQYclVRyiSFvv2zrhsQJfV7LDil/ApTxOdSwRKblvz1C3KOzIJNiTTQUbdoPOGtvdt1EonxuHKq/w9JsIpBXe829tNBPyl1fk/j50A08MmxjrSCluUuLIz9D6W7RCvIMnr5XxL32KZ0dK2zK0PDRVG4iSZrlREv6GEQXhf1njhNGtWXPE9yOw4PPyiF2JFOjfCfNUQp5Ey9AVdNp6MD5MmFrONLk5nx7DsQ07/eHVZ+WvyAsCAiQsxospumF3emrYrJQL3Kz/DrYH3ODbv0Jt2alT+RMbqPv03IYP8PxtUyQzzB7f9JEDwVA4ghscyC3LxfhNS3gXqle7jcCHC8+uvX2+oFzIr7yOii7/ZhCXAs9UUeS+X2eU3W0UH5QJmlgTzd2ztLSBs1fwph4atru8gAXwGzF2UDwFfRLTYioMBfwANvPofZ3k0URzIxHjkBkB2HtIwow5Y3xd77Z+E4WTbuDkxR5hi8o4x/8Xc/zmOhI0tOLDTmjTTZTPzNJWzq7c4RvFEz/Ffc1N56cBER0Jz/dnUByWVFSH52sqwyNP0jW8Zq9gtcIpGzMBNwehZedFV7daah5nE+htj+TVJzyhP1QAs1DVQOrLdV6L1ko1iFWGVLfskXhihA08A0ihNesewBHL3mlD4N6UrDiE7fh7iKnJ4KnQ4f/EXQ21F98vNz2FaNRu55A7KdQ6pUi9sWZp/eqlwcAJs6vBHQlB0Pd0NoV7uS0w6TJYtLImGtDhFPAM1TfvBCi8F3r+F/Kedri2FIiiHxhFyMRZkmZWEvgSfhCObrZ1HbC+RuI4agrdB1oEa0BwFstOt9xRBalbA5uzqoonOc0O1BhDib3mG4Gjq8RpmPZyIDYQPwABa8kNqwDH1eOhJATJX2IjojLk7Rp+e8rPtqAozUh2wOBU5C1wCT9Z+5jeXOFuIFLiyWimDJX63hTMz4U50ubhE+i53XA+heSp3bXQq1FzjdhWNvf7PEtP1ieJMsyg23dt8WNviLfGwjQOyh7MmIHiIpOxXfNljCvJk5iYMZ/m2jN+j2MWRkdWgLREaIIJ2mhgMDUsarDQY7vqfiuH48TR75dd7rkWoD+sl0NSg3HY6AKUHAwGZN6fnxa95QIBbjVQw2SQg/TAabwOtgNuJhoQ0SM02ZdoFbcfc7txZCbYxQLjVnOvswv3iX9bPtf5A7Mh3snNCmqonaYGruE2+VPD3fQtImRYXrmSxruKsC0g0oBxfCuYOGcWp2oPmDXTw6Zs59KFpopcSbfg+wbGeIhgXNmh7a/oPVxWdn21csEH+YVfMn8vKZUxDa9f3fdurCuJqR9oxTtVAL9cM92BE113rssMB1ZTcmPnbOp31Wi10BWXHpckLhkuuRqEcYAQ=="
+            },
+            "time": {
+              "created": 1795926305351,
+              "completed": 1795926306931
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013yYSP3Bc6ZGjBcjY7fXaMy",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd src/compat && git show HEAD -- object/pickBy.ts; cat predicate/isArrayLike.ts | tail -8; grep -n \"array-like\\|arguments\\|length\" array/findLast.spec.ts array/some.spec.ts | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "commit 9c0cac2ee6c0f807099723d7b226f3b65e976d5c\nAuthor: frogscooper <frogscooper@gmail.com>\nDate:   Sun Oct 25 18:18:34 2026 -0700\n\n    fix(compat/pickBy): do not treat objects with a numeric length as array-like (#2165)\n\ndiff --git a/src/compat/object/pickBy.ts b/src/compat/object/pickBy.ts\nindex bbba5292..869c06d5 100644\n--- a/src/compat/object/pickBy.ts\n+++ b/src/compat/object/pickBy.ts\n@@ -1,10 +1,8 @@\n import { keysIn } from './keysIn.ts';\n-import { range } from '../../math/range.ts';\n import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';\n import { ValueKeyIteratee } from '../_internal/ValueKeyIteratee.ts';\n import { ValueKeyIterateeTypeGuard } from '../_internal/ValueKeyIterateeTypeGuard.ts';\n import { identity } from '../function/identity.ts';\n-import { isArrayLike } from '../predicate/isArrayLike.ts';\n import { isSymbol } from '../predicate/isSymbol.ts';\n import { iteratee as createIteratee } from '../util/iteratee.ts';\n \n@@ -134,7 +132,7 @@ export function pickBy<T, S extends T>(\n \n   const result: Partial<T> = {};\n \n-  const keys = isArrayLike(obj) ? range(0, obj.length) : ([...keysIn(obj), ...getSymbolsIn(obj)] as Array<keyof T>);\n+  const keys = [...keysIn(obj), ...getSymbolsIn(obj)] as Array<keyof T>;\n   for (let i = 0; i < keys.length; i++) {\n     const key = (isSymbol(keys[i]) ? keys[i] : keys[i].toString()) as keyof T;\n     const value = obj[key as keyof typeof obj];\n * isArrayLike({ 0: 'a', length: 1 }); // true\n * isArrayLike({}); // false\n * isArrayLike(null); // false\n * isArrayLike(undefined); // false\n */\nexport function isArrayLike(value?: any): boolean {\n  return value != null && typeof value !== 'function' && isLength((value as ArrayLike<unknown>).length);\n}\narray/findLast.spec.ts:54:  it(`should provide correct \\`predicate\\` arguments for arrays`, () => {\narray/findLast.spec.ts:60:      args || (args = Array.prototype.slice.call(arguments));\narray/findLast.spec.ts:74:  it(`should provide correct \\`predicate\\` arguments for objects`, () => {\narray/findLast.spec.ts:82:      args || (args = Array.prototype.slice.call(arguments));\narray/findLast.spec.ts:92:      'an `arguments` object': args,\narray/findLast.spec.ts:106:      it(`should work with ${key} and a \\`fromIndex\\` >= \\`length\\``, () => {\narray/findLast.spec.ts:150:      it(`should work with ${key} and a negative \\`fromIndex\\` <= \\`-length\\``, () => {\narray/some.spec.ts:191:  it('should support array-like objects', () => {\narray/some.spec.ts:192:    expect(some({ 0: 'a', 1: 'b', length: 2 }, value => value === 'b')).toBe(true);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926306935,
+              "ran": 1795926307343,
+              "completed": 1795926307399
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "end": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008720700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 133,
+          "reasoning": 193,
+          "cache": {
+            "read": 17692,
+            "write": 1475
+          }
+        }
+      },
+      {
+        "id": "msg_2258cb263001VDidMz4iRFFA13",
+        "time": {
+          "created": 1795926307429,
+          "firstToken": 1795926308699,
+          "streamed": 1795926309712,
+          "completed": 1795926309760
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS/wcKEAgUGAI4AUIIdGhpbmtpbmcSDFl5kI2bFlzGNR1I9xoMGfXmgnnTWRBTA0nBIjAfUU7t05ln195JJt5NhxQQGEHc6niRB0zOlximvjcNRIeOH8qltaqjG2aS+0Ni19YqnAdgFwmg1G6Tjw8EwUEO/23QgaQyIY/yf1/uZSvlTctv4Rzv7T7upGNPCxkmIwok1iOppJuF49JnK8EvkFRt18s8OxfezbmsUEe/2W31u64dxFmSbMyGgqp/YhFYEeKRFDyEFE6S/OxiWrory/vsqdiTo9KbE4EjbKRlSshhgxfGfZejoQFsWU+p4hHddI6jcSQi7DjcLTbdrPcKjLjQ8VCI3V5wcRH8nAOvZCheID2yJEKjYMxWmtA5Uq1wpi/2QtDMgSjc2H9ToI0hjcglMCLn7GpzqOwwCT7U8XBWXpQi7Zr0QtPYwKAWWx6DpTS1HfasvSyyU87ZVOEFkVgreq16AnENMg/+7QsE1hB7IVukIUy/CHbuy28JjXtWMWDjfcp3kDUgR7xIdmZAz2zg0GQ9dbCQULB7CYEJ4zhi39rirTLsl/V0kSa4KDeNbtVZ5CYaQJgkqNu/7Ew4Vf9D+xahJRZ8y1T+Rgd4cVwo4ov7UNgsLFI1X1hD7Z3MHJlCIqBoBxAdbFFHELqVxzC5bsoSUqPcYoEDJSQWaTywUbIst6s92tn47Q/1+rCTTD9iXKl9XIh31o37vMTUr71DlsM9ASCNNj5siytja79bFmcJEHo+6++s4KCZJZ7gI7dGi6FkX0gAmDXqXqLgN5IhPwhVdp7Y/OvCvK6ZC1jDICvPglh2ukB7vemytJ2AdGfi6EWUelwvc/pumJb7/FJ/l/iou337LDBd1NiLlCFuRyuK0PFl9olVxmbfJ7PkUs2niuvVDKYSBnJf6HOTY5et+CGZN2ml4DNdcV7LXCfNiI7XQV1g+VaVnN3jX2CQwWkBeYo9+CS8GzUA9n7s7yb8nzzNlHkVH1iAxsLaNEx5ksZbJhvRk1obaQ4Dw8rkbbYyZSFH311bvC/K0tB48eCg2Vl5OkIp0uA13viC88AIrcCMBrut9NBCVphXGoIKnv6r+IPwuZ1Mz8UKymEuNWNBIteWd4nx8MxZDONciMcP7djL21LqINFDsRw1z7PASr2Ddz7JASigx+GeYpeTGw9sXPlezqUL/1uTxj50mBwq0PULtx1sxaDH/LCyrtFjKfy66FodI5oRDGalDJA/XrDPUKwg1/PXInVEBY90lR1jxUiPKV7q7mshtgv0BYxfwfB2wbnVN6RvinxdOeln4+q4G4hSE3IOJ9Ox9TJIpUcl6NT9PqOv0y9ilAXVnW7Cj6QM8iOAhxChK45ceqWXHxQYAQ=="
+            },
+            "time": {
+              "created": 1795926308701,
+              "completed": 1795926309402
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01EjK2RUYmztrAGodY6t7fbr",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd src/compat && sed -n 50,75p array/findLast.spec.ts; sed -n 185,200p array/some.spec.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n    expect(actual).toEqual(expecting);\n  });\n\n  it(`should provide correct \\`predicate\\` arguments for arrays`, () => {\n    let args: any;\n    const array = ['a'];\n\n    func(array, function () {\n      // eslint-disable-next-line\n      args || (args = Array.prototype.slice.call(arguments));\n    });\n\n    expect(args).toEqual(['a', 0, array]);\n  });\n\n  it(`should work with an object for \\`collection\\``, () => {\n    const actual = findLast({ a: 1, b: 2, c: 3 }, n => n < 3);\n\n    const expected = 2;\n\n    expect(actual).toBe(expected);\n  });\n\n  it(`should provide correct \\`predicate\\` arguments for objects`, () => {\n    let args: any;\n\n  it('should return false when provided `null` or `undefined`', () => {\n    expect(some(null, identity)).toBe(false);\n    expect(some(undefined, identity)).toBe(false);\n  });\n\n  it('should support array-like objects', () => {\n    expect(some({ 0: 'a', 1: 'b', length: 2 }, value => value === 'b')).toBe(true);\n    expect(some('123', value => value === '3')).toBe(true);\n    expect(some(args, value => value === 1)).toBe(true);\n  });\n\n  it('should handle sparse arrays correctly', () => {\n    // eslint-disable-next-line no-sparse-arrays\n    const sparseArray = [1, , 3, , 5] as any[];\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926309406,
+              "ran": 1795926309707,
+              "completed": 1795926309732
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "end": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0077957,
+        "tokens": {
+          "input": 2,
+          "output": 92,
+          "reasoning": 109,
+          "cache": {
+            "read": 19167,
+            "write": 1546
+          }
+        }
+      },
+      {
+        "id": "msg_2258cbb87001x8bQE1x8Qy2D95",
+        "time": {
+          "created": 1795926309769,
+          "firstToken": 1795926311194,
+          "streamed": 1795926318660,
+          "completed": 1795926318816
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9gsKEAgUGAI4AUIIdGhpbmtpbmcSDD9OBfzFKRehDqoOYhoMo5Bllmzuw42Cm8vVIjAK4eX4GUm3oeHrLOeRzEigTn5f9vC6Ymh3M5BBE1kGKJ0qaR4rOQG5labwu8sPo54qkwu4S+mlGkAxx3ye5e0uNbVUodlTP/MWpMnlzUD1aWCy7GlsRBaEx1LKHvfysZXzZUA+RaGsOVnfBzCY+dLwjfRPCxrX7brwGrjtib6Ett4OP0JfK9HnaDU1O8l7noNN3ftrtDhMn6Vtgp+ZypdiXclX+09LMjEDhDqQ6UTtnWcRuMwv7hFdkfdAR8aZWEq6WECxQmPL8/rNMSol+mZHHnMzWx+MLAqNxgOsk8qrmeG2rLDpHvOi5e9oIgSRzbghKeqb2PoUKZPdAbImEgeNErpKuk5dEJRVSKYaV9VP0W8anb5TJbC2g/HLD7DzWwhMPwmxCXLufIjQeYL69nTdCnvylvURp1vbDXObzLs9gr42FQnZLZ2xm4S5mdFHeEhLyI/0NT1xRnVto4YyWApj0BH4zcCQI92lulP4g8J33WM2gu4TAiVnb0/YmngJWrXij6kXQRky4JeKoafj9OmHl2VaVleEtUMG8cI6HdaVgnbtxQznrQ4ZITFvELmvG+DNaksy3U48paxT/wQd6+z3qX4D25bvXHIPzCLlXui8VvbznGvB77fsHb3/tQjNhJhxZCiBXIdBzubZpE7JJurhj56MolWz0Fc4H5LYq2/YBlMz3ndKp4haFFuM+DIPNMpYdLDyTcpzJ2haK5L9kGQ0B0moeJvVTmCKWvhF6f9HDVUcRkK5AKIrJPAzLLvtLmF+z8zY2w0sioZn8uhCzHvTKZQxKkd5c9By8XQDUgH5x0HiC/V/LR3oOGH0ev2eK34oEpYfnceNWpzWsjz44f/EDqttVA/u2DAJRElNpfOhtWiu88djW4+KpuGOwlHjmEpi8aOW8mAfZpGPnw8PKxQ/x7wwWtJwi+SQhnwdfwdvxU5kGV+1bvQVQxBCbwI1IYNFov4mHyMsFwNZeeplxRTTJbtdJPWsjbMWcn+scerwWG473indQAC+YKKzGmX8VBLnjP2kiKcxeL59/V17FQVlR/U0jFEKNx2dEPB/GPmeDZweXOv2rK0pGzDa9yqGXDNhJsjQdp+sRY43VjNdsj/BbBki3iPLfCMMdsXtBqf3PuYnn6w1paQCB5/cFGI+sZAF0GTAs5qH0VipXHqTf87KJrhobiiGbZovAW4CwUtHr5+UNBiSmefPYGwdIgHDVjqmkU9B0Q/cugrXgvuICO6jcZtL+gGSrLN/4Ld5wn+5mDbQ4Cjfyb+ibcz9AdqgKgUAZRRfxLMI4AXqk2LwniSdFOBJ66+xRLi5fs7fZO/KWou6kAJ/p3aI01+gNXlMRGpE5rUgAAMjM7cMU6nY5jLO8pIW5FNRObT+T7vBoEySccsMnr6KMdGwQ+t8Rf/6MfNPN1QYOMIt8lfKtpOas/NYSZepjP7rXRdHxxKpZVRc1PZ6rz5aJ12sTVsdLP8L+hAhjxcUTTq+ONqtQeV53+AbrziABr+wU+o8zMpNm9XKtNAhQsc+NShTqfeDQkho4obfBb45ePa96koccYizX3YaUiJBHvztEY421ySIuFrHZL4BU2A+8oKwB+d0hHCKEFV3kG7b5hs5mYBxY+LC1QJNPGihqZFhxBbpWkx22f3VQ8mKnAtNXLrLvmQw41LBbaKN3559GWn7YnIEHm0+VDNY/I6/KxBHZnNP7H96PwemQS/02VwuslAKs69KSORLrmXXA98CqOFja2uJVkInGdpK32iKtez7PL7Gub5R1rZwMhOE2TZJ8UVM96K6yCMbV2HZ3dwZaa/2dNmGGGaneqGsmdxjyrgpNQrcsZn39oXsBgHm7MxZdaGTOVgEVWgxkukac1BU5jgMsirln7JzRjsqRpW+cn8/YnWFVvckVETJkkt3XDlUO3vebZOSyz5J87XuJ6KIOMbBmMaSP7lP/98mALnCsuowmPKYgy5K44orR5ODOJ7qSxgB"
+            },
+            "time": {
+              "created": 1795926311196,
+              "completed": 1795926313484
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0159Rc43wtnhcssr3aqWZbtX",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd src/compat/array && python3 - <<'EOF'\nimport re\np='findLast.ts'\ns=open(p).read()\ni=s.index(\"  const length = Array.isArray(collection)\")\ns=s[:i]+'''  const keys: PropertyKey[] = isArrayLike(collection) ? range(0, collection.length) : Object.keys(collection);\n  const length = keys.length;\n\n  fromIndex = toInteger(fromIndex ?? length - 1);\n\n  if (fromIndex < 0) {\n    fromIndex = Math.max(length + fromIndex, 0);\n  } else {\n    fromIndex = Math.min(fromIndex, length - 1);\n  }\n\n  const doesMatch = iteratee(_doesMatch);\n\n  for (let i = fromIndex; i >= 0; i--) {\n    const key = keys[i];\n    const value = (collection as Record<PropertyKey, T>)[key];\n\n    if (doesMatch(value, key as number, collection)) {\n      return value;\n    }\n  }\n\n  return undefined;\n}\n'''\ns=s.replace(\"import { identity } from '../../function/identity.ts';\\n\",\"import { identity } from '../../function/identity.ts';\\nimport { range } from '../../math/range.ts';\\n\")\ns=s.replace(\"import { iteratee }\",\"import { isArrayLike } from '../predicate/isArrayLike.ts';\\nimport { iteratee }\")\nopen(p,'w').write(s)\n\np='some.ts'\ns=open(p).read()\ni=s.index(\"  const values = Array.isArray\")\ns=s[:i]+'''  const isList = isArrayLike(source);\n  const values = isList ? source : objectValues(source);\n\n  switch (typeof predicate) {\n    case 'function': {\n      if (!isList) {\n        const keys = Object.keys(source) as Array<keyof T>;\n\n        for (let i = 0; i < keys.length; i++) {\n          const key = keys[i];\n          const value = source[key];\n\n          if (predicate(value as T, key as number, source)) {\n            return true;\n          }\n        }\n\n        return false;\n      }\n\n      for (let i = 0; i < source.length; i++) {\n        if (predicate(source[i] as T, i, source)) {\n          return true;\n        }\n      }\n      return false;\n    }\n    case 'object': {\n      const matchFunc =\n        Array.isArray(predicate) && predicate.length === 2\n          ? matchesProperty(predicate[0], predicate[1])\n          : matches(predicate);\n\n      return someValues(values, isList, matchFunc);\n    }\n    default: {\n      return someValues(values, isList, property(predicate));\n    }\n  }\n}\n\nfunction someValues(values: any, isList: boolean, predicate: (value: any) => unknown): boolean {\n  if (isList) {\n    for (let i = 0; i < values.length; i++) {\n      if (predicate(values[i])) {\n        return true;\n      }\n    }\n    return false;\n  }\n\n  return values.some(predicate);\n}\n'''\ns=s.replace(\"import { property }\",\"import { isArrayLike } from '../predicate/isArrayLike.ts';\\nimport { property }\") if False else s.replace(\"import { matches }\",\"import { isArrayLike } from '../predicate/isArrayLike.ts';\\nimport { matches }\")\nopen(p,'w').write(s)\nEOF\ngit diff --stat"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " src/compat/array/findLast.ts | 29 ++++++----------------\n src/compat/array/some.ts     | 58 +++++++++++++++++---------------------------\n 2 files changed, 30 insertions(+), 57 deletions(-)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926313489,
+              "ran": 1795926318657,
+              "completed": 1795926318763
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2a403dcddbc5876fb946ac2e1f30bc06b3b37e2b",
+          "end": "b9aa105771219e06ac7a5843528f42255621b938",
+          "files": [
+            "src/compat/array/findLast.ts",
+            "src/compat/array/some.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.018122799999999998,
+        "tokens": {
+          "input": 2,
+          "output": 1152,
+          "reasoning": 277,
+          "cache": {
+            "read": 20713,
+            "write": 703
+          }
+        }
+      },
+      {
+        "id": "msg_2258cdee6001zGGMy5qyk6fZaE",
+        "time": {
+          "created": 1795926318823,
+          "firstToken": 1795926320004,
+          "streamed": 1795926323550,
+          "completed": 1795926323588
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now tests."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KEqGCyPLr54khd8UEEf7Rp",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd src/compat/array && python3 - <<'EOF'\np='some.spec.ts'\ns=open(p).read()\ns=s.replace('''  it('should handle sparse arrays correctly', () => {''','''  it('should not treat `length` as an element of array-likes', () => {\n    expect(some({ 0: 'a', length: 1 }, value => value === 1)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, (value, index) => index === ('length' as any))).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, { length: 1 } as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, ['length', 1] as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, 'length')).toBe(false);\n  });\n\n  it('should handle sparse arrays correctly', () => {''',1)\nopen(p,'w').write(s)\np='findLast.spec.ts'\ns=open(p).read()\ns=s.replace('''  it(`should work with an object for \\\\`collection\\\\``''','''  it('should not treat `length` as an element of array-likes', () => {\n    const arrayLike = { 0: 'a', 1: 'b', length: 2 };\n\n    expect(findLast(arrayLike, value => value === (2 as any))).toBe(undefined);\n\n    const keys: any[] = [];\n    findLast(arrayLike, (_value, key) => {\n      keys.push(key);\n    });\n    expect(keys).toEqual([1, 0]);\n  });\n\n  it(`should work with an object for \\\\`collection\\\\``''',1)\nopen(p,'w').write(s)\nEOF\ncd ../../..; yarn vitest run src/compat/array/some src/compat/array/findLast src/compat/array/find 2>&1 | tail -20; yarn eslint src/compat/array/some* src/compat/array/findLast* 2>&1 | tail; npx tsc --noEmit 2>&1 | tail"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795926320010,
+              "ran": 1795926323548,
+              "completed": 1795926323555
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b9aa105771219e06ac7a5843528f42255621b938",
+          "end": "b9aa105771219e06ac7a5843528f42255621b938",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0131906,
+        "tokens": {
+          "input": 2,
+          "output": 725,
+          "reasoning": 0,
+          "cache": {
+            "read": 21416,
+            "write": 1518
+          }
+        }
+      },
+      {
+        "id": "msg_2258cf18c001DDVPz4xDBLiVYg",
+        "time": {
+          "created": 1795926323599,
+          "firstToken": 1795926324793,
+          "streamed": 1795926325244,
+          "completed": 1795926325329
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01AZzBbCVdeQAXexsLsxh19f",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; grep -c \"length. as an element\" src/compat/array/some.spec.ts src/compat/array/findLast.spec.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M src/compat/array/findLast.ts\n M src/compat/array/some.ts\nsrc/compat/array/some.spec.ts:0\nsrc/compat/array/findLast.spec.ts:0\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795926324794,
+              "ran": 1795926325240,
+              "completed": 1795926325310
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b9aa105771219e06ac7a5843528f42255621b938",
+          "end": "b9aa105771219e06ac7a5843528f42255621b938",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005139899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 91,
+          "reasoning": 0,
+          "cache": {
+            "read": 22934,
+            "write": 773
+          }
+        }
+      },
+      {
+        "id": "msg_2258cf858001s5gzhiFBxIcSRC",
+        "time": {
+          "created": 1795926325338,
+          "firstToken": 1795926326647,
+          "streamed": 1795926331234,
+          "completed": 1795926336635
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSogkKEAgUGAI4AUIIdGhpbmtpbmcSDL/17UcdowMMqC9LGxoMr4yrQP88RFLYiG/bIjAdK4Z84t8J0FqvHTypPzq3xxGY2k/Q3EkyREi6HTPAbijywGJ2wOgctgPepJg437wqvwgrYWQ8pQMdRok99TfDj8KaVd3XjFyQlwSknNVqsZDknyBfATw8V2s38FKF45fupCjKCnmjou17x0Qy1j9LGlfhgPoQdUNorNNG5FCAQbI2f+Dz5sCH8CCO9VPOIlaDHqQcAbeOAXu0cJo1arcyz87x7OFJVH8GJc/4+27pd/PuDekP4A+EQnFkoUESBA5LVdq2WFEvLoVadkH5N2f3ASRmz0EuUyAQNEXDvBBhY/RCUJV4d87EvvM2UnqaHQcdPQX9UFDmtFrSsXoMu4WDKCYemSJQCQ0U5kakzXBwCQEvAVmgfS4FZJpNNmm7QZTG0Vvm+brxblNw89hjAiNhVGNAaweUK7V8GFmGQXxGpu+ZEiPUR6eiwcZAguLjcLuZ1GvmQORVygwFythVcsMvJ2aCWzatiMv+qE0Rgzu/s8p0skWRSKqOBm1LHckgx2bNxwk9ZFaE8FNKpYoIJvNb4Zb2NxgsF+Gw1/CCnvN+Rh7zO4dWq8baWMGc3zeKUkGk7tJ3WmpXyxn0Sk4cf8YX4hNzVUDgeMfUff3WngOt8BtFebiUI9Y6NYpSgWnAwVAo17855bml0wp80G9jKrgfg11PhBWNiEaLfumkDJDRZ0q49fV8VrT8vZEJ5YFCUQnDE5eEYPrmd4VE12AsboYjyCH/R5qLRKgbxTTuuR4ZOmbd2gwjaf2C1HtQUBe1Lmgdg13RCbsIaW0q+nNYdQi7NHKnClvIQbWNiX0dVEAPd1WNQSDOw9aJkUhGDCH3WCprhrJFspjBJ5Wi+fEzY1GxUShJxe7GwtT+JiWVqrvtljqO4IvV42T6YXRAEi/dvmzu5rmEJ6snrjODoXuSO8jqEb88/TlJaNeNBzjiHjLor0tZp5ms2jjL/0Hg5ECeWCIcwJPHKEMYbKRM2ybgF9v/wrTFBpYaP8ZgtHLPNpGMLg8g+sQhH5Do21/jczx83LjR15LuDkzUjchJZuXIrpZZX2wYO98bsyXbDEzKqp+lk0OR+MwCtGWoqDzhI4viERD3PELtvJhkqQiIxGKgNozMEJ5wF8LCZ3JiSq8Uqnc0W4PITLHu4e3/kf0xvMah2ZhGgn7lz4CcedLI7cN9BDfjlhibW04TWHD2UL+d+z5K04nG7b2INTus2u5uuaKPcdTnzgT7xupt4Kt7xbdRSoMuP0K0crMKVPpNJKjm79EnlLPkZz/hM8x37MjXiXvPKnHmX6w+43mQW3ZVODNPh9Ammjus1NUJuZfI9anjZo9sBJtAfgwzPsooZe+46nEul0Gmi0uJpppBfb0KxcoLnT948urMpP5TaPAMmrf3LZ1pPYNmNJXsDrsLsfsA+4G8BSkmpO5d1VbRt7lonsYfdoIplt9fsJaTJ3bDs/9KZENGE7+LUQlJD/fq5zv6ONAWpPGqmgMwsVcqeO7JZD0N2aC4du/wOk0+Np9CfTh1GpXYIV5mGAE="
+            },
+            "time": {
+              "created": 1795926326649,
+              "completed": 1795926328094
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BgLf3Jt4K7siJeUnMcJR58",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/compat/array/some.spec.ts'\ns=open(p).read()\ns=s.replace('''  it('should handle sparse arrays correctly', () => {''','''  it('should not treat `length` as an element of array-likes', () => {\n    expect(some({ 0: 'a', length: 1 }, value => value === 1)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, (_value, index) => index === ('length' as any))).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, { length: 1 } as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, ['length', 1] as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, 'length')).toBe(false);\n  });\n\n  it('should handle sparse arrays correctly', () => {''',1)\nopen(p,'w').write(s)\np='src/compat/array/findLast.spec.ts'\ns=open(p).read()\ns=s.replace('''  it(`should work with an object for \\\\`collection\\\\``''','''  it('should not treat `length` as an element of array-likes', () => {\n    const arrayLike = { 0: 'a', 1: 'b', length: 2 };\n\n    expect(findLast(arrayLike, value => value === (2 as any))).toBe(undefined);\n\n    const keys: any[] = [];\n    findLast(arrayLike, (_value, key) => {\n      keys.push(key);\n    });\n    expect(keys).toEqual([1, 0]);\n  });\n\n  it(`should work with an object for \\\\`collection\\\\``''',1)\nopen(p,'w').write(s)\nEOF\ngit status --short\nyarn vitest run src/compat/array/some src/compat/array/findLast src/compat/array/find 2>&1 | tail -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M src/compat/array/findLast.spec.ts\n M src/compat/array/findLast.ts\n M src/compat/array/some.spec.ts\n M src/compat/array/some.ts\nzsh:32: command not found: yarn\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926328099,
+              "ran": 1795926330874,
+              "completed": 1795926330966
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PtndmfXRqBKHSrm9XHXktB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "yarn eslint src/compat/array/some* src/compat/array/findLast* 2>&1 | tail; npx tsc --noEmit 2>&1 | tail"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: yarn\nsrc/compat/array/findLast.spec.ts(72,25): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '(_value: string, key: number) => void' is not assignable to parameter of type 'ObjectIterateeCustom<{ 0: string; 1: string; length: number; }, boolean> | undefined'.\n      Type '(_value: string, key: number) => void' is not assignable to type 'ObjectIterator<{ 0: string; 1: string; length: number; }, boolean>'.\n        Types of parameters '_value' and 'value' are incompatible.\n          Type 'string | number' is not assignable to type 'string'.\n            Type 'number' is not assignable to type 'string'.\nsrc/compat/array/some.spec.ts(198,49): error TS2367: This comparison appears to be unintentional because the types 'string' and 'number' have no overlap.\nsrc/compat/array/some.ts(118,23): error TS7053: Element implicitly has an 'any' type because expression of type 'number' can't be used to index type '{ length: number; } | ArrayLike<T>'.\n  No index signature with a parameter of type 'number' was found on type '{ length: number; } | ArrayLike<T>'.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926330876,
+              "ran": 1795926331228,
+              "completed": 1795926336571
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b9aa105771219e06ac7a5843528f42255621b938",
+          "end": "c6aee6ed12bc8f7bfe6e6b39525c28b7926d2e7c",
+          "files": [
+            "src/compat/array/findLast.spec.ts",
+            "src/compat/array/some.spec.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0121072,
+        "tokens": {
+          "input": 2,
+          "output": 765,
+          "reasoning": 166,
+          "cache": {
+            "read": 23707,
+            "write": 169
+          }
+        }
+      },
+      {
+        "id": "msg_2258d2484001UqeVVLsVDrjUq5",
+        "time": {
+          "created": 1795926336646,
+          "firstToken": 1795926337960,
+          "streamed": 1795926341764,
+          "completed": 1795926353058
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSngcKEAgUGAI4AUIIdGhpbmtpbmcSDAmebfubGZi57JsEoRoMml/80xu+ZTvlkx6dIjCKexNQcSg8ePyAGjpjzFK5ygtIbxxfC1byOFBk81o22/1FiM3w2zWSsu1mcuoRcaMquwa2gAP1KD+wZ0P7rl1QZrGa7M6bJG2NplPfQLQJwMV3c66ATOVW/P+C3C3UcHtpmQAzIVackAMVhEeznnc8fQJGpSnbOpKj/TqkXw8tU78V6pisKib50ftKC6MrU7nScDS25Vljf/zBE32JM0ULf8WrqwgowgdZqWmuGRKooe+NUExfjaWjlFjOyuA9uvhHuA/fXpMytk8h/xw1ff8HGIFm6Vzn4UIqEE9AV/LEGsuAgVv2hUqQL3JlpTy5TyataQ/7Xl+2gR1njTI6Szqg4RfJiA07K1Ungw82U6/aTyfjhTGfEGuysDri3jOMKcWRuNJR9vRug3voFjpjG57t/purOcJU3G4Yp104DHYDANAF1u2ToQcjp3+bvQLlVo07b4vAs5IZrFq2nhz1ij/sJAOdHYoPe1MAVRS1moHLuMF7Z3sJGtc3eWDGZjPUKa9C+QWL8JMt35C0UArhDUBM4s5FFwiyW3E55I1lUltdqySs5bCAWgskipq9oChv45bNiFUP8fM5RPJkelcm5U8imX+hcy6DxEHptSvj1CebAD0ssJgEPtyHbSv8Qmbp5hTrUYtoNBC4svzNBEEz1yIjzbJ1L6MRggTrsqRF2L7lF+EGMEkGCySKg6NDECW6u7Jyam7QorRhPUtrHfBPM4hZOqS2b0f6zjZUL4z528edds4jPcdNln3MBT4Jc5RavuEibtgZrXBszoK3cp3bQZwPbmuoKsZ0qTA2ivnODTagiZ7i22ZWO4GC93bEPwTBY6JWcMgp/b+rYOAiwRNFb0PdHsyEJ5ChJSEaDlR3g/1O9WBenWFAQsQefszJHt1PogEoEUqQcCd/1v/PTI+iDRkaqmeS557z9PKn7FG68KueN9mraFxqPwpsSaVLB/gM+uRYDTzH/iaSuC01tPjU4Z6gt/q9MR73Dbc79kqeXY9i40Hi7zwpqPkeW/pkW3BY27Zz3YwN2T8iIcVSoPrKNtf94aVd4AFHVDlWEasUksAtSenh7eX5CuQnuVbdkxGfpaMwG3Smb+9roDdboOoOgD0cuB/+JbduOf18UcjyjUKrtMYkEB7fAMyoZSY/I8903nZOoXBK8IQMgV/bLolmnBgB"
+            },
+            "time": {
+              "created": 1795926337963,
+              "completed": 1795926338654
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MBTDTLAeDS1JLuUykVUPes",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/compat/array/some.ts'\ns=open(p).read()\ns=s.replace(\"const isList = isArrayLike(source);\\n  const values = isList ? source : objectValues(source);\",\"const isList = isArrayLike(source);\\n  const values: any = isList ? source : objectValues(source);\")\nopen(p,'w').write(s)\np='src/compat/array/findLast.spec.ts'\ns=open(p).read()\ns=s.replace(\"const arrayLike = { 0: 'a', 1: 'b', length: 2 };\",\"const arrayLike: ArrayLike<any> = { 0: 'a', 1: 'b', length: 2 };\").replace(\"value === (2 as any))\",\"value === 2)\")\nopen(p,'w').write(s)\np='src/compat/array/some.spec.ts'\ns=open(p).read()\ns=s.replace(\"\"\"    expect(some({ 0: 'a', length: 1 }, value => value === 1)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, (_value, index) => index === ('length' as any))).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, { length: 1 } as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, ['length', 1] as any)).toBe(false);\n    expect(some({ 0: 'a', length: 1 }, 'length')).toBe(false);\"\"\",\"\"\"    const arrayLike: ArrayLike<any> = { 0: 'a', length: 1 };\n\n    expect(some(arrayLike, value => value === 1)).toBe(false);\n    expect(some(arrayLike, { length: 1 })).toBe(false);\n    expect(some(arrayLike, ['length', 1])).toBe(false);\n    expect(some(arrayLike, 'length')).toBe(false);\"\"\")\nopen(p,'w').write(s)\nEOF\nnpx tsc --noEmit 2>&1 | tail; npx vitest run src/compat/array/some src/compat/array/findLast src/compat/array/find 2>&1 | tail -20; npx eslint src/compat/array/some* src/compat/array/findLast* 2>&1 | tail"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/compat/array/some.ts(118,23): error TS7053: Element implicitly has an 'any' type because expression of type 'number' can't be used to index type '{ length: number; } | ArrayLike<T>'.\n  No index signature with a parameter of type 'number' was found on type '{ length: number; } | ArrayLike<T>'.\n\n FAIL  |es-toolkit| node_modules/es-toolkit/src/compat/array/some.spec.ts > some > should not treat `length` as an element of array-likes\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ src/compat/array/some.spec.ts?v=5971d978:201:44\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n\n Test Files  2 failed | 8 passed (10)\n      Tests  2 failed | 192 passed (194)\n   Start at  07:25:48\n   Duration  505ms (transform 648ms, setup 0ms, import 1.04s, tests 65ms, environment 1ms)\n\n/Users/Shared/opencode-study/active/es-toolkit-ee2676d1/src/compat/array/some.ts\n   82:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   82:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   83:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n   98:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  138:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  138:70  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n✖ 22 problems (0 errors, 22 warnings)\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926338659,
+              "ran": 1795926341759,
+              "completed": 1795926352992
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c6aee6ed12bc8f7bfe6e6b39525c28b7926d2e7c",
+          "end": "1d6e87b7f9d45f3556d86ba930c359507e6ded4d",
+          "files": [
+            "src/compat/array/findLast.spec.ts",
+            "src/compat/array/some.spec.ts",
+            "src/compat/array/some.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0147441,
+        "tokens": {
+          "input": 2,
+          "output": 788,
+          "reasoning": 74,
+          "cache": {
+            "read": 23876,
+            "write": 1493
+          }
+        }
+      },
+      {
+        "id": "msg_2258d64ac0013IsCvz1Cy0azwu",
+        "time": {
+          "created": 1795926353070,
+          "firstToken": 1795926354566,
+          "streamed": 1795926357175,
+          "completed": 1795926358491
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSnwkKEAgUGAI4AUIIdGhpbmtpbmcSDCfgJawkU1zTpg0HIBoMawr3QKcFq9bVmiA8IjA4qYeHW+DN+Y1TgDumzqSaYcbA6vabQyBJyXa4Lyb964E/eAGfGKd92EtXY/fvhNQqvAiMJNXLTmn0GutXAwQgWU2NCODZ+TUONasp7uyAF0escdUpomQDDYsdec4D800i8yizFoQ5+V3EuK/4rwZD28HkemjrmaxEKf4ADpW/OFY68UrGrxiWouk8D7t9KxDj35PvD8NoCWsI+V2if2/AA3/DWZM1x1krwRMQhV62c0X1xX7/bvzrubqfIUVmC55/BE//RrTPMIOw7hBPzqTXkBf5P1oFtBLBAxvO7ODJYzMIrqUqT/CrsRkgfWL7iTlXtcEH7K2VJbMG7kY4YwBfW00cD++jr/IZTiK1sEAdEqyp+SPjWvbaWTK/utOzPANujsehI9adbbfaC5TPXGktk0qjC7XRB7Kdhl+70I0NpWBg23ycHCpZeGYZyyEsapbHi0rV/nHqk7nXzQNIbgAR1n/GykqE86yCKkU5voJEsiMEfMVOc8xdfzF14zFqzklghhjCJl1rQWO1DzPA/t99S1gQeq5FxTDTZXgWHzIBWqI+g73YatcnjgUkjC6WsDIflibvPJ46HvAQz5jKDY84CZaYIESDD7oNRB95XtzTIl9axO6/YdvchC7/i82tdIkQHrRmCBqhEwze9gPoLjrkMOL7qREzCLY0K5xeYNSoP7s+xOZNY2Gk4mtAKJ6OlB8Rfx1QptZxcG3A6YnNalfI1jRD12FgKSPqkI+T0naZ+/4Qal0won60Yg9p/sQj+mi0D9sW/9UbAWBR9TrU+gb2bWXHSW+I7MZu7tYOY/VbEPvH+8T8Ty3Yikbxq/wvUG98b47L5GwssMGrP4tdTZ9IUlzOiAG3Z5KCyGk3by4LHHOFzQLhf7CldB6+RCEbPj5tDeRYfPPzdBPqYKm2fk6A6lrATYvgSrOF2h6E5pcqoRBIaCmnmqiXldn8dzN4D7QCtB0YNYpXyRVebPGogc/VyP1ZFixYEe5QmJV/HKwlLPqWblrxXzkYH0upW4ep6auKjth/8DD7sT/OliEVldZqegvuphqiqboHbrYvAwnQUlky2/u7dnfFVfWOMO+RGP4hTX79QhwDVOsAoaLAbkQPGj0vzi8p3XBXTrsqSoWzyKtuRFGPo3IqGQqq9yu/Lx2rrrQSySpdi0bucQTyJ26ev1HpK6zrW6OXdIjF1o09QNfagS+RREk8SwFS2Jjf1y32wScjsZP4PfBDR9427meE5olXw9cCEkhVcQOlLBksQv0OscIilIe8/3X0i+kX12sfx3/ayyT9tHSBIJkwNHi8GwWhaRd/ViLjaAUxzFTWbnEzAdrmPZxPYNjA/mXHtnYIr56SMYY5iBdIdAyE5eCxoqWm17UMKTo2zt+VxaMErUhY0hby+36Zc9UlRn9SJY3beIoP7d3kaxnX79LnB31Ucu/WmWOOd2739ImQgvL/nv9BrRUmerJJoSWubxXpko1dcz+P6RNSFy6jlcVyUQ380/Qa42h4bHuCe6tlh872GAE="
+            },
+            "time": {
+              "created": 1795926354569,
+              "completed": 1795926355790
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011g2sqdFAsREPYCnP9PWATh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/compat/array/some.spec.ts'\ns=open(p).read()\ns=s.replace(\"const arrayLike: ArrayLike<any> = { 0: 'a', length: 1 };\",\"const arrayLike: ArrayLike<any> = { 0: { id: 1 }, length: 1 };\")\nopen(p,'w').write(s)\np='src/compat/array/some.ts'\ns=open(p).read()\ns=s.replace(\"        if (predicate(source[i] as T, i, source)) {\",\"        if (predicate((source as any)[i] as T, i, source)) {\") if False else s\nopen(p,'w').write(s)\nEOF\nsed -n 108,125p src/compat/array/some.ts; npx vitest run src/compat/array/some src/compat/array/findLast 2>&1 | grep -B3 -A15 FAIL | head -40"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n          if (predicate(value as T, key as number, source)) {\n            return true;\n          }\n        }\n\n        return false;\n      }\n\n      for (let i = 0; i < source.length; i++) {\n        if (predicate(source[i] as T, i, source)) {\n          return true;\n        }\n      }\n      return false;\n    }\n    case 'object': {\n      const matchFunc =\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926355793,
+              "ran": 1795926357173,
+              "completed": 1795926358433
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1d6e87b7f9d45f3556d86ba930c359507e6ded4d",
+          "end": "9a8bab69e1324ed6a55dd3e50b91ca7fcef87b06",
+          "files": [
+            "src/compat/array/some.spec.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011623399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 340,
+          "reasoning": 173,
+          "cache": {
+            "read": 25369,
+            "write": 1581
+          }
+        }
+      },
+      {
+        "id": "msg_2258d79e1001rT1zg1OnPf2O7I",
+        "time": {
+          "created": 1795926358499,
+          "firstToken": 1795926360348,
+          "streamed": 1795926361593,
+          "completed": 1795926396465
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSzQYKEAgUGAI4AUIIdGhpbmtpbmcSDG7jCjGLYs2BbRDLJxoMhgnjkC+tJ/TTSUGMIjD6kKOpCIfrYsXV9IOh+c7jJ91IYb66mDziPxaCfdivd0W/LFiJ6pWqabOyc6QKowMq6gV7JHBryFV6VrSwqm7jJkQG7/aaT9JC8QrfmuSOLgHZCmnvAzCx6HkJrH5BsjflUnAuvpLuqlMHD+7WlbPReEVGHkkw9i7WNy0cKEtUZpe5lavbd0AWnoFUzQ08kz6H+uAPWarmaOU0sBpOqX0Spoyz750XGw5MxL2Ci/urRCKW/97/JW3Qp9i+5qc156cLUKkzWw24Z98qAVNime/wdecCpm50qeOKUGmXkt8iGlpUY1ih6XWBAILah42HiE2j6dk2JAZ81KaDkrcD6Jof8IQ3gW6Po5fewjPK89IHQBvluG3rbgQ/wnOVDcJmX/ZMFtGemGKrzweP5X+iGN+YvCCv3nLYZ5X8pBnTchbmly9Er7nTLd8+nfnSZF+SmkAaka8KcxaPPNZmkasPVqgXGwU5MDLfVH8RT8H5C0CTppNtm4mKs1TZH3cgSTLISdlDpQIaxsDCarLhHvr4LPWMFPdlYCvpEh21LUUr6ghvawLCJwRJGaSDhCeHDbWFd3XWfhU+Ty0zBKuPXWh3RJIh+M7FTzs8yKbAukiXEDV6uR6ZkZo5Z//Oa/aww8DUMb3Cdn5G2Y4vK7+hsxpZM/9tzGLSJSqA8lctg0UVJbAeQD9RJ9hAGw2aqiiQPIo24ObgSZCQ0qKEmOnDj14UZKE9AAsFTxhJxGTCBXtwTT42H2dXs4rCGj6FdWeJjBp9cIvnfAu2YH0NjbDcgiqORgE3iXBCwSQtha5FDOrby0KOAonMSzmX+qFSNxJG1b0YvVWSYPUV71e3nUT+KxVaMvHVNwhAzKcqnM6bBU59PVODvZe+W0KaHHBENJZ/2ZtyHNrvIp+k7Yis9V3OU2f6uxsx38qa9sTJtcfkFa322V/o9vE9NsEFuR/TAKK8Vulgr9gtk7N8v5b7U2TNLYO1edItBBO6IYF9ay7Bgj4ERtuib0Fbiz5hlUnCkpL7xmWG7ZrHibQKJs6hbDDzJhGWRCy+lrD6uVTUe6R1wkumkBgB"
+            },
+            "time": {
+              "created": 1795926360350,
+              "completed": 1795926360411
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0156395cCygEjy4tyAiiZJtq",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "python3 - <<'EOF'\np='src/compat/array/some.ts'\ns=open(p).read()\ns=s.replace(\"if (predicate(source[i] as T, i, source)) {\",\"if (predicate(values[i] as T, i, source)) {\")\nopen(p,'w').write(s)\nEOF\nnpx tsc --noEmit 2>&1 | tail; npx vitest run src/compat 2>&1 | tail -6; npx eslint src/compat/array/some* src/compat/array/findLast* 2>&1 | grep -c error; git stash -q; git stash apply -q; git diff src/compat/array/some.ts | head -0"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n Test Files  612 passed (612)\n      Tests  6044 passed | 4 skipped (6048)\n   Start at  07:26:06\n   Duration  25.71s (transform 10.72s, setup 0ms, import 50.68s, tests 22.37s, environment 46ms)\n\n1\nhead: illegal line count -- 0\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795926360416,
+              "ran": 1795926361590,
+              "completed": 1795926396409
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9a8bab69e1324ed6a55dd3e50b91ca7fcef87b06",
+          "end": "91c5ef252c22b4685a0fb24740683aa984efd46f",
+          "files": [
+            "src/compat/array/some.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072065,
+        "tokens": {
+          "input": 2,
+          "output": 258,
+          "reasoning": 34,
+          "cache": {
+            "read": 26950,
+            "write": 635
+          }
+        }
+      },
+      {
+        "id": "msg_2258e0e3f00106VW4UfVhROrHn",
+        "time": {
+          "created": 1795926396483,
+          "firstToken": 1795926397858,
+          "streamed": 1795926398203,
+          "completed": 1795926398297
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS/wYKEAgUGAI4AUIIdGhpbmtpbmcSDBYArazPVcZFlsGSMBoMIoiItpCFSPIGbG3ZIjBHfueKQ2VA/CyhoZh9QfvYF1zkWHDfsCBUO8BOQH2/wy2uYLz6tak9NdHVDLe8AqMqnAYGnEoWUZLvSU2XXJ7lzK7AkIkB3DRYqcl0LDycPY+offM5l7LGSBmLNNyHqAyjcSn6uBtvwivfhDFqUopQ1/X/6iWC0+ghY/yTKDFVx7BPD2xPgBJPEtGd7B9VzFp9mxHBe1925yZwdZlxAerO3RpTPePNrZZlGvv3Yy7QceKJAZOZ3KBjx0l5XU7u+m/PTMDi5GK0VVSTdBzW/OgcXtqASDVHtLNPKGIiLEpf95v7hhFN+3tqfcy/c8yjIW5EHcxmabDwLfr7oB2WUFNg1PzwwyS+z/ziSl8O4d1qRQbVmorGcflPklyMTXXr9pHhboVNMIZqVvobtgrr35tuN1xXFeDrmtFDG93Avsmx3iyH7laLa5ZHOb9/69ARFxFio7Z8kyfcRzGr6aRxh98wW1zBTWT+wvULIu88+RbJEZN5IRWg3RTIeuHi1g8GS2QhC9evIyRK5i2fY7pF8FP5PU3HTTm0LTWUhvLnWiVKp45eGhv/CmHl75mJ12YLPbdeTt+Nbvy2ZYChRByg4kRKiO4xR9bLhN3SyWE+QRsppU6GXKRrUu1u+zx8IwjZ3waLBwqp2idWvcSHC69SpQ7Dd+cS5FeZhxyp2xIPK1LHkztZHyWRZCSWtbxf6yQ3VozmFCSnG+3X2/dRl0K3+e/UR2IN+2lOVbOMG8yN3V6GOsBuTurE3knUDq6ZCVHZ7KV5/UxDLGHj9li3kvt8PVENONjBCu9Hwe1Tpht43FkuX4hTm7xNBe6jLazdW8UE34LZtwKHa2YLLqsoCaC47HDDxU8mxZuA9JMLkhUUxwpM5j5pCJ2wweIVcypzqzdAqWQpi152oIe8Sr2MOxGM+P284VkBcrLx9YOSugT54FCZ77cNYBQaYryQ8DLKeFx1bu0vXRg0FXj4jFj+v/q0wi8oqqasVMFNF88M/HIdKbb0ty3HFxeJfWe1pnvuOVLOxbh71t3Bm7N6qBFzCn/7KFf+EU/1NN63ior8hfu1ooadyn5jB1jzsn8cuYSf9ZMTsbEKj5byC221R30DJtFLS2NsnYehsfliwWiI/mJUj+7sGAE="
+            },
+            "time": {
+              "created": 1795926397860,
+              "completed": 1795926398022
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KN7gjvV57dQG3jPoffJAYr",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git stash drop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M src/compat/array/findLast.spec.ts\n M src/compat/array/findLast.ts\n M src/compat/array/some.spec.ts\n M src/compat/array/some.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795926398026,
+              "ran": 1795926398195,
+              "completed": 1795926398279
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "91c5ef252c22b4685a0fb24740683aa984efd46f",
+          "end": "91c5ef252c22b4685a0fb24740683aa984efd46f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0049175,
+        "tokens": {
+          "input": 2,
+          "output": 58,
+          "reasoning": 54,
+          "cache": {
+            "read": 27585,
+            "write": 414
+          }
+        }
+      },
+      {
+        "id": "msg_2258e1560001qT8SqEGCBFnptZ",
+        "time": {
+          "created": 1795926398306,
+          "firstToken": 1795926402191,
+          "streamed": 1795926402203,
+          "completed": 1795926402239
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "`findLast` and `some` in compat no longer treat `length` as an element of array-likes like `{ 0: 'a', length: 1 }`. The full compat test suite passes, and `tsc --noEmit` and ESLint report no errors.\n\n**Cause:** both functions only checked `Array.isArray`. Any other array-like was walked with `Object.keys`, which includes `length`.\n\n**Fix:**\n- **`src/compat/array/findLast.ts`:** array-likes are now iterated by index (`0..length-1`), using `isArrayLike` as `find` does. Plain objects still use `Object.keys`.\n- **`src/compat/array/some.ts`:** the function, `matches`, `matchesProperty` and property-name branches now use `isArrayLike` instead of `Array.isArray`. I moved the duplicated loops into one `someValues` helper.\n\n**Behavior change:** `findLast` now passes the original collection as the predicate's third argument for arrays. Before, it passed a sliced copy. This matches Lodash, and the existing test for predicate arguments still passes.\n\nI added a \"should not treat `length` as an element of array-likes\" test to `findLast.spec.ts` and `some.spec.ts`.\n\nI didn't touch `CHANGELOG.md` or the docs."
+          }
+        ],
+        "snapshot": {
+          "start": "91c5ef252c22b4685a0fb24740683aa984efd46f",
+          "end": "91c5ef252c22b4685a0fb24740683aa984efd46f",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.007521399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 426,
+          "reasoning": 0,
+          "cache": {
+            "read": 27999,
+            "write": 183
+          }
+        }
+      },
+      {
+        "id": "msg_2258e24c4001aWTgvnNBLRRbKR",
+        "time": {
+          "created": 1795926402244
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

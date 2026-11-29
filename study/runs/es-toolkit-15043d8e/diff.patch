@@ -1,0 +1,40 @@
+diff --git a/src/compat/array/orderBy.spec.ts b/src/compat/array/orderBy.spec.ts
+index 32163a21..365ce3c9 100644
+--- a/src/compat/array/orderBy.spec.ts
++++ b/src/compat/array/orderBy.spec.ts
+@@ -248,6 +248,14 @@ describe('orderBy', () => {
+     expect(orderBy(['ba', 'ab', 'b'], 0)).toEqual(['ab', 'ba', 'b']);
+   });
+ 
++  it('should not include the `length` property of array-like values', () => {
++    const arrayLike = { 0: 'b', 1: 'a', 2: 'c', length: 3 };
++
++    expect(orderBy(arrayLike)).toEqual(['a', 'b', 'c']);
++    expect(orderBy(arrayLike, undefined, 'desc')).toEqual(['c', 'b', 'a']);
++    expect(orderBy('bca')).toEqual(['a', 'b', 'c']);
++  });
++
+   it('should keep the original order when primitive values lack the property', () => {
+     expect(orderBy([3, 1, 2], 'b')).toEqual([3, 1, 2]);
+     expect(orderBy(['c', 'a', 'b'], 'x')).toEqual(['c', 'a', 'b']);
+diff --git a/src/compat/array/orderBy.ts b/src/compat/array/orderBy.ts
+index 957c2828..c352257d 100644
+--- a/src/compat/array/orderBy.ts
++++ b/src/compat/array/orderBy.ts
+@@ -5,6 +5,7 @@ import { ListIterator } from '../_internal/ListIterator.ts';
+ import { Many } from '../_internal/Many.ts';
+ import { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
+ import { ObjectIterator } from '../_internal/ObjectIterator.ts';
++import { isArrayLike } from '../predicate/isArrayLike.ts';
+ import { toPath } from '../util/toPath.ts';
+ 
+ export type Criterion<T> = ((item: T) => unknown) | PropertyKey | PropertyKey[] | null | undefined;
+@@ -144,7 +145,7 @@ export function orderBy<T = any>(collection: any, criteria?: any, orders?: any,
+   orders = guard ? undefined : orders;
+ 
+   if (!Array.isArray(collection)) {
+-    collection = Object.values(collection);
++    collection = isArrayLike(collection) ? Array.from(collection) : Object.values(collection);
+   }
+ 
+   if (!Array.isArray(criteria)) {

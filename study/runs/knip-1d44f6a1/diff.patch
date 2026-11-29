@@ -1,0 +1,121 @@
+diff --git a/packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts b/packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts
+index 46e10a3d9..c4e70478b 100644
+--- a/packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts
++++ b/packages/knip/fixtures/plugins/next-turbopack-loaders/next.config.ts
+@@ -1,9 +1,18 @@
+ import type { NextConfig } from 'next';
+ 
+-const unrelated = { loader: 'unused-loader', loaders: ['unused-loader'] };
++const unrelated = {
++  loader: 'unused-loader',
++  loaders: ['unused-loader'],
++  resolveAlias: { unrelated: 'unused-alias-target' },
++};
+ 
+ export default {
+   turbopack: {
++    resolveAlias: {
++      underscore: 'lodash',
++      mocha: { browser: 'mocha/browser-entry.js', node: ['./shims/server.ts', 'nanoid'] },
++      fs: { browser: './shims/empty.ts' },
++    },
+     rules: {
+       '*.css': { loaders: ['@tailwindcss/webpack'], as: '*.css' },
+       '*.svg': { loaders: [{ loader: '@svgr/webpack', options: { icon: true } }], as: '*.js' },
+diff --git a/packages/knip/fixtures/plugins/next-turbopack-loaders/package.json b/packages/knip/fixtures/plugins/next-turbopack-loaders/package.json
+index 84b6e6168..b1bd45022 100644
+--- a/packages/knip/fixtures/plugins/next-turbopack-loaders/package.json
++++ b/packages/knip/fixtures/plugins/next-turbopack-loaders/package.json
+@@ -4,9 +4,13 @@
+     "@svgr/webpack": "*",
+     "@tailwindcss/webpack": "*",
+     "csv-loader": "*",
++    "lodash": "*",
++    "mocha": "*",
++    "nanoid": "*",
+     "next": "*",
+     "raw-loader": "*",
+     "string-replace-loader": "*",
++    "unused-alias-target": "*",
+     "unused-loader": "*"
+   }
+ }
+diff --git a/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/empty.ts b/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/empty.ts
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/empty.ts
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/server.ts b/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/server.ts
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/next-turbopack-loaders/shims/server.ts
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/src/plugins/next/index.ts b/packages/knip/src/plugins/next/index.ts
+index 75932a976..6ccc52eb2 100644
+--- a/packages/knip/src/plugins/next/index.ts
++++ b/packages/knip/src/plugins/next/index.ts
+@@ -68,10 +68,26 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
+     }
+   };
+ 
++  const aliasTargets = new Set<string>();
++  const collectAliasTargets = (node: Expression | SpreadElement | null) => {
++    if (node?.type === 'ArrayExpression') {
++      for (const element of node.elements) collectAliasTargets(element);
++    } else if (node?.type === 'ObjectExpression') {
++      for (const property of node.properties) {
++        if (property.type === 'Property') collectAliasTargets(property.value);
++      }
++    } else {
++      const target = getStringValue(node);
++      if (target) aliasTargets.add(target);
++    }
++  };
++
+   const visitor = new Visitor({
+     ObjectExpression(node) {
+       for (const extension of getPropertyValues(node, 'pageExtensions')) pageExtensions.add(extension);
+-      const rules = findProperty(findProperty(node, 'turbopack'), 'rules');
++      const turbopack = findProperty(node, 'turbopack');
++      collectAliasTargets(findProperty(turbopack, 'resolveAlias'));
++      const rules = findProperty(turbopack, 'rules');
+       if (rules?.type !== 'ObjectExpression') return;
+       for (const rule of rules.properties) {
+         if (rule.type === 'Property') collectLoaders(rule.value);
+@@ -84,6 +100,7 @@ const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
+   const patterns = [...getEntryFilePatterns(extensions, configFileDir), 'next-env.d.ts'];
+   const inputs = patterns.map(id => toProductionEntry(join(configFileDir, id)));
+   for (const loader of loaders) inputs.push(toDeferResolve(loader));
++  for (const target of aliasTargets) inputs.push(toDeferResolve(target));
+   return inputs;
+ };
+ 
+diff --git a/packages/knip/test/plugins/next-turbopack-loaders.test.ts b/packages/knip/test/plugins/next-turbopack-loaders.test.ts
+index 1d4e0c2cf..d2d1f1daf 100644
+--- a/packages/knip/test/plugins/next-turbopack-loaders.test.ts
++++ b/packages/knip/test/plugins/next-turbopack-loaders.test.ts
+@@ -7,15 +7,15 @@ import { resolve } from '../helpers/resolve.ts';
+ 
+ const cwd = resolve('fixtures/plugins/next-turbopack-loaders');
+ 
+-test('Find dependencies and local loaders in Next.js Turbopack rules', async () => {
++test('Find dependencies, local loaders and alias targets in Next.js Turbopack config', async () => {
+   const options = await createOptions({ cwd });
+   const { issues, counters } = await main(options);
+ 
+-  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-loader']);
++  assert.deepEqual(Object.keys(issues.devDependencies['package.json']), ['unused-alias-target', 'unused-loader']);
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    devDependencies: 1,
+-    processed: 3,
+-    total: 3,
++    devDependencies: 2,
++    processed: 5,
++    total: 5,
+   });
+ });

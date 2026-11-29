@@ -1,0 +1,239 @@
+diff --git a/packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json b/packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json
+new file mode 100644
+index 00000000..0db91f14
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/railway/node_modules/@railway/cli/package.json
+@@ -0,0 +1 @@
++{ "name": "@railway/cli", "bin": { "railway": "./index.js" } }
+diff --git a/packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json b/packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json
+new file mode 100644
+index 00000000..48434e76
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/railway/node_modules/rimraf/package.json
+@@ -0,0 +1 @@
++{ "name": "rimraf", "bin": "./index.js" }
+diff --git a/packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json b/packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json
+new file mode 100644
+index 00000000..818f69e3
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/railway/node_modules/tsx/package.json
+@@ -0,0 +1 @@
++{ "name": "tsx", "bin": "./index.js" }
+diff --git a/packages/knip/fixtures/plugins/railway/package.json b/packages/knip/fixtures/plugins/railway/package.json
+new file mode 100644
+index 00000000..b0767c39
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/railway/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/railway",
++  "scripts": {
++    "deploy": "railway run node scripts/seed.js"
++  },
++  "devDependencies": {
++    "@railway/cli": "*",
++    "rimraf": "*",
++    "tsx": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/railway/railway.json b/packages/knip/fixtures/plugins/railway/railway.json
+new file mode 100644
+index 00000000..301bf219
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/railway/railway.json
+@@ -0,0 +1,18 @@
++{
++  "$schema": "https://railway.com/railway.schema.json",
++  "build": {
++    "builder": "RAILPACK",
++    "buildCommand": "rimraf dist && node scripts/build.js"
++  },
++  "deploy": {
++    "startCommand": "node dist/server.js",
++    "preDeployCommand": ["tsx scripts/migrate.ts"]
++  },
++  "environments": {
++    "staging": {
++      "deploy": {
++        "startCommand": "tsx scripts/staging.ts"
++      }
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/railway/scripts/build.js b/packages/knip/fixtures/plugins/railway/scripts/build.js
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/railway/scripts/migrate.ts b/packages/knip/fixtures/plugins/railway/scripts/migrate.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/railway/scripts/seed.js b/packages/knip/fixtures/plugins/railway/scripts/seed.js
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/railway/scripts/staging.ts b/packages/knip/fixtures/plugins/railway/scripts/staging.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 1a1fe4ab..a51668e3 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -838,6 +838,10 @@
+           "title": "qwik plugin configuration (https://knip.dev/reference/plugins/qwik)",
+           "$ref": "#/definitions/plugin"
+         },
++        "railway": {
++          "title": "railway plugin configuration (https://knip.dev/reference/plugins/railway)",
++          "$ref": "#/definitions/plugin"
++        },
+         "react-cosmos": {
+           "title": "react-cosmos plugin configuration (https://knip.dev/reference/plugins/react-cosmos)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 55af4482..768c8361 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -106,6 +106,7 @@ import { default as prettier } from './prettier/index.ts';
+ import { default as prisma } from './prisma/index.ts';
+ import { default as quasar } from './quasar/index.ts';
+ import { default as qwik } from './qwik/index.ts';
++import { default as railway } from './railway/index.ts';
+ import { default as raycast } from './raycast/index.ts';
+ import { default as reactCosmos } from './react-cosmos/index.ts';
+ import { default as reactEmail } from './react-email/index.ts';
+@@ -295,6 +296,7 @@ export const Plugins = {
+   prisma,
+   quasar,
+   qwik,
++  railway,
+   raycast,
+   'react-cosmos': reactCosmos,
+   'react-email': reactEmail,
+diff --git a/packages/knip/src/plugins/railway/index.ts b/packages/knip/src/plugins/railway/index.ts
+new file mode 100644
+index 00000000..438878cc
+--- /dev/null
++++ b/packages/knip/src/plugins/railway/index.ts
+@@ -0,0 +1,51 @@
++import type { Args } from '../../types/args.ts';
++import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
++import type { Input } from '../../util/input.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import type { RailwayConfig } from './types.ts';
++
++// https://docs.railway.com/reference/config-as-code
++// https://docs.railway.com/cli/run
++
++const title = 'Railway';
++
++const enablers = ['@railway/cli'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const config = ['railway.{json,toml}'];
++
++const args: Args = {
++  fromArgs: parsed => (parsed._[0] === 'run' ? [...parsed._.slice(1), ...(parsed['--'] ?? [])] : []),
++};
++
++const resolveConfig: ResolveConfig<RailwayConfig> = async (localConfig, options) => {
++  const inputs: Input[] = [];
++  const environments = [localConfig];
++  for (const name in localConfig.environments) environments.push(localConfig.environments[name]);
++
++  for (const environment of environments) {
++    const commands = [
++      environment.build?.buildCommand,
++      environment.deploy?.startCommand,
++      environment.deploy?.preDeployCommand,
++    ];
++    for (const command of commands) {
++      if (!command) continue;
++      for (const input of options.getInputsFromScripts(command, { optionalBinaries: true })) inputs.push(input);
++    }
++  }
++
++  return inputs;
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  args,
++  resolveConfig,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/railway/types.ts b/packages/knip/src/plugins/railway/types.ts
+new file mode 100644
+index 00000000..1c452a2e
+--- /dev/null
++++ b/packages/knip/src/plugins/railway/types.ts
+@@ -0,0 +1,10 @@
++type Command = string | string[] | null;
++
++type RailwayEnvironment = {
++  build?: { buildCommand?: Command };
++  deploy?: { startCommand?: Command; preDeployCommand?: Command };
++};
++
++export type RailwayConfig = RailwayEnvironment & {
++  environments?: Record<string, RailwayEnvironment>;
++};
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index be030231..70b8be43 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -120,6 +120,7 @@ export const pluginsSchema = z.object({
+   prisma: pluginSchema,
+   quasar: pluginSchema,
+   qwik: pluginSchema,
++  railway: pluginSchema,
+   raycast: pluginSchema,
+   'react-cosmos': pluginSchema,
+   'react-email': pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 52ec7227..2f873c5f 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -107,6 +107,7 @@ export type PluginName =
+   | 'prisma'
+   | 'quasar'
+   | 'qwik'
++  | 'railway'
+   | 'raycast'
+   | 'react-cosmos'
+   | 'react-email'
+@@ -296,6 +297,7 @@ export const pluginNames = [
+   'prisma',
+   'quasar',
+   'qwik',
++  'railway',
+   'raycast',
+   'react-cosmos',
+   'react-email',
+diff --git a/packages/knip/test/plugins/railway.test.ts b/packages/knip/test/plugins/railway.test.ts
+new file mode 100644
+index 00000000..71562ab0
+--- /dev/null
++++ b/packages/knip/test/plugins/railway.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/railway');
++
++test('Find dependencies with the railway plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 4,
++    total: 4,
++  });
++});
