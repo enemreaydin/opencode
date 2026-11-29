@@ -1,0 +1,516 @@
+diff --git a/packages/docs/src/content/docs/features/reporters.md b/packages/docs/src/content/docs/features/reporters.md
+index 726d713e..5c2a827c 100644
+--- a/packages/docs/src/content/docs/features/reporters.md
++++ b/packages/docs/src/content/docs/features/reporters.md
+@@ -347,7 +347,8 @@ shape/structure (unless you pass it to only your own reporter).
+ 
+ The data goes through the preprocessors before the final data is passed to the
+ reporters. There are no built-in preprocessors. Just like reporters, use e.g.
+-`--preprocessor ./my-preprocessor` from the command line (can be repeated).
++`--preprocessor ./my-preprocessor` from the command line (can be repeated), or
++set the [`preprocessor`][16] option in the configuration file.
+ 
+ The default export of the preprocessor should be a function with this interface:
+ 
+@@ -377,6 +378,18 @@ Example usage:
+ knip --preprocessor ./preprocess.ts
+ ```
+ 
++Or in the configuration file:
++
++```json title="knip.json"
++{
++  "preprocessor": ["./preprocess.ts"]
++}
++```
++
++Configured preprocessors are also applied in the [language server][17] and the
++VS Code extension, so the editor shows the same issues as the CLI. Preprocessors
++passed with `--preprocessor` take precedence over the configuration file.
++
+ [1]: #codeclimate
+ [2]: #codeowners
+ [3]: #cycles
+@@ -392,3 +405,5 @@ knip --preprocessor ./preprocess.ts
+ [13]: #custom-reporters
+ [14]: ../reference/integrations.md
+ [15]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
++[16]: ../reference/configuration.md#preprocessor
++[17]: ../reference/integrations.md#language-server
+diff --git a/packages/docs/src/content/docs/reference/cli.md b/packages/docs/src/content/docs/reference/cli.md
+index ba8d942f..56e590ed 100644
+--- a/packages/docs/src/content/docs/reference/cli.md
++++ b/packages/docs/src/content/docs/reference/cli.md
+@@ -322,6 +322,9 @@ knip --preprocessor ./my-preprocessor.ts
+ knip --preprocessor preprocessor-package
+ ```
+ 
++Preprocessors can also be set in the configuration file with the
++`preprocessor` option. This argument takes precedence.
++
+ Also see [Reporters & Preprocessors][15].
+ 
+ ### `--preprocessor-options [json]`
+diff --git a/packages/docs/src/content/docs/reference/configuration.md b/packages/docs/src/content/docs/reference/configuration.md
+index f6091459..4976147f 100644
+--- a/packages/docs/src/content/docs/reference/configuration.md
++++ b/packages/docs/src/content/docs/reference/configuration.md
+@@ -233,6 +233,24 @@ Exit with non-zero code (1) if there are any tag hints.
+ }
+ ```
+ 
++## Preprocessors
++
++### `preprocessor`
++
++Path to a local file or the name of a package. Can be a string or an array of
++strings. Relative paths are resolved from the root directory.
++
++```json title="knip.json"
++{
++  "preprocessor": ["./knip-preprocessor.ts"]
++}
++```
++
++The CLI argument `--preprocessor` takes precedence over this option. The
++language server (VS Code extension) applies the configured preprocessors, too.
++
++Also see [Preprocessors][13].
++
+ ## Ignore Issues
+ 
+ ### `ignore`
+@@ -490,3 +508,4 @@ Also see [Compilers][12].
+ [10]: ../features/production-mode.md
+ [11]: ../guides/handling-issues.mdx#unused-dependencies
+ [12]: ../features/compilers.md
++[13]: ../features/reporters.md#preprocessors
+diff --git a/packages/knip/fixtures/cli-preprocessor-config/first.js b/packages/knip/fixtures/cli-preprocessor-config/first.js
+new file mode 100644
+index 00000000..caa8eda0
+--- /dev/null
++++ b/packages/knip/fixtures/cli-preprocessor-config/first.js
+@@ -0,0 +1,4 @@
++export default function (options) {
++  console.log('hi from first config preprocessor');
++  return options;
++}
+diff --git a/packages/knip/fixtures/cli-preprocessor-config/override.js b/packages/knip/fixtures/cli-preprocessor-config/override.js
+new file mode 100644
+index 00000000..ec780434
+--- /dev/null
++++ b/packages/knip/fixtures/cli-preprocessor-config/override.js
+@@ -0,0 +1,4 @@
++export default function (options) {
++  console.log('hi from override preprocessor');
++  return options;
++}
+diff --git a/packages/knip/fixtures/cli-preprocessor-config/package.json b/packages/knip/fixtures/cli-preprocessor-config/package.json
+new file mode 100644
+index 00000000..c7e6be61
+--- /dev/null
++++ b/packages/knip/fixtures/cli-preprocessor-config/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@fixtures/cli-preprocessor-config",
++  "knip": {
++    "entry": ["first.js", "second.js", "override.js"],
++    "preprocessor": ["./first.js", "./second.js"]
++  }
++}
+diff --git a/packages/knip/fixtures/cli-preprocessor-config/second.js b/packages/knip/fixtures/cli-preprocessor-config/second.js
+new file mode 100644
+index 00000000..71723bc2
+--- /dev/null
++++ b/packages/knip/fixtures/cli-preprocessor-config/second.js
+@@ -0,0 +1,4 @@
++export default function (options) {
++  console.log('hi from second config preprocessor');
++  return options;
++}
+diff --git a/packages/knip/fixtures/session-preprocessor/fruits.ts b/packages/knip/fixtures/session-preprocessor/fruits.ts
+new file mode 100644
+index 00000000..9f052412
+--- /dev/null
++++ b/packages/knip/fixtures/session-preprocessor/fruits.ts
+@@ -0,0 +1,2 @@
++export const apple = 'apple';
++export const banana = 'banana';
+diff --git a/packages/knip/fixtures/session-preprocessor/generated-cherry.ts b/packages/knip/fixtures/session-preprocessor/generated-cherry.ts
+new file mode 100644
+index 00000000..c9f74293
+--- /dev/null
++++ b/packages/knip/fixtures/session-preprocessor/generated-cherry.ts
+@@ -0,0 +1 @@
++export const cherry = 'cherry';
+diff --git a/packages/knip/fixtures/session-preprocessor/hide-generated.js b/packages/knip/fixtures/session-preprocessor/hide-generated.js
+new file mode 100644
+index 00000000..9d1e0ed4
+--- /dev/null
++++ b/packages/knip/fixtures/session-preprocessor/hide-generated.js
+@@ -0,0 +1,8 @@
++export default function (options) {
++  for (const type of Object.keys(options.issues)) {
++    for (const filePath of Object.keys(options.issues[type])) {
++      if (filePath.startsWith('generated-')) delete options.issues[type][filePath];
++    }
++  }
++  return options;
++}
+diff --git a/packages/knip/fixtures/session-preprocessor/index.ts b/packages/knip/fixtures/session-preprocessor/index.ts
+new file mode 100644
+index 00000000..52c99fd6
+--- /dev/null
++++ b/packages/knip/fixtures/session-preprocessor/index.ts
+@@ -0,0 +1,3 @@
++import { apple } from './fruits.ts';
++
++console.log(apple);
+diff --git a/packages/knip/fixtures/session-preprocessor/package.json b/packages/knip/fixtures/session-preprocessor/package.json
+new file mode 100644
+index 00000000..7296763b
+--- /dev/null
++++ b/packages/knip/fixtures/session-preprocessor/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@fixtures/session-preprocessor",
++  "knip": {
++    "entry": ["index.ts", "hide-generated.js"],
++    "preprocessor": "./hide-generated.js"
++  }
++}
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index ae426160..507bc68c 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -180,6 +180,21 @@
+     "treatTagHintsAsErrors": {
+       "title": "Exit with non-zero code (1) if there are any tag hints",
+       "type": "boolean"
++    },
++    "preprocessor": {
++      "title": "Preprocessors to run on the results before they are reported (file path or package name)",
++      "examples": [
++        "./knip-preprocessor.ts",
++        ["./first.ts", "preprocessor-package"]
++      ],
++      "oneOf": [
++        {
++          "type": "string"
++        },
++        {
++          "$ref": "#/definitions/list"
++        }
++      ]
+     }
+   },
+   "unevaluatedProperties": false,
+diff --git a/packages/knip/src/cli.ts b/packages/knip/src/cli.ts
+index bd69c7cf..062e07b8 100644
+--- a/packages/knip/src/cli.ts
++++ b/packages/knip/src/cli.ts
+@@ -1,7 +1,7 @@
+ /* oxlint-disable no-console */
+ import { fix } from './IssueFixer.ts';
+ import { run } from './run.ts';
+-import type { IssueType, ReporterOptions } from './types/issues.ts';
++import type { IssueType } from './types/issues.ts';
+ import parseArgs, { helpText } from './util/cli-arguments.ts';
+ import { createOptions } from './util/create-options.ts';
+ import {
+@@ -14,7 +14,7 @@ import {
+ } from './util/errors.ts';
+ import { logError } from './util/log.ts';
+ import { perfObserver } from './util/Performance.ts';
+-import { runPreprocessors, runReporters } from './util/reporter.ts';
++import { createReporterOptions, runPreprocessors, runReporters } from './util/reporter.ts';
+ import { prettyMilliseconds } from './util/string.ts';
+ import { version } from './version.ts';
+ 
+@@ -46,42 +46,17 @@ const main = async () => {
+ 
+     const { results } = await run(options);
+ 
+-    const {
+-      issues,
+-      counters,
+-      tagHints,
+-      configurationHints,
+-      includedWorkspaceDirs,
+-      enabledPlugins,
+-      selectedWorkspaces,
+-    } = results;
++    const { configurationHints, tagHints } = results;
+ 
+     // These modes have their own reporting mechanism
+     if (options.isWatch || options.isTrace) return;
+ 
+-    const initialData: ReporterOptions = {
+-      report: options.includedIssueTypes,
+-      issues,
+-      counters,
+-      tagHints,
+-      configurationHints,
+-      enabledPlugins,
+-      includedWorkspaceDirs,
+-      cwd: options.cwd,
+-      configFilePath: options.configFilePath,
+-      isDisableConfigHints: options.isDisableConfigHints,
+-      isDisableTagHints: options.isDisableTagHints,
+-      isProduction: options.isProduction,
+-      isShowProgress: options.isShowProgress,
+-      isTreatConfigHintsAsErrors: options.isTreatConfigHintsAsErrors,
+-      isTreatTagHintsAsErrors: options.isTreatTagHintsAsErrors,
+-      maxShowIssues: options.maxShowIssues,
+-      options: args['reporter-options'] ?? '',
+-      preprocessorOptions: args['preprocessor-options'] ?? '',
+-      selectedWorkspaces,
+-    };
+-
+-    const finalData = await runPreprocessors(args.preprocessor ?? [], initialData);
++    const initialData = createReporterOptions(options, results, {
++      options: args['reporter-options'],
++      preprocessorOptions: args['preprocessor-options'],
++    });
++
++    const finalData = await runPreprocessors(options.preprocessors, initialData);
+ 
+     if (options.isFix) await fix(finalData.issues, finalData.counters, options);
+ 
+diff --git a/packages/knip/src/schema/configuration.ts b/packages/knip/src/schema/configuration.ts
+index 74a3f5c4..e4a69001 100644
+--- a/packages/knip/src/schema/configuration.ts
++++ b/packages/knip/src/schema/configuration.ts
+@@ -414,6 +414,24 @@ const rootConfigurationSchema = z.object({
+    * ```
+    */
+   treatTagHintsAsErrors: z.optional(z.boolean()),
++  /**
++   * Preprocessors run after the analysis is finished and before the results are
++   * passed to the reporters. Value is a path to a local file or the name of an
++   * external package. Relative paths are resolved from the root directory.
++   *
++   * The language server (VS Code extension) also applies the preprocessors.
++   * Preprocessors passed with `--preprocessor` take precedence over this option.
++   *
++   * @example
++   * ```json title="knip.json"
++   * {
++   *   "preprocessor": ["./knip-preprocessor.ts"]
++   * }
++   * ```
++   *
++   * @see {@link https://knip.dev/features/reporters#preprocessors | Preprocessors}
++   */
++  preprocessor: z.optional(z.union([z.string(), z.array(z.string())])),
+ });
+ 
+ const reportConfigSchema = z.object({
+diff --git a/packages/knip/src/session/session.ts b/packages/knip/src/session/session.ts
+index 8e5c1243..a10e940b 100644
+--- a/packages/knip/src/session/session.ts
++++ b/packages/knip/src/session/session.ts
+@@ -1,6 +1,8 @@
+ import type { CollectorIssues } from '../IssueCollector.ts';
+ import { type Results, run } from '../run.ts';
++import type { Issues } from '../types/issues.ts';
+ import type { MainOptions } from '../util/create-options.ts';
++import { createReporterOptions, runPreprocessors } from '../util/reporter.ts';
+ import type { SessionHandler, WatchChange } from '../util/watch.ts';
+ import { buildFileDescriptor, type FileDescriptorOptions } from './file-descriptor.ts';
+ import { buildPackageJsonDescriptor, type PackageJsonFile } from './package-json-descriptor.ts';
+@@ -11,6 +13,7 @@ type WatchUpdate = { duration: number; mem: number };
+ export interface Session {
+   handleFileChanges(changes: WatchChange[]): Promise<WatchUpdate | undefined>;
+   getIssues(): CollectorIssues;
++  getPreprocessedIssues(): Promise<Issues>;
+   getResults(): Results;
+   describeFile(filePath: string, options?: FileDescriptorOptions): File | undefined;
+   describePackageJson(): PackageJsonFile;
+@@ -25,9 +28,22 @@ export const createSession = async (options: MainOptions): Promise<Session> => {
+ };
+ 
+ const createSessionAdapter = (session: SessionHandler, results: Results, options: MainOptions): Session => {
++  const getPreprocessedIssues = async () => {
++    const current = session.getIssues();
++    if (options.preprocessors.length === 0) return current.issues;
++    const data = createReporterOptions(options, {
++      ...results,
++      ...current,
++      issues: structuredClone(current.issues),
++      counters: { ...current.counters },
++    });
++    return (await runPreprocessors(options.preprocessors, data)).issues;
++  };
++
+   return {
+     handleFileChanges: session.handleFileChanges,
+     getIssues: session.getIssues,
++    getPreprocessedIssues,
+     getResults: () => results,
+     describeFile: (filePath, opts) =>
+       buildFileDescriptor(filePath, options.cwd, session.getGraph(), session.getEntryPaths(), opts),
+diff --git a/packages/knip/src/util/create-options.ts b/packages/knip/src/util/create-options.ts
+index 6661946c..82ea6fc6 100644
+--- a/packages/knip/src/util/create-options.ts
++++ b/packages/knip/src/util/create-options.ts
+@@ -20,7 +20,7 @@ import { loadResolvedConfigFile } from './load-config.ts';
+ import { _load } from './loader.ts';
+ import { logWarning } from './log.ts';
+ import { getKeysByValue } from './object.ts';
+-import { isAbsolute, join, normalize, toAbsolute, toPosix } from './path.ts';
++import { isAbsolute, isInternal, join, normalize, toAbsolute, toPosix } from './path.ts';
+ import { splitTags } from './tag.ts';
+ 
+ interface CreateOptions extends Partial<Options> {
+@@ -130,6 +130,17 @@ export const createOptions = async (options: CreateOptions) => {
+ 
+   const workspace = options.workspace ?? args.workspace;
+ 
++  const preprocessors: string[] = [];
++  if (args.preprocessor) {
++    preprocessors.push(...args.preprocessor);
++  } else if (parsedConfig.preprocessor) {
++    const configured =
++      typeof parsedConfig.preprocessor === 'string' ? [parsedConfig.preprocessor] : parsedConfig.preprocessor;
++    for (const preprocessor of configured) {
++      preprocessors.push(isInternal(preprocessor) ? toAbsolute(preprocessor, cwd) : preprocessor);
++    }
++  }
++
+   return {
+     cacheLocation: args['cache-location'] ?? join(cwd, 'node_modules', '.cache', 'knip'),
+     catalog: await getCatalogContainer(cwd, manifest, manifestPath, pnpmWorkspacePath, pnpmWorkspace),
+@@ -195,6 +206,7 @@ export const createOptions = async (options: CreateOptions) => {
+     maxIssues: parseNumericOption(args['max-issues'], 'max-issues') ?? 0,
+     maxShowIssues: parseNumericOption(args['max-show-issues'], 'max-show-issues'),
+     parsedConfig,
++    preprocessors,
+     rules,
+     tags,
+     traceDependency: args['trace-dependency'],
+diff --git a/packages/knip/src/util/reporter.ts b/packages/knip/src/util/reporter.ts
+index ad9da094..33ea907d 100644
+--- a/packages/knip/src/util/reporter.ts
++++ b/packages/knip/src/util/reporter.ts
+@@ -1,8 +1,36 @@
+ import internalReporters from '../reporters/index.ts';
++import type { Results } from '../run.ts';
+ import type { ReporterOptions } from '../types/issues.ts';
++import type { MainOptions } from './create-options.ts';
+ import { _load } from './loader.ts';
+ import { isAbsolute, isInternal, resolve } from './path.ts';
+ 
++export const createReporterOptions = (
++  options: MainOptions,
++  results: Results,
++  extra: { options?: string; preprocessorOptions?: string } = {}
++): ReporterOptions => ({
++  report: options.includedIssueTypes,
++  issues: results.issues,
++  counters: results.counters,
++  tagHints: results.tagHints,
++  configurationHints: results.configurationHints,
++  enabledPlugins: results.enabledPlugins,
++  includedWorkspaceDirs: results.includedWorkspaceDirs,
++  cwd: options.cwd,
++  configFilePath: options.configFilePath,
++  isDisableConfigHints: options.isDisableConfigHints,
++  isDisableTagHints: options.isDisableTagHints,
++  isProduction: options.isProduction,
++  isShowProgress: options.isShowProgress,
++  isTreatConfigHintsAsErrors: options.isTreatConfigHintsAsErrors,
++  isTreatTagHintsAsErrors: options.isTreatTagHintsAsErrors,
++  maxShowIssues: options.maxShowIssues,
++  options: extra.options ?? '',
++  preprocessorOptions: extra.preprocessorOptions ?? '',
++  selectedWorkspaces: results.selectedWorkspaces,
++});
++
+ export const runPreprocessors = async (processors: string[], data: ReporterOptions): Promise<ReporterOptions> => {
+   const preprocessors = await Promise.all(
+     processors.map(proc => _load(isInternal(proc) && !isAbsolute(proc) ? resolve(proc) : proc))
+diff --git a/packages/knip/test/cli/cli-preprocessor-config.test.ts b/packages/knip/test/cli/cli-preprocessor-config.test.ts
+new file mode 100644
+index 00000000..50c0d9b9
+--- /dev/null
++++ b/packages/knip/test/cli/cli-preprocessor-config.test.ts
+@@ -0,0 +1,16 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { exec } from '../helpers/exec.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/cli-preprocessor-config');
++
++test('knip (preprocessor in configuration)', () => {
++  const { stdout } = exec('knip', { cwd });
++  assert.equal(stdout, 'hi from first config preprocessor\nhi from second config preprocessor');
++});
++
++test('knip --preprocessor ./override.js (overrides configuration)', () => {
++  const { stdout } = exec('knip --preprocessor ./override.js', { cwd });
++  assert.equal(stdout, 'hi from override preprocessor');
++});
+diff --git a/packages/knip/test/session/session.preprocessor.test.ts b/packages/knip/test/session/session.preprocessor.test.ts
+new file mode 100644
+index 00000000..b3a855b8
+--- /dev/null
++++ b/packages/knip/test/session/session.preprocessor.test.ts
+@@ -0,0 +1,20 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { createSession } from '../../src/session/session.ts';
++import { resolve } from '../helpers/resolve.ts';
++import { createOptions } from '../helpers/create-options.ts';
++
++const cwd = resolve('fixtures/session-preprocessor');
++
++test('Applies preprocessors from configuration without altering session issues', async () => {
++  const options = await createOptions({ cwd, isSession: true });
++  const session = await createSession(options);
++
++  assert.deepEqual(Object.keys(session.getIssues().issues.files), ['generated-cherry.ts']);
++
++  const issues = await session.getPreprocessedIssues();
++  assert.deepEqual(Object.keys(issues.files), []);
++  assert.deepEqual(Object.keys(issues.exports['fruits.ts']), ['banana']);
++
++  assert.deepEqual(Object.keys(session.getIssues().issues.files), ['generated-cherry.ts']);
++});
+diff --git a/packages/language-server/src/server.js b/packages/language-server/src/server.js
+index 6634fbb9..6e7a1024 100644
+--- a/packages/language-server/src/server.js
++++ b/packages/language-server/src/server.js
+@@ -265,13 +265,21 @@ export class LanguageServer {
+       this.connection.console.log(`Finished building module graph (${Date.now() - start}ms)`);
+ 
+       this.session = session;
+-      this.publishDiagnostics(this.buildDiagnostics(session.getIssues().issues, config, this.rules));
++      this.publishDiagnostics(this.buildDiagnostics(await this.getIssues(session), config, this.rules));
+       this.connection.sendNotification(NOTIFICATION_MODULE_GRAPH_BUILT, { duration: Date.now() - start });
+     } catch (_error) {
+       this.connection.console.error(`Error: ${_error}`);
+     }
+   }
+ 
++  /**
++   * @param {Session} session
++   * @returns {Promise<Issues>}
++   */
++  async getIssues(session) {
++    return session.getPreprocessedIssues ? session.getPreprocessedIssues() : session.getIssues().issues;
++  }
++
+   stop() {
+     this.session = undefined;
+     this.fileCache = undefined;
+@@ -324,7 +332,7 @@ export class LanguageServer {
+       );
+ 
+       const config = await this.getConfig();
+-      this.publishDiagnostics(this.buildDiagnostics(this.session.getIssues().issues, config, this.rules));
++      this.publishDiagnostics(this.buildDiagnostics(await this.getIssues(this.session), config, this.rules));
+     } catch (_error) {
+       this.connection.console.error(`Error handling file changes: ${_error}`);
+     }

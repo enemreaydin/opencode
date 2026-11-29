@@ -1,0 +1,227 @@
+diff --git a/packages/knip/fixtures/plugins/rslint/configs/ci-rules.ts b/packages/knip/fixtures/plugins/rslint/configs/ci-rules.ts
+new file mode 100644
+index 000000000..186a03728
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/configs/ci-rules.ts
+@@ -0,0 +1 @@
++export const rules = { '@typescript-eslint/no-explicit-any': 'error' } as const;
+diff --git a/packages/knip/fixtures/plugins/rslint/configs/ci.config.mts b/packages/knip/fixtures/plugins/rslint/configs/ci.config.mts
+new file mode 100644
+index 000000000..3404c3b30
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/configs/ci.config.mts
+@@ -0,0 +1,4 @@
++import { defineConfig, ts } from '@rslint/core';
++import { rules } from './ci-rules.ts';
++
++export default defineConfig([ts.configs.recommended, { rules }]);
+diff --git a/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/bin/rslint.js b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/bin/rslint.js
+new file mode 100644
+index 000000000..8b1378917
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/bin/rslint.js
+@@ -0,0 +1 @@
++
+diff --git a/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/index.js b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/index.js
+new file mode 100644
+index 000000000..fe910827f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/index.js
+@@ -0,0 +1,5 @@
++export const defineConfig = config => config;
++
++export const js = { configs: { recommended: {} } };
++
++export const ts = { configs: { recommended: {} } };
+diff --git a/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/package.json b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/package.json
+new file mode 100644
+index 000000000..46a71e345
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/node_modules/@rslint/core/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@rslint/core",
++  "main": "index.js",
++  "bin": {
++    "rslint": "bin/rslint.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/index.js b/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/index.js
+new file mode 100644
+index 000000000..08717a09a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/index.js
+@@ -0,0 +1 @@
++export default { rules: {} };
+diff --git a/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/package.json b/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/package.json
+new file mode 100644
+index 000000000..0a3e7dac6
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/node_modules/eslint-plugin-jsdoc/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "eslint-plugin-jsdoc",
++  "main": "index.js"
++}
+diff --git a/packages/knip/fixtures/plugins/rslint/package.json b/packages/knip/fixtures/plugins/rslint/package.json
+new file mode 100644
+index 000000000..0732c2307
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/rslint",
++  "scripts": {
++    "lint": "rslint src",
++    "lint:ci": "rslint --fix --config configs/ci.config.mts src"
++  },
++  "devDependencies": {
++    "@rslint/core": "*",
++    "eslint-plugin-jsdoc": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/rslint/rslint.config.ts b/packages/knip/fixtures/plugins/rslint/rslint.config.ts
+new file mode 100644
+index 000000000..12e7937a8
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/rslint/rslint.config.ts
+@@ -0,0 +1,12 @@
++import { defineConfig, js, ts } from '@rslint/core';
++import jsdoc from 'eslint-plugin-jsdoc';
++
++export default defineConfig([
++  js.configs.recommended,
++  ts.configs.recommended,
++  {
++    files: ['**/*.ts'],
++    plugins: { jsdoc },
++    rules: { 'jsdoc/require-description': 'error' },
++  },
++]);
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 8b0d2861f..cfaa16802 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -968,6 +968,10 @@
+           "title": "rslib plugin configuration (https://knip.dev/reference/plugins/rslib)",
+           "$ref": "#/definitions/plugin"
+         },
++        "rslint": {
++          "title": "rslint plugin configuration (https://knip.dev/reference/plugins/rslint)",
++          "$ref": "#/definitions/plugin"
++        },
+         "rspack": {
+           "title": "rspack plugin configuration (https://knip.dev/reference/plugins/rspack)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 4ff5683c0..c6307c8bb 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -136,6 +136,7 @@ import { default as rolldown } from './rolldown/index.ts';
+ import { default as rollup } from './rollup/index.ts';
+ import { default as rsbuild } from './rsbuild/index.ts';
+ import { default as rslib } from './rslib/index.ts';
++import { default as rslint } from './rslint/index.ts';
+ import { default as rspack } from './rspack/index.ts';
+ import { default as rstest } from './rstest/index.ts';
+ import { default as sanity } from './sanity/index.ts';
+@@ -345,6 +346,7 @@ export const Plugins = {
+   rollup,
+   rsbuild,
+   rslib,
++  rslint,
+   rspack,
+   rstest,
+   sanity,
+diff --git a/packages/knip/src/plugins/rslint/index.ts b/packages/knip/src/plugins/rslint/index.ts
+new file mode 100644
+index 000000000..dd866fa1a
+--- /dev/null
++++ b/packages/knip/src/plugins/rslint/index.ts
+@@ -0,0 +1,41 @@
++import type { Args } from '../../types/args.ts';
++import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
++import { hasDependency } from '../../util/plugin.ts';
++
++// https://rslint.rs/config/configuration-file
++
++const title = 'Rslint';
++
++const enablers = ['@rslint/core'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const entry = ['rslint.config.{js,mjs,ts,mts}'];
++
++// https://rslint.rs/guide/cli
++const args: Args = {
++  config: true,
++  boolean: [
++    'init',
++    'fix',
++    'type-check',
++    'type-check-only',
++    'quiet',
++    'suppress-all',
++    'prune-suppressions',
++    'pass-on-unpruned-suppressions',
++    'no-color',
++    'force-color',
++    'help',
++  ],
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  entry,
++  args,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 7c8312a89..14df807d8 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -137,6 +137,7 @@ export type PluginName =
+   | 'rollup'
+   | 'rsbuild'
+   | 'rslib'
++  | 'rslint'
+   | 'rspack'
+   | 'rstest'
+   | 'sanity'
+@@ -346,6 +347,7 @@ export const pluginNames = [
+   'rollup',
+   'rsbuild',
+   'rslib',
++  'rslint',
+   'rspack',
+   'rstest',
+   'sanity',
+diff --git a/packages/knip/test/plugins/rslint.test.ts b/packages/knip/test/plugins/rslint.test.ts
+new file mode 100644
+index 000000000..09df6716d
+--- /dev/null
++++ b/packages/knip/test/plugins/rslint.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/rslint');
++
++test('Find dependencies with the Rslint plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 3,
++    total: 3,
++  });
++});

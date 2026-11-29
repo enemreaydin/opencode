@@ -1,0 +1,41 @@
+fix(reporters): always print the issue-type title for a single group
+
+Issue: 🐛  Default/compact reporters omit issue-type title and count when only one type is reported
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/WooWan/knip-reporter-reproduction
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+
+When only one issue type is reported (e.g. `knip --include=dependencies` or `--strict`), the `symbols` (default) and `compact` reporters drop the type title and count (e.g. `Unused dependencies (2)`). With multiple types they're shown.
+
+```sh
+$ knip
+Unused dependencies (2)        # title + count shown
+chokidar  package.json:15:6
+execa     package.json:16:6
+
+$ knip --include=dependencies --strict
+chokidar  package.json:15:6    # title + count missing
+execa     package.json:16:6
+```
+
+This is gated on `reportMultipleGroups` (`symbols.ts:8`, `compact.ts:11`), so it may be intentional. Even so, always showing the title and count would be convenient: the count is useful at a glance (CI logs, PR comments), and output stays consistent so `--include`/`--strict` doesn't silently change the report's shape.
+
+**Proposal**
+
+Always render the type title and count, or add an option to opt into it for single-type runs.

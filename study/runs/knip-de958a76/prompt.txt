@@ -1,0 +1,66 @@
+fix: don't crash on floating rejections
+
+Issue: 🔄 Floating rejection in next.config crashes the run since 6.43.0
+
+### Prerequisites
+
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/alxwlw/knip-next-config-floating-rejection
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Good version
+
+6.42.1
+
+### Bad version
+
+6.43.0
+
+### Description of the regression
+
+A rejected promise that nothing awaits in `next.config.*` now kills the whole run.
+
+```js
+// apps/docs/next.config.mjs
+Promise.reject(new Error('boom from a floating promise'));
+
+export default { reactStrictMode: true };
+```
+
+| knip | Result |
+| --- | --- |
+| 6.42.1 | exit 0 |
+| 6.43.0 | dies, exit 1 |
+| 6.44.1 | dies, exit 1 |
+| 6.44.1 with a synchronous `throw` in the same file | exit 0 |
+
+```
+Promise.reject(new Error('boom from a floating promise'));
+               ^
+
+Error: boom from a floating promise
+
+Node.js v26.8.1
+```
+
+There is no knip frame in the stack, and known issues says a config that fails to load exits with code 2, so nothing points at the config or at knip.
+
+The Next plugin now loads the config and says "A configuration file that fails to load is analyzed statically" (`plugins/next/index.ts:174-175`). That works for a synchronous `throw`. A floating rejection skips the `try`/`catch` in `WorkspaceWorker.ts:479-489`, because nothing awaits it.
+
+We hit this through a real plugin: `createMDX()` from fumadocs-mdx before 15.2.2 starts esbuild from `process.cwd()` as a floating promise, so knip dies with `The entry point "source.config.ts" cannot be marked as external`. That side is fixed in fumadocs-mdx 15.2.2 (fuma-nama/fumadocs#3450), but any config factory with a floating promise can still do this.
+
+This is not unique to Next: the same rejection in `vite.config.mjs` also kills 6.42.0. What changed in 6.43.0 is that `next.config.*` gets loaded at all.
+
+Workaround: `"next": { "config": [] }` with the config file listed under `entry`.
+
+I don't know whether this deserves a code change or a known-issues note. A `try`/`catch` around the load can't see it: with fumadocs-mdx the rejection arrives after the config has finished loading.
+
+Tested on 6.44.1, the latest on npm. The `knip@6.44.2` tag is not on npm, so I did not run it.

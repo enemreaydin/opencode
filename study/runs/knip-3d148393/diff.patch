@@ -1,0 +1,185 @@
+diff --git a/packages/knip/fixtures/plugins/vue-src/card.scss b/packages/knip/fixtures/plugins/vue-src/card.scss
+new file mode 100644
+index 000000000..49c13855f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/card.scss
+@@ -0,0 +1,2 @@
++.card {
++}
+diff --git a/packages/knip/fixtures/plugins/vue-src/index.vue b/packages/knip/fixtures/plugins/vue-src/index.vue
+new file mode 100644
+index 000000000..90e6263c8
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/index.vue
+@@ -0,0 +1,10 @@
++<script src="./script.ts"></script>
++
++<template>
++  <div class="card">
++    <h1>Hello</h1>
++  </div>
++</template>
++
++<style src="./card.scss"></style>
++<style scoped src='./theme.scss' />
+diff --git a/packages/knip/fixtures/plugins/vue-src/package.json b/packages/knip/fixtures/plugins/vue-src/package.json
+new file mode 100644
+index 000000000..c44b21aa5
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@plugins/vue-src",
++  "dependencies": {
++    "vue": "*"
++  },
++  "devDependencies": {
++    "sass": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/vue-src/script.ts b/packages/knip/fixtures/plugins/vue-src/script.ts
+new file mode 100644
+index 000000000..e2228d8c5
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/script.ts
+@@ -0,0 +1,3 @@
++import { defineComponent } from 'vue';
++
++defineComponent({});
+diff --git a/packages/knip/fixtures/plugins/vue-src/theme.scss b/packages/knip/fixtures/plugins/vue-src/theme.scss
+new file mode 100644
+index 000000000..49c13855f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/theme.scss
+@@ -0,0 +1,2 @@
++.card {
++}
+diff --git a/packages/knip/fixtures/plugins/vue-src/unused.scss b/packages/knip/fixtures/plugins/vue-src/unused.scss
+new file mode 100644
+index 000000000..a15f0344c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/unused.scss
+@@ -0,0 +1,2 @@
++.unused {
++}
+diff --git a/packages/knip/fixtures/plugins/vue-src/unused.ts b/packages/knip/fixtures/plugins/vue-src/unused.ts
+new file mode 100644
+index 000000000..b79aa99b6
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vue-src/unused.ts
+@@ -0,0 +1 @@
++export const unused = true;
+diff --git a/packages/knip/src/compilers/compilers.ts b/packages/knip/src/compilers/compilers.ts
+index f6ad18068..20325f3d8 100644
+--- a/packages/knip/src/compilers/compilers.ts
++++ b/packages/knip/src/compilers/compilers.ts
+@@ -47,6 +47,21 @@ export const scriptBodies: CompilerSync = (text: string) => {
+   return scripts.join(';\n');
+ };
+ 
++const blockTagExtractor = /<(?:script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
++const srcAttrMatcher = /(?<![\w:.-])src\s*=\s*(?:"([^"]+)"|'([^']+)')/i;
++
++export const importsFromSrcAttributes: CompilerSync = (text: string) => {
++  if (!text.includes('src')) return '';
++  const imports: string[] = [];
++  blockTagExtractor.lastIndex = 0;
++  let match: RegExpExecArray | null;
++  while ((match = blockTagExtractor.exec(text))) {
++    const src = match[1].match(srcAttrMatcher);
++    if (src) imports.push(`import '${src[1] ?? src[2]}';`);
++  }
++  return imports.join('\n');
++};
++
+ export const getStyleLang = (attrs: string) => attrs.match(langAttrMatcher)?.[1]?.toLowerCase();
+ 
+ // Extract paths as imports from frontmatter for given keys (e.g., 'layout')
+diff --git a/packages/knip/src/plugins/_vue/auto-import.ts b/packages/knip/src/plugins/_vue/auto-import.ts
+index 8a669bfe1..45ccf5627 100644
+--- a/packages/knip/src/plugins/_vue/auto-import.ts
++++ b/packages/knip/src/plugins/_vue/auto-import.ts
+@@ -1,7 +1,7 @@
+ import { readFileSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import { type ParseResult, Visitor } from 'oxc-parser';
+-import { scriptBodies } from '../../compilers/compilers.ts';
++import { importsFromSrcAttributes, scriptBodies } from '../../compilers/compilers.ts';
+ import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
+ import { DEFAULT_EXTENSIONS } from '../../constants.ts';
+ import { _parseFile } from '../../typescript/ast-nodes.ts';
+@@ -262,7 +262,9 @@ const getImportedComponentImports = (maps: AutoImportMaps, names: Set<string>) =
+ 
+ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root: string) => {
+   if (maps.importMap.size === 0 && maps.componentMap.size === 0) {
+-    return [scriptBodies(source, path), stylePreprocessorImports(source, path)].filter(Boolean).join(';\n');
++    return [scriptBodies(source, path), importsFromSrcAttributes(source, path), stylePreprocessorImports(source, path)]
++      .filter(Boolean)
++      .join(';\n');
+   }
+ 
+   const sfc = sfcForRoot(root);
+@@ -300,6 +302,9 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:
+   scripts.push(...getSyntheticImports(maps, identifiers, path, templateTags));
+   scripts.push(...getImportedComponentImports(maps, importedComponents));
+ 
++  const srcImports = importsFromSrcAttributes(source, path);
++  if (srcImports) scripts.push(srcImports);
++
+   const styles = stylePreprocessorImports(source, path);
+   if (styles) scripts.push(styles);
+ 
+diff --git a/packages/knip/test/compilers/imports-from-src-attributes.test.ts b/packages/knip/test/compilers/imports-from-src-attributes.test.ts
+new file mode 100644
+index 000000000..ebf1bf382
+--- /dev/null
++++ b/packages/knip/test/compilers/imports-from-src-attributes.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { importsFromSrcAttributes } from '../../src/compilers/compilers.ts';
++
++test('Follow src of script and style blocks', () => {
++  const source = `<script src="./a.ts"></script>
++<template><img src="./logo.png"></template>
++<style scoped src='./b.css' />
++<style lang="scss" src="pkg/c.scss"></style>`;
++
++  assert.equal(
++    importsFromSrcAttributes(source, 'Widget.vue'),
++    "import './a.ts';\nimport './b.css';\nimport 'pkg/c.scss';"
++  );
++});
++
++test('Ignore blocks without src and attributes that merely end with src', () => {
++  const source = `<script setup lang="ts" generic="T extends Map<string, number>">
++import { x } from './x';
++</script>
++<style data-src="./a.css" :src="b"></style>`;
++
++  assert.equal(importsFromSrcAttributes(source, 'Widget.vue'), '');
++});
+diff --git a/packages/knip/test/plugins/vue.test.ts b/packages/knip/test/plugins/vue.test.ts
+index d61284699..10a7c448e 100644
+--- a/packages/knip/test/plugins/vue.test.ts
++++ b/packages/knip/test/plugins/vue.test.ts
+@@ -33,3 +33,19 @@ test('Detect imports from <style lang="scss|less|stylus"> in .vue SFCs', async (
+     total: 7,
+   });
+ });
++
++test('Follow src of <script> and <style> blocks in .vue SFCs', async () => {
++  const cwd = resolve('fixtures/plugins/vue-src');
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('unused.ts' in issues.files);
++  assert('unused.scss' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 2,
++    processed: 6,
++    total: 6,
++  });
++});

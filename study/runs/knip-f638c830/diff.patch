@@ -1,0 +1,888 @@
+diff --git a/packages/docs/src/content/docs/reference/plugins.md b/packages/docs/src/content/docs/reference/plugins.md
+index 3083f04d..2481b40d 100644
+--- a/packages/docs/src/content/docs/reference/plugins.md
++++ b/packages/docs/src/content/docs/reference/plugins.md
+@@ -1,5 +1,5 @@
+ ---
+-title: Plugins (159)
++title: Plugins (161)
+ description: 'The full list of Knip plugins for frameworks, build tools, test runners and linters, each linking to its reference page.'
+ tableOfContents: false
+ ---
+@@ -149,22 +149,24 @@ tableOfContents: false
+ - [TypeScript][141]
+ - [unbuild][142]
+ - [UnoCSS][143]
+-- [Vercel][144]
+-- [Vercel OG][145]
+-- [Vike][146]
+-- [Vite][147]
+-- [VitePress][148]
+-- [Vitest][149]
+-- [Vue][150]
+-- [WebdriverIO][151]
+-- [webpack][152]
+-- [Wireit][153]
+-- [Wrangler][154]
+-- [WXT][155]
+-- [xo][156]
+-- [Yarn][157]
+-- [yorkie][158]
+-- [zx][159]
++- [unplugin-auto-import][144]
++- [unplugin-vue-components][145]
++- [Vercel][146]
++- [Vercel OG][147]
++- [Vike][148]
++- [Vite][149]
++- [VitePress][150]
++- [Vitest][151]
++- [Vue][152]
++- [WebdriverIO][153]
++- [webpack][154]
++- [Wireit][155]
++- [Wrangler][156]
++- [WXT][157]
++- [xo][158]
++- [Yarn][159]
++- [yorkie][160]
++- [zx][161]
+ 
+ :::
+ 
+@@ -311,19 +313,21 @@ tableOfContents: false
+ [141]: /reference/plugins/typescript 'TypeScript'
+ [142]: /reference/plugins/unbuild 'unbuild'
+ [143]: /reference/plugins/unocss 'UnoCSS'
+-[144]: /reference/plugins/vercel 'Vercel'
+-[145]: /reference/plugins/vercel-og 'Vercel OG'
+-[146]: /reference/plugins/vike 'Vike'
+-[147]: /reference/plugins/vite 'Vite'
+-[148]: /reference/plugins/vitepress 'VitePress'
+-[149]: /reference/plugins/vitest 'Vitest'
+-[150]: /reference/plugins/vue 'Vue'
+-[151]: /reference/plugins/webdriver-io 'WebdriverIO'
+-[152]: /reference/plugins/webpack 'webpack'
+-[153]: /reference/plugins/wireit 'Wireit'
+-[154]: /reference/plugins/wrangler 'Wrangler'
+-[155]: /reference/plugins/wxt 'WXT'
+-[156]: /reference/plugins/xo 'xo'
+-[157]: /reference/plugins/yarn 'Yarn'
+-[158]: /reference/plugins/yorkie 'yorkie'
+-[159]: /reference/plugins/zx 'zx'
++[144]: /reference/plugins/unplugin-auto-import 'unplugin-auto-import'
++[145]: /reference/plugins/unplugin-vue-components 'unplugin-vue-components'
++[146]: /reference/plugins/vercel 'Vercel'
++[147]: /reference/plugins/vercel-og 'Vercel OG'
++[148]: /reference/plugins/vike 'Vike'
++[149]: /reference/plugins/vite 'Vite'
++[150]: /reference/plugins/vitepress 'VitePress'
++[151]: /reference/plugins/vitest 'Vitest'
++[152]: /reference/plugins/vue 'Vue'
++[153]: /reference/plugins/webdriver-io 'WebdriverIO'
++[154]: /reference/plugins/webpack 'webpack'
++[155]: /reference/plugins/wireit 'Wireit'
++[156]: /reference/plugins/wrangler 'Wrangler'
++[157]: /reference/plugins/wxt 'WXT'
++[158]: /reference/plugins/xo 'xo'
++[159]: /reference/plugins/yarn 'Yarn'
++[160]: /reference/plugins/yorkie 'yorkie'
++[161]: /reference/plugins/zx 'zx'
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/index.html b/packages/knip/fixtures/plugins/unplugin-auto-import/index.html
+new file mode 100644
+index 00000000..1bb6fd5c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/index.html
+@@ -0,0 +1 @@
++<script type="module" src="/src/bootstrap.ts"></script>
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/index.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/index.js
+new file mode 100644
+index 00000000..2d1ec238
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/index.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/package.json
+new file mode 100644
+index 00000000..a2fdf515
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/@vitejs/plugin-vue/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@vitejs/plugin-vue"
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/package.json
+new file mode 100644
+index 00000000..126c75c5
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "unplugin-auto-import",
++  "exports": {
++    "./vite": "./vite.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/vite.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/vite.js
+new file mode 100644
+index 00000000..2d1ec238
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-auto-import/vite.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/package.json
+new file mode 100644
+index 00000000..109a49df
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "unplugin-vue-components",
++  "exports": {
++    "./vite": "./vite.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/vite.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/vite.js
+new file mode 100644
+index 00000000..2d1ec238
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/unplugin-vue-components/vite.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/index.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/index.js
+new file mode 100644
+index 00000000..b8bd2541
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/index.js
+@@ -0,0 +1 @@
++export const defineConfig = id => id;
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/package.json
+new file mode 100644
+index 00000000..ecde64fe
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vite/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "vite",
++  "version": "*",
++  "bin": "index.js"
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/compiler-sfc/index.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/compiler-sfc/index.js
+new file mode 100644
+index 00000000..9a4cc7b2
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/compiler-sfc/index.js
+@@ -0,0 +1,35 @@
++const scriptRe = /<script(\b[^>]*)>([\s\S]*?)<\/script>/g;
++const templateRe = /<template(\b[^>]*)>([\s\S]*?)<\/template>/g;
++
++function parse(source) {
++  let script = null;
++  let scriptSetup = null;
++  let template = null;
++
++  let m;
++  while ((m = scriptRe.exec(source))) {
++    const attrs = m[1];
++    const content = m[2];
++    if (attrs.includes('setup')) {
++      scriptSetup = { content };
++    } else {
++      script = { content };
++    }
++  }
++  scriptRe.lastIndex = 0;
++
++  m = templateRe.exec(source);
++  if (m) {
++    const content = m[2];
++    const children = [];
++    const tagRe = /<([A-Za-z][A-Za-z0-9-]*)/g;
++    let tm;
++    while ((tm = tagRe.exec(content))) children.push({ tag: tm[1], children: [], props: [] });
++    template = { content, ast: { children } };
++  }
++  templateRe.lastIndex = 0;
++
++  return { descriptor: { script, scriptSetup, template, styles: [], customBlocks: [] } };
++}
++
++module.exports = { parse };
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/index.js b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/index.js
+new file mode 100644
+index 00000000..d07c72c1
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/index.js
+@@ -0,0 +1,2 @@
++export const ref = v => ({ value: v });
++export const computed = fn => ({ value: fn() });
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/package.json
+new file mode 100644
+index 00000000..6d8f44a6
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/node_modules/vue/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "vue",
++  "main": "index.js",
++  "exports": {
++    ".": "./index.js",
++    "./compiler-sfc": "./compiler-sfc/index.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/package.json b/packages/knip/fixtures/plugins/unplugin-auto-import/package.json
+new file mode 100644
+index 00000000..47623622
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/package.json
+@@ -0,0 +1,14 @@
++{
++  "name": "@plugins/unplugin-auto-import",
++  "dependencies": {
++    "dayjs": "*",
++    "vue": "*",
++    "vue-router": "*"
++  },
++  "devDependencies": {
++    "@vitejs/plugin-vue": "*",
++    "unplugin-auto-import": "*",
++    "unplugin-vue-components": "*",
++    "vite": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/App.vue b/packages/knip/fixtures/plugins/unplugin-auto-import/src/App.vue
+new file mode 100644
+index 00000000..6430efb0
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/App.vue
+@@ -0,0 +1,8 @@
++<script setup lang="ts">
++const { count } = useCounter();
++const doubled = computed(() => count.value * 2);
++</script>
++
++<template>
++  <AppHeader :title="String(doubled)" />
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/bootstrap.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/src/bootstrap.ts
+new file mode 100644
+index 00000000..b460af31
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/bootstrap.ts
+@@ -0,0 +1,3 @@
++import App from './App.vue';
++
++createApp(App).mount('#app');
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/AppHeader.vue b/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/AppHeader.vue
+new file mode 100644
+index 00000000..801f4e2d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/AppHeader.vue
+@@ -0,0 +1,7 @@
++<script setup lang="ts">
++defineProps<{ title: string }>();
++</script>
++
++<template>
++  <header>{{ title }}</header>
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/PromoBanner.vue b/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/PromoBanner.vue
+new file mode 100644
+index 00000000..1d07d897
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/components/PromoBanner.vue
+@@ -0,0 +1,3 @@
++<template>
++  <aside>Promo</aside>
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useClock.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useClock.ts
+new file mode 100644
+index 00000000..f213b4c7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useClock.ts
+@@ -0,0 +1 @@
++export const useClock = () => ({ now: ref(Date.now()) });
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useCounter.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useCounter.ts
+new file mode 100644
+index 00000000..6d9a4e27
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/src/composables/useCounter.ts
+@@ -0,0 +1 @@
++export const useCounter = () => ({ count: ref(0) });
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/types/auto-imports.d.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/types/auto-imports.d.ts
+new file mode 100644
+index 00000000..9981e5c4
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/types/auto-imports.d.ts
+@@ -0,0 +1,14 @@
++/* eslint-disable */
++/* prettier-ignore */
++// @ts-nocheck
++// noinspection JSUnusedGlobalSymbols
++// Generated by unplugin-auto-import
++export {}
++declare global {
++  const computed: typeof import('vue')['computed']
++  const createApp: typeof import('vue')['createApp']
++  const ref: typeof import('vue')['ref']
++  const useClock: typeof import('../src/composables/useClock')['useClock']
++  const useCounter: typeof import('../src/composables/useCounter')['useCounter']
++  const useRoute: typeof import('vue-router')['useRoute']
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/types/components.d.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/types/components.d.ts
+new file mode 100644
+index 00000000..eac98926
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/types/components.d.ts
+@@ -0,0 +1,12 @@
++/* eslint-disable */
++// @ts-nocheck
++// Generated by unplugin-vue-components
++// Read more: https://github.com/vuejs/core/pull/3399
++export {}
++
++declare module 'vue' {
++  export interface GlobalComponents {
++    AppHeader: typeof import('../src/components/AppHeader.vue')['default']
++    PromoBanner: typeof import('../src/components/PromoBanner.vue')['default']
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-auto-import/vite.config.ts b/packages/knip/fixtures/plugins/unplugin-auto-import/vite.config.ts
+new file mode 100644
+index 00000000..52b8962a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-auto-import/vite.config.ts
+@@ -0,0 +1,12 @@
++import vue from '@vitejs/plugin-vue';
++import AutoImport from 'unplugin-auto-import/vite';
++import Components from 'unplugin-vue-components/vite';
++import { defineConfig } from 'vite';
++
++export default defineConfig({
++  plugins: [
++    vue(),
++    AutoImport({ imports: ['vue', 'vue-router'], dirs: ['src/composables'], dts: 'types/auto-imports.d.ts' }),
++    Components({ dirs: ['src/components'], dts: 'types/components.d.ts' }),
++  ],
++});
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/components.d.ts b/packages/knip/fixtures/plugins/unplugin-vue-components/components.d.ts
+new file mode 100644
+index 00000000..5df5ad01
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/components.d.ts
+@@ -0,0 +1,13 @@
++/* eslint-disable */
++// @ts-nocheck
++// Generated by unplugin-vue-components
++// Read more: https://github.com/vuejs/core/pull/3399
++export {}
++
++declare module 'vue' {
++  export interface GlobalComponents {
++    ElButton: typeof import('element-plus/es')['ElButton']
++    NewsTicker: typeof import('./src/widgets/NewsTicker.vue')['default']
++    WeatherWidget: typeof import('./src/widgets/WeatherWidget.vue')['default']
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/index.html b/packages/knip/fixtures/plugins/unplugin-vue-components/index.html
+new file mode 100644
+index 00000000..1bb6fd5c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/index.html
+@@ -0,0 +1 @@
++<script type="module" src="/src/bootstrap.ts"></script>
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/index.js b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/index.js
+new file mode 100644
+index 00000000..2d1ec238
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/index.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/package.json b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/package.json
+new file mode 100644
+index 00000000..a2fdf515
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/@vitejs/plugin-vue/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@vitejs/plugin-vue"
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/package.json b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/package.json
+new file mode 100644
+index 00000000..109a49df
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "unplugin-vue-components",
++  "exports": {
++    "./vite": "./vite.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/vite.js b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/vite.js
+new file mode 100644
+index 00000000..2d1ec238
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/unplugin-vue-components/vite.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/index.js b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/index.js
+new file mode 100644
+index 00000000..b8bd2541
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/index.js
+@@ -0,0 +1 @@
++export const defineConfig = id => id;
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/package.json b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/package.json
+new file mode 100644
+index 00000000..ecde64fe
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vite/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "vite",
++  "version": "*",
++  "bin": "index.js"
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/compiler-sfc/index.js b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/compiler-sfc/index.js
+new file mode 100644
+index 00000000..9a4cc7b2
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/compiler-sfc/index.js
+@@ -0,0 +1,35 @@
++const scriptRe = /<script(\b[^>]*)>([\s\S]*?)<\/script>/g;
++const templateRe = /<template(\b[^>]*)>([\s\S]*?)<\/template>/g;
++
++function parse(source) {
++  let script = null;
++  let scriptSetup = null;
++  let template = null;
++
++  let m;
++  while ((m = scriptRe.exec(source))) {
++    const attrs = m[1];
++    const content = m[2];
++    if (attrs.includes('setup')) {
++      scriptSetup = { content };
++    } else {
++      script = { content };
++    }
++  }
++  scriptRe.lastIndex = 0;
++
++  m = templateRe.exec(source);
++  if (m) {
++    const content = m[2];
++    const children = [];
++    const tagRe = /<([A-Za-z][A-Za-z0-9-]*)/g;
++    let tm;
++    while ((tm = tagRe.exec(content))) children.push({ tag: tm[1], children: [], props: [] });
++    template = { content, ast: { children } };
++  }
++  templateRe.lastIndex = 0;
++
++  return { descriptor: { script, scriptSetup, template, styles: [], customBlocks: [] } };
++}
++
++module.exports = { parse };
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/index.js b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/index.js
+new file mode 100644
+index 00000000..d07c72c1
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/index.js
+@@ -0,0 +1,2 @@
++export const ref = v => ({ value: v });
++export const computed = fn => ({ value: fn() });
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/package.json b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/package.json
+new file mode 100644
+index 00000000..6d8f44a6
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/node_modules/vue/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "vue",
++  "main": "index.js",
++  "exports": {
++    ".": "./index.js",
++    "./compiler-sfc": "./compiler-sfc/index.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/package.json b/packages/knip/fixtures/plugins/unplugin-vue-components/package.json
+new file mode 100644
+index 00000000..3a781d11
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/package.json
+@@ -0,0 +1,13 @@
++{
++  "name": "@plugins/unplugin-vue-components",
++  "dependencies": {
++    "element-plus": "*",
++    "lodash-es": "*",
++    "vue": "*"
++  },
++  "devDependencies": {
++    "@vitejs/plugin-vue": "*",
++    "unplugin-vue-components": "*",
++    "vite": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/src/App.vue b/packages/knip/fixtures/plugins/unplugin-vue-components/src/App.vue
+new file mode 100644
+index 00000000..dd7dfe17
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/src/App.vue
+@@ -0,0 +1,6 @@
++<template>
++  <main>
++    <weather-widget />
++    <ElButton>Refresh</ElButton>
++  </main>
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/src/bootstrap.ts b/packages/knip/fixtures/plugins/unplugin-vue-components/src/bootstrap.ts
+new file mode 100644
+index 00000000..684d0421
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/src/bootstrap.ts
+@@ -0,0 +1,4 @@
++import { createApp } from 'vue';
++import App from './App.vue';
++
++createApp(App).mount('#app');
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/NewsTicker.vue b/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/NewsTicker.vue
+new file mode 100644
+index 00000000..b9fac66b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/NewsTicker.vue
+@@ -0,0 +1,3 @@
++<template>
++  <section>News</section>
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/WeatherWidget.vue b/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/WeatherWidget.vue
+new file mode 100644
+index 00000000..a6d38bd9
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/src/widgets/WeatherWidget.vue
+@@ -0,0 +1,3 @@
++<template>
++  <section>Sunny</section>
++</template>
+diff --git a/packages/knip/fixtures/plugins/unplugin-vue-components/vite.config.ts b/packages/knip/fixtures/plugins/unplugin-vue-components/vite.config.ts
+new file mode 100644
+index 00000000..7e70dda3
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-vue-components/vite.config.ts
+@@ -0,0 +1,7 @@
++import vue from '@vitejs/plugin-vue';
++import Components from 'unplugin-vue-components/vite';
++import { defineConfig } from 'vite';
++
++export default defineConfig({
++  plugins: [vue(), Components({ dirs: ['src/widgets'] })],
++});
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 923fa6cd..58c8b604 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -962,6 +962,14 @@
+           "title": "unocss plugin configuration (https://knip.dev/reference/plugins/unocss)",
+           "$ref": "#/definitions/plugin"
+         },
++        "unplugin-auto-import": {
++          "title": "unplugin-auto-import plugin configuration (https://knip.dev/reference/plugins/unplugin-auto-import)",
++          "$ref": "#/definitions/plugin"
++        },
++        "unplugin-vue-components": {
++          "title": "unplugin-vue-components plugin configuration (https://knip.dev/reference/plugins/unplugin-vue-components)",
++          "$ref": "#/definitions/plugin"
++        },
+         "vercel": {
+           "title": "vercel plugin configuration (https://knip.dev/reference/plugins/vercel)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/_vue/auto-import.ts b/packages/knip/src/plugins/_vue/auto-import.ts
+index 014a9f24..b3b4e40b 100644
+--- a/packages/knip/src/plugins/_vue/auto-import.ts
++++ b/packages/knip/src/plugins/_vue/auto-import.ts
+@@ -3,9 +3,13 @@ import { createRequire } from 'node:module';
+ import { type ParseResult, Visitor } from 'oxc-parser';
+ import { scriptBodies } from '../../compilers/compilers.ts';
+ import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';
++import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
+ import { _parseFile } from '../../typescript/ast-nodes.ts';
++import type { RegisterCompiler } from '../../types/config.ts';
+ import { isFile } from '../../util/fs.ts';
+ import { _syncGlob } from '../../util/glob.ts';
++import { type Input, toDependency } from '../../util/input.ts';
++import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';
+ import { dirname, isInNodeModules, join } from '../../util/path.ts';
+ import type { AutoImportMaps, TemplateAstNode, VueSfc } from './types.ts';
+ 
+@@ -132,26 +136,73 @@ export function buildAutoImportMap(filePath: string, result: ParseResult, maps:
+ 
+ export const createAutoImportMaps = (): AutoImportMaps => ({ importMap: new Map(), componentMap: new Map() });
+ 
+-export const findGeneratedDts = (cwd: string, signature: string): string[] =>
+-  _syncGlob({ cwd, patterns: ['*.d.ts', 'src/**/*.d.ts'] }).filter(filePath =>
+-    readFile(filePath).slice(0, 300).includes(signature)
+-  );
+-
+ const generators = [
+   { signature: 'Generated by unplugin-vue-components', isComponents: true },
+   { signature: 'Generated by unplugin-auto-import', isComponents: false },
+ ];
+ 
+-export const getVueAutoImportMaps = (cwd: string): AutoImportMaps => {
+-  const maps = createAutoImportMaps();
+-  for (const filePath of _syncGlob({ cwd, patterns: ['*.d.ts', 'src/**/*.d.ts'] })) {
++const getConfiguredDtsPaths = (cwd: string) => {
++  const paths = new Set<string>();
++  for (const filePath of _syncGlob({ cwd, patterns: ['*.config.{js,cjs,mjs,ts,cts,mts}'] })) {
+     const source = readFile(filePath);
+-    const generator = generators.find(({ signature }) => source.slice(0, 300).includes(signature));
+-    if (generator) buildAutoImportMap(filePath, _parseFile(filePath, source), maps, generator.isComponents);
++    if (!source.includes('unplugin-')) continue;
++    for (const value of collectPropertyValues(_parseFile(filePath, source).program, 'dts')) {
++      paths.add(join(cwd, value));
++    }
++  }
++  return paths;
++};
++
++export const findGeneratedDts = (cwd: string, includeConfigured = false) => {
++  const filePaths = new Set(_syncGlob({ cwd, patterns: ['*.d.ts', 'src/**/*.d.ts'] }));
++  if (includeConfigured) for (const filePath of getConfiguredDtsPaths(cwd)) filePaths.add(filePath);
++  const files: { filePath: string; result: ParseResult; isComponents: boolean }[] = [];
++  for (const filePath of filePaths) {
++    const source = readFile(filePath);
++    const head = source.slice(0, 300);
++    for (const { signature, isComponents } of generators) {
++      if (head.includes(signature)) files.push({ filePath, result: _parseFile(filePath, source), isComponents });
++    }
++  }
++  return files;
++};
++
++export const getVueAutoImportMaps = (cwd: string, includeConfigured = false): AutoImportMaps => {
++  const maps = createAutoImportMaps();
++  for (const { filePath, result, isComponents } of findGeneratedDts(cwd, includeConfigured)) {
++    buildAutoImportMap(filePath, result, maps, isComponents);
+   }
+   return maps;
+ };
+ 
++export const getGeneratedDependencies = (cwd: string, isComponents: boolean): Input[] => {
++  const packageNames = new Set<string>();
++  for (const file of findGeneratedDts(cwd, true)) {
++    if (file.isComponents !== isComponents) continue;
++    const visitor = new Visitor({
++      TSImportType(node) {
++        const packageName = getPackageNameFromModuleSpecifier(node.source.value);
++        if (packageName) packageNames.add(packageName);
++      },
++    });
++    visitor.visit(file.result.program);
++  }
++  return Array.from(packageNames, packageName => toDependency(packageName));
++};
++
++const unpluginMapsByCwd = new Map<string, AutoImportMaps>();
++
++export const registerUnpluginCompilers = (cwd: string, registerCompiler: RegisterCompiler) => {
++  let maps = unpluginMapsByCwd.get(cwd);
++  if (!maps) {
++    maps = getVueAutoImportMaps(cwd, true);
++    unpluginMapsByCwd.set(cwd, maps);
++  }
++  if (maps.importMap.size === 0 && maps.componentMap.size === 0) return;
++  registerCompiler({ extension: '.vue', compiler: createVueCompiler(maps, cwd) });
++  if (maps.importMap.size > 0) registerCompiler({ extension: '.ts', compiler: createTsCompiler(maps) });
++};
++
+ export const getSyntheticImports = (maps: AutoImportMaps, identifiers: Set<string>, templateTags?: Set<string>) => {
+   const { importMap, componentMap } = maps;
+   if (importMap.size === 0 && (!templateTags || componentMap.size === 0)) return [];
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index d2b99f50..f4498fe3 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -144,6 +144,8 @@ import { default as typedoc } from './typedoc/index.ts';
+ import { default as typescript } from './typescript/index.ts';
+ import { default as unbuild } from './unbuild/index.ts';
+ import { default as unocss } from './unocss/index.ts';
++import { default as unpluginAutoImport } from './unplugin-auto-import/index.ts';
++import { default as unpluginVueComponents } from './unplugin-vue-components/index.ts';
+ import { default as vercel } from './vercel/index.ts';
+ import { default as vercelOg } from './vercel-og/index.ts';
+ import { default as vike } from './vike/index.ts';
+@@ -307,6 +309,8 @@ export const Plugins = {
+   typescript,
+   unbuild,
+   unocss,
++  'unplugin-auto-import': unpluginAutoImport,
++  'unplugin-vue-components': unpluginVueComponents,
+   vercel,
+   'vercel-og': vercelOg,
+   vike,
+diff --git a/packages/knip/src/plugins/unplugin-auto-import/index.ts b/packages/knip/src/plugins/unplugin-auto-import/index.ts
+new file mode 100644
+index 00000000..1db15e26
+--- /dev/null
++++ b/packages/knip/src/plugins/unplugin-auto-import/index.ts
+@@ -0,0 +1,27 @@
++import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import { getGeneratedDependencies, registerUnpluginCompilers } from '../_vue/auto-import.ts';
++
++// https://github.com/unplugin/unplugin-auto-import
++
++const title = 'unplugin-auto-import';
++
++const enablers = ['unplugin-auto-import'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const resolve: Resolve = ({ cwd }) => getGeneratedDependencies(cwd, false);
++
++const registerCompilers: RegisterCompilers = ({ cwd, hasDependency, registerCompiler }) => {
++  if (hasDependency('unplugin-auto-import')) registerUnpluginCompilers(cwd, registerCompiler);
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  resolve,
++  registerCompilers,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/unplugin-vue-components/index.ts b/packages/knip/src/plugins/unplugin-vue-components/index.ts
+new file mode 100644
+index 00000000..45c435e0
+--- /dev/null
++++ b/packages/knip/src/plugins/unplugin-vue-components/index.ts
+@@ -0,0 +1,27 @@
++import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve } from '../../types/config.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import { getGeneratedDependencies, registerUnpluginCompilers } from '../_vue/auto-import.ts';
++
++// https://github.com/unplugin/unplugin-vue-components
++
++const title = 'unplugin-vue-components';
++
++const enablers = ['unplugin-vue-components'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const resolve: Resolve = ({ cwd }) => getGeneratedDependencies(cwd, true);
++
++const registerCompilers: RegisterCompilers = ({ cwd, hasDependency, registerCompiler }) => {
++  if (hasDependency('unplugin-vue-components')) registerUnpluginCompilers(cwd, registerCompiler);
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  resolve,
++  registerCompilers,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index af096bf8..e8eb4844 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -158,6 +158,8 @@ export const pluginsSchema = z.object({
+   typescript: pluginSchema,
+   unbuild: pluginSchema,
+   unocss: pluginSchema,
++  'unplugin-auto-import': pluginSchema,
++  'unplugin-vue-components': pluginSchema,
+   vercel: pluginSchema,
+   'vercel-og': pluginSchema,
+   vike: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index f37bdd9d..8e18f163 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -145,6 +145,8 @@ export type PluginName =
+   | 'typescript'
+   | 'unbuild'
+   | 'unocss'
++  | 'unplugin-auto-import'
++  | 'unplugin-vue-components'
+   | 'vercel'
+   | 'vercel-og'
+   | 'vike'
+@@ -308,6 +310,8 @@ export const pluginNames = [
+   'typescript',
+   'unbuild',
+   'unocss',
++  'unplugin-auto-import',
++  'unplugin-vue-components',
+   'vercel',
+   'vercel-og',
+   'vike',
+diff --git a/packages/knip/test/plugins/unplugin-auto-import.test.ts b/packages/knip/test/plugins/unplugin-auto-import.test.ts
+new file mode 100644
+index 00000000..5fb123a1
+--- /dev/null
++++ b/packages/knip/test/plugins/unplugin-auto-import.test.ts
+@@ -0,0 +1,26 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/unplugin-auto-import');
++
++test('Find entries and dependencies through generated definitions (unplugin-auto-import)', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/composables/useClock.ts' in issues.files);
++  assert('src/components/PromoBanner.vue' in issues.files);
++
++  assert(issues.dependencies['package.json']['dayjs']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 2,
++    dependencies: 1,
++    processed: 7,
++    total: 7,
++  });
++});
+diff --git a/packages/knip/test/plugins/unplugin-vue-components.test.ts b/packages/knip/test/plugins/unplugin-vue-components.test.ts
+new file mode 100644
+index 00000000..64855809
+--- /dev/null
++++ b/packages/knip/test/plugins/unplugin-vue-components.test.ts
+@@ -0,0 +1,25 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/unplugin-vue-components');
++
++test('Find entries and dependencies through generated definitions (unplugin-vue-components)', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/widgets/NewsTicker.vue' in issues.files);
++
++  assert(issues.dependencies['package.json']['lodash-es']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    dependencies: 1,
++    processed: 5,
++    total: 5,
++  });
++});

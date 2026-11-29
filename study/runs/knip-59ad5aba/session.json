@@ -1,0 +1,1414 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6f1446affeQDTKSwyM5zMpSf",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.20285989999999998,
+      "tokens": {
+        "input": 34,
+        "output": 5704,
+        "reasoning": 1661,
+        "cache": {
+          "read": 443669,
+          "write": 33910
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985162486,
+        "updated": 1795985247041,
+        "busy": 1795985163349,
+        "idle": 1795985247055
+      },
+      "title": "knip-59ad5aba",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-59ad5aba"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2290ec14d001J39anL5x1bsqkh",
+        "time": {
+          "created": 1795985163397
+        },
+        "text": "Keep development files that production code imports in the production graph\n\nIssue: 🔄 `--production` drops a production file from the graph when a Jest `moduleNameMapper` also names it\n\n### Prerequisites\n\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://www.npmjs.com/package/knip\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Good version\n\n6.44.2\n\n### Bad version\n\n6.45.0 (still fails on 6.45.1, the latest on npm)\n\n### Description of the regression\n\n### Description of the regression\n\nA Jest `moduleNameMapper` entry that points at a real source file (the usual way to mirror a tsconfig `paths` alias in Jest) now removes that file from the production graph. The file is not reported, but nothing it imports is traced, so everything only it uses is reported as unused.\n\n- 6.44.2: `knip --production` is clean.\n- 6.45.0 and 6.45.1: `src/lib/index.ts` is missing from the production graph, and `NAME`, which only it imports, is reported as unused. `--trace-file src/lib/index.ts` prints `No exports found in src/lib/index.ts`.\n\nWithout `--production`, all three versions are clean (apart from the expected unused `jest` in the repro, which has no tests). The same happens with the mapper pointing at the file itself (`<rootDir>/src/lib/index.ts`) rather than its directory. In a real project the mapper was `\"^@i18n$\": \"<rootDir>/src/i18n\"`, and 43 exports of an i18n module were reported as unused.\n\n### Reproduction\n\n`package.json`:\n\n```json\n{\n  \"name\": \"knip-repro\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"devDependencies\": { \"jest\": \"^30.0.0\" },\n  \"jest\": { \"moduleNameMapper\": { \"^@lib$\": \"<rootDir>/src/lib\" } }\n}\n```\n\n`tsconfig.json`:\n\n```json\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"paths\": { \"@lib\": [\"./src/lib\"] }\n  },\n  \"include\": [\"src/**/*\"]\n}\n```\n\n`knip.json`:\n\n```json\n{ \"entry\": [\"src/main.ts!\"], \"project\": [\"src/**/*.ts!\"] }\n```\n\n`src/main.ts`:\n\n```ts\nimport { greet } from \"@lib\";\nconsole.log(greet());\n```\n\n`src/lib/index.ts`:\n\n```ts\nimport { NAME } from \"./name\";\nexport function greet(): string {\n  return NAME;\n}\n```\n\n`src/lib/name.ts`:\n\n```ts\nexport const NAME = \"world\";\n```\n\nThen `npx knip@6.44.2 --production` is clean and `npx knip@6.45.1 --production` reports:\n\n```text\nUnused exports (1)\nNAME  src/lib/name.ts:1:14\n```\n\n### Cause\n\nThe Jest plugin returns each `moduleNameMapper` target without a `$1` capture as a `deferResolve` input with no `production` flag. 188a3ba7c3 (\"Exclude development deferResolve files in production mode\") widened the production branch in `graph/build.ts` from `deferResolveEntry` inputs to every input without `production`:\n\n```ts\nif (options.isProduction && !input.production) {\n  if (!input.optional) developmentFilePaths.add(resolvedFilePath);\n}\n```\n\nand 80e751ac72 then skips every path in `developmentFilePaths` when adding production project paths. So a file that a development-only tool option names is removed from the production graph even when production code imports it. A Jest mapper target is the common case, but any development plugin input that resolves to a production source file should hit the same path.\n\n### Suggested fix\n\nTreat `developmentFilePaths` as \"not a production entry\" rather than \"not a production file\": keep such a file out of the entry set, but still add it to the production project paths, so a production import of it is followed as before. Alternatively, drop a path from `developmentFilePaths` once a production file imports it. A test with a Jest `moduleNameMapper` target that production code also imports would cover it.",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_2290ec49f001R5FEGLMjAfZ2s0",
+        "time": {
+          "created": 1795985163438,
+          "firstToken": 1795985164581,
+          "streamed": 1795985165291,
+          "completed": 1795985165826
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017XaogvFfJrdR9bu4BGNp2X",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "developmentFilePaths",
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 3 matches\n/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts:\n  Line 312:     const developmentFilePaths = new Set<string>();\n\n  Line 361:             if (!input.optional) developmentFilePaths.add(resolvedFilePath);\n\n  Line 487:         if (!developmentFilePaths.has(projectPath)) principal.addProjectPath(projectPath);\n"
+                }
+              ],
+              "metadata": {
+                "matches": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985164583,
+              "ran": 1795985165282,
+              "completed": 1795985165375
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.022457599999999998,
+        "tokens": {
+          "input": 4,
+          "output": 108,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 8330
+          }
+        }
+      },
+      {
+        "id": "msg_2290ece15001qe9j6g3iybZQey",
+        "time": {
+          "created": 1795985165850,
+          "firstToken": 1795985166715,
+          "streamed": 1795985167248,
+          "completed": 1795985167606
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01WzxKPeKL1t1iwR59DC7UCK",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts",
+                "offset": 300,
+                "limit": 210
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts, lines 300-509\n300: \n301:     const DEFAULT_GROUP = 'default';\n302:     type PatternMap = Map<string, Set<string>>;\n303:     const createPatternMap = (): PatternMap => new Map([[DEFAULT_GROUP, new Set()]]);\n304: \n305:     // Group → the base its patterns were resolved from, when that is not the workspace directory\n306:     const groups = new Map<string, string | undefined>([[DEFAULT_GROUP, undefined]]);\n307:     const entryPatterns = createPatternMap();\n308:     const entryPatternsSkipExports = createPatternMap();\n309:     const productionPatterns = createPatternMap();\n310:     const productionPatternsSkipExports = createPatternMap();\n311:     const projectFilePatterns = new Set<string>();\n312:     const developmentFilePaths = new Set<string>();\n313: \n314:     const addPattern = (map: PatternMap, group: string, pattern: string) => {\n315:       let patterns = map.get(group);\n316:       if (!patterns) map.set(group, (patterns = new Set()));\n317:       patterns.add(pattern);\n318:     };\n319: \n320:     const toWorkspaceRelative = (path: string) => (isAbsolute(path) ? relative(dir, path) : path);\n321: \n322:     // A pattern with a base of its own globs in a group of its own: the descendant-workspace negations that a `**/`\n323:     // sibling adds to a glob call (getPluginEntryFilePatterns) must not reach it\n324:     const addEntryPattern = (map: PatternMap, input: Input) => {\n325:       const base = input.dir;\n326:       if (base && base !== dir) {\n327:         const group = `${input.group ?? DEFAULT_GROUP}:${base}`;\n328:         groups.set(group, base);\n329:         addPattern(map, group, rebasePattern(input.specifier, base, dir));\n330:       } else {\n331:         addPattern(map, input.group ?? DEFAULT_GROUP, toWorkspaceRelative(input.specifier));\n332:       }\n333:     };\n334: \n335:     for (const input of inputs) {\n336:       if (input.group) groups.set(input.group, undefined);\n337:       const specifier = input.specifier;\n338:       if (isCatalog(input)) {\n339:         counselor.addReference({ catalogName: input.catalogName, packageName: specifier });\n340:       } else if (isEntry(input)) {\n341:         addEntryPattern(input.skipExportsAnalysis ? entryPatternsSkipExports : entryPatterns, input);\n342:       } else if (isProductionEntry(input)) {\n343:         addEntryPattern(input.skipExportsAnalysis ? productionPatternsSkipExports : productionPatterns, input);\n344:       } else if (isProject(input)) {\n345:         projectFilePatterns.add(toWorkspaceRelative(specifier));\n346:       } else if (isAlias(input)) {\n347:         principal.addPaths({ [input.specifier]: input.prefixes }, input.dir ?? dir, dir);\n348:       } else if (isIgnore(input)) {\n349:         if (input.issueType === 'dependencies' || input.issueType === 'unlisted') {\n350:           deputy.addIgnoredDependencies(name, input.specifier);\n351:         } else if (input.issueType === 'binaries') {\n352:           deputy.addIgnoredBinaries(name, input.specifier);\n353:         } else if (input.issueType === 'unresolved') {\n354:           deputy.addIgnoredUnresolved(name, input.specifier);\n355:         }\n356:       } else if (!isConfig(input)) {\n357:         const ws = (input.containingFilePath && chief.findWorkspaceByFilePath(input.containingFilePath)) || workspace;\n358:         const resolvedFilePath = handleInput(input, ws);\n359:         if (resolvedFilePath) {\n360:           if (options.isProduction && !input.production) {\n361:             if (!input.optional) developmentFilePaths.add(resolvedFilePath);\n362:           } else {\n363:             principal.addEntryPath(resolvedFilePath, { skipExportsAnalysis: input.skipExportsAnalysis ?? true });\n364:           }\n365:         }\n366:       }\n367:     }\n368: \n369:     const developmentMatchers: Array<(filePath: string) => boolean> = [];\n370:     if (options.isProduction) {\n371:       const toPattern = (pattern: string) => {\n372:         const id = removeProductionSuffix(pattern);\n373:         return isAbsolute(id) ? relative(options.cwd, id) : join(name, id);\n374:       };\n375:       for (const map of [entryPatterns, entryPatternsSkipExports]) {\n376:         for (const patterns of map.values()) {\n377:           const [excluded, included] = partition(patterns, pattern => pattern.startsWith('!'));\n378:           if (included.length === 0) continue;\n379:           const ignore = expandIgnorePatterns(excluded.map(pattern => removeProductionSuffix(pattern.slice(1))));\n380:           developmentMatchers.push(picomatch(included.map(toPattern), { ignore: ignore.map(toPattern), dot: true }));\n381:         }\n382:       }\n383:     }\n384:     const productionPaths = (paths: string[]) =>\n385:       developmentMatchers.length\n386:         ? paths.filter(path => {\n387:             const relativePath = relative(options.cwd, path);\n388:             return !developmentMatchers.some(match => match(relativePath));\n389:           })\n390:         : paths;\n391: \n392:     const userEntryPatterns = options.isProduction\n393:       ? worker.getProductionEntryFilePatterns()\n394:       : worker.getEntryFilePatterns();\n395:     const userEntryPaths = await _glob({\n396:       ...sharedGlobOptions,\n397:       patterns: userEntryPatterns,\n398:       gitignore: false,\n399:       label: 'entry paths',\n400:     });\n401: \n402:     for (const [group, base] of groups) {\n403:       {\n404:         const patterns = worker.getPluginEntryFilePatterns(\n405:           [...((!options.isProduction && entryPatterns.get(group)) || []), ...(productionPatterns.get(group) ?? [])],\n406:           base\n407:         );\n408:         const label = `entry paths from plugins${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;\n409:         const pluginWorkspaceEntryPaths = await _glob({ ...sharedGlobOptions, patterns, label });\n410:         principal.addEntryPaths(productionPaths(pluginWorkspaceEntryPaths));\n411:       }\n412: \n413:       {\n414:         const patterns = worker.getPluginEntryFilePatterns(\n415:           [\n416:             ...((!options.isProduction && entryPatternsSkipExports.get(group)) || []),\n417:             ...(productionPatternsSkipExports.get(group) ?? []),\n418:           ],\n419:           base\n420:         );\n421:         const label = `entry paths from plugins (ignore exports)${group !== DEFAULT_GROUP ? ` - ${group}` : ''}`;\n422:         const pluginWorkspaceEntryPaths = await _glob({ ...sharedGlobOptions, patterns, label });\n423:         principal.addEntryPaths(pluginWorkspaceEntryPaths, { skipExportsAnalysis: true });\n424:       }\n425:     }\n426: \n427:     if (!options.isProduction) {\n428:       const includedPaths = config.isIncludeEntryExports\n429:         ? new Set([...principal.entryPaths].filter(filePath => !principal.skipExportsAnalysis.has(filePath)))\n430:         : principal.entryPaths;\n431:       const hints = worker.getConfigurationHints('entry', userEntryPatterns, userEntryPaths, includedPaths);\n432:       for (const hint of hints) collector.addConfigurationHint(hint);\n433:     }\n434: \n435:     const hasExplicitEntries = config.entry.some(pattern => !isDefaultPattern('entry', pattern));\n436:     principal.addEntryPaths(\n437:       productionPaths(userEntryPaths),\n438:       hasExplicitEntries ? { skipExportsAnalysis: false } : undefined\n439:     );\n440: \n441:     if (options.isUseTscFiles && isFile) {\n442:       const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name, dir);\n443:       debugLogArray(name, 'Using tsconfig files as project files', tscSourcePaths);\n444:       for (const tscPath of tscSourcePaths) {\n445:         const filePath = tryRealpath(tscPath);\n446:         if (!isGitIgnored(filePath) && !isIgnoredWorkspace(filePath)) {\n447:           principal.addProgramPath(filePath);\n448:           principal.addProjectPath(filePath);\n449:         }\n450:       }\n451:       if (extensions.length > 0) {\n452:         const extPart = extensions.length === 1 ? extensions[0] : `.{${extensions.map(ext => ext.slice(1)).join(',')}}`;\n453:         // include/exclude are relative to the tsconfig dir, which may differ from the workspace dir (--tsConfig)\n454:         const tsConfigDir = relative(dir, dirname(tsConfigFilePath));\n455:         const bases = include ? new Set(include.map(p => join(tsConfigDir, picomatch.scan(p).base))) : new Set(['']);\n456:         const patterns = [\n457:           ...Array.from(bases, base => join(base, `**/*${extPart}`)),\n458:           ...(exclude?.map(p => `!${join(tsConfigDir, p)}`) ?? []),\n459:         ];\n460:         const compilerPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'compiler extension paths' });\n461:         for (const compilerPath of compilerPaths) {\n462:           if (!isIgnoredWorkspace(compilerPath)) principal.addProjectPath(compilerPath);\n463:         }\n464:       }\n465:     } else {\n466:       const patterns = options.isProduction\n467:         ? worker.getProductionProjectFilePatterns()\n468:         : worker.getProjectFilePatterns([\n469:             ...(productionPatternsSkipExports.get(DEFAULT_GROUP) ?? []),\n470:             ...projectFilePatterns,\n471:             ...worker.getPluginProjectFilePatterns(),\n472:           ]);\n473:       const projectPaths = await _glob({ ...sharedGlobOptions, patterns, label: 'project paths' });\n474: \n475:       if (!options.isProduction) {\n476:         const hints = worker.getConfigurationHints(\n477:           'project',\n478:           config.project,\n479:           projectPaths,\n480:           principal.projectPaths,\n481:           new Set(extensions)\n482:         );\n483:         for (const hint of hints) collector.addConfigurationHint(hint);\n484:       }\n485: \n486:       for (const projectPath of productionPaths(projectPaths)) {\n487:         if (!developmentFilePaths.has(projectPath)) principal.addProjectPath(projectPath);\n488:       }\n489:     }\n490: \n491:     worker.onDispose();\n492:     perfObserver.addMemoryMark(name);\n493:   }\n494: \n495:   debugLog('*', `Created 1 principal for ${workspaces.length} workspaces`);\n496: \n497:   const graph: ModuleGraph = new Map();\n498:   const analyzedFiles = new Set<string>();\n499:   const unreferencedFiles = new Set<string>();\n500: \n501:   const analyzeOpts: GetImportsAndExportsOptions = {\n502:     isFixExports: options.isFixUnusedExports,\n503:     isFixTypes: options.isFixUnusedTypes,\n504:     isReportExports: options.isReportExports,\n505:     skipTypeOnly: options.isStrict,\n506:     tags: options.tags,\n507:   };\n508: \n509:   const analyzeSourceFile = (\n[Output truncated. Continue reading with offset: 510]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795985166717,
+              "ran": 1795985167246,
+              "completed": 1795985167258
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0033466000000000004,
+        "tokens": {
+          "input": 2,
+          "output": 129,
+          "reasoning": 0,
+          "cache": {
+            "read": 13776,
+            "write": 270
+          }
+        }
+      },
+      {
+        "id": "msg_2290ed506001yA7C4MdYNf2Bnu",
+        "time": {
+          "created": 1795985167628,
+          "firstToken": 1795985168693,
+          "streamed": 1795985171420,
+          "completed": 1795985172327
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795985168694,
+              "completed": 1795985170710
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VAEkQdLLbHvC2deb6PjC21",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-59ad5aba && git show 80e751ac72 --stat | head -30; git show 80e751ac72 -- packages/knip/src | head -60; grep -n \"projectPaths\" packages/knip/src/ProjectPrincipal.ts | head -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "commit 80e751ac725a833ea9b9cb361020be4400c5811c\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Tue Nov 10 11:44:56 2026 +0100\n\n    Exclude files of development scripts in production mode\n    \n    In production mode a development input may only rule out files. The\n    package.json scripts other than start are development inputs, but\n    WorkspaceWorker dropped all of their inputs in production mode, so a\n    file referenced only by such a script, like a Vitest reporter or\n    environment passed on the command line, stayed a project file and was\n    reported as unused.\n    \n    WorkspaceWorker no longer drops any input of a development script in\n    production mode. The input handler ignores their binary and dependency\n    inputs. An entry input of such a script is passed on as a\n    deferResolveEntry when it names a single file, such as a script that\n    runs ./bin/cli.js, and stays an entry pattern when it is a glob.\n    \n    Keeping these inputs needs a precedence rule, because build and dev\n    scripts routinely name production entries (vite-node src/index.ts,\n    esbuild src/main.ts, node --import ./src/index.ts). A development\n    exclusion derived from a resolved file never removes an entry path and\n    applies to project paths only, so production entries (user entries\n    with !, main, bin and exports, plugin production patterns) always win.\n    graph/build.ts therefore collects the resolved files of development\n    inputs as absolute paths in a set that only filters project paths,\n    instead of escaping them into entryPatternsSkipExports. Development\n    entries that come from patterns, from plugin entry patterns and globs\n    in scripts, still feed developmentMatchers and keep excluding\ncommit 80e751ac725a833ea9b9cb361020be4400c5811c\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Tue Nov 10 11:44:56 2026 +0100\n\n    Exclude files of development scripts in production mode\n    \n    In production mode a development input may only rule out files. The\n    package.json scripts other than start are development inputs, but\n    WorkspaceWorker dropped all of their inputs in production mode, so a\n    file referenced only by such a script, like a Vitest reporter or\n    environment passed on the command line, stayed a project file and was\n    reported as unused.\n    \n    WorkspaceWorker no longer drops any input of a development script in\n    production mode. The input handler ignores their binary and dependency\n    inputs. An entry input of such a script is passed on as a\n    deferResolveEntry when it names a single file, such as a script that\n    runs ./bin/cli.js, and stays an entry pattern when it is a glob.\n    \n    Keeping these inputs needs a precedence rule, because build and dev\n    scripts routinely name production entries (vite-node src/index.ts,\n    esbuild src/main.ts, node --import ./src/index.ts). A development\n    exclusion derived from a resolved file never removes an entry path and\n    applies to project paths only, so production entries (user entries\n    with !, main, bin and exports, plugin production patterns) always win.\n    graph/build.ts therefore collects the resolved files of development\n    inputs as absolute paths in a set that only filters project paths,\n    instead of escaping them into entryPatternsSkipExports. Development\n    entries that come from patterns, from plugin entry patterns and globs\n    in scripts, still feed developmentMatchers and keep excluding\n    categories such as tests and stories from broad production globs, as\n    before. Optional inputs, such as the positional file of node or tsx,\n    still exclude nothing.\n    \n    The rule also holds for entry paths that come from a glob. In\n    getsentry/sentry the entry pattern scripts/*.ts! declares the scripts\n    as production entries, and the gen:embed-widgets script runs esbuild\n    scripts/genEmbedWidgets.ts, the only production importer of the embed\n    schemas module. A rule that removed glob-derived entry paths for\n    development files reported that module as an unused file, so an entry\n    path never yields to a development file.\n    \n    The production-explicit-entry fixture adds the script vite-node\n    main.ts next to its production entry main.ts!, which pins the rule:\n    main.ts and its import dep.ts stay in the production analysis\n    (processed and total 2), while without it main.ts is dropped and\n    dep.ts is reported as an unused file. In the vitest production test,\n    coverage/cli-provider.ts, test/reporters/summary-reporter.ts and\n    test/prisma-environment.ts are named only by development scripts and\n    are no longer unused files (files, processed and total 5 to 2). A new\n    strict test pins the same result with shared-state, which only\n    vitest.config.ts uses, as an unused dependency. In\n    skip-exports-analysis, e2e/used.e2e.js is named only by the glob in\n    the e2e script and is no longer an unused file in production mode\n    (files 3 to 2, processed and total 5 to 4), which resolves the TODO\n    there. The production mode docs now state that such files are excluded\n    and that their references do not count as dependency usage.\n\ndiff --git a/packages/knip/src/WorkspaceWorker.ts b/packages/knip/src/WorkspaceWorker.ts\nindex 993d1d7bd..50ed2ebf8 100644\n51:  projectPaths = new Set<string>();\n181:      this.projectPaths.add(filePath);\n207:      this.projectPaths.add(filePath);\n214:    this.claimedEntryPaths.set(filePath, this.projectPaths.has(filePath));\n216:    this.projectPaths.add(filePath);\n223:      if (!isProjectPath) this.projectPaths.delete(filePath);\n231:    this.projectPaths.delete(filePath);\n259:      if (this.projectPaths.has(p) && extracted.delete(p)) queue.push(p);\n266:        const isProjectPath = this.projectPaths.has(filePath);\n332:    for (const filePath of this.projectPaths) if (visited.has(filePath)) usedFiles.add(filePath);\n341:    return Array.from(this.projectPaths).filter(filePath => !this.resolvedFiles.has(filePath));\n387:    if (this.projectPaths.has(filePath)) this.cache.setFileData(filePath, copyFileNode(file));\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985170713,
+              "ran": 1795985171417,
+              "completed": 1795985171750
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0168536,
+        "tokens": {
+          "input": 2,
+          "output": 151,
+          "reasoning": 286,
+          "cache": {
+            "read": 14046,
+            "write": 4430
+          }
+        }
+      },
+      {
+        "id": "msg_2290ee77c001EoC8NPCcX5nklx",
+        "time": {
+          "created": 1795985172353,
+          "firstToken": 1795985173308,
+          "streamed": 1795985173842,
+          "completed": 1795985174420
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TsmkBbkFnHSeBb9ehxVLLc",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/ProjectPrincipal.ts",
+                "offset": 170,
+                "limit": 110
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/ProjectPrincipal.ts, lines 170-279\n170:     this.resolveGlobPattern = createGlobAliasResolver(scopedPaths);\n171:   }\n172: \n173:   hasAcceptedExtension(filePath: string) {\n174:     return this.extensions.has(extname(filePath));\n175:   }\n176: \n177:   addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {\n178:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n179:       this.claimedEntryPaths.delete(filePath);\n180:       this.entryPaths.add(filePath);\n181:       this.projectPaths.add(filePath);\n182:       if (options) {\n183:         if (options.skipExportsAnalysis) {\n184:           if (!this.includeExportsAnalysis.has(filePath)) this.skipExportsAnalysis.add(filePath);\n185:         } else {\n186:           this.includeExportsAnalysis.add(filePath);\n187:           this.skipExportsAnalysis.delete(filePath);\n188:         }\n189:       }\n190:       this.onPathAdded?.(filePath);\n191:     }\n192:   }\n193: \n194:   addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {\n195:     for (const filePath of filePaths) this.addEntryPath(filePath, options);\n196:   }\n197: \n198:   addProgramPath(filePath: string) {\n199:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n200:       this.programPaths.add(filePath);\n201:       this.onPathAdded?.(filePath);\n202:     }\n203:   }\n204: \n205:   addProjectPath(filePath: string) {\n206:     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n207:       this.projectPaths.add(filePath);\n208:       this.deletedFiles.delete(filePath);\n209:     }\n210:   }\n211: \n212:   claimEntryPath(filePath: string) {\n213:     if (this.entryPaths.has(filePath) || isInNodeModules(filePath) || !this.hasAcceptedExtension(filePath)) return;\n214:     this.claimedEntryPaths.set(filePath, this.projectPaths.has(filePath));\n215:     this.entryPaths.add(filePath);\n216:     this.projectPaths.add(filePath);\n217:     this.onPathAdded?.(filePath);\n218:   }\n219: \n220:   releaseEntryClaims() {\n221:     for (const [filePath, isProjectPath] of this.claimedEntryPaths) {\n222:       this.entryPaths.delete(filePath);\n223:       if (!isProjectPath) this.projectPaths.delete(filePath);\n224:     }\n225:     this.claimedEntryPaths.clear();\n226:   }\n227: \n228:   removeProjectPath(filePath: string) {\n229:     this.claimedEntryPaths.delete(filePath);\n230:     this.entryPaths.delete(filePath);\n231:     this.projectPaths.delete(filePath);\n232:     this.skipExportsAnalysis.delete(filePath);\n233:     this.includeExportsAnalysis.delete(filePath);\n234:     this.invalidateFile(filePath);\n235:     this.deletedFiles.add(filePath);\n236:   }\n237: \n238:   async walkAndAnalyze(\n239:     analyzeFile: (\n240:       filePath: string,\n241:       parseResult: ParseResult | undefined,\n242:       sourceText: string,\n243:       cachedFile?: FileNode\n244:     ) => Iterable<string> | undefined,\n245:     onSpecifier: (specifier: string, filePath: string) => void\n246:   ) {\n247:     this.resolvedFiles.clear();\n248:     const visited = new Set(this.entryPaths);\n249:     for (const filePath of this.programPaths) visited.add(filePath);\n250:     const queue = [...visited];\n251:     const extracted = new Set<string>();\n252:     const enqueue = (p: string) => {\n253:       if (!visited.has(p)) {\n254:         visited.add(p);\n255:         queue.push(p);\n256:       }\n257:     };\n258:     this.onPathAdded = p => {\n259:       if (this.projectPaths.has(p) && extracted.delete(p)) queue.push(p);\n260:       else enqueue(p);\n261:     };\n262: \n263:     try {\n264:       for (let i = 0; i < queue.length; i++) {\n265:         const filePath = queue[i];\n266:         const isProjectPath = this.projectPaths.has(filePath);\n267:         if (!isProjectPath) extracted.add(filePath);\n268: \n269:         // Cached project files: skip read+parse and pass the cached FileNode through.\n270:         const cachedFile = isProjectPath ? this.getCachedFile(filePath) : undefined;\n271: \n272:         if (cachedFile) {\n273:           const internalPaths = analyzeFile(filePath, undefined, '', cachedFile);\n274:           if (internalPaths) for (const p of internalPaths) enqueue(p);\n275:           continue;\n276:         }\n277: \n278:         const loaded = this.fileManager.loadSourceText(filePath);\n279:         const sourceText = typeof loaded === 'string' ? loaded : await loaded;\n[Output truncated. Continue reading with offset: 280]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795985173309,
+              "ran": 1795985173840,
+              "completed": 1795985173867
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0096266,
+        "tokens": {
+          "input": 2,
+          "output": 134,
+          "reasoning": 0,
+          "cache": {
+            "read": 18476,
+            "write": 2574
+          }
+        }
+      },
+      {
+        "id": "msg_2290eefa4001nSMYaGfKTHKGWK",
+        "time": {
+          "created": 1795985174440,
+          "firstToken": 1795985175813,
+          "streamed": 1795985177693,
+          "completed": 1795985178310
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSyQkKEAgUGAI4AUIIdGhpbmtpbmcSDK6pwZEPpMa+Uu54RRoMKJ9Ly6cnlQOlUS5jIjAimYr0fk1UDzkf0K4lj4CmrZDyCc6OAlItU5/WhiYxkiaFBysfKxoQLbtBgmHYEvUq5gjZeDnHh3TjYMbu8qQzJr78p+CT9aTgf5wO1xPkeTS4yZehayZ+imBhDQCDHEyW9D5d8fzBUwGDYfOZw9HDL+jy7M0CzzpeQC/SVsX55rCv+ZGfPqmuDr1ImmHGD63sVYOWrZWwOQV3GHS4liwOoSMalqtl06pgRPm+4eczgPmWudP4cmaSjXOsD1MTkksTyP/Z8PysDxy0mr/c9TipxPSjyKShLvB8GT/36ClDPBMgLkmAuqzA4wzQFssglJSx6ANx14YeQ02F1exJSU33k/Lkwx6AijVsmWNCSQToXenEQcMsa4jxMZM/KDx2M0eB6NFYb8HH1YbJ02KAr0iawE+36dfVtPvPTsc6kW/ZuxR+c/xLXsMhuLGqrFsSY7wWlPQdNMcCCN9AhT7c9WYnOnQhaZpq2kJuWB2YZSxEITcyAxc/fmctdCmTozGPTyxjih5nuU9EWHNjglUNG0X2ttNg8VYsRxD7xTAGh2+8AhZLZqiYaasuX98JnL96IgfeMgy6ElmI7S0ENeQLlPQnK4vsBabXKcbwF1hYLKsWQ+iLw/m4/aHmvuGWUpgMeu19xNNLJ/VbzUhGDA85/iXC21ooXz+9SWw8kDyRcfAlxlOIjkBRMnUibCCOnkpnzmpCCrwdoM/rQrU9L17Huiv9k1dj1y4RXLuEij5Hm0h56cYK8k0g9q8yUcAnIQGJmNFPif84f3shuN2CnANghXfR4L30Scxz1zsLwe2uH10POi5xxGZXxeMuSiF6yO3iSb2bHzJWt4fYYiHu2+UkW5DqhkAryALFLhJV3Bgafi6LOqUEUAYOGOMNj0N2FKz37lfUQkrfMeluZRmp82fad8QkBX5wQEaqVWUmIvS0Qsesx2H9XsoitZoiTGw9AjgJJXFaW2+7oHvt2e/o2HsjFp3HEhOWQl5tB8CbGCKYfH6lcjX6AdOAsro0GE8c779M3iAzCtg4LHi7J9cRuwKQPlVwmawZ1hLCqrvWQ2+yoOxC6Pc3+q8byIzjdfW/pItaMzi4c8ih9L0D+DzsaRsLAbxNI2tcdodQn3ipppe0Z8prdz0+MeZEAuNFoP+pRKh21Wcoxco4dhnyXpHzSBPKUSpPvKzBMLEuLaCGDP106PTOWfdmaJHSKXi1ErXmlX3T29gLzMVqqBWKod6GJosjEzKzZqkx1+DjPIRqTdCb5V4Gl2/WOsxLKiodwNn7of+8CiIMNt8NLIpZG+vOiaAqmKm0KhFSF59p1yiimDD+LOOAeFZwO7J2eQD4PXO4d839NKb9gM6XgQnAuqfK4i1/WasDADRPMr64j3RzOHlJWx+d8UvhD/hLvFkSRq/MjFtYJR/OMR2IPHaj7ZumLEj1FxXaWHaKo9x+CAs8QSXk+M1I3D833Kgpa+8TjV9aTG3n/ukWta2Vi6bdnCVxgSvqtHgnZcBAKjbl64OVFBt8p5pDsiYQHP0mgLfgjkmxSEIftzb8629CK+xDP1ds0DwCFxLjAJpCEa6hMRFoGAE="
+            },
+            "time": {
+              "created": 1795985175814,
+              "completed": 1795985176790
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0138nwFCH48AsqzYzW9as2i5",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/ProjectPrincipal.ts",
+                "offset": 278,
+                "limit": 120
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/ProjectPrincipal.ts, lines 278-397\n278:         const loaded = this.fileManager.loadSourceText(filePath);\n279:         const sourceText = typeof loaded === 'string' ? loaded : await loaded;\n280:         if (!sourceText) {\n281:           if (isProjectPath) analyzeFile(filePath, undefined, '');\n282:           continue;\n283:         }\n284: \n285:         const result = tryParseFile(filePath, sourceText);\n286:         if (!result) continue;\n287:         this.fileManager.sourceTextCache.delete(filePath);\n288: \n289:         if (isProjectPath) {\n290:           const internalPaths = analyzeFile(filePath, result, sourceText);\n291:           if (internalPaths) for (const p of internalPaths) enqueue(p);\n292:         } else {\n293:           for (const specifier of extractSpecifiers(result, sourceText, filePath)) {\n294:             onSpecifier(specifier, filePath);\n295:             const resolved = this.resolveSpecifier(specifier, filePath);\n296:             if (resolved && !isInNodeModules(resolved)) enqueue(resolved);\n297:           }\n298:         }\n299:       }\n300:     } finally {\n301:       this.onPathAdded = undefined;\n302:     }\n303: \n304:     this.resolvedFiles = visited;\n305:   }\n306: \n307:   async getUsedResolvedFiles(onSpecifier: (specifier: string, filePath: string) => void) {\n308:     this.resolvedFiles.clear();\n309:     const visited = new Set([...this.entryPaths, ...this.programPaths]);\n310:     this.onPathAdded = p => visited.add(p);\n311: \n312:     try {\n313:       for (const filePath of visited) {\n314:         const loaded = this.fileManager.loadSourceText(filePath);\n315:         const sourceText = typeof loaded === 'string' ? loaded : await loaded;\n316:         if (!sourceText) continue;\n317: \n318:         const result = tryParseFile(filePath, sourceText);\n319:         if (!result) continue;\n320:         for (const specifier of extractSpecifiers(result, sourceText, filePath)) {\n321:           onSpecifier(specifier, filePath);\n322:           const resolved = this.resolveSpecifier(specifier, filePath);\n323:           if (resolved && !isInNodeModules(resolved)) visited.add(resolved);\n324:         }\n325:       }\n326:     } finally {\n327:       this.onPathAdded = undefined;\n328:     }\n329: \n330:     this.resolvedFiles = visited;\n331:     const usedFiles = new Set<string>();\n332:     for (const filePath of this.projectPaths) if (visited.has(filePath)) usedFiles.add(filePath);\n333:     return usedFiles;\n334:   }\n335: \n336:   private resolveSpecifier(specifier: string, containingFile: string): string | undefined {\n337:     return this.resolveModule(specifier, containingFile)?.resolvedFileName;\n338:   }\n339: \n340:   getUnreferencedFiles() {\n341:     return Array.from(this.projectPaths).filter(filePath => !this.resolvedFiles.has(filePath));\n342:   }\n343: \n344:   private getCachedFile(filePath: string) {\n345:     const cachedFile = this.cache.getCachedFile(filePath);\n346:     const skipExports = this.skipExportsAnalysis.has(filePath) || !this.isReportExports;\n347:     return cachedFile?.skipExports === skipExports ? copyFileNode(cachedFile) : undefined;\n348:   }\n349: \n350:   analyzeSourceFile(\n351:     filePath: string,\n352:     sourceText: string,\n353:     options: GetImportsAndExportsOptions,\n354:     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n355:     parseResult?: ParseResult,\n356:     cachedFile?: FileNode\n357:   ) {\n358:     if (cachedFile) return cachedFile;\n359: \n360:     const cached = this.getCachedFile(filePath);\n361:     if (cached) return cached;\n362: \n363:     const skipExports = this.skipExportsAnalysis.has(filePath);\n364: \n365:     if (options.isFixExports || options.isFixTypes) {\n366:       const ext = extname(filePath);\n367:       if (!DEFAULT_EXTENSIONS.has(ext) && this.compilers.has(ext)) {\n368:         options = { ...options, isFixExports: false, isFixTypes: false };\n369:       }\n370:     }\n371: \n372:     const visitor = ignoreExportsUsedInFile\n373:       ? (this._localRefsVisitor ??= buildVisitor(this.pluginVisitorObjects, true))\n374:       : (this._visitor ??= buildVisitor(this.pluginVisitorObjects, false));\n375: \n376:     const file = _getImportsAndExports(\n377:       filePath,\n378:       sourceText,\n379:       this.resolveModule,\n380:       options,\n381:       ignoreExportsUsedInFile,\n382:       skipExports,\n383:       visitor,\n384:       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,\n385:       parseResult\n386:     );\n387:     if (this.projectPaths.has(filePath)) this.cache.setFileData(filePath, copyFileNode(file));\n388:     return file;\n389:   }\n390: \n391:   invalidateFile(filePath: string) {\n392:     this.fileManager.invalidate(filePath);\n393:     this.cache.removeEntry(filePath);\n394:   }\n395: \n396:   reconcileCache() {\n397:     this.cache.reconcile();\n[Output truncated. Continue reading with offset: 398]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795985176792,
+              "ran": 1795985177183,
+              "completed": 1795985177206
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018CdEBcf1Acp5DRZUgmAcMV",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts",
+                "offset": 508,
+                "limit": 200
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts, lines 508-707\n508: \n509:   const analyzeSourceFile = (\n510:     filePath: string,\n511:     sourceText: string,\n512:     parseResult?: import('oxc-parser').ParseResult,\n513:     cachedFile?: FileNode\n514:   ) => {\n515:     if (!options.isSession && analyzedFiles.has(filePath)) return;\n516:     analyzedFiles.add(filePath);\n517:     subpathReferences.release(filePath);\n518: \n519:     const workspace = chief.findWorkspaceByFilePath(filePath);\n520: \n521:     if (workspace) {\n522:       const file = principal.analyzeSourceFile(\n523:         filePath,\n524:         sourceText,\n525:         analyzeOpts,\n526:         workspace.config.ignoreExportsUsedInFile,\n527:         parseResult,\n528:         cachedFile\n529:       );\n530: \n531:       const unresolvedImports = new Set<Import>();\n532:       for (const unresolvedImport of file.imports.unresolved) {\n533:         const { specifier } = unresolvedImport;\n534: \n535:         if (specifier.startsWith('http')) continue;\n536: \n537:         const sanitizedSpecifier = sanitizeSpecifier(specifier);\n538:         if (isStartsLikePackageName(sanitizedSpecifier)) {\n539:           file.imports.external.add({ ...unresolvedImport, specifier: sanitizedSpecifier });\n540:           subpathReferences.add(sanitizedSpecifier, filePath);\n541:         } else {\n542:           const candidate = join(dirname(filePath), sanitizedSpecifier);\n543:           const ext = extname(sanitizedSpecifier);\n544:           const aliases = extensionAlias[ext];\n545:           let isIgnored = isGitIgnored(candidate);\n546:           if (!isIgnored && aliases) {\n547:             const basePath = candidate.slice(0, -ext.length);\n548:             for (const alias of aliases) {\n549:               if (alias !== ext && isGitIgnored(basePath + alias)) {\n550:                 isIgnored = true;\n551:                 break;\n552:               }\n553:             }\n554:           }\n555:           if (!isIgnored && (!ext || (ext !== '.json' && !FOREIGN_FILE_EXTENSIONS.has(ext)))) {\n556:             unresolvedImports.add(unresolvedImport);\n557:           }\n558:         }\n559:       }\n560: \n561:       for (const filePath of file.imports.programFiles) {\n562:         const isIgnored = isGitIgnored(filePath);\n563:         if (!isIgnored) principal.addProgramPath(filePath);\n564:       }\n565: \n566:       for (const filePath of file.imports.entryFiles) {\n567:         const isIgnored = isGitIgnored(filePath);\n568:         if (!isIgnored) principal.addEntryPath(filePath, { skipExportsAnalysis: true });\n569:       }\n570: \n571:       if (file.imports.subpathImports) {\n572:         for (const specifier of file.imports.subpathImports) subpathReferences.add(specifier, filePath);\n573:       }\n574: \n575:       const wsDependencies = deputy.getDependencies(workspace.name);\n576:       for (const _import of file.imports.imports) {\n577:         if (!_import.filePath) continue;\n578:         const packageName = getPackageNameFromModuleSpecifier(_import.specifier);\n579:         if (!packageName) continue;\n580:         const isWorkspace = chief.isWorkspacePackageName(packageName);\n581:         if (isWorkspace || wsDependencies.has(packageName)) {\n582:           file.imports.external.add({ ..._import, specifier: packageName });\n583:           if (isWorkspace) subpathReferences.add(_import.specifier, filePath);\n584:         }\n585:       }\n586: \n587:       const manifest = chief.getManifestForWorkspace(workspace.name);\n588:       if (manifest && file.scripts && file.scripts.size > 0) {\n589:         const dependencies = deputy.getDependencies(workspace.name);\n590:         const dir = dirname(filePath);\n591:         const opts = {\n592:           cwd: dir,\n593:           manifestDir: workspace.dir,\n594:           rootCwd: options.cwd,\n595:           containingFilePath: filePath,\n596:           dependencies,\n597:           manifest: createManifest(manifest),\n598:           rootManifest,\n599:           getManifest,\n600:         };\n601:         const inputs = _getInputsFromScripts(file.scripts, opts);\n602:         for (const input of inputs) {\n603:           if (isCatalog(input)) {\n604:             counselor.addReference({ catalogName: input.catalogName, packageName: input.specifier });\n605:             continue;\n606:           }\n607:           input.containingFilePath ??= filePath;\n608:           input.dir ??= dir;\n609:           if (options.isProduction) input.production = true;\n610:           if (input.type === 'entry' && isDynamicPattern(input.specifier)) {\n611:             for (const entryPath of _syncGlob({ patterns: input.specifier, cwd: input.dir })) {\n612:               if (!isGitIgnored(entryPath)) principal.addEntryPath(entryPath, { skipExportsAnalysis: true });\n613:             }\n614:             continue;\n615:           }\n616:           const specifierFilePath = handleInput(input, workspace, filePath);\n617:           if (specifierFilePath) principal.addEntryPath(specifierFilePath, { skipExportsAnalysis: true });\n618:         }\n619:       }\n620: \n621:       if (file.importGlobs.length > 0) {\n622:         const [analyzedImportGlobs, entryImportGlobs] = partition(file.importGlobs, glob => glob.analyzeExports);\n623:         const analyzed = resolveImportGlobs(analyzedImportGlobs, filePath, principal.resolveGlobPattern, workspace.dir);\n624:         for (const importedFilePath of analyzed) {\n625:           if (!isGitIgnored(importedFilePath)) principal.addProgramPath(importedFilePath);\n626:         }\n627:         const entries = resolveImportGlobs(entryImportGlobs, filePath, principal.resolveGlobPattern, workspace.dir);\n628:         for (const importedFilePath of entries) {\n629:           if (!isGitIgnored(importedFilePath)) principal.addEntryPath(importedFilePath, { skipExportsAnalysis: true });\n630:         }\n631:       }\n632: \n633:       file.imports.unresolved = unresolvedImports;\n634: \n635:       const pluginRefs = externalRefsFromInputs?.get(filePath);\n636:       if (pluginRefs) for (const ref of pluginRefs) file.imports.externalRefs.add(ref);\n637: \n638:       const node = graph.get(filePath);\n639:       if (node) {\n640:         node.skipExports = file.skipExports;\n641:         node.imports = file.imports;\n642:         node.exports = file.exports;\n643:         node.duplicates = file.duplicates;\n644:         node.scripts = file.scripts;\n645:         node.importGlobs = file.importGlobs;\n646:         updateImportMap(node, file.imports.internal, graph);\n647:         node.internalImportCache = file.imports.internal;\n648:       } else {\n649:         updateImportMap(file, file.imports.internal, graph);\n650:         file.internalImportCache = file.imports.internal;\n651:         graph.set(filePath, file);\n652:       }\n653:     }\n654:   };\n655: \n656:   principal.init();\n657: \n658:   subpathReferences.reset();\n659: \n660:   streamer.cast('Analyzing source files');\n661: \n662:   await principal.walkAndAnalyze(\n663:     (filePath, parseResult, sourceText, cachedFile) => {\n664:       analyzeSourceFile(filePath, sourceText, parseResult, cachedFile);\n665:       const node = graph.get(filePath);\n666:       if (!node) return;\n667:       const paths: string[] = [];\n668:       for (const importPath of node.imports.internal.keys()) {\n669:         if (!isInNodeModules(importPath)) paths.push(importPath);\n670:       }\n671:       return paths;\n672:     },\n673:     (specifier, filePath) => subpathReferences.add(specifier, filePath)\n674:   );\n675: \n676:   for (const filePath of principal.getUnreferencedFiles()) {\n677:     if (IS_DTS.test(filePath)) {\n678:       const loaded = principal.fileManager.loadSourceText(filePath);\n679:       const sourceText = typeof loaded === 'string' ? loaded : await loaded;\n680:       principal.fileManager.sourceTextCache.delete(filePath);\n681:       if (isAmbientDeclarationFile(filePath, sourceText)) continue;\n682:     }\n683:     unreferencedFiles.add(filePath);\n684:   }\n685: \n686:   principal.reconcileCache();\n687: \n688:   perfObserver.addMemoryMark('build');\n689: \n690:   if (externalRefsFromInputs) {\n691:     for (const [filePath, refs] of externalRefsFromInputs) {\n692:       if (!graph.has(filePath)) graph.set(filePath, createFileNode());\n693:       // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion\n694:       for (const ref of refs) graph.get(filePath)!.imports.externalRefs.add(ref);\n695:     }\n696:   }\n697: \n698:   return {\n699:     graph,\n700:     configurationFiles,\n701:     entryPaths: principal.entryPaths,\n702:     analyzedFiles,\n703:     unreferencedFiles,\n704:     analyzeSourceFile: async (filePath: string) => {\n705:       const loaded = principal.fileManager.loadSourceText(filePath);\n706:       const sourceText = typeof loaded === 'string' ? loaded : await loaded;\n707:       analyzeSourceFile(filePath, sourceText);\n[Output truncated. Continue reading with offset: 708]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1795985177184,
+              "ran": 1795985177691,
+              "completed": 1795985177698
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011589,
+        "tokens": {
+          "input": 2,
+          "output": 261,
+          "reasoning": 167,
+          "cache": {
+            "read": 21050,
+            "write": 2080
+          }
+        }
+      },
+      {
+        "id": "msg_2290efef8001PczuUtIBmaWGN9",
+        "time": {
+          "created": 1795985178365,
+          "firstToken": 1795985179539,
+          "streamed": 1795985188651,
+          "completed": 1795985189523
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795985179541,
+              "completed": 1795985187608
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013mMhG43njMnbW9MMFrXYPp",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip && grep -n \"for (const workspace of\\|const unreferencedFiles\\|principal = \\|const graph\" src/graph/build.ts | head; ls test | grep -i \"jest\\|production\" | head -30; ls fixtures | grep -i \"production\"; sed -n 1,60p test/production-explicit-entry.test.ts 2>/dev/null"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "110:  for (const workspace of workspaces) {\n150:  for (const workspace of workspaces) {\n497:  const graph: ModuleGraph = new Map();\n499:  const unreferencedFiles = new Set<string>();\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795985187611,
+              "ran": 1795985188649,
+              "completed": 1795985188746
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.030182,
+        "tokens": {
+          "input": 2,
+          "output": 193,
+          "reasoning": 1073,
+          "cache": {
+            "read": 23130,
+            "write": 6082
+          }
+        }
+      },
+      {
+        "id": "msg_2290f2ab70015GU3jqcNC4bXR6",
+        "time": {
+          "created": 1795985189564,
+          "firstToken": 1795985190480,
+          "streamed": 1795985191372,
+          "completed": 1795985192195
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TRSH1J9DrhnSF4Ggc5oNkq",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip && sed -n 140,160p src/graph/build.ts; grep -rl \"production-explicit-entry\" test | head; ls ../../.agents; ls fixtures/production-explicit-entry; cat fixtures/production-explicit-entry/{package.json,knip.json}"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "      : toDependency(specifier, { containingFilePath, optional: true });\n    // The negated production entry pattern only applies to its own workspace, so a local\n    // preprocessor must be registered in the workspace holding it, not always in the root\n    const owner = isLocal ? chief.findWorkspaceByFilePath(specifier)?.name : undefined;\n    const name = owner ?? ROOT_WORKSPACE_NAME;\n    const inputs = preprocessorInputs.get(name);\n    if (inputs) inputs.push(input);\n    else preprocessorInputs.set(name, [input]);\n  }\n\n  for (const workspace of workspaces) {\n    const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n\n    streamer.cast('Analyzing workspace', name);\n\n    const manifest = chief.getManifestForWorkspace(name);\n    if (!manifest) continue;\n\n    const dependencies = deputy.getDependencies(name);\n\n    const tsConfigFilePath = join(dir, options.tsConfigFile ?? 'tsconfig.json');\ntest/entry/production-explicit-entry.test.ts\nCOMPILERS.md\nEXPORTS.md\nMODULE-GRAPH.md\nPERFORMANCE.md\nPLUGINS.md\nTESTS.md\nls: fixtures/production-explicit-entry: No such file or directory\ncat: fixtures/production-explicit-entry/package.json: No such file or directory\ncat: fixtures/production-explicit-entry/knip.json: No such file or directory\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795985190481,
+              "ran": 1795985191361,
+              "completed": 1795985191776
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0079877,
+        "tokens": {
+          "input": 2,
+          "output": 168,
+          "reasoning": 0,
+          "cache": {
+            "read": 29212,
+            "write": 1353
+          }
+        }
+      },
+      {
+        "id": "msg_2290f3515001z0Jb5M7ogGiebP",
+        "time": {
+          "created": 1795985192219,
+          "firstToken": 1795985193356,
+          "streamed": 1795985194175,
+          "completed": 1795985194673
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01KN9HiPpsrntwMAPGEsVcn6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip && cat test/entry/production-explicit-entry.test.ts; ls test/plugins | grep -i jest; cat test/plugins/jest.test.ts | head -30; sed -n 1,80p ../../.agents/TESTS.md; grep -n \"const principal\\|let principal\" src/graph/build.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/entry/production-explicit-entry');\n\ntest('Keep explicit production entry also run by a development task', async () => {\n  const options = await createOptions({ cwd, isProduction: true });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, { ...baseCounters, processed: 2, total: 2 });\n});\njest-manual-mocks.test.ts\njest-module-calls.test.ts\njest-negated-test-match.test.ts\njest-prefix-workspace.test.ts\njest-prefix.test.ts\njest-projects.test.ts\njest-transform.test.ts\njest-virtual-mocks.test.ts\njest.test.ts\njest2.test.ts\njest3.test.ts\njest4.test.ts\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport { join } from '../../src/util/path.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/jest');\n\ntest('Find dependencies with the Jest plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(!issues.devDependencies['package.json']?.['jest-environment-node']);\n\n  assert(issues.unlisted['jest.config.shared.js']['@jest/types']);\n  assert(issues.unlisted['jest.setup.js']['@testing-library/jest-dom']);\n  assert(issues.unlisted['jest.config.js']['@jest/types']);\n  assert(issues.unlisted['jest.config.js']['@side/jest-runtime']);\n  assert(issues.unlisted['jest.config.js']['@nrwl/react']);\n  assert(issues.unresolved['jest.config.js']['babel-jest']);\n  assert(issues.unresolved['jest.config.js']['identity-obj-proxy']);\n  assert(issues.unresolved['jest.config.js']['jest-junit']);\n  assert(issues.unresolved['jest.config.js']['jest-phabricator']);\n  assert(issues.unresolved['jest.config.js']['jest-runner-eslint']);\n  assert(issues.unresolved['jest.config.js']['jest-silent-reporter']);\n  assert(issues.unresolved['jest.config.js']['uninstalled-environment']);\n  assert(issues.unresolved['jest.config.js'][join(cwd, '__mocks__/fileMock.js')]);\n\n# Tests\n\n`packages/knip/test`, fixtures in `packages/knip/fixtures`. Most tests run\n`main()` on a fixture directory and assert on the returned `counters`/`issues`.\n\n## Convention\n\n`test/<theme>/<leaf>.test.ts` ↔ `fixtures/<theme>/<leaf>`, passed as\n`resolve('fixtures/<theme>/<leaf>')` — `resolve` anchors at `packages/knip`, so\nthe path is explicit, not relative to the test file.\n\n- A theme's base test uses the leaf `basic`.\n- `cli/`, `fix/`, `e2e/` intentionally reuse other themes' fixtures by their\n  full path (they test the reporter/fixer/toolchain, not the fixture).\n- Runtimes and platforms walk directories in different orders, so issue maps\n  like `issues.files` have no stable key order. Sort the keys before comparing\n  more than one.\n- Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.\n  `baseCounters` zeroes every issue type, so assert on `issues.*` only for a\n  non-zero count or a specific identifier.\n- `counters.total` counts project files and `processed` analyzed files; neither\n  counts findings.\n\n## Structure & placement\n\nTests vary along four axes (mechanism · issue-type · config · scope) that a flat\nname can't capture. Each test is filed by its subject, first match wins — this\nis also the map:\n\n1. Mechanism — graph construction / reference-following; asserts `counters`:\n   `re-exports`, `imports`, `namespaces`, `resolution`\n   (tsconfig/subpath/module-resolution), `compilers`, `language`\n   (jsx/jsdoc/commonjs/custom-elements).\n2. Issue type — a reported finding (`issues.*`): `exports`, `dependencies`\n   (incl. peer, catalog, binaries), `types` (incl. enum members, dts).\n3. Config / mode: `entry`, `ignore`, `ignore-exports-used-in-file`,\n   `tags-hints`, `plugin-config` (plugin entry & script parsing), `infra`\n   (gitignore, zero-config).\n4. Scope: `workspaces` — only when the test is _about_ monorepo orchestration; a\n   workspace merely used to exercise a mechanism/issue stays with it (leaf\n   carries `-workspace`).\n\nSo `imports` (does knip follow a syntax → `counters`) and `exports` (is an\nunused export reported → `issues`) are different axes, not competing categories.\n\nOutside the axis, by their own conventions: `plugins/` (one+ per plugin), `cli/`\n(flags & reporters via `exec`), `fix/` (`--fix` via `copyFixture`), `e2e/` (tsgo\nround-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.\n\n## Fixtures\n\n- Extend an existing fixture whenever possible; several tests may share one\n  (e.g. a default and an `isProduction` run). Add a fixture only for a scenario\n  that can't coexist with existing ones, like a function vs an object config\n  export.\n- Use descriptive names like `module.ts` and `barrel.ts`, or a theme such as\n  fruits or animals to show relation/hierarchy. Avoid `foo` and other vague\n  names.\n- Use empty files when sufficient (e.g. to verify an import specifier or entry\n  file).\n- Use committed fixtures; don't generate fixture files at test time. Ignored\n  files and nested `.gitignore` files can be force-added.\n- Don't stretch a regression fixture whose shape exercises a specific heuristic;\n  add a minimal fixture for the new bug instead.\n- In workspace fixtures, cross-workspace imports reach source only through the\n  package's `exports` or committed `node_modules` symlinks. With only `main` the\n  edge silently drops, so confirm it before debugging analysis.\n\n### Plugin fixtures\n\n- Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.\n- Write readable tests. Cover a new config location with one or a few cases in a\n  committed fixture; don't enumerate every supported location, loop over cases\n  or generate config files at test time. Accepted loops are single `[false,\ntrue]` flags.\n- Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n  `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;\n  default entry patterns would pick those up regardless.\n- Keep function config fixtures realistic: check parameters in branch conditions\n  so a wrong value leaves an entry file unused. Don't `throw` to assert\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795985193358,
+              "ran": 1795985194170,
+              "completed": 1795985194254
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006638,
+        "tokens": {
+          "input": 2,
+          "output": 181,
+          "reasoning": 0,
+          "cache": {
+            "read": 30565,
+            "write": 707
+          }
+        }
+      },
+      {
+        "id": "msg_2290f3ec3001inDPAtXV7s07MC",
+        "time": {
+          "created": 1795985194696,
+          "firstToken": 1795985195599,
+          "streamed": 1795985199415,
+          "completed": 1795985200231
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Create the fixture and test first (TDD)."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Vyr2QkiEYthGrvTciEpRME",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip && d=fixtures/plugins/jest-production-module-name-mapper && mkdir -p $d/src/lib && cd $d && \ncat > package.json <<'EOF'\n{\n  \"name\": \"@fixtures/jest-production-module-name-mapper\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"devDependencies\": {\n    \"jest\": \"*\"\n  },\n  \"jest\": {\n    \"moduleNameMapper\": {\n      \"^@lib$\": \"<rootDir>/src/lib\"\n    }\n  }\n}\nEOF\ncat > tsconfig.json <<'EOF'\n{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"paths\": { \"@lib\": [\"./src/lib\"] }\n  },\n  \"include\": [\"src/**/*\"]\n}\nEOF\ncat > knip.json <<'EOF'\n{\n  \"entry\": [\"src/main.ts!\"],\n  \"project\": [\"src/**/*.ts!\"]\n}\nEOF\ncat > src/main.ts <<'EOF'\nimport { greet } from '@lib';\n\nconsole.log(greet());\nEOF\ncat > src/lib/index.ts <<'EOF'\nimport { NAME } from './name';\n\nexport function greet(): string {\n  return NAME;\n}\nEOF\ncat > src/lib/name.ts <<'EOF'\nexport const NAME = 'world';\nEOF\ncd ../../..\ncat > test/plugins/jest-production-module-name-mapper.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/jest-production-module-name-mapper');\n\ntest('Keep a moduleNameMapper target imported by production code in the production graph', async () => {\n  const options = await createOptions({ cwd, isProduction: true });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, { ...baseCounters, processed: 3, total: 3 });\n});\nEOF\nbun test test/plugins/jest-production-module-name-mapper.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985195606,
+              "ran": 1795985199412,
+              "completed": 1795985199447
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0191162,
+        "tokens": {
+          "input": 2,
+          "output": 896,
+          "reasoning": 0,
+          "cache": {
+            "read": 31272,
+            "write": 2810
+          }
+        }
+      },
+      {
+        "id": "msg_2290f54a8001CE8h6dzUQB1R4e",
+        "time": {
+          "created": 1795985200303,
+          "firstToken": 1795985201716,
+          "streamed": 1795985202542,
+          "completed": 1795985203252
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShQcKEAgUGAI4AUIIdGhpbmtpbmcSDKwoN6HBuG/88vXjvhoMokwuuPOTE7zlghGXIjAm28WlnXMmBE95IauZvyheI/o+H5oAuyFxGpswAJ3Pcvmxxb9vGrR1MPiS304MengqogYI5aOVK3pSqO+FkSBn/G/fnNnITzAN9wxMTRNl0O853mjn+D35mJ3eHOyN/YnlYCFPaIR/qYUUCmZdIokEIeFU8kJaXlOtFwA1sRGn4RmzDXNi9aFhrRoziNIXzwlRbb7PI0gHhbu4dRR0XG2iOSYoyRkESRn8rv9n+YrKXiwbkh1VnFPgAvQv6go9W5Np7xzOhkK9N05PJ8uDjR3Dwq47xzkCG0CqNhnfmkkBBm8XKUJmPNJZnRLJmsJDyA6mGMREmiCkqSBuinNyTKPvdlD1NW40Aw34nS5iWQfAWKM1Mg2ezR3+qWGqvSMVVGJRW/efdr4ClO+u9I1LCCBMjHbS5vOZK390jvl44/LRnA26Mkvfw51flPanBlcGdNCjUMHQVmC0Q3uU3WkW+e0dQn0COC1uDjQAp15L1YEXAeY5HUPE14clq2b7Cje1sBQRPdz0bFK0NFNdwnOEpI0K7oVKkxtsD70QysGZhJsDac5yGloyvJqbYf3tCir+GOD1w41f5pFeliZAuNS7tGF5LbgUiNBm1Ie+uBN+Ee4wlwBv3qEZ6oX6r+gtX6gJjiHhOF1sDC2EEzycRuTcQvlTOLGkCyAjvNSN0ZxBcShROfqLdCK4yx2Pqkox/phN8adfpwnlXvznnMcxg9NJu+b+TMkJuDKNMV42jiaARbTj/3e9BpTC4BPtZKYGqhTteJHRnKWI8uBWdg8UTOMZ6TFnSKWl5g8FQYSg/xMQHi3tFvk7vAWM3S7PBxcSMg0Sq3+BK81/5o1pSww5FGL3fRrUOaviGUCWvmZEz4gn9b25Pqx+eRDXWLmwcjPboM1xAE0Km4/3iBIkO0m55+iSfuVYfgTZaOpW89cOLCn2wwyT+vu9ZIKYhO042MogRB+nbS5DtMRBDQ+1CQ15Zd0VocCgUH19LM2Bikwi9MTCsVw57Irs12c4K39sHiwCqOk9HbBDfMFLL4gRgWzq7BJLPCH0ViPrmnwyubyDCC/kCY+eWovDSmJAbqpzZn+kkSHZlcgDkvBfX2FD+g4J5zs2o9yI6R8MPuOVq9GAAsU3fOWBK2jfYjBNGAE="
+            },
+            "time": {
+              "created": 1795985201718,
+              "completed": 1795985202290
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011i2ETXKnMRVkvzFhgKo9qc",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "ls fixtures/plugins/jest-production-module-name-mapper test/plugins/jest-production-module-name-mapper.test.ts; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ls: fixtures/plugins/jest-production-module-name-mapper: No such file or directory\nls: test/plugins/jest-production-module-name-mapper.test.ts: No such file or directory\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985202291,
+              "ran": 1795985202540,
+              "completed": 1795985202929
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007752200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 150,
+          "reasoning": 48,
+          "cache": {
+            "read": 34082,
+            "write": 944
+          }
+        }
+      },
+      {
+        "id": "msg_2290f6041001izCfHl3xx4DpXo",
+        "time": {
+          "created": 1795985203270,
+          "firstToken": 1795985204498,
+          "streamed": 1795985210384,
+          "completed": 1795985211217
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing was created; I'll use the write tool."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QWU5GNn8f7bbm9rsEj3YBQ",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/package.json",
+                "content": "{\n  \"name\": \"@fixtures/jest-production-module-name-mapper\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"devDependencies\": {\n    \"jest\": \"*\"\n  },\n  \"jest\": {\n    \"moduleNameMapper\": {\n      \"^@lib$\": \"<rootDir>/src/lib\"\n    }\n  }\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985204502,
+              "ran": 1795985205636,
+              "completed": 1795985205652
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NyqDfTG2DpUXfLBsfeqgAj",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/tsconfig.json",
+                "content": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"module\": \"esnext\",\n    \"moduleResolution\": \"bundler\",\n    \"paths\": { \"@lib\": [\"./src/lib\"] }\n  },\n  \"include\": [\"src/**/*\"]\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/tsconfig.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985205637,
+              "ran": 1795985206375,
+              "completed": 1795985206398
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01AzBU6CrskM1CYCujJnYoBJ",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/knip.json",
+                "content": "{\n  \"entry\": [\"src/main.ts!\"],\n  \"project\": [\"src/**/*.ts!\"]\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/knip.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985206376,
+              "ran": 1795985207148,
+              "completed": 1795985207162
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UhtCkf1w5xNJErBernVi1y",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/main.ts",
+                "content": "import { greet } from '@lib';\n\nconsole.log(greet());\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/main.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985207151,
+              "ran": 1795985207896,
+              "completed": 1795985207911
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BZUkomF5PF4REU3GBM8Cr7",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/index.ts",
+                "content": "import { NAME } from './name';\n\nexport function greet(): string {\n  return NAME;\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/index.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985207900,
+              "ran": 1795985208387,
+              "completed": 1795985208400
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0139wFCyE5Y1LXY3ohbrXE7D",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/name.ts",
+                "content": "export const NAME = 'world';\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/name.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985208388,
+              "ran": 1795985209021,
+              "completed": 1795985209030
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VhtejzZe6LsN9fy98LJpw8",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/test/plugins/jest-production-module-name-mapper.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/jest-production-module-name-mapper');\n\ntest('Keep a moduleNameMapper target imported by production code in the production graph', async () => {\n  const options = await createOptions({ cwd, isProduction: true });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, { ...baseCounters, processed: 3, total: 3 });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/plugins/jest-production-module-name-mapper.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985209022,
+              "ran": 1795985210383,
+              "completed": 1795985210406
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9e181f3b6fff597641aa9a1cf2a7d2814b529ede",
+          "end": "c0b82e63e90e5307955e4921fb8b861640ce5248",
+          "files": [
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/knip.json",
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/package.json",
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/index.ts",
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/lib/name.ts",
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/src/main.ts",
+            "packages/knip/fixtures/plugins/jest-production-module-name-mapper/tsconfig.json",
+            "packages/knip/test/plugins/jest-production-module-name-mapper.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0182891,
+        "tokens": {
+          "input": 2,
+          "output": 1411,
+          "reasoning": 0,
+          "cache": {
+            "read": 35026,
+            "write": 269
+          }
+        }
+      },
+      {
+        "id": "msg_2290f7f67001b5D1wwSs5y17V2",
+        "time": {
+          "created": 1795985211245,
+          "firstToken": 1795985212474,
+          "streamed": 1795985212929,
+          "completed": 1795985214640
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_0165SaumtQkBuy19WGE7dXxW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/jest-production-module-name-mapper.test.ts 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  devDependencies: 0,\n  optionalPeerDependencies: 0,\n  unlisted: 0,\n  binaries: 0,\n  unresolved: 0,\n  exports: 0,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  catalogReferences: 0,\n  cycles: 0,\n  processed: 3,\n  total: 3,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/test/plugins/jest-production-module-name-mapper.test.ts:14:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Keep a moduleNameMapper target imported by production code in the production graph [117.35ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [1273.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985212475,
+              "ran": 1795985212927,
+              "completed": 1795985214233
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c0b82e63e90e5307955e4921fb8b861640ce5248",
+          "end": "c0b82e63e90e5307955e4921fb8b861640ce5248",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0095385,
+        "tokens": {
+          "input": 2,
+          "output": 135,
+          "reasoning": 0,
+          "cache": {
+            "read": 35295,
+            "write": 1862
+          }
+        }
+      },
+      {
+        "id": "msg_2290f8cc3001JJxvwiLx2zRvXc",
+        "time": {
+          "created": 1795985214664,
+          "firstToken": 1795985215903,
+          "streamed": 1795985218944,
+          "completed": 1795985219601
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9gYKEAgUGAI4AUIIdGhpbmtpbmcSDAohvNPxksuwDwa7bxoMPGkpXeNvxboIK8ykIjA8+j+yrq8Exnh97+RC4SP5Rd02/9H0v9x62PfnjqAQ8ceouHUMlLa6D7Oa/A+kO8EqkwbvihlrZdfXUN57dKTMyg0die7UxNnGvnu1OWwfV4pwkX/eN/g6811N5+Jg3R6nLZDCGdrvZED66BXPUKO48TH4aecMRy3HNB1CpMWEHtjZ50/0BThecj6+eYse3nEL/YfImpvtEGIRawHhuCBl1TBa+Gv6OuBqDpZtxrU4IJk+5SSGkzlBhzbUtYncoqiOqKhCcBlL90EpcdaP3btOOasWaU5fvjVlrK9bOD3aaLHuDNQ00AIb+rRc7pmSXHugUzye7JwinlJIbVwJsmn+/ErIaYdi4giyC+NcJSu5grmtrX6pddoHe2BCMpmhjpgc/yk7si4MK7IQsbGOngz9A/L+p+DHpt+x5FJAr/C+BnQK7vTCE8oXwBbPr0HRolnBDFd1yCGwFLDJl8aLNZBk38gVidnu1PNHp5vpCoWXhVPZ5enHwqJjdw1vLo+LAWwVDIoo4vvq92+dUIkYYKOgI4zq3YWL/UEj0BnlwfGs3hwAV34Pdx1woTb9VqQ57URLtN2ggV0ioC/LbNNqVpOG7UISLD/lFjAtNHC5TSEj7wAzdIuFnU1RFB9WWK11uZ/NMQg8M8KRhyUh77QnObzEB67uij5Lss31MjglVtRicMbpdh+qpKxApVKWj3Zouu9aAy+UwLzeBhs3/mZsAeNjDrDAmXHqDc23sRBg8mfqK7NznAHuaCH6COyEbRtS5bnmeupQ0/5+5MsFJ1S2SDpz4qexb0hH5LWQeZcxxwpMIq21PodaNtXL21AsbEIXIVww1f1CsN5Jhf+KQC1vh5a84fXhQTZlt/y8+IbUcqqWjIwhwBihSBwzXklvqgdfjFewTcdgYflZQk/PAlChMgysep1U72g6cny1OI/UJuTwE4wWDYCrFlPZxk8OrOpdgTnOI+glb8VYnpFxnSfSAr1yw2V/0MgVBUtKBuNXJmBg9IygrrEiepmQ6DAEmeAUpfatYC0JxyIMFU/+YTmq+6X7MksHQPQHyfHE2oVKXCQdwFO8pem5j5e4F4f/wVhFUR6kPMassq9scqp8BzhBLsW3PFpgDEejGAE="
+            },
+            "time": {
+              "created": 1795985215905,
+              "completed": 1795985215967
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01M7y3MF8PheVkyQRn36K9th",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts",
+                "oldString": "    const developmentFilePaths = new Set<string>();\n\n    const addPattern",
+                "newString": "\n    const addPattern"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/graph/build.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/graph/build.ts",
+                    "patch": "Index: packages/knip/src/graph/build.ts\n===================================================================\n--- packages/knip/src/graph/build.ts\n+++ packages/knip/src/graph/build.ts\n@@ -308,9 +308,8 @@\n     const entryPatternsSkipExports = createPatternMap();\n     const productionPatterns = createPatternMap();\n     const productionPatternsSkipExports = createPatternMap();\n     const projectFilePatterns = new Set<string>();\n-    const developmentFilePaths = new Set<string>();\n \n     const addPattern = (map: PatternMap, group: string, pattern: string) => {\n       let patterns = map.get(group);\n       if (!patterns) map.set(group, (patterns = new Set()));\n",
+                    "status": "modified",
+                    "additions": 0,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985215968,
+              "ran": 1795985216991,
+              "completed": 1795985217018
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PqfWsaWaSTCuaA31S14pQU",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts",
+                "oldString": "  for (const workspace of workspaces) {\n    const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n\n    streamer.cast('Analyzing workspace', name);",
+                "newString": "  const developmentFilePaths = new Set<string>();\n\n  for (const workspace of workspaces) {\n    const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n\n    streamer.cast('Analyzing workspace', name);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/graph/build.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/graph/build.ts",
+                    "patch": "Index: packages/knip/src/graph/build.ts\n===================================================================\n--- packages/knip/src/graph/build.ts\n+++ packages/knip/src/graph/build.ts\n@@ -146,8 +146,10 @@\n     if (inputs) inputs.push(input);\n     else preprocessorInputs.set(name, [input]);\n   }\n \n+  const developmentFilePaths = new Set<string>();\n+\n   for (const workspace of workspaces) {\n     const { name, dir, ancestors, config: baseConfig, manifestPath: filePath } = workspace;\n \n     streamer.cast('Analyzing workspace', name);\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985216993,
+              "ran": 1795985218133,
+              "completed": 1795985218151
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DAfi9XjieP1XABUDEHdEb1",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip/src/graph/build.ts",
+                "oldString": "        if (!isInNodeModules(importPath)) paths.push(importPath);\n      }",
+                "newString": "        if (isInNodeModules(importPath)) continue;\n        if (developmentFilePaths.has(importPath)) principal.addProjectPath(importPath);\n        paths.push(importPath);\n      }"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/graph/build.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/graph/build.ts",
+                    "patch": "Index: packages/knip/src/graph/build.ts\n===================================================================\n--- packages/knip/src/graph/build.ts\n+++ packages/knip/src/graph/build.ts\n@@ -666,9 +666,11 @@\n       const node = graph.get(filePath);\n       if (!node) return;\n       const paths: string[] = [];\n       for (const importPath of node.imports.internal.keys()) {\n-        if (!isInNodeModules(importPath)) paths.push(importPath);\n+        if (isInNodeModules(importPath)) continue;\n+        if (developmentFilePaths.has(importPath)) principal.addProjectPath(importPath);\n+        paths.push(importPath);\n       }\n       return paths;\n     },\n     (specifier, filePath) => subpathReferences.add(specifier, filePath)\n",
+                    "status": "modified",
+                    "additions": 3,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985218134,
+              "ran": 1795985218943,
+              "completed": 1795985218962
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c0b82e63e90e5307955e4921fb8b861640ce5248",
+          "end": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "files": [
+            "packages/knip/src/graph/build.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011934700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 671,
+          "reasoning": 22,
+          "cache": {
+            "read": 37157,
+            "write": 514
+          }
+        }
+      },
+      {
+        "id": "msg_2290fa035001qSvKE5lGPlXDAR",
+        "time": {
+          "created": 1795985219644,
+          "firstToken": 1795985220805,
+          "streamed": 1795985221731,
+          "completed": 1795985231450
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_015CwU4sJELXYK43ipmt53EZ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/jest-production-module-name-mapper.test.ts test/entry/production-explicit-entry.test.ts test/plugins/vitest*.test.ts test/plugins/jest.test.ts 2>&1 | tail -15; npx tsc --noEmit -p . 2>&1 | tail -5; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 30 pass\n 0 fail\nRan 30 tests across 25 files. [777.00ms]\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n M src/graph/build.ts\n?? fixtures/plugins/jest-production-module-name-mapper/\n?? test/plugins/jest-production-module-name-mapper.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985220806,
+              "ran": 1795985221730,
+              "completed": 1795985231081
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "end": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0079961,
+        "tokens": {
+          "input": 2,
+          "output": 211,
+          "reasoning": 0,
+          "cache": {
+            "read": 37671,
+            "write": 846
+          }
+        }
+      },
+      {
+        "id": "msg_2290fce6c001wlQTB80KBkswFH",
+        "time": {
+          "created": 1795985231473,
+          "firstToken": 1795985232758,
+          "streamed": 1795985234143,
+          "completed": 1795985240097
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5gYKEAgUGAI4AUIIdGhpbmtpbmcSDBsoE7r9+1S11zN95RoMqREp/2jeiBEy+US7IjAaupFNY+hbYJVAfwehvqzbxNJ7JfOPgpxQQFwrbjFCZVOxtL71UrjevY9OBq3GTUIqgwZNIlZw1/gPyirg8gybxQ+XeSac1kGLfI2Mgy3ZYSKpfYDuAlmHb4GNOJ2fNNVTPUYh8CoPUx30WnuOc0DDMaaLBKtVQAECgHjJQmBqqz4q+fPQ/JTAeJkizT+07Ei5fdt2Aq9MGIs4s3rOBUN58bCBMXh8g4QLcxkx7aJZgE7Ck6gTVyOKAs0E6H9sg9kry7+h9cAjqLIW/xTGEJ2E5ZS0vNlYBHCUoM1u0TFEpbtJ4hhGqi3kOdaqDnYh3KKe52T+jnDhXnVRzOvPKRtnz777dQfjxFlYsBuusZmH+cE0YQBBkTZBIJb0BxJFV0G4A/02u7DCYn+e/9FyE6xX848m9zoJnn/KugvOmie/f6xxP0xY0NHp/bFprcCXss0MHXGCqaN2eHJJYZ0SUIMEzA86g289SKluGXdkRliRdKoVZvlGAPmn0Vw8Nmpe9CIdsYNdLvz/IjDlaErSC/inipUbou/e/EoJcPioclhBpCGxRTnE8QnQPjiWpSNVazXRJYhdr+mOBxSDEKx3FlniTKv3GNFAN7TNauOgSFbv0hRjlyrjCHVOZiBIlR8RB2/MJJJjhfc6Cj1oY5c4TnBUh+dLuCG5MSQTKmo2DuoLMZib7oY4OerhTLbFWjpQas1POnkPXcNAemim95etgl2EKPf4T9kGZPGIqQcCk7jyQw9+zPw3tyQ2bf/+NpR/uVY4eFeMs/twlJZGYJ5I9PN8WzgOvddWyRgtOtdNt69r0F2Y+GbxQqG9IdopODmv24gF+Won2ku9GLVR8Xs9GCkclP5j8zPX7YWBQbBEGbl2Ys1KwGXFzRg2GE82dDbPOeXjwif3BLEDdAP9KTyg4rEg1xgElQ0wHhuRFLxTRzw2HaIuUbw2ay4cSxqyQ952rAiX/AWoWdFyzJ5XxTeme+ZXjEdy8EcxJUaPdhi+fYzBHmSOD0Tt6mWORwkbuLpZ851XgAevnPrvGUUuWCpNKsYf+SnPcQocdhINtb2JR1FQotrYJbIrTE9qG+9M/ZSdF597Ibstw7oYAQ=="
+            },
+            "time": {
+              "created": 1795985232759,
+              "completed": 1795985232796
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0191ute33jP2KaViiG59FBB1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "grep -rl \"isProduction\" test | xargs bun test 2>&1 | tail -8; pnpm build 2>&1 | tail -5; cd ../.. && pnpm exec oxlint packages/knip/src/graph/build.ts 2>&1 | tail -3; pnpm exec prettier --check packages/knip/src/graph/build.ts packages/knip/test/plugins/jest-production-module-name-mapper.test.ts 2>&1 | tail -3",
+                "workdir": "/Users/Shared/opencode-study/active/knip-59ad5aba/packages/knip",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 252 pass\n 0 fail\nRan 252 tests across 77 files. [5.12s]\nzsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985232800,
+              "ran": 1795985234141,
+              "completed": 1795985239621
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "end": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0080032,
+        "tokens": {
+          "input": 2,
+          "output": 281,
+          "reasoning": 26,
+          "cache": {
+            "read": 38517,
+            "write": 431
+          }
+        }
+      },
+      {
+        "id": "msg_2290ff031001knizWU3DR3kH9V",
+        "time": {
+          "created": 1795985240119,
+          "firstToken": 1795985241820,
+          "streamed": 1795985246498,
+          "completed": 1795985247041
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS6QYKEAgUGAI4AUIIdGhpbmtpbmcSDPMNNZHq5IHdTX8ifRoMENulaNNbqHt4yK4ZIjAw/4bouYl6ECJP//WZM2XusKh5di0MfNdV3Nn+TMm9FiVGvI7fVofTfPzdKR+SNAAqhgYn3acIxXFXNa/HFtXx9shDI7jzMuPWkcy9evpfxXqtIsAJ1bch9KU8NTO+hJWIWdoXr2n4rkkJsvBACIf4IJ3xQvehL+2MruMZEZbRrsu6lp778pW2+0GPwOBRBU32ZpiMtJAtiDcrh6xieyyCNix2OEXaSnUtut7uFWXma37GVD01UjxPJ+Zwwb9pRLK2k1igA6b8riAAwxI2gbyP791NEHTN4Q1xXTc6CunlMN7RMgR4ZbV2HEJ7DjCbg5tkc6YMGUuOI0x8V6lJtNBc+rJDrGCZ1kUpwwCSYFNWJl3BDSn5JIn6Qa+wf3jVTZSjeMdKEkUrIgHLvMnNHRQRFlXAjN7BjoA0mGUaY8mrzmkEbngFCCMEOcHWy98c/h6L7AWSlakQVQseerggrg47i4CXu5Vpu/cVx2yBP8dd4nNx0jE+qOpvdmeuO4wIPKwQjGUy4ufzoeyIFXuoUCOkG+/vGP+GkJmjETVLWoHtfo1O6oh0syPipR5uHUzSl2b8ji4Z3uN74frXgXzeW4ursDm+hK9FAUO/wcq1hS8IlBnK7cQnG3FtL9h0D7ahSSWpozl3+K0lzEf6aOegSlePokUwaz+C+9/bBWPM8SMM84EyNAIzNdUO0g/YvwslSG5SCgYnWBYbBc4dUvoktOR405oqKqpaSAFX0mQy5mgG43Et0vHPM+UWp4yUUEd05mZpo2Aunh1N/SDUKjxo85pJWAbYkUkhmZKjpAQ0q6DRNH+vL+TSOC9ombPH2BHi41sX0WNq/WXHzV5zpw1pjY5WMgdpyppEySnONj1VM18r7T8udGK53E1wPmtUFCT7zLeO+ecBn1fh+z0IzV5UJDHU3XL1GP05eyEWNHHhDfh8WMPGHSjvntxHg3Y75srUVtsTukBoUoxSELAgQAbS2tlgBPYX6F0oDb0iOlReE7t42rER9n/IWGhsmgOdTeiD/Qv4bghb9F5dyadlR1FsKZfpA4sCs8+T0FVlj2dFyunFl2AzWr4k4Li3EwpRepikRCaFyNUgPb9eftsYAQ=="
+            },
+            "time": {
+              "created": 1795985241821,
+              "completed": 1795985246479
+            }
+          },
+          {
+            "type": "text",
+            "text": "`knip --production` now keeps a file in the production graph when production code imports it, even if a development-only input also names it. That covers the Jest `moduleNameMapper` target from the issue.\n\nThe new regression test passes, and so do the 252 existing tests that run in production mode. It failed before the change. I couldn't run `pnpm build`, lint or the format check because `pnpm` isn't installed here, so type-checking and formatting haven't been verified.\n\n**Cause:** in production mode, files named by development inputs are left out of the project paths. A Jest mapper target, like `src/lib/index.ts`, was left out even when `src/main.ts` imported it. Without being a project file, it wasn't analyzed, so `NAME` in `name.ts` looked unused.\n\n**Fix, in `packages/knip/src/graph/build.ts`:**\n- When an analyzed production file imports a path from that set, the path is added back as a project path before the walk continues. It is then analyzed and its imports are followed.\n- A file only a development tool names, such as a Vitest reporter, is still excluded. The existing tests for those cases still pass.\n- I moved `developmentFilePaths` out of the per-workspace loop so one set is shared. All workspaces use one principal, and the paths are absolute.\n\nI did not take the issue's first suggestion, adding these files to the production project paths up front. That would report development-only files as unused again, which the earlier commit deliberately fixed.\n\n**Test:** the new fixture is `fixtures/plugins/jest-production-module-name-mapper`, a copy of the issue's reproduction. Its test is `test/plugins/jest-production-module-name-mapper.test.ts`. It runs in production mode and expects 3 files processed and no issues.\n\nOne case is not covered. A development-named file that is imported only by a non-project file, which production code in turn imports, still won't be added back. I left it alone as an unlikely edge case."
+          }
+        ],
+        "snapshot": {
+          "start": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "end": "defd459c7ef1efe85349373d70ca9d54abb7895b",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0115488,
+        "tokens": {
+          "input": 2,
+          "output": 624,
+          "reasoning": 39,
+          "cache": {
+            "read": 38948,
+            "write": 408
+          }
+        }
+      },
+      {
+        "id": "msg_229100b4f001Q3QhByJQmzA15P",
+        "time": {
+          "created": 1795985247055
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

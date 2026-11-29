@@ -1,0 +1,147 @@
+diff --git a/packages/knip/fixtures/plugins/angular5/angular.json b/packages/knip/fixtures/plugins/angular5/angular.json
+new file mode 100644
+index 000000000..164f28ebb
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/angular5/angular.json
+@@ -0,0 +1,40 @@
++{
++  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
++  "version": 1,
++  "projects": {
++    "app": {
++      "projectType": "application",
++      "root": "",
++      "sourceRoot": "src",
++      "architect": {
++        "build": {
++          "builder": "@angular-devkit/build-angular:application",
++          "options": {
++            "browser": "src/main.ts",
++            "assets": [
++              "src/assets",
++              "node_modules/leaflet/dist/images",
++              {
++                "glob": "**/*",
++                "input": "src/public"
++              },
++              {
++                "glob": "*.svg",
++                "input": "./node_modules/bootstrap-icons/icons",
++                "output": "/icons/"
++              }
++            ]
++          }
++        },
++        "test": {
++          "builder": "@angular-devkit/build-angular:karma",
++          "options": {
++            "assets": [
++              { "glob": "**/*", "input": "node_modules/test-assets/files" }
++            ]
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/angular5/package.json b/packages/knip/fixtures/plugins/angular5/package.json
+new file mode 100644
+index 000000000..2e6752d00
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/angular5/package.json
+@@ -0,0 +1,18 @@
++{
++  "name": "@plugins/angular5",
++  "dependencies": {
++    "bootstrap-icons": "*",
++    "leaflet": "*",
++    "unused-dependency": "*"
++  },
++  "devDependencies": {
++    "@angular-devkit/build-angular": "*",
++    "@angular/cli": "*",
++    "jasmine-core": "*",
++    "karma-chrome-launcher": "*",
++    "karma-coverage": "*",
++    "karma-jasmine": "*",
++    "karma-jasmine-html-reporter": "*",
++    "test-assets": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/angular5/src/main.ts b/packages/knip/fixtures/plugins/angular5/src/main.ts
+new file mode 100644
+index 000000000..c8d21f3f9
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/angular5/src/main.ts
+@@ -0,0 +1 @@
++export const main = 1;
+diff --git a/packages/knip/src/plugins/angular/helpers.ts b/packages/knip/src/plugins/angular/helpers.ts
+index d8192a1ea..23b0055ef 100644
+--- a/packages/knip/src/plugins/angular/helpers.ts
++++ b/packages/knip/src/plugins/angular/helpers.ts
+@@ -1,4 +1,5 @@
+-import { type Input, toEntryPath, toModule } from '../../util/input.ts';
++import { type Input, toDependency, toEntryPath, toModule } from '../../util/input.ts';
++import { isInNodeModules } from '../../util/path.ts';
+ import { isObject } from '../../util/validation.ts';
+ 
+ type EntriesByOption = Map<string, string[]>;
+@@ -36,6 +37,7 @@ const entriesByOption = (opts: Record<string, unknown>): EntriesByOption =>
+     ['browser', toPaths(opts.browser)],
+     ['server', toPaths(opts.server)],
+     ['ssrEntry', toPaths(isObject(opts.ssr) ? opts.ssr.entry : undefined)],
++    ['assets', toPaths(opts.assets, getBundleInput).filter(isInNodeModules)],
+   ]);
+ 
+ export const getBuilderEntries = (
+@@ -57,6 +59,7 @@ export const getBuilderEntries = (
+   const toInput = (option: string, entry: string, isProduction: boolean): Input => {
+     const specifier = toSpecifier(entry);
+     const opts = { dir, production: isProduction };
++    if (option === 'assets') return toDependency(specifier, opts);
+     return option === 'polyfills' ? toModule(specifier, opts) : toEntryPath(specifier, opts);
+   };
+   const inputs: Input[] = [];
+diff --git a/packages/knip/test/plugins/angular5.test.ts b/packages/knip/test/plugins/angular5.test.ts
+new file mode 100644
+index 000000000..00972f5d6
+--- /dev/null
++++ b/packages/knip/test/plugins/angular5.test.ts
+@@ -0,0 +1,37 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/angular5');
++
++test('Credit packages copied from node_modules by Angular assets', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert(issues.dependencies['package.json']['unused-dependency']);
++  assert(issues.devDependencies['package.json']['@angular/cli']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    dependencies: 1,
++    devDependencies: 1,
++    processed: 1,
++    total: 1,
++  });
++});
++
++test('Credit packages copied from node_modules by Angular assets (production)', async () => {
++  const options = await createOptions({ cwd, isProduction: true });
++  const { issues, counters } = await main(options);
++
++  assert(issues.dependencies['package.json']['unused-dependency']);
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    dependencies: 1,
++    processed: 1,
++    total: 1,
++  });
++});

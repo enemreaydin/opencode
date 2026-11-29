@@ -1,0 +1,1188 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6ed9064ffeLdmM7yMbL3D8rA",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.13698749999999998,
+      "tokens": {
+        "input": 30,
+        "output": 5728,
+        "reasoning": 914,
+        "cache": {
+          "read": 253150,
+          "write": 18077
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985403928,
+        "updated": 1795985460006,
+        "busy": 1795985404166,
+        "idle": 1795985460010
+      },
+      "title": "knip-c413715a",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-c413715a"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_229127039001kY7YNT9nj5lYd1",
+        "time": {
+          "created": 1795985404179
+        },
+        "text": "Resolve `reporter` in the Mocha plugin\n\nIssue: 💡 Mocha plugin: resolve the `reporter` option\n\n### Suggest an idea for Knip\n\nThe Mocha plugin reads `spec`, `file` and `require` from `.mocharc.*` and `package.json#mocha`, but ignores `reporter`. A third-party reporter package is then reported as an unused devDependency.\n\nExample from a monorepo where each package has a `.mocharc.js`:\n\n```js\nmodule.exports = {\n  reporter: \"mocha-gitlab-reporter\",\n  reporterOptions: [\"mochaFile=junit.xml\", \"consoleReporter=spec\"],\n};\n```\n\nWith `mocha-gitlab-reporter` in `devDependencies`, Knip reports it as unused. The same applies to `mocha -R mocha-multi-reporters` in a `package.json` script. The current workaround is `ignoreDependencies`.\n\nMocha resolves a reporter by looking it up in its built-in map first, then `require(name)`, then a path relative to cwd ([lib/mocha.js][1]). Everything that isn't a built-in name is a package or a local file, which maps to `toDeferResolve` in Knip.\n\nProposal:\n\n- `resolveConfig`: add `reporter` as a `deferResolve` input unless it's one of Mocha's built-in reporter names.\n- `args`: do the same for `--reporter`/`-R` in scripts.\n- Built-in names are a hardcoded list taken from [lib/reporters/index.cjs][2], like the Jest and Vitest plugins do for their reporters.\n\nI'm happy to raise a PR to implement this.\n\n[1]: https://github.com/mochajs/mocha/blob/v12.0.3/lib/mocha.js\n[2]: https://github.com/mochajs/mocha/blob/v12.0.3/lib/reporters/index.cjs",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22912711a0010rKx0sl6fKpo1m",
+        "time": {
+          "created": 1795985404190,
+          "firstToken": 1795985405263,
+          "streamed": 1795985406451,
+          "completed": 1795985406727
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Uq91HRpAVczSJiS7PxveZW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins/mocha && ls && cat index.ts types.ts; grep -rn \"reporter\" ../jest/index.ts ../vitest/index.ts | head -30; ls /Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha* ; cat /Users/Shared/opencode-study/active/knip-c413715a/packages/knip/test/plugins/mocha.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "index.ts\ntypes.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { type Input, toDeferResolve, toDeferResolveEntry, toEntry } from '../../util/input.ts';\nimport type { ParsedArgs } from '../../util/parse-args.ts';\nimport { isDirectory } from '../../util/fs.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { MochaConfig } from './types.ts';\n\n// https://mochajs.org/#configuring-mocha-nodejs\n\nconst title = 'Mocha';\n\nconst enablers = ['mocha'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['.mocharc.{js,cjs,json,jsonc,yml,yaml}', 'package.json'];\n\nconst entry = ['**/test/*.{js,cjs,mjs}'];\n\nconst defaultExtensions = ['js', 'cjs', 'mjs'];\n\nconst resolveConfig: ResolveConfig<MochaConfig> = localConfig => {\n  const entryPatterns = localConfig.spec ? [localConfig.spec].flat() : entry;\n  const files = localConfig.file ? [localConfig.file].flat() : [];\n  const require = localConfig.require ? [localConfig.require].flat() : [];\n\n  const inputs: Input[] = [];\n  inputs.push(...entryPatterns.map(id => toEntry(id)));\n  inputs.push(...files.map(id => toDeferResolveEntry(id)));\n  inputs.push(...require.map(id => toDeferResolve(id)));\n  return inputs;\n};\n\nconst args = {\n  nodeImportArgs: true,\n  boolean: [\n    'allow-uncaught',\n    'async-only',\n    'bail',\n    'check-leaks',\n    'colors',\n    'delay',\n    'diff',\n    'dry-run',\n    'exit',\n    'forbid-only',\n    'forbid-pending',\n    'inline-diffs',\n    'invert',\n    'parallel',\n    'recursive',\n    'sort',\n    'watch',\n  ],\n  alias: {\n    'async-only': ['A'],\n    bail: ['b'],\n    colors: ['c'],\n    fgrep: ['f'],\n    grep: ['g'],\n    invert: ['i'],\n    jobs: ['j'],\n    'node-option': ['n'],\n    parallel: ['p'],\n    reporter: ['R'],\n    'reporter-option': ['O'],\n    slow: ['s'],\n    sort: ['S'],\n    timeout: ['t'],\n    ui: ['u'],\n    watch: ['w'],\n  },\n  string: ['config', 'extension', 'fgrep', 'file', 'grep', 'ignore', 'package', 'reporter', 'spec', 'ui'],\n  config: ['config'],\n  resolveInputs: (parsed: ParsedArgs, { cwd }: { cwd: string }) => {\n    const extensions = [parsed.extension ?? []]\n      .flat()\n      .flatMap(value => String(value).split(','))\n      .map(extension => extension.replace(/^\\./, ''));\n    const list = extensions.length > 0 ? extensions : defaultExtensions;\n    const suffix = list.length === 1 ? `*.${list[0]}` : `*.{${list.join(',')}}`;\n    const inputs: Input[] = [];\n    for (const value of [...parsed._, ...[parsed.spec ?? []].flat(), ...[parsed.file ?? []].flat()].map(String)) {\n      if (isDirectory(cwd, value))\n        inputs.push(toEntry(`${value.replace(/\\/$/, '')}/${parsed.recursive ? '**/' : ''}${suffix}`));\n      else inputs.push(toEntry(value));\n    }\n    for (const value of [parsed.ignore ?? []].flat()) inputs.push(toEntry(`!${String(value)}`));\n    return inputs;\n  },\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  entry,\n  resolveConfig,\n  args,\n};\n\nexport default plugin;\nexport interface MochaConfig {\n  file?: string | string[];\n  require?: string | string[];\n  spec?: string | string[];\n}\n../jest/index.ts:93:  const reporters = getReportersDependencies(config, options);\n../jest/index.ts:139:    ...reporters,\n../vitest/index.ts:61:  const reporters = getExternalReporters(testConfig.reporters).map(specifier =>\n../vitest/index.ts:99:    ...reporters,\n../vitest/index.ts:288:    if (parsed['reporter']) {\n../vitest/index.ts:289:      for (const reporter of getExternalReporters([parsed['reporter']].flat())) {\n../vitest/index.ts:290:        inputs.push(toDependency(reporter));\n/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha:\ne2e\nexample.test.ts\nhooks.ts\nintegration\nnode_modules\npackage.json\nsmoke\n\n/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha2:\nhooks\nnode_modules\npackage.json\nspecs\nteardown\nunrelated.js\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/mocha');\n\ntest('Find dependencies with the Mocha plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 6,\n    total: 6,\n  });\n});\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985405264,
+              "ran": 1795985406449,
+              "completed": 1795985406541
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.019997599999999997,
+        "tokens": {
+          "input": 4,
+          "output": 204,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6962
+          }
+        }
+      },
+      {
+        "id": "msg_229127b14001EMjNlFYds6cIg1",
+        "time": {
+          "created": 1795985406743,
+          "firstToken": 1795985407560,
+          "streamed": 1795985408630,
+          "completed": 1795985408902
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01HcFTp73YbvA7m9Hs53685S",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/mocha && cat package.json; ls -a . node_modules node_modules/*; cat .mocharc* ; ls ../mocha2; cat ../mocha2/package.json; ls ../../../test/plugins | grep mocha; sed -n 1,40p ../../../src/plugins/vitest/helpers.ts 2>/dev/null | head -5; grep -rn \"getExternalReporters\" ../../../src | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@plugins/mocha\",\n  \"mocha\": {\n    \"spec\": [\n      \"**/*.test.ts\"\n    ],\n    \"require\": [\n      \"ts-node/register\",\n      \"hooks.ts\"\n    ]\n  },\n  \"devDependencies\": {\n    \"@types/mocha\": \"*\",\n    \"mocha\": \"*\",\n    \"ts-node\": \"*\"\n  },\n  \"scripts\": {\n    \"test:integration\": \"mocha --recursive integration\",\n    \"test:e2e\": \"mocha \\\"e2e/*.e2e.mjs\\\" \\\"smoke/*.smoke.mjs\\\"\"\n  }\n}\n.:\n.\n..\n.mocharc.json\n.mocharc.yml\ne2e\nexample.test.ts\nhooks.ts\nintegration\nnode_modules\npackage.json\nsmoke\n\nnode_modules:\n.\n..\nmocha\n\nnode_modules/mocha:\n.\n..\npackage.json\n{\n  \"spec\": [\"**/*.test.ts\"],\n  \"require\": [\"ts-node/register\", \"hooks.ts\"]\n}\nspec:\n  - \"**/*.test.ts\"\nrequire:\n  - ts-node/register\n  - hooks.ts\nhooks\nnode_modules\npackage.json\nspecs\nteardown\nunrelated.js\n{\n  \"name\": \"@plugins/mocha2\",\n  \"mocha\": {\n    \"file\": \"hooks/globals.js\"\n  },\n  \"devDependencies\": {\n    \"mocha\": \"*\"\n  }\n}\nmocha.test.ts\nmocha2.test.ts\nimport { type Input, toAlias, toDependency } from '../../util/input.ts';\nimport { join, toPosix } from '../../util/path.ts';\nimport type { AliasOptions, ViteConfig } from './types.ts';\n\n/**\n../../../src/plugins/vitest/helpers.ts:78:export const getExternalReporters = (reporters?: ViteConfig['test']['reporters']) =>\n../../../src/plugins/vitest/index.ts:14:import { getAliasInputs, getExternalReporters, toEnvDependency } from './helpers.ts';\n../../../src/plugins/vitest/index.ts:61:  const reporters = getExternalReporters(testConfig.reporters).map(specifier =>\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985407560,
+              "ran": 1795985408629,
+              "completed": 1795985408717
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0089848,
+        "tokens": {
+          "input": 2,
+          "output": 203,
+          "reasoning": 0,
+          "cache": {
+            "read": 12408,
+            "write": 2284
+          }
+        }
+      },
+      {
+        "id": "msg_22912838f001mzMWxo3H11J9jJ",
+        "time": {
+          "created": 1795985408914,
+          "firstToken": 1795985410206,
+          "streamed": 1795985412260,
+          "completed": 1795985412478
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSmgcKEAgUGAI4AUIIdGhpbmtpbmcSDAjLx/xir6FktK4iJxoMawU4wkr1gIWL8751IjA3mY0UFn02pxvcc5XU9awOYqktCLoSYIat6+7JQAgJam/g41ux5793MB+qUmztF7wqtwadzFXnxGThU/TAvnDmckUrAJc8yXHgEtNUpkpvcHANRPnHzeIzu8XrfxcDbu1kRjzCHUruF+QhqUecmSCzlfllFl6UZXr7LWkwL6Mn2YWW2kAitirKiHIxWQOiDLvBHe7T3u8mPYx6UI/BovYrdVbe37V+f7OHVZe3oe2Rnmuea1PCjkqjACNDfXW2MV4T/xbqJrCyYjuyCeMcYHP63ir+fUwJJa0wkO8Yg9V8EYCipXR9Uk/DOq969ecn9+K5kU4Pi7FNSwTJLyDwX03CS7TlQQYTwDQ1ZWt1OJGYFCebbMFA7Yew9nC0twK9IiTK2m/yQnoyjTkCCstUYrtSIi3bFd8zF0d1ACMJQJsXI2Nd4aFgPaBUXDyE13r3ALpeUrspCEE6qIDMgqZNk0ehr0+CdVjS/FbWVoyKiB3ZZ+Y67mMW/QvlCgnmGzOj7gzulvzCU+TJ+nh+qLKgpbaZWeNAfEHxwpvse5e8/nlEUA2SPAE2YbpGA7JY5oee7B2BPIuAw/eUpXoNJBYR4XYGGGjzPQTYRz0EEfBro1LM5kGmcx0bO5cJgsV0C3VnoFpfAr3CbWzpssQeSn0ie2pHPQEmDkziI9jA8YbQGwTz/4asfGHfThsJEctRQQN4bom0ci9GJH06P5TK2vjelZl3ihivsElGcRp/PwQr3YT6IlxrWbC8Q/CbwWrBa7H6wv95TXhl/WQaHoh5ouSd0L2na19mVQ4+ol4m4VJ3tD/cOV487uT85CycBHHqOPe124XUd5cbQy0ecUbHmYbu71TYwzwhKOQrG40wA8N+D6/ZclgP1vvn95DuGz3ez2MIlwr8yaD50RUGGcR51BTxadCt/HHU0nOq4H6u7GAPVFv2pr0IMzBnVSXL9rHrZry6I9WMCZVx5IoRZp8cFOBE3x6h7yt4iYbnOY5MbtqG4xZzPRDQ1wdAZQT6AO5e8TzEQvpdycinuK329L0AOw0UYjx2DoiZzXHUhrmGrc79j6X45FiJse1fNqct6i2Nfjpf2S1621RcgZRdvn6O5qIaGiOGoH+2iEpnNYI4OK53JvpzFeGDCTRyXjQr0kvETbcTcqgf9i4xH4X9XkYiGAE="
+            },
+            "time": {
+              "created": 1795985410206,
+              "completed": 1795985410933
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018TQiXWD9WmAfXXX6xdpddc",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd /tmp && curl -s https://raw.githubusercontent.com/mochajs/mocha/v12.0.3/lib/reporters/index.cjs | tail -30; curl -s https://raw.githubusercontent.com/mochajs/mocha/v12.0.3/lib/mocha.js | grep -n \"reporter = function\" -A60 | head -90; cat /Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha2/node_modules/* 2>/dev/null | head -3; grep -n \"mocha\" /Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha/node_modules/mocha/package.json"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985410935,
+              "ran": 1795985412258,
+              "completed": 1795985412264
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008140699999999999,
+        "tokens": {
+          "input": 2,
+          "output": 297,
+          "reasoning": 134,
+          "cache": {
+            "read": 14692,
+            "write": 943
+          }
+        }
+      },
+      {
+        "id": "msg_22912918800153avT8ZBFOvN9P",
+        "time": {
+          "created": 1795985412491,
+          "firstToken": 1795985413519,
+          "streamed": 1795985414191,
+          "completed": 1795985414641
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017s359sMUdZ8ha7pQWzxBH4",
+            "name": "webfetch",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "url": "https://raw.githubusercontent.com/mochajs/mocha/v12.0.3/lib/reporters/index.cjs"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"use strict\";\n\n// Alias exports to a their normalized format Mocha#reporter to prevent a need\n// for dynamic (try/catch) requires, which Browserify doesn't handle.\nconst { Base } = require(\"./base.js\");\nexports.Base = exports.base = Base;\nconst { Dot } = require(\"./dot.js\");\nexports.Dot = exports.dot = Dot;\nconst { Doc } = require(\"./doc.js\");\nexports.Doc = exports.doc = Doc;\nconst { TAP } = require(\"./tap.js\");\nexports.TAP = exports.tap = TAP;\nconst { JSONReporter } = require(\"./json.js\");\nexports.JSON = exports.json = JSONReporter;\nconst { HTML } = require(\"./html.js\");\nexports.HTML = exports.html = HTML;\nconst { List } = require(\"./list.js\");\nexports.List = exports.list = List;\nconst { Min } = require(\"./min.js\");\nexports.Min = exports.min = Min;\nconst { Spec } = require(\"./spec.js\");\nexports.Spec = exports.spec = Spec;\nconst { NyanCat } = require(\"./nyan.js\");\nexports.Nyan = exports.nyan = NyanCat;\nconst { XUnit } = require(\"./xunit.js\");\nexports.XUnit = exports.xunit = XUnit;\nconst { Markdown } = require(\"./markdown.js\");\nexports.Markdown = exports.markdown = Markdown;\nconst { Progress } = require(\"./progress.js\");\nexports.Progress = exports.progress = Progress;\nconst { Landing } = require(\"./landing.js\");\nexports.Landing = exports.landing = Landing;\nconst { JSONStream } = require(\"./json-stream.js\");\nexports.JSONStream = exports[\"json-stream\"] = JSONStream;\nconst { GithubActions } = require(\"./github-actions.js\");\nexports.GithubActions = exports[\"github-actions\"] = GithubActions;\n"
+                }
+              ],
+              "metadata": {
+                "contentType": "text/plain; charset=utf-8",
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985413520,
+              "ran": 1795985413896,
+              "completed": 1795985414260
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019tb6BXgsiUzgdSP2Ags19H",
+            "name": "webfetch",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "url": "https://raw.githubusercontent.com/mochajs/mocha/v12.0.3/lib/mocha.js"
+              },
+              "error": {
+                "type": "unknown",
+                "message": "StatusCode: non 2xx status code (404 GET https://raw.githubusercontent.com/mochajs/mocha/v12.0.3/lib/mocha.js)"
+              }
+            },
+            "time": {
+              "created": 1795985413896,
+              "ran": 1795985414191,
+              "completed": 1795985414510
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.004475,
+        "tokens": {
+          "input": 2,
+          "output": 171,
+          "reasoning": 0,
+          "cache": {
+            "read": 15635,
+            "write": 479
+          }
+        }
+      },
+      {
+        "id": "msg_2291299f7001V0SdwWYrRO5D8r",
+        "time": {
+          "created": 1795985414649,
+          "firstToken": 1795985415779,
+          "streamed": 1795985418387,
+          "completed": 1795985418704
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4goKEAgUGAI4AUIIdGhpbmtpbmcSDDLCXwYMYlLtIlZEjxoM326g/SXsjmBPx0N4IjCnadduleeuKBEGE+aaG8pO8mhas0dfKSlEJ7ggo9+/symV/9KXX7bwBthawnafeekq/wk8Urwc52a5AgQQq0ojLPvePJfLKF44UBMTf4OOqBwfi7dmpF8hewOWv+eKv6hAkV88i/oWqk242CuudtiVx4fhUYDaoWa5Bxp388/vvBj5TGLAiiNOoJqEQFO+83wInhwdKeaX7OrgaSHG79Gi6v+3vv8J9pNYg/XoBeOAC9kB0MDlUjOE/tP0OU09ambRs3+mYgD6+Wbe4EePJc8ieRMQX2dnACsBX5HM5iMroJ1mqHRBwyovE232YsVIPp98G9OCt2kuiA6pxy1pa742iDYsxn4mnzN74A7Yp+glUgBtrDs5+JpuRjafeaPUzo6ButJxrwMVupCqiXzi/Z6XM/0lxA8C8bhy9HAwoMIfO4osCSXJYUHLmrMpz8esEYjag9Xc1cUXOO+FcM6aHW16jUPo8olIjEjecuiRc1rpyWsRbeVvW1H+bV+3EOggTkL2ZMYlWfROyghHUCPNdfMMOiK8B9vC/RSIL8NbN5T6Gm5j+IjI/dIqig7YxoTJd2jNzTquAVbIpcD++2TFUFRA0eGFz0iKZSAKx/GqmvenZCfXxnxD6qUl6pqSyRbYz6IqjzBRmqg4EzSthknBOn6uCZAESeDLTso2XkxzdpJFHh9FXu0X0qhjC4wJgWptHExtstuiLs/F4vgUk8vuJLAarFFbn7RH8RhGWnV1BJtRu2FjYAOdi1Zccrgq4w1httTIgHHaLlu1FveHpc+3stHuXapExnEyGyIoeSQ6T79iC2HgiObG0E0DgO247CuinbvAl6QavAnsEgpvm33jjg2TcMsprFwyWFougEDuSJDuY8a1wzAaTU8Qtt/YHs6G1OhJ35GI+Y5krElxNkHcc0Vqbgs2JTIUvdhXJL7sTabfna8T/9mFy1eKDUbc6QO+k5dQ+q8GJc0M96p5EFlCkGd9+MA/CJ0Vg19K8rQoWAeqKRipSVEHDL75znifyXzeDM0GqXH41j0l92uYoYKf5TMz1p0OSIl+jbuzpubJ7phb8QEsAkJ+TXtn1vJxi6BhUzXFJhrOElilAjhE90fmt6I4ht261bMoV8UWVdrzxn+AWbM59cVt94lkFvid0l361hdUzNqunWzDTczqg9CsuT9OlAN0OIPHSlUeJdQ/baMXn00+6SuHg0GVR7wXhOYtTxH+swsd2rSizKKu7LUefbVl7RDVDhVlNq3xAQT+duuoRlVyXkCBf2u7ambPaPNc5nz24GvzthojTyCP8sXF0tDD/22NhNF80FfH3wJ/tUUxy0dan7JuprwfaH7PQSLwLbvyM01B7ZKqC2GVnyvOxJYktmoyHlZ8n67HTsoFPTUe+0ctOfuopqHyWVKnO/nlSQ8qTYo/JXYdgS1264JJkkBhO7B+dGwrbPSgnaRvETwWftJk3CxgFL+wbsWvgCUdHF/a4QZsxIYdfklV+iMIzP0EsLxH+v1lunZGPzcIBUTGxjWYPmNsxHA1OH0j8pbM83/u0wtNxEbjkmQQ2hIDNNCUlRVOVxxv47X1tf3c2cq2TICxZpn0Loc9IMprqmfTTQlVta/ja60f43Q91oVIPRtqwv5odbuqUSPIwN3n//FmqIK9smitHTEgg8jZxuKYy2ntW+63fULZbjpcZ63KxO+9zbDwt9r/kcJqOYuf722kEk3kxHytucreL0Iv5mHXvSl9aE294REKjjC+wPDnGoFXTmpAi2b+4EhS5uh1bXGNejSSGAE="
+            },
+            "time": {
+              "created": 1795985415780,
+              "completed": 1795985417582
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019c3mXpUewgwSJnukGDSpGi",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat test/plugins/mocha2.test.ts; ls -a fixtures/plugins/mocha2/node_modules fixtures/plugins/mocha2/node_modules/*; cat fixtures/plugins/mocha2/node_modules/mocha/package.json; git status --short; git check-ignore -v fixtures/plugins/mocha2/node_modules/mocha"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/mocha2');\n\ntest('Find dependencies with the Mocha plugin (file)', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(!('hooks/db.setup.js' in issues.files));\n  assert(!('teardown/index.js' in issues.files));\n  assert(!('hooks/globals.js' in issues.files));\n  assert('unrelated.js' in issues.files);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    devDependencies: 1,\n    files: 1,\n    processed: 5,\n    total: 5,\n  });\n});\nfixtures/plugins/mocha2/node_modules:\n.\n..\nmocha\n\nfixtures/plugins/mocha2/node_modules/mocha:\n.\n..\npackage.json\n{\n\t\"name\": \"mocha\",\n\t\"bin\": \"bin.js\"\n}\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795985417583,
+              "ran": 1795985418385,
+              "completed": 1795985418586
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0081979,
+        "tokens": {
+          "input": 2,
+          "output": 179,
+          "reasoning": 244,
+          "cache": {
+            "read": 16114,
+            "write": 941
+          }
+        }
+      },
+      {
+        "id": "msg_22912a9d8001txSzOXyBGyWrns",
+        "time": {
+          "created": 1795985418714,
+          "firstToken": 1795985419802,
+          "streamed": 1795985427861,
+          "completed": 1795985428123
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSmQoKEAgUGAI4AUIIdGhpbmtpbmcSDJWeaVgiWItmU2LepxoMdU/lgz8rLhyeZ0stIjBniMqHQs1R4FsN0Vb9imac8WdvcE4Ay+V+Rn2KqeWCTOguoUzdbvqqYSA7zXXQQ1UqtgmWJwCxbqonv6Exv91CMSAyHTAbJYX6BoBezR08JkDFpn58cO2oHauYkZldb/Tt6i8JAyZU81IBoz1fjAMZSI8qnIrUGb8WaZA+qKsclsk/c6yniIpdGjDyCkRU2qUUGys9EqMlSSg8DzX0VK+Dl4OX7evGqNl9UU5XGWCoRWxEJWPPbcOhVw3sZPx2rrbzaTXBjtUe7s0lRZowVd1QbpkXhNRWlA2DJeZbxpirgFts62MRmA4reqS+ymgHGrU6FAzUQV60wFhRFWJfH4DnPyQn6UZ5kv/F1QEL6bl9BwPsD0TsJ5RN+NcQ7DcSdy4zB0TvhDTxvU+Sd2ULJMMic3ZiL6H8b9XMa2+XX+9mLqNQVMkYadAl+9yCEhi8bQnW0wECqoepcgmkcIOeAb4TbGiDgqinmDKw2U44zNUXTA0ccDY4bcdc3QkeM58ie3pI7zTu3G0g/v8Hdc5187hmaxzuwuOXJd7OqAfx05b+7v7A3e65EaPDxVwR/F6LJW3fa9Xv3tZlW1y92kV/RQvdg7Fooq/C7QTH6tvULnYzo3memotOvLYNzWOK+9DaWbIQLlKGRh6EJ/zG9HqNJ+Zo8F2eU4NsYR2a5zfm2PdWwIgukjcR01gHQ16GnuQuUw8AWFK/UIUY0w4iLDSXwUl4MfuxkSiNhoaGKNsZegDfH8EGiHGXm4AEILqHFuHEV/N17vvK8ui6ujK24ipz8uGY8GpexdynrnnpmJowOkKqDC4uhkn1pEcB7By7sDKcMak7I8diSIuxsTe1ghC9pUsqDztUvAgdEmZ2HrK+8iD1/ZFY1KI3oxjzyjsqQUxYv21xhu4Zy03h+6DiErMg60Im7oHeSHWR+39l8O+F/mskrktPeo3A8KB/xDP4Yg8q9ZvBobBgItsVfbm3PnIcCR5avbJvhuJcMUzTrADcy6OgS41IGq8GM7hRpgsnB/5vj7SL9nsF5pgp+zz9Su7AMkoJJNCB8dBCBOo1S3AHnz5hGGBfPhtLMR5bZUBInTMmedDjjFh99Nqw+hUShx5iRVg6Cy2xHDHaaDL8gHfPeq5bqRLCSSDq+IvS1oSeEKDYyMVud/9gvzhLK35GJwSnhlZ5BwS+cwaLB8kj6Mw6JgWWTHW2QPp4zEN1POnF5H0WoHRAEd71/KUEE/n2x5NzUYP956zhyXzVFuF82rGjsNvy+RQBT+Quo/kSP6+8WOA5iDsEkQ5G3oJ2eJkF8Vxuvn60+kCDMlvCUMLGKyfSWyvvauD5HvLJR2Dttda0gpt+Of5f6Vm2oIGI8m8bajqAxJg6jfztvzyciK0lsI+AA3rK9Vz1x6Ggh9o6Ap5v4f7dSkKlHfhAojPepn/ViDwT1jFFQKxLUJmERKX77xT+gY7tw0/gBx0WUGuPUcavxnhhjzL6Sp9UlvsqjeaRpG/SpgSeBf4pnJGH8zVYYn8yRqSBlmxLYtTiYczSmeBtIOzQakaDEEVgkqMxHwWl0gKCTaobHbfI9HtGwoU0f9q9gRS7aal+VXI6h173BMb5+QETz+volJCAz1ytvNe3OIuJJUMGbQ5wuFO6NFx4+eRNd2a0NtU0DFG4npgzSIoD9ZQcfr1yvc2HmLXuOUUYAQ=="
+            },
+            "time": {
+              "created": 1795985419803,
+              "completed": 1795985421496
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012ez7be9aonDdT31dNpmhN8",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins && mkdir -p mocha3/test mocha3/node_modules/{mocha,mocha-gitlab-reporter,mocha-multi-reporters}\ncd mocha3\ncat > package.json <<'E'\n{\n  \"name\": \"@plugins/mocha3\",\n  \"mocha\": {\n    \"reporter\": \"mocha-gitlab-reporter\",\n    \"reporterOptions\": [\n      \"mochaFile=junit.xml\"\n    ]\n  },\n  \"scripts\": {\n    \"test\": \"mocha -R mocha-multi-reporters\",\n    \"test:spec\": \"mocha --reporter spec\"\n  },\n  \"devDependencies\": {\n    \"mocha\": \"*\",\n    \"mocha-gitlab-reporter\": \"*\",\n    \"mocha-multi-reporters\": \"*\"\n  }\n}\nE\necho \"\" > test/index.js\necho '{ \"name\": \"mocha\", \"bin\": \"bin.js\" }' > node_modules/mocha/package.json\necho '{ \"name\": \"mocha-gitlab-reporter\" }' > node_modules/mocha-gitlab-reporter/package.json\necho '{ \"name\": \"mocha-multi-reporters\" }' > node_modules/mocha-multi-reporters/package.json\ncd ../../../\npython3 - <<'E'\np='src/plugins/mocha/index.ts'\ns=open(p).read()\ns=s.replace(\"\"\"const defaultExtensions\"\"\",\"\"\"const builtInReporters = new Set([\n  'base',\n  'Base',\n  'dot',\n  'Dot',\n  'doc',\n  'Doc',\n  'tap',\n  'TAP',\n  'json',\n  'JSON',\n  'html',\n  'HTML',\n  'list',\n  'List',\n  'min',\n  'Min',\n  'spec',\n  'Spec',\n  'nyan',\n  'Nyan',\n  'xunit',\n  'XUnit',\n  'markdown',\n  'Markdown',\n  'progress',\n  'Progress',\n  'landing',\n  'Landing',\n  'json-stream',\n  'JSONStream',\n  'github-actions',\n  'GithubActions',\n]);\n\nconst defaultExtensions\"\"\")\ns=s.replace(\"\"\"  inputs.push(...require.map(id => toDeferResolve(id)));\n\"\"\",\"\"\"  inputs.push(...require.map(id => toDeferResolve(id)));\n  if (typeof localConfig.reporter === 'string' && !builtInReporters.has(localConfig.reporter))\n    inputs.push(toDeferResolve(localConfig.reporter));\n\"\"\")\ns=s.replace(\"\"\"    for (const value of [parsed.ignore\"\"\",\"\"\"    if (typeof parsed.reporter === 'string' && !builtInReporters.has(parsed.reporter))\n      inputs.push(toDeferResolve(parsed.reporter));\n    for (const value of [parsed.ignore\"\"\")\nopen(p,'w').write(s)\np='src/plugins/mocha/types.ts'\ns=open(p).read().replace(\"  require?\",\"  reporter?: string;\\n  require?\")\nopen(p,'w').write(s)\nE\ncat > test/plugins/mocha3.test.ts <<'E'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/mocha3');\n\ntest('Find dependencies with the Mocha plugin (reporter)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\nE\nbun test test/plugins/mocha 2>&1 | tail -20\ngit stash -q -- src; bun test test/plugins/mocha3.test.ts 2>&1 | grep -E \"devDep|pass|fail\" | head; git stash pop -q; git status --short"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985421497,
+              "ran": 1795985427858,
+              "completed": 1795985427863
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0203045,
+        "tokens": {
+          "input": 2,
+          "output": 1428,
+          "reasoning": 217,
+          "cache": {
+            "read": 17055,
+            "write": 858
+          }
+        }
+      },
+      {
+        "id": "msg_22912cecb00196JXTGGlEBAFgd",
+        "time": {
+          "created": 1795985428174,
+          "firstToken": 1795985429308,
+          "streamed": 1795985430897,
+          "completed": 1795985431182
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0QkKEAgUGAI4AUIIdGhpbmtpbmcSDAF5mwZf2nARiSbSYxoMLizP1B2b4A2IOf/4IjDO6Z8DSWP/CsVmKdjalg7SjahDLxiQE/BuzHzSGW4FfaozTyz6q0kFyMGOXUlCoi0q7ggyyNNZR+IG2HUbD0y/l3imiVFanfsaqAaqxZ61KiSvheyFdp1GWrkLV00Ds9sUqM0TQ5FGuNAmbMpaVsbxft+/urT7ycd5vN/nrL0Tcvohxbwp+cb3ttqFeVD8zhUwY+EaYe2zzRPtFJBRpLIC1mfsmAXrhl68LdCQgWlgbI7Q0N+PW0mUW17nBnmn43jSqE/KLJ9qwxFGWMGhZjXI1Gd1cj8/CjX5shQF+4CiGTL/3dM+/nAza/aB23YMhOUVqAcHEy+7zE+azh9cpPSmwrdYljhjTyoeKFQN15FVKy5y9Hpn7mK4AanBDJm6RqynrrV95UrPmpA6PZuC+1x1pEB8tbYVzb538Wu6GtzR3la3QgjTRyEzbdni1eW1smvHQhWRtiAtjOYKjgtpEPPQR6NBW9sjFDhzPNf+Ht27kz7RdIZx95iVXuu3eBaWYQfFtHOGmwSufj+rLRks7uZBwHkB6It2v7NjxngjLaHK2o6rfgJbDi2+qVSF3x9t3LI96truuyY8N6dIY99qMNJWCrujfeoKQw6D92+h/gAZ+gYUnQ3sNvecN7w3HIQPBuaOp8Mt6zEypVToouZ9BYhTGtl/RbDUx6vXmQFHX1FOAKu8HTMjR+zF91WRBH2rUyaY0gQir328z9FG6eeRw+si+w9mHGoQVlA+gZ95GEVMWyIiZO2STdutEkqJYXhEqbm6qe0priFxL6+4iDmNbMkWMN9RYF5Zlmv86wgv7dfqS2GSkSSX5vhQJdK3m9V+Flib6g4ODcwOKS4T/71Vn9cVOWLth8GLdCgAoaMraSMdUVa+ry2BjBNdDC5+EJqwhFipf0zv6TI0FT0Pvc4EMZ3Diy78NtpwYmpFyZeRqf9q/HLCdUspnQ0ajzBQc3e/KRHYirCtVLQobEdXmI84REcFiUYo8HI3+NoXhAspLmokXxKulNCFl5FBzrUi7kfQ/AtZTYwfBJHHT8gxeQ4L074BuN26vl3tob9lwYQ0CRM8Gz4UdYp6ym6MGeLStvywITvegQxsVQ6T3OOCBO0lchUmOL/6CvK+uZAMXO9buwvpjZfhqatIy+3ughSwsvP8UqpCsdXUw3QXOodNaAyrgv3lFNy1VeVTI/RXMPvJ5ahdUy5jBYIACcAg4M3PPipVAYQPGD3sTT36ynIXGNLvBuHIlLtgXCPw21jp0zaamewds/uqet8u9BJqXRPLsar7jLACDqfQZH1AuQiPTS/wXtj+SkZadlVlyxXoM/04+rQURd52M57jVLuk3DmSDha/Pj2h8OJLPFMZ48Eqxv1veac4J339hyrl4c4MsF/IYnF3RJyTIl73MimK13HHovdROtMqsTr/PZRVt1LRkgLa/p9hvQ0JyRo2usm54R1qNOPkO52osUuHewb+BxZ1QCbwbV1cOkycCnjAqEoq2kDsZ46Z2Q93maDY5NJCMAlnsGFFPQOp7Y3RjRGgug2B3bZ6FO3w/02u4+Z1ttaPZh/66YcvzIkvdcJw55iuQ5FNL3DP0JkYAQ=="
+            },
+            "time": {
+              "created": 1795985429308,
+              "completed": 1795985430697
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019HAJvyG9VHVZR3uE8HepVC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; pwd"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-c413715a\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985430699,
+              "ran": 1795985430897,
+              "completed": 1795985431059
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0087078,
+        "tokens": {
+          "input": 2,
+          "output": 54,
+          "reasoning": 214,
+          "cache": {
+            "read": 17913,
+            "write": 1693
+          }
+        }
+      },
+      {
+        "id": "msg_22912da95001fIwI67C3SbP7f9",
+        "time": {
+          "created": 1795985431191,
+          "firstToken": 1795985432712,
+          "streamed": 1795985440973,
+          "completed": 1795985441289
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing ran. I'll redo it in smaller steps."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019s1Da28bPvzmPWsMAnF68E",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins && mkdir -p mocha3/test mocha3/node_modules/mocha mocha3/node_modules/mocha-gitlab-reporter mocha3/node_modules/mocha-multi-reporters && cd mocha3 && echo '{ \"name\": \"mocha\", \"bin\": \"bin.js\" }' > node_modules/mocha/package.json && echo '{ \"name\": \"mocha-gitlab-reporter\" }' > node_modules/mocha-gitlab-reporter/package.json && echo '{ \"name\": \"mocha-multi-reporters\" }' > node_modules/mocha-multi-reporters/package.json && echo \"\" > test/index.js && ls -R . | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "node_modules\ntest\n\n./node_modules:\nmocha\nmocha-gitlab-reporter\nmocha-multi-reporters\n\n./node_modules/mocha:\npackage.json\n\n./node_modules/mocha-gitlab-reporter:\npackage.json\n\n./node_modules/mocha-multi-reporters:\npackage.json\n\n./test:\nindex.js\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985432715,
+              "ran": 1795985434099,
+              "completed": 1795985434115
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WoKeuYKgDaZ2LyCnGSusqk",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/fixtures/plugins/mocha3/package.json",
+                "content": "{\n  \"name\": \"@plugins/mocha3\",\n  \"mocha\": {\n    \"reporter\": \"mocha-gitlab-reporter\",\n    \"reporterOptions\": [\n      \"mochaFile=junit.xml\"\n    ]\n  },\n  \"scripts\": {\n    \"test\": \"mocha -R mocha-multi-reporters\",\n    \"test:spec\": \"mocha --reporter spec\"\n  },\n  \"devDependencies\": {\n    \"mocha\": \"*\",\n    \"mocha-gitlab-reporter\": \"*\",\n    \"mocha-multi-reporters\": \"*\"\n  }\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/mocha3/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985434099,
+              "ran": 1795985435297,
+              "completed": 1795985435299
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UfNksqPZBGmXJDbrHgWuzb",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/test/plugins/mocha3.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/mocha3');\n\ntest('Find dependencies with the Mocha plugin (reporter)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/plugins/mocha3.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985435298,
+              "ran": 1795985436702,
+              "completed": 1795985436709
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Dx6JYJzANf62q6krPncYh5",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/src/plugins/mocha/types.ts",
+                "oldString": "  require?",
+                "newString": "  reporter?: string;\n  require?"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/mocha/types.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/mocha/types.ts",
+                    "patch": "Index: packages/knip/src/plugins/mocha/types.ts\n===================================================================\n--- packages/knip/src/plugins/mocha/types.ts\n+++ packages/knip/src/plugins/mocha/types.ts\n@@ -1,5 +1,6 @@\n export interface MochaConfig {\n   file?: string | string[];\n+  reporter?: string;\n   require?: string | string[];\n   spec?: string | string[];\n }\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985436703,
+              "ran": 1795985437353,
+              "completed": 1795985437357
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TXZxx79BVbtztcrgF8oCfy",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/src/plugins/mocha/index.ts",
+                "oldString": "const defaultExtensions = ['js', 'cjs', 'mjs'];",
+                "newString": "const builtInReporters = new Set([\n  'base',\n  'Base',\n  'dot',\n  'Dot',\n  'doc',\n  'Doc',\n  'tap',\n  'TAP',\n  'json',\n  'JSON',\n  'html',\n  'HTML',\n  'list',\n  'List',\n  'min',\n  'Min',\n  'spec',\n  'Spec',\n  'nyan',\n  'Nyan',\n  'xunit',\n  'XUnit',\n  'markdown',\n  'Markdown',\n  'progress',\n  'Progress',\n  'landing',\n  'Landing',\n  'json-stream',\n  'JSONStream',\n  'github-actions',\n  'GithubActions',\n]);\n\nconst defaultExtensions = ['js', 'cjs', 'mjs'];"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/mocha/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/mocha/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/mocha/index.ts\n===================================================================\n--- packages/knip/src/plugins/mocha/index.ts\n+++ packages/knip/src/plugins/mocha/index.ts\n@@ -16,8 +16,43 @@\n const config = ['.mocharc.{js,cjs,json,jsonc,yml,yaml}', 'package.json'];\n \n const entry = ['**/test/*.{js,cjs,mjs}'];\n \n+const builtInReporters = new Set([\n+  'base',\n+  'Base',\n+  'dot',\n+  'Dot',\n+  'doc',\n+  'Doc',\n+  'tap',\n+  'TAP',\n+  'json',\n+  'JSON',\n+  'html',\n+  'HTML',\n+  'list',\n+  'List',\n+  'min',\n+  'Min',\n+  'spec',\n+  'Spec',\n+  'nyan',\n+  'Nyan',\n+  'xunit',\n+  'XUnit',\n+  'markdown',\n+  'Markdown',\n+  'progress',\n+  'Progress',\n+  'landing',\n+  'Landing',\n+  'json-stream',\n+  'JSONStream',\n+  'github-actions',\n+  'GithubActions',\n+]);\n+\n const defaultExtensions = ['js', 'cjs', 'mjs'];\n \n const resolveConfig: ResolveConfig<MochaConfig> = localConfig => {\n   const entryPatterns = localConfig.spec ? [localConfig.spec].flat() : entry;\n",
+                    "status": "modified",
+                    "additions": 35,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985437353,
+              "ran": 1795985439082,
+              "completed": 1795985439085
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017zCAdAADSE6k6xFTrirCrv",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/src/plugins/mocha/index.ts",
+                "oldString": "  inputs.push(...require.map(id => toDeferResolve(id)));\n",
+                "newString": "  inputs.push(...require.map(id => toDeferResolve(id)));\n  if (typeof localConfig.reporter === 'string' && !builtInReporters.has(localConfig.reporter))\n    inputs.push(toDeferResolve(localConfig.reporter));\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/mocha/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/mocha/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/mocha/index.ts\n===================================================================\n--- packages/knip/src/plugins/mocha/index.ts\n+++ packages/knip/src/plugins/mocha/index.ts\n@@ -62,8 +62,10 @@\n   const inputs: Input[] = [];\n   inputs.push(...entryPatterns.map(id => toEntry(id)));\n   inputs.push(...files.map(id => toDeferResolveEntry(id)));\n   inputs.push(...require.map(id => toDeferResolve(id)));\n+  if (typeof localConfig.reporter === 'string' && !builtInReporters.has(localConfig.reporter))\n+    inputs.push(toDeferResolve(localConfig.reporter));\n   return inputs;\n };\n \n const args = {\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985439083,
+              "ran": 1795985440103,
+              "completed": 1795985440106
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016Hb37YnEy2zKdsVyJfc2uB",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-c413715a/packages/knip/src/plugins/mocha/index.ts",
+                "oldString": "    for (const value of [parsed.ignore",
+                "newString": "    if (typeof parsed.reporter === 'string' && !builtInReporters.has(parsed.reporter))\n      inputs.push(toDeferResolve(parsed.reporter));\n    for (const value of [parsed.ignore"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/mocha/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/mocha/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/mocha/index.ts\n===================================================================\n--- packages/knip/src/plugins/mocha/index.ts\n+++ packages/knip/src/plugins/mocha/index.ts\n@@ -121,8 +121,10 @@\n       if (isDirectory(cwd, value))\n         inputs.push(toEntry(`${value.replace(/\\/$/, '')}/${parsed.recursive ? '**/' : ''}${suffix}`));\n       else inputs.push(toEntry(value));\n     }\n+    if (typeof parsed.reporter === 'string' && !builtInReporters.has(parsed.reporter))\n+      inputs.push(toDeferResolve(parsed.reporter));\n     for (const value of [parsed.ignore ?? []].flat()) inputs.push(toEntry(`!${String(value)}`));\n     return inputs;\n   },\n };\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985440103,
+              "ran": 1795985440972,
+              "completed": 1795985440975
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "c25ef4e93976a89b88e4f6ca234795bf9ada3d75",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": [
+            "packages/knip/fixtures/plugins/mocha3/node_modules/mocha-gitlab-reporter/package.json",
+            "packages/knip/fixtures/plugins/mocha3/node_modules/mocha-multi-reporters/package.json",
+            "packages/knip/fixtures/plugins/mocha3/node_modules/mocha/package.json",
+            "packages/knip/fixtures/plugins/mocha3/package.json",
+            "packages/knip/fixtures/plugins/mocha3/test/index.js",
+            "packages/knip/src/plugins/mocha/index.ts",
+            "packages/knip/src/plugins/mocha/types.ts",
+            "packages/knip/test/plugins/mocha3.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.022377099999999997,
+        "tokens": {
+          "input": 2,
+          "output": 1967,
+          "reasoning": 0,
+          "cache": {
+            "read": 19606,
+            "write": 297
+          }
+        }
+      },
+      {
+        "id": "msg_229130210001j5R8onBd8MJVV4",
+        "time": {
+          "created": 1795985441299,
+          "firstToken": 1795985442502,
+          "streamed": 1795985443071,
+          "completed": 1795985444645
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01ENvzxbAcBydTh8qaAd9F1F",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && bun test test/plugins/mocha 2>&1 | tail -15; git stash push -q -- src && bun test test/plugins/mocha3.test.ts 2>&1 | grep -E \"devDependencies|pass|fail\"; git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 3 pass\n 0 fail\nRan 3 tests across 3 files. [917.00ms]\n+   devDependencies: 2,\n-   devDependencies: 0,\n  devDependencies: 2,\n  devDependencies: 0,\n(fail) Find dependencies with the Mocha plugin (reporter) [24.45ms]\n 0 pass\n 1 fail\n M src/plugins/mocha/index.ts\n M src/plugins/mocha/types.ts\n?? fixtures/plugins/mocha3/\n?? test/plugins/mocha3.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985442502,
+              "ran": 1795985443070,
+              "completed": 1795985444500
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0094843,
+        "tokens": {
+          "input": 2,
+          "output": 142,
+          "reasoning": 0,
+          "cache": {
+            "read": 19903,
+            "write": 2428
+          }
+        }
+      },
+      {
+        "id": "msg_229130f2c001Cxv80xg1NEHJtZ",
+        "time": {
+          "created": 1795985444654,
+          "firstToken": 1795985446097,
+          "streamed": 1795985447034,
+          "completed": 1795985447167
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsAcKEAgUGAI4AUIIdGhpbmtpbmcSDCO7MlnOiQqP1k1cjhoMRi+kvsAVOdu/n6M0IjAiM6oZJ4EYRwc5C8nQR/+ZHVlKpIWO2uf3XhGil2pqoPlCAIq5jsIQE4a9JyNEXeEqzQY51SlUHO0EqOIrZE+eOVbZ/gHVX0HzICarhFCnxBs/KzB7CFtY+J9uF00CD/ViKHKJyCUDHS3gseooDCr8szvlzQpae/Rbd1r6I3OUxu/a1Cd3kQMQcxtWxiyQ8maIi3i80yF+jfzUlYAoizTxxZQkgYx0bbJVOSTeKJn82RM0krSihsO2lgH4Uc2UsGEn0pqk+vFE9+0haMK7v4gs5WlVs3BxjB88VrPluU18iUn+qVBjPOOVs+zTErE05zGyfeXA33SN2abx0VscyvrZBmkSByvxjf0xv2FIjeVWRbcqI7Ge/+wG3h77UpWQevwFPP5tXg9JR7n5dgQzU2V+ucMaLFEESrAoYwCjaxf4pS6Rg0tNrBnEmKJ3J7KujDepWqEbceKm+t9Z8EERCZiNJgn1geu3D1Gxzs+nanDFNRY9fS/QCW4CJsXLuyCSntFjWOXjgAUKY5H2b3ucnnOpG1/Kk70iodElPJhGLpP/q5XVTdAevjVc4WXg9yFGOQIk1PrBLseVt4cinvStaMaqobewCxmwJCDvBhDUiR2MP/mq2FOgIyTsdB/YNYca+1m80jbHM5M4WFA80uek3wftpRqZcszCDKOBuDCGM04paqF9EUnHN5zw1e0TcyF/Hw2ZFfMQJDk/Wk4a4YimYisGIa6Ao1Z3zKvdQfZuqkeMZNw9oLWIzLr2inl1NooL18Bmen+eaysCoSFgFOWQv6vcdgg15nM8Tbpe40D8R8EjAMUIM9JhnXiwkGfHxkYf+byMpiZl1oTFDiYMr/yk2doVCnIHVHWl090a2DI63Yx6lb8X1unozOD6D9ZPyd6R9j+C9zvLnNq2kutqmSAjGjBNShw7/DIQ/sdrITmERRgHaxbpIDjWXoIqRwTssMC3ZA0kp8K5mhlhqz1lT1gZVBmy4TohclEgbex2C7+KJnkTciGH4N10l/+uuzLisgnnCY8OwlTRZpcxTsvHeYhu/ToKUvuxPjnZvXB/FmZ7Kp25jsXbUy3oJ91js+MS5hHgbJ0bpDXYl+dEIwIRmYCtI91r7oPucLFyp2T/jHmuu+AaoD+3T8cb2p/vWY/snVHhYPsx8qDSRUfb69moJ02VVi4HmhTvq+mPmbI77HxsrmVCUhgB"
+            },
+            "time": {
+              "created": 1795985446097,
+              "completed": 1795985446771
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018XviyiWfyjgUSKci1xPZkS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && npx tsc --noEmit -p . 2>&1 | tail -5; cd ../.. && npx oxfmt --check packages/knip/src/plugins/mocha packages/knip/test/plugins/mocha3.test.ts 2>&1 | tail -5; grep -n '\"fmt\"\\|\"ci\"' package.json"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985446772,
+              "ran": 1795985447034,
+              "completed": 1795985447036
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0052921,
+        "tokens": {
+          "input": 2,
+          "output": 163,
+          "reasoning": 53,
+          "cache": {
+            "read": 22331,
+            "write": 358
+          }
+        }
+      },
+      {
+        "id": "msg_229131905001Mtb7JyZcojCZMT",
+        "time": {
+          "created": 1795985447175,
+          "firstToken": 1795985448525,
+          "streamed": 1795985448918,
+          "completed": 1795985449050
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01LwSjajhTHGp7yNSMm3AcvD",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && pnpm build 2>&1 | tail -5; cd ../.. && grep -n '\"fmt\"\\|\"ci\"' package.json"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985448525,
+              "ran": 1795985448917,
+              "completed": 1795985448919
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0039029,
+        "tokens": {
+          "input": 2,
+          "output": 97,
+          "reasoning": 0,
+          "cache": {
+            "read": 22689,
+            "write": 264
+          }
+        }
+      },
+      {
+        "id": "msg_229132060001Wwlkwq2JAKa70c",
+        "time": {
+          "created": 1795985449059,
+          "firstToken": 1795985450763,
+          "streamed": 1795985451301,
+          "completed": 1795985451445
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlQcKEAgUGAI4AUIIdGhpbmtpbmcSDAnGLJ4slyLESY6v1RoMwK3sS1L/Tt4oX81xIjDQJpVH05yIGQKoqtC3w3xp0d9KWOrUHZPm+h30JHAvStmxZSNLIVAN+uE9Jw5qCYMqsgawnEF48RInUSLJKjBaKPacpi1vX9oR6FqrPOaV6OecAusAr0V8yWUJohFVnO1eify7jpcq3UKIxP/EZRlnneXVxa+9d35XWhrU+fGaYYPhlN6CXz73AU362DT28Y9OkgDLY0Eex9u5JVkDzK0dXonLvS/bRbOYyOXZsf0CGh7s0Gm9CygMpV+joGsMFNFkevr6bn7tMTrD2A9LcUTY2FLB5qMhrNmUOCROLv7J1lcZoFswk0tRYsNalUCCYdJeQSo8co0lwg+pxIETBzgyit668+rgALMfYIlSImcib8z2BBpmoW3o8OblrxX0OtsAdjFsAG93b2zRG6fWYR1m0om1I4GCrdcCVyrySRI/SixBYNbHiKYyvscohHhBpQSgJcin2kNHvAPbtiehCYiDwZ0X0EQImQ15ijH+NB215BzUs97Ergxv+W9utISyQwFLBiy/mw3QKNN440U84dQWajLPMYkXr3Cqsv+a6wzgaanijTs3Hbbf9IxTfEuSwfoCRtm8s+GJLETVVHKSXGUw8QyPYw2RCUzpvHLvG8gdwILfDVo2QuVZqe6cbj+ySUg4/I3SVoGXdmlQ6+q0cU1gOcDZ6gXGu2kzKbnhCv8rkkt1gUbeWLQ5E+LnFSgmIqvxZGmVe/Y615/sUSFP28HYmgaXXJRcLIper4CAwd5VT/t7G1TomaEaUzlLaQoVizmN5KrBR3LgG4EE7EVqqB1/dp11sSJtVJdLt9J5P6j4gIwREfInBU2TdM5dHOIV903LtUtfsYd6E/q16I9k9olDwj6cpFbg1EugXFlm2t2577ED/S2P5TanyyB6rWZUpMyryEMCFR0aLP0UdBFz5DmpS+O6tN350Pr+gVKMxs/GEfC4NVjpxRKHOOCRJxv0vWf9rtN96DQJVIC8O0eafAjvv77qjpBLrx980a3pgc9yuP6LiWLzv1MDg73cvhU1O/FkRX2bCJHX5fQxP9aNdnM8tGmtf6gUZKf5kPACJjkRhxJbCB5zi62NZ0CYBs8LH/bNGQat8ESweCAHYpp7nidvoaaUU5UHHAWq2K2qMUdAvlKtw9p2BMyuN7K/r4PSyZACDXjfsBgB"
+            },
+            "time": {
+              "created": 1795985450764,
+              "completed": 1795985451074
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01L2atoNagXFsyiNPntrbTPo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "grep -n '\"fmt\"\\|\"ci\"\\|\"lint\"' package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "24:    \"fmt\": \"oxfmt\",\n25:    \"lint\": \"oxlint\",\n26:    \"ci\": \"oxlint && oxfmt --check && installed-check --ignore-dev && ./scripts/check-line-endings.sh\",\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985451075,
+              "ran": 1795985451300,
+              "completed": 1795985451316
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0039018,
+        "tokens": {
+          "input": 2,
+          "output": 72,
+          "reasoning": 52,
+          "cache": {
+            "read": 22953,
+            "write": 145
+          }
+        }
+      },
+      {
+        "id": "msg_2291329be001H6WNlCDQU3pMQt",
+        "time": {
+          "created": 1795985451456,
+          "firstToken": 1795985452731,
+          "streamed": 1795985453464,
+          "completed": 1795985455074
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TYZiVXmZVjeXCouKHuVjcC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/oxfmt --check packages/knip/src/plugins/mocha packages/knip/test/plugins/mocha3.test.ts packages/knip/fixtures/plugins/mocha3/package.json 2>&1 | tail -5; node_modules/.bin/oxlint packages/knip/src/plugins/mocha 2>&1 | tail -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Checking formatting...\n\nAll matched files use the correct format.\nFinished in 5ms on 3 files using 8 threads.\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985452732,
+              "ran": 1795985453464,
+              "completed": 1795985454939
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0045463000000000005,
+        "tokens": {
+          "input": 2,
+          "output": 171,
+          "reasoning": 0,
+          "cache": {
+            "read": 23098,
+            "write": 209
+          }
+        }
+      },
+      {
+        "id": "msg_2291337e9001fS9WTnNie74yss",
+        "time": {
+          "created": 1795985455083,
+          "firstToken": 1795985459855,
+          "streamed": 1795985459863,
+          "completed": 1795985460006
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The Mocha plugin now resolves `reporter`. It does this for the `reporter` option in `.mocharc.*` and `package.json#mocha`, and for `--reporter`/`-R` in scripts. Anything that isn't a built-in name is added as a `toDeferResolve` input.\n\nI ran the three Mocha plugin tests and they pass. With the source change stashed, the new test fails because `mocha-gitlab-reporter` and `mocha-multi-reporters` are reported as unused devDependencies. Formatting and lint pass on the changed files. I couldn't run `tsc` or `pnpm build` because the shell tool rejected those commands.\n\n- **Built-in names:** The list comes from `lib/reporters/index.cjs` in Mocha v12.0.3, in both lower-case and capitalised forms (for example `spec`/`Spec`). It also includes `github-actions`, which that file registers. It is hardcoded in `packages/knip/src/plugins/mocha/index.ts`.\n- **Config option:** I added `reporter?: string` to `MochaConfig` in `packages/knip/src/plugins/mocha/types.ts`.\n- **Test:** The new fixture `packages/knip/fixtures/plugins/mocha3` uses a config reporter, `-R` with a package, and `--reporter spec`. The test is `packages/knip/test/plugins/mocha3.test.ts`.\n\nI couldn't fetch Mocha's `lib/mocha.js` (404 on that tag), so the lookup order comes from your issue text rather than the source. Mocha resolves a local reporter path relative to cwd, but Knip's deferred resolve works from the config file's location. That only matters for a local file reporter in a config outside the package root."
+          }
+        ],
+        "snapshot": {
+          "start": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "end": "8c0279ba55483574aa512a629ac27ebb9998fb4f",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0086747,
+        "tokens": {
+          "input": 2,
+          "output": 580,
+          "reasoning": 0,
+          "cache": {
+            "read": 23307,
+            "write": 216
+          }
+        }
+      },
+      {
+        "id": "msg_229134b2a001MumRK3Ta9lBMUV",
+        "time": {
+          "created": 1795985460010
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

@@ -1,0 +1,240 @@
+diff --git a/packages/knip/fixtures/plugins/borp/.borp.yaml b/packages/knip/fixtures/plugins/borp/.borp.yaml
+new file mode 100644
+index 00000000..4058ea3d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/.borp.yaml
+@@ -0,0 +1,8 @@
++files:
++  - 'specs/*.spec.ts'
++  - '!specs/legacy.spec.ts'
++
++reporters:
++  - spec
++  - './reporters/summary.ts'
++  - '@reporters/silent'
+diff --git a/packages/knip/fixtures/plugins/borp/checks/pricing.check.ts b/packages/knip/fixtures/plugins/borp/checks/pricing.check.ts
+new file mode 100644
+index 00000000..942f7659
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/checks/pricing.check.ts
+@@ -0,0 +1,3 @@
++import { test } from 'node:test';
++
++test('pricing', () => {});
+diff --git a/packages/knip/fixtures/plugins/borp/lib/math.ts b/packages/knip/fixtures/plugins/borp/lib/math.ts
+new file mode 100644
+index 00000000..bc81dd56
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/lib/math.ts
+@@ -0,0 +1 @@
++export const add = (a: number, b: number) => a + b;
+diff --git a/packages/knip/fixtures/plugins/borp/node_modules/borp/package.json b/packages/knip/fixtures/plugins/borp/node_modules/borp/package.json
+new file mode 100644
+index 00000000..07da09dd
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/node_modules/borp/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "borp",
++  "bin": {
++    "borp": "./borp.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/borp/package.json b/packages/knip/fixtures/plugins/borp/package.json
+new file mode 100644
+index 00000000..9e738398
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/borp",
++  "scripts": {
++    "test": "borp --coverage --reporter @reporters/github 'checks/*.check.ts'"
++  },
++  "devDependencies": {
++    "@reporters/github": "*",
++    "@reporters/silent": "*",
++    "borp": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/borp/reporters/summary.ts b/packages/knip/fixtures/plugins/borp/reporters/summary.ts
+new file mode 100644
+index 00000000..1e0edf2b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/reporters/summary.ts
+@@ -0,0 +1,3 @@
++export default async function* summary(source: AsyncIterable<unknown>) {
++  for await (const event of source) yield String(event);
++}
+diff --git a/packages/knip/fixtures/plugins/borp/specs/math.spec.ts b/packages/knip/fixtures/plugins/borp/specs/math.spec.ts
+new file mode 100644
+index 00000000..28840554
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/borp/specs/math.spec.ts
+@@ -0,0 +1,4 @@
++import { test } from 'node:test';
++import { add } from '../lib/math.ts';
++
++test('add', () => add(1, 2));
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 97e1593e..01effd35 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -430,6 +430,10 @@
+           "title": "biome plugin configuration (https://knip.dev/reference/plugins/biome)",
+           "$ref": "#/definitions/plugin"
+         },
++        "borp": {
++          "title": "borp plugin configuration (https://knip.dev/reference/plugins/borp)",
++          "$ref": "#/definitions/plugin"
++        },
+         "bumpp": {
+           "title": "bumpp plugin configuration (https://knip.dev/reference/plugins/bumpp)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/borp/index.ts b/packages/knip/src/plugins/borp/index.ts
+new file mode 100644
+index 00000000..632ea6c9
+--- /dev/null
++++ b/packages/knip/src/plugins/borp/index.ts
+@@ -0,0 +1,54 @@
++import type { Args } from '../../types/args.ts';
++import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
++import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';
++import type { ParsedArgs } from '../../util/parse-args.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import type { BorpConfig } from './types.ts';
++
++// https://github.com/mcollina/borp#config-file-support
++
++const title = 'Borp';
++
++const enablers = ['borp'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const config = ['.borp.{yaml,yml}'];
++
++const entry = ['**/*.test.{js,ts,mts,cts}'];
++
++const builtInReporters = new Set(['gh', 'tap', 'spec', 'dot', 'junit']);
++
++const toReporter = (value: unknown): Input[] => {
++  if (typeof value !== 'string') return [];
++  const id = value.split(':')[0];
++  return id && !builtInReporters.has(id) ? [toDeferResolve(id)] : [];
++};
++
++const resolveConfig: ResolveConfig<BorpConfig> = localConfig => {
++  const inputs: Input[] = [];
++  const patterns = localConfig.files?.length ? localConfig.files : entry;
++  for (const pattern of patterns) inputs.push(toEntry(pattern));
++  for (const reporter of localConfig.reporters ?? []) inputs.push(...toReporter(reporter));
++  return inputs;
++};
++
++const args: Args = {
++  positional: true,
++  string: ['reporter'],
++  boolean: ['coverage', 'only', 'watch', 'expose-gc', 'check-coverage', 'coverage-html'],
++  alias: { reporter: ['r'], coverage: ['C'], only: ['o'], watch: ['w'] },
++  resolveInputs: (parsed: ParsedArgs) => [parsed.reporter].flat().flatMap(toReporter),
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  entry,
++  resolveConfig,
++  args,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/borp/types.ts b/packages/knip/src/plugins/borp/types.ts
+new file mode 100644
+index 00000000..438722b6
+--- /dev/null
++++ b/packages/knip/src/plugins/borp/types.ts
+@@ -0,0 +1,4 @@
++export interface BorpConfig {
++  files?: string[];
++  reporters?: string[];
++}
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 70ea840e..bac2c8a8 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -7,6 +7,7 @@ import { default as astroOgCanvas } from './astro-og-canvas/index.ts';
+ import { default as ava } from './ava/index.ts';
+ import { default as babel } from './babel/index.ts';
+ import { default as biome } from './biome/index.ts';
++import { default as borp } from './borp/index.ts';
+ import { default as bumpp } from './bumpp/index.ts';
+ import { default as bun } from './bun/index.ts';
+ import { default as c8 } from './c8/index.ts';
+@@ -188,6 +189,7 @@ export const Plugins = {
+   ava,
+   babel,
+   biome,
++  borp,
+   bumpp,
+   bun,
+   c8,
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index 7740187c..08be3ec4 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -21,6 +21,7 @@ export const pluginsSchema = z.object({
+   ava: pluginSchema,
+   babel: pluginSchema,
+   biome: pluginSchema,
++  borp: pluginSchema,
+   bumpp: pluginSchema,
+   bun: pluginSchema,
+   c8: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 5f5b1356..a8cc159d 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -8,6 +8,7 @@ export type PluginName =
+   | 'ava'
+   | 'babel'
+   | 'biome'
++  | 'borp'
+   | 'bumpp'
+   | 'bun'
+   | 'c8'
+@@ -189,6 +190,7 @@ export const pluginNames = [
+   'ava',
+   'babel',
+   'biome',
++  'borp',
+   'bumpp',
+   'bun',
+   'c8',
+diff --git a/packages/knip/test/plugins/borp.test.ts b/packages/knip/test/plugins/borp.test.ts
+new file mode 100644
+index 00000000..03202332
+--- /dev/null
++++ b/packages/knip/test/plugins/borp.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/borp');
++
++test('Find dependencies with the Borp plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 4,
++    total: 4,
++  });
++});

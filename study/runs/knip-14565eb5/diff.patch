@@ -1,0 +1,333 @@
+diff --git a/packages/knip/fixtures/imports/dynamic-then/awaited.ts b/packages/knip/fixtures/imports/dynamic-then/awaited.ts
+new file mode 100644
+index 000000000..4e0c40233
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/awaited.ts
+@@ -0,0 +1,2 @@
++export const kiwi = 'kiwi';
++export const lemon = 'lemon';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/callback-reference.ts b/packages/knip/fixtures/imports/dynamic-then/callback-reference.ts
+new file mode 100644
+index 000000000..00eb96959
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/callback-reference.ts
+@@ -0,0 +1,2 @@
++export const orange = 'orange';
++export const papaya = 'papaya';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/destructure.ts b/packages/knip/fixtures/imports/dynamic-then/destructure.ts
+new file mode 100644
+index 000000000..ac64fdf8b
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/destructure.ts
+@@ -0,0 +1,3 @@
++export const cherry = 'cherry';
++export const durian = 'durian';
++export const elderberry = 'elderberry';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/escaped.ts b/packages/knip/fixtures/imports/dynamic-then/escaped.ts
+new file mode 100644
+index 000000000..2074f04a9
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/escaped.ts
+@@ -0,0 +1,2 @@
++export const quince = 'quince';
++export const raspberry = 'raspberry';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/function-expression.ts b/packages/knip/fixtures/imports/dynamic-then/function-expression.ts
+new file mode 100644
+index 000000000..869eea3e6
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/function-expression.ts
+@@ -0,0 +1,3 @@
++export const fig = 'fig';
++export const grape = 'grape';
++export const honeydew = 'honeydew';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/index.ts b/packages/knip/fixtures/imports/dynamic-then/index.ts
+new file mode 100644
+index 000000000..146ae7908
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/index.ts
+@@ -0,0 +1,19 @@
++const register = (_module: unknown) => {};
++
++export const loadMember = () => import('./member.ts').then(mod => mod.apple);
++
++export const loadDestructure = () => import('./destructure.ts').then(({ cherry, durian: d }) => [cherry, d]);
++
++export const loadFunctionExpression = () =>
++  import('./function-expression.ts').then(function (mod) {
++    return mod['fig'];
++  });
++
++export const loadAwaited = async () => (await import('./awaited.ts').then(mod => mod.kiwi)).length;
++
++export const loadCallbackReference = () => import('./callback-reference.ts').then(register);
++
++export const loadEscaped = () => import('./escaped.ts').then(mod => register(mod));
++
++const mod = { banana: 'local' };
++export const local = mod.banana;
+diff --git a/packages/knip/fixtures/imports/dynamic-then/member.ts b/packages/knip/fixtures/imports/dynamic-then/member.ts
+new file mode 100644
+index 000000000..9f0524125
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/member.ts
+@@ -0,0 +1,2 @@
++export const apple = 'apple';
++export const banana = 'banana';
+diff --git a/packages/knip/fixtures/imports/dynamic-then/package.json b/packages/knip/fixtures/imports/dynamic-then/package.json
+new file mode 100644
+index 000000000..2657a6c2f
+--- /dev/null
++++ b/packages/knip/fixtures/imports/dynamic-then/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@fixtures/imports-dynamic-then",
++  "type": "module"
++}
+diff --git a/packages/knip/src/typescript/visitors/imports.ts b/packages/knip/src/typescript/visitors/imports.ts
+index 8d8a95486..daade58dc 100644
+--- a/packages/knip/src/typescript/visitors/imports.ts
++++ b/packages/knip/src/typescript/visitors/imports.ts
+@@ -1,4 +1,12 @@
+-import type { ArrayExpression, Expression, ImportExpression, VariableDeclarator } from 'oxc-parser';
++import { visitorKeys } from 'oxc-parser';
++import type {
++  ArrayExpression,
++  CallExpression,
++  Expression,
++  ImportExpression,
++  ObjectPattern,
++  VariableDeclarator,
++} from 'oxc-parser';
+ import { IMPORT_FLAGS, IMPORT_STAR, OPAQUE } from '../../constants.ts';
+ import { addValue } from '../../util/module-graph.ts';
+ import { isInNodeModules } from '../../util/path.ts';
+@@ -19,6 +27,82 @@ export function getPromiseAllElements(expression: Expression): ArrayExpression['
+   }
+ }
+ 
++function addDynamicObjectPatternImports(pattern: ObjectPattern, specifier: string, flags: number, s: WalkState) {
++  for (const prop of pattern.properties) {
++    if (prop.type === 'Property') {
++      const importedName =
++        prop.key?.type === 'Identifier'
++          ? prop.key.name
++          : prop.key?.type === 'Literal' && typeof prop.key.value === 'string'
++            ? prop.key.value
++            : undefined;
++      const localName = prop.value?.type === 'Identifier' ? prop.value.name : importedName;
++      const alias = localName !== importedName ? localName : undefined;
++      s.addImport(specifier, importedName, alias, undefined, prop.key?.start ?? prop.start, flags);
++    } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {
++      s.addImport(specifier, IMPORT_STAR, prop.argument.name, undefined, prop.start, flags);
++    }
++  }
++}
++
++function hasBareReference(node: any, name: string): boolean {
++  if (node.type === 'Identifier') return node.name === name;
++  if (node.type === 'MemberExpression' && node.object.type === 'Identifier' && node.object.name === name) return false;
++  const keys = visitorKeys[node.type];
++  if (!keys) return false;
++  for (const key of keys) {
++    const child = node[key];
++    if (Array.isArray(child)) {
++      for (const item of child) if (item && hasBareReference(item, name)) return true;
++    } else if (child && hasBareReference(child, name)) return true;
++  }
++  return false;
++}
++
++export function handleImportThen(node: CallExpression, s: WalkState) {
++  const callee = node.callee;
++  if (callee.type !== 'MemberExpression' || callee.computed || callee.property.name !== 'then') return;
++  const importExpr = callee.object;
++  if (importExpr.type !== 'ImportExpression' || !isStringLiteral(importExpr.source)) return;
++  const callback = node.arguments[0];
++  if (callback?.type !== 'ArrowFunctionExpression' && callback?.type !== 'FunctionExpression') return;
++
++  const param = callback.params[0];
++  const specifier = getStringValue(importExpr.source)!;
++  if (param?.type === 'ObjectPattern' && param.properties.length > 0) {
++    s.handledImportExpressions.add(importExpr.start);
++    addDynamicObjectPatternImports(param, specifier, IMPORT_FLAGS.DYNAMIC, s);
++  } else if (param?.type === 'Identifier' && callback.body && !hasBareReference(callback.body, param.name)) {
++    s.handledImportExpressions.add(importExpr.start);
++    s.addImport(
++      specifier,
++      undefined,
++      undefined,
++      undefined,
++      importExpr.source.start,
++      IMPORT_FLAGS.DYNAMIC | IMPORT_FLAGS.SIDE_EFFECTS
++    );
++    const resolved = s.resolveModule(specifier, s.filePath);
++    if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {
++      s.importThenScopes.push({ node, name: param.name, prev: s.localImportMap.get(param.name) });
++      s.localImportMap.set(param.name, {
++        importedName: IMPORT_STAR,
++        filePath: resolved.resolvedFileName,
++        isNamespace: true,
++        isDynamicImport: true,
++      });
++    }
++  }
++}
++
++export function handleImportThenExit(node: CallExpression, s: WalkState) {
++  const scope = s.importThenScopes[s.importThenScopes.length - 1];
++  if (scope?.node !== node) return;
++  s.importThenScopes.pop();
++  if (scope.prev) s.localImportMap.set(scope.name, scope.prev);
++  else s.localImportMap.delete(scope.name);
++}
++
+ export function handleVariableDeclarator(node: VariableDeclarator, s: WalkState) {
+   const init = node.init;
+   if (!init) return;
+@@ -36,35 +120,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, s: WalkState)
+       init.type === 'AwaitExpression' && s.caughtTryBlockEnds.length > 0 ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;
+ 
+     if (node.id.type === 'ObjectPattern') {
+-      for (const prop of node.id.properties) {
+-        if (prop.type === 'Property') {
+-          const importedName =
+-            prop.key?.type === 'Identifier'
+-              ? prop.key.name
+-              : prop.key?.type === 'Literal' && typeof prop.key.value === 'string'
+-                ? prop.key.value
+-                : undefined;
+-          const localName = prop.value?.type === 'Identifier' ? prop.value.name : importedName;
+-          const alias = localName !== importedName ? localName : undefined;
+-          s.addImport(
+-            specifier,
+-            importedName,
+-            alias,
+-            undefined,
+-            prop.key?.start ?? prop.start,
+-            IMPORT_FLAGS.DYNAMIC | caughtFlag
+-          );
+-        } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {
+-          s.addImport(
+-            specifier,
+-            IMPORT_STAR,
+-            prop.argument.name,
+-            undefined,
+-            prop.start,
+-            IMPORT_FLAGS.DYNAMIC | caughtFlag
+-          );
+-        }
+-      }
++      addDynamicObjectPatternImports(node.id, specifier, IMPORT_FLAGS.DYNAMIC | caughtFlag, s);
+     } else if (node.id.type === 'Identifier') {
+       if (init.type === 'AwaitExpression') {
+         s.addImport(
+diff --git a/packages/knip/src/typescript/visitors/walk.ts b/packages/knip/src/typescript/visitors/walk.ts
+index 37b151ca2..94d2fa45d 100644
+--- a/packages/knip/src/typescript/visitors/walk.ts
++++ b/packages/knip/src/typescript/visitors/walk.ts
+@@ -1,6 +1,7 @@
+ import {
+   Visitor,
+   visitorKeys,
++  type CallExpression,
+   type Class,
+   type Function as FunctionNode,
+   type Program,
+@@ -36,7 +37,13 @@ import {
+   handleExportNamed,
+   handleExpressionStatement,
+ } from './exports.ts';
+-import { getPromiseAllElements, handleImportExpression, handleVariableDeclarator } from './imports.ts';
++import {
++  getPromiseAllElements,
++  handleImportExpression,
++  handleImportThen,
++  handleImportThenExit,
++  handleVariableDeclarator,
++} from './imports.ts';
+ import { handleJSXMemberExpression, handleMemberExpression } from './members.ts';
+ 
+ interface WalkContext {
+@@ -96,6 +103,11 @@ export interface WalkState extends WalkContext {
+   handledImportExpressions: Set<number>;
+   caughtTryBlockEnds: number[];
+   functionCaughtTryBlockEnds: number[][];
++  importThenScopes: Array<{
++    node: CallExpression;
++    name: string;
++    prev: ReturnType<WalkState['localImportMap']['get']>;
++  }>;
+   bareExprRefs: Set<string>;
+   accessedAliases: Set<string>;
+   nsContainers: Map<string, Map<string, string>>;
+@@ -575,8 +587,12 @@ const coreVisitorObject: VisitorObject = {
+     }
+   },
+   CallExpression(node) {
++    handleImportThen(node, state);
+     handleCallExpression(node, state);
+   },
++  'CallExpression:exit'(node) {
++    if (state.importThenScopes.length > 0) handleImportThenExit(node, state);
++  },
+   NewExpression(node) {
+     handleNewExpression(node, state);
+   },
+@@ -967,6 +983,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
+     classNameStack: [],
+     caughtTryBlockEnds: [],
+     functionCaughtTryBlockEnds: [],
++    importThenScopes: [],
+     staticBlockDepth: 0,
+     addExport: _addExport,
+     getFix: _getFix,
+diff --git a/packages/knip/test/imports/dynamic-then.test.ts b/packages/knip/test/imports/dynamic-then.test.ts
+new file mode 100644
+index 000000000..aa1d91204
+--- /dev/null
++++ b/packages/knip/test/imports/dynamic-then.test.ts
+@@ -0,0 +1,27 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/imports/dynamic-then');
++
++test('Support dynamic import().then() callback member access', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.exports['member.ts']), ['banana']);
++  assert.deepEqual(Object.keys(issues.exports['destructure.ts']), ['elderberry']);
++  assert.deepEqual(Object.keys(issues.exports['function-expression.ts']).sort(), ['grape', 'honeydew']);
++  assert.deepEqual(Object.keys(issues.exports['awaited.ts']), ['lemon']);
++  assert.equal(issues.exports['callback-reference.ts'], undefined);
++  assert.equal(issues.exports['escaped.ts'], undefined);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 5,
++    processed: 7,
++    total: 7,
++  });
++});
+diff --git a/packages/knip/test/imports/loaders.test.ts b/packages/knip/test/imports/loaders.test.ts
+index 26af2c9ca..45b953fef 100644
+--- a/packages/knip/test/imports/loaders.test.ts
++++ b/packages/knip/test/imports/loaders.test.ts
+@@ -14,10 +14,11 @@ test('Inline dynamic import loaders consume only the default export of modules t
+   assert(issues.exports['pages/dashboard.ts'].unusedWidget);
+   assert(issues.exports['pages/profile.ts'].unusedAvatar);
+   assert(issues.exports['pages/settings.ts'].unusedToggle);
++  assert.deepEqual(Object.keys(issues.exports['pages/terms.ts']).sort(), ['clause', 'default']);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    exports: 3,
++    exports: 5,
+     processed: 7,
+     total: 7,
+   });

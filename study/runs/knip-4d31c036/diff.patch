@@ -1,0 +1,73 @@
+diff --git a/packages/knip/fixtures/plugins/drizzle/config/drizzle-dev.config.ts b/packages/knip/fixtures/plugins/drizzle/config/drizzle-dev.config.ts
+new file mode 100644
+index 000000000..827f15b08
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/drizzle/config/drizzle-dev.config.ts
+@@ -0,0 +1,5 @@
++import type { Config } from 'drizzle-kit';
++
++export default {
++  schema: './src/dev/schema.ts',
++} satisfies Config;
+diff --git a/packages/knip/fixtures/plugins/drizzle/package.json b/packages/knip/fixtures/plugins/drizzle/package.json
+index bdd1ab15c..e01aac243 100644
+--- a/packages/knip/fixtures/plugins/drizzle/package.json
++++ b/packages/knip/fixtures/plugins/drizzle/package.json
+@@ -1,7 +1,8 @@
+ {
+   "name": "@plugins/drizzle",
+   "scripts": {
+-    "migrate": "drizzle-kit push:pg"
++    "migrate": "drizzle-kit push:pg",
++    "generate:dev": "drizzle-kit generate --config=config/drizzle-dev.config.ts"
+   },
+   "devDependencies": {
+     "drizzle-orm": "*",
+diff --git a/packages/knip/fixtures/plugins/drizzle/src/dev/schema.ts b/packages/knip/fixtures/plugins/drizzle/src/dev/schema.ts
+new file mode 100644
+index 000000000..e8f46479f
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/drizzle/src/dev/schema.ts
+@@ -0,0 +1,5 @@
++import { serial, pgTable } from 'drizzle-orm/pg-core';
++
++export const fixtures = pgTable('fixture', {
++  id: serial('id'),
++});
+diff --git a/packages/knip/src/plugins/drizzle/index.ts b/packages/knip/src/plugins/drizzle/index.ts
+index 4c0840721..376288b0a 100644
+--- a/packages/knip/src/plugins/drizzle/index.ts
++++ b/packages/knip/src/plugins/drizzle/index.ts
+@@ -18,12 +18,18 @@ const resolveConfig: ResolveConfig<DrizzleConfig> = config => {
+   return [config.schema].flat().map(id => toEntry(id, { production: true }));
+ };
+ 
++const args = {
++  binaries: ['drizzle-kit'],
++  config: ['config'],
++};
++
+ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
+   config,
+   resolveConfig,
++  args,
+ };
+ 
+ export default plugin;
+diff --git a/packages/knip/test/plugins/drizzle.test.ts b/packages/knip/test/plugins/drizzle.test.ts
+index f5aee5d20..56d34665d 100644
+--- a/packages/knip/test/plugins/drizzle.test.ts
++++ b/packages/knip/test/plugins/drizzle.test.ts
+@@ -15,7 +15,7 @@ test('Find dependencies with the Drizzle plugin', async () => {
+     ...baseCounters,
+     devDependencies: 0,
+     unlisted: 0,
+-    processed: 3,
+-    total: 3,
++    processed: 5,
++    total: 5,
+   });
+ });

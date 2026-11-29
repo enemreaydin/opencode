@@ -1,0 +1,57 @@
+diff --git a/packages/knip/fixtures/plugins/eleventy/_data/site.mjs b/packages/knip/fixtures/plugins/eleventy/_data/site.mjs
+new file mode 100644
+index 000000000..c921a751c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/eleventy/_data/site.mjs
+@@ -0,0 +1 @@
++export default { name: 'site' };
+diff --git a/packages/knip/fixtures/plugins/eleventy/pages/index.11tydata.mjs b/packages/knip/fixtures/plugins/eleventy/pages/index.11tydata.mjs
+new file mode 100644
+index 000000000..85be21e80
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/eleventy/pages/index.11tydata.mjs
+@@ -0,0 +1 @@
++export default { layout: 'main.njk' };
+diff --git a/packages/knip/fixtures/plugins/eleventy/pages/pages.11tydata.cjs b/packages/knip/fixtures/plugins/eleventy/pages/pages.11tydata.cjs
+new file mode 100644
+index 000000000..59d89a450
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/eleventy/pages/pages.11tydata.cjs
+@@ -0,0 +1 @@
++module.exports = { layout: 'main.njk' };
+diff --git a/packages/knip/src/plugins/eleventy/index.ts b/packages/knip/src/plugins/eleventy/index.ts
+index 1aa768550..d6778026b 100644
+--- a/packages/knip/src/plugins/eleventy/index.ts
++++ b/packages/knip/src/plugins/eleventy/index.ts
+@@ -17,7 +17,7 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['.eleventy.js', 'eleventy.config.{js,cjs,mjs}'];
+ 
+-const production = ['posts/**/*.11tydata.js', '_data/**/*.{js,cjs,mjs}'];
++const production = ['posts/**/*.11tydata.{js,cjs,mjs}', '_data/**/*.{js,cjs,mjs}'];
+ 
+ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, options) => {
+   const { configFileDir } = options;
+@@ -53,7 +53,7 @@ const resolveConfig: ResolveConfig<EleventyConfigOrFn> = async (localConfig, opt
+       [
+         join(inputDir, dataDir, '**/*.{js,cjs,mjs}'),
+         join(inputDir, `**/*.{${typeof templateFormats === 'string' ? templateFormats : templateFormats.join(',')}}`),
+-        join(inputDir, '**/*.11tydata.js'),
++        join(inputDir, '**/*.11tydata.{js,cjs,mjs}'),
+         ...copiedEntries,
+       ].map(id => toProductionEntry(id))
+     );
+diff --git a/packages/knip/test/plugins/eleventy.test.ts b/packages/knip/test/plugins/eleventy.test.ts
+index 441582754..0c143ab1e 100644
+--- a/packages/knip/test/plugins/eleventy.test.ts
++++ b/packages/knip/test/plugins/eleventy.test.ts
+@@ -13,7 +13,7 @@ test('Find dependencies with the Eleventy plugin (1)', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    processed: 2,
+-    total: 2,
++    processed: 5,
++    total: 5,
+   });
+ });

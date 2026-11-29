@@ -78,8 +78,8 @@ async function recheck(runDir: string) {
   const validation = hiddenTestResults(repo, dir, task)
   restoreParent(dir)
 
-  // 2. The agent's saved diff.
-  git(dir, "apply", "--binary", path.join(runDir, "diff.patch"))
+  // 2. The agent's saved diff. It is empty when the agent changed nothing (knip-97afba1e answered the task in text).
+  if (fs.statSync(path.join(runDir, "diff.patch")).size) git(dir, "apply", "--binary", path.join(runDir, "diff.patch"))
   const agentEnvironment = hiddenTestEnvironment(repo, task, source, dir)
   const agent = hiddenTestResults(repo, dir, task)
   fs.rmSync(dir, { recursive: true, force: true })
@@ -111,9 +111,17 @@ async function recheck(runDir: string) {
 // Back to the parent: tracked files restored, files added since removed (installed node_modules are ignored and stay).
 function restoreParent(dir: string) {
   git(dir, "checkout", "-q", "--", ".")
-  for (const file of git(dir, "ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean))
-    fs.rmSync(path.join(dir, file), { force: true, recursive: true })
+  removeUntracked(dir, "")
   if (git(dir, "status", "--porcelain")) throw new Error(`${dir} is not back at the parent`)
+}
+
+// Removing a fixture's own .gitignore reveals the files it ignored (knip-462ae45d: nuxt-layers/.nuxt/*.d.ts are
+// committed but ignored there), so removal repeats until nothing new shows up.
+function removeUntracked(dir: string, previous: string) {
+  const files = git(dir, "ls-files", "--others", "--exclude-standard")
+  if (!files || files === previous) return
+  for (const file of files.split("\n")) fs.rmSync(path.join(dir, file), { force: true, recursive: true })
+  removeUntracked(dir, files)
 }
 
 function write(name: string, text: string) {

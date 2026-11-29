@@ -1,0 +1,115 @@
+Keep development files that production code imports in the production graph
+
+Issue: 🔄 `--production` drops a production file from the graph when a Jest `moduleNameMapper` also names it
+
+### Prerequisites
+
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://www.npmjs.com/package/knip
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Good version
+
+6.44.2
+
+### Bad version
+
+6.45.0 (still fails on 6.45.1, the latest on npm)
+
+### Description of the regression
+
+### Description of the regression
+
+A Jest `moduleNameMapper` entry that points at a real source file (the usual way to mirror a tsconfig `paths` alias in Jest) now removes that file from the production graph. The file is not reported, but nothing it imports is traced, so everything only it uses is reported as unused.
+
+- 6.44.2: `knip --production` is clean.
+- 6.45.0 and 6.45.1: `src/lib/index.ts` is missing from the production graph, and `NAME`, which only it imports, is reported as unused. `--trace-file src/lib/index.ts` prints `No exports found in src/lib/index.ts`.
+
+Without `--production`, all three versions are clean (apart from the expected unused `jest` in the repro, which has no tests). The same happens with the mapper pointing at the file itself (`<rootDir>/src/lib/index.ts`) rather than its directory. In a real project the mapper was `"^@i18n$": "<rootDir>/src/i18n"`, and 43 exports of an i18n module were reported as unused.
+
+### Reproduction
+
+`package.json`:
+
+```json
+{
+  "name": "knip-repro",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": { "jest": "^30.0.0" },
+  "jest": { "moduleNameMapper": { "^@lib$": "<rootDir>/src/lib" } }
+}
+```
+
+`tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "paths": { "@lib": ["./src/lib"] }
+  },
+  "include": ["src/**/*"]
+}
+```
+
+`knip.json`:
+
+```json
+{ "entry": ["src/main.ts!"], "project": ["src/**/*.ts!"] }
+```
+
+`src/main.ts`:
+
+```ts
+import { greet } from "@lib";
+console.log(greet());
+```
+
+`src/lib/index.ts`:
+
+```ts
+import { NAME } from "./name";
+export function greet(): string {
+  return NAME;
+}
+```
+
+`src/lib/name.ts`:
+
+```ts
+export const NAME = "world";
+```
+
+Then `npx knip@6.44.2 --production` is clean and `npx knip@6.45.1 --production` reports:
+
+```text
+Unused exports (1)
+NAME  src/lib/name.ts:1:14
+```
+
+### Cause
+
+The Jest plugin returns each `moduleNameMapper` target without a `$1` capture as a `deferResolve` input with no `production` flag. 188a3ba7c3 ("Exclude development deferResolve files in production mode") widened the production branch in `graph/build.ts` from `deferResolveEntry` inputs to every input without `production`:
+
+```ts
+if (options.isProduction && !input.production) {
+  if (!input.optional) developmentFilePaths.add(resolvedFilePath);
+}
+```
+
+and 80e751ac72 then skips every path in `developmentFilePaths` when adding production project paths. So a file that a development-only tool option names is removed from the production graph even when production code imports it. A Jest mapper target is the common case, but any development plugin input that resolves to a production source file should hit the same path.
+
+### Suggested fix
+
+Treat `developmentFilePaths` as "not a production entry" rather than "not a production file": keep such a file out of the entry set, but still add it to the production project paths, so a production import of it is followed as before. Alternatively, drop a path from `developmentFilePaths` once a production file imports it. A test with a Jest `moduleNameMapper` target that production code also imports would cover it.

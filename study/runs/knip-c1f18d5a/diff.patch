@@ -1,0 +1,99 @@
+diff --git a/packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude b/packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude
+new file mode 100644
+index 00000000..9e2b7224
+--- /dev/null
++++ b/packages/knip/fixtures/glob-worktree-linked/main-git/info/exclude
+@@ -0,0 +1 @@
++shared-exclude-ignored
+diff --git a/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir b/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir
+new file mode 100644
+index 00000000..aab0408c
+--- /dev/null
++++ b/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/commondir
+@@ -0,0 +1 @@
++../..
+diff --git a/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude b/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude
+new file mode 100644
+index 00000000..ac333b64
+--- /dev/null
++++ b/packages/knip/fixtures/glob-worktree-linked/main-git/worktrees/linked/info/exclude
+@@ -0,0 +1 @@
++private-exclude-ignored
+diff --git a/packages/knip/fixtures/glob-worktree-linked/root/dot-git b/packages/knip/fixtures/glob-worktree-linked/root/dot-git
+new file mode 100644
+index 00000000..0852e530
+--- /dev/null
++++ b/packages/knip/fixtures/glob-worktree-linked/root/dot-git
+@@ -0,0 +1 @@
++gitdir: ../main-git/worktrees/linked
+diff --git a/packages/knip/src/util/glob-core.ts b/packages/knip/src/util/glob-core.ts
+index 82094066..5abcaac4 100644
+--- a/packages/knip/src/util/glob-core.ts
++++ b/packages/knip/src/util/glob-core.ts
+@@ -12,7 +12,7 @@ import { isDirectory, isFile } from './fs.ts';
+ import { getCachedGitignore, isGitignoreCacheEnabled, setCachedGitignore } from './gitignore-cache.ts';
+ import { timerify } from './Performance.ts';
+ import { expandIgnorePatterns, parseAndConvertGitignorePatterns } from './parse-and-convert-gitignores.ts';
+-import { dirname, isAbsolute, join, relative, toPosix } from './path.ts';
++import { dirname, isAbsolute, join, relative, toAbsolute, toPosix } from './path.ts';
+ 
+ type Options = { gitignore: boolean; cwd: string };
+ 
+@@ -62,11 +62,18 @@ const getGitDir = (cwd: string): string | undefined => {
+   if (isFile(dotGit)) {
+     const content = readFileSync(dotGit, 'utf8').trim();
+     const match = content.match(/^gitdir:\s*(.+)$/);
+-    if (match) return join(cwd, match[1]);
++    if (match) return toAbsolute(match[1], cwd);
+   }
+   return undefined;
+ };
+ 
++// Linked worktrees have their own git dir, but info/exclude is shared and lives in the common dir
++const getGitCommonDir = (gitDir: string): string => {
++  const commonDirFile = join(gitDir, 'commondir');
++  if (isFile(commonDirFile)) return toAbsolute(readFileSync(commonDirFile, 'utf8').trim(), gitDir);
++  return gitDir;
++};
++
+ const findAncestorGitignoreFiles = (cwd: string): string[] => {
+   const gitignorePaths: string[] = [];
+   if (isGitRoot(cwd)) return gitignorePaths;
+@@ -180,7 +187,7 @@ export const findAndParseGitignores = async (cwd: string, workspaceDirs?: Set<st
+ 
+   const gitDir = getGitDir(cwd);
+   if (gitDir) {
+-    const excludePath = join(gitDir, 'info/exclude');
++    const excludePath = join(getGitCommonDir(gitDir), 'info/exclude');
+     if (isFile(excludePath)) addFile(excludePath, cwd);
+   }
+ 
+diff --git a/packages/knip/test/util/find-and-parse-gitignores.test.ts b/packages/knip/test/util/find-and-parse-gitignores.test.ts
+index 24138e01..9f175236 100644
+--- a/packages/knip/test/util/find-and-parse-gitignores.test.ts
++++ b/packages/knip/test/util/find-and-parse-gitignores.test.ts
+@@ -96,6 +96,24 @@ test('findAndParseGitignores (with .git file)', async () => {
+   });
+ });
+ 
++const linkedRoot = resolve('fixtures/glob-worktree-linked/root');
++const linkedGitDir = resolve('fixtures/glob-worktree-linked/main-git/worktrees/linked');
++
++for (const [label, gitdir] of [
++  ['relative', '../main-git/worktrees/linked'],
++  ['absolute', linkedGitDir],
++]) {
++  test(`findAndParseGitignores (linked worktree, ${label} gitdir uses shared info/exclude)`, async () => {
++    await fs.writeFile(join(linkedRoot, '.git'), `gitdir: ${gitdir}\n`);
++    const gitignore = await findAndParseGitignores(linkedRoot);
++    assert.deepEqual(gitignore, {
++      gitignoreFiles: ['../main-git/info/exclude'],
++      ignores: new Set(['.git/!(hooks)', '**/node_modules', '**/shared-exclude-ignored']),
++      unignores: new Set(),
++    });
++  });
++}
++
+ test('findAndParseGitignores (with .git file in ancestor)', async () => {
+   const cwd = resolve('fixtures/glob-worktree/root/subdir');
+   const gitignore = await findAndParseGitignores(cwd);

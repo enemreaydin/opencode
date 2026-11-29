@@ -1,0 +1,56 @@
+diff --git a/packages/knip/fixtures/plugins/nuxt/app.config.js b/packages/knip/fixtures/plugins/nuxt/app.config.js
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nuxt/app.config.js
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/fixtures/plugins/nuxt/middleware/auth.js b/packages/knip/fixtures/plugins/nuxt/middleware/auth.js
+new file mode 100644
+index 000000000..2d1ec2382
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nuxt/middleware/auth.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/nuxt/plugins/analytics.js b/packages/knip/fixtures/plugins/nuxt/plugins/analytics.js
+new file mode 100644
+index 000000000..2d1ec2382
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nuxt/plugins/analytics.js
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/src/plugins/nuxt/index.ts b/packages/knip/src/plugins/nuxt/index.ts
+index 07a6d95a6..42590da5e 100644
+--- a/packages/knip/src/plugins/nuxt/index.ts
++++ b/packages/knip/src/plugins/nuxt/index.ts
+@@ -33,13 +33,13 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['nuxt.config.{js,cjs,mjs,ts,cts,mts}'];
+ 
+-const entry = ['app.config.ts', '**/*.d.vue.ts'];
++const entry = ['app.config.{js,mjs,ts}', '**/*.d.vue.ts'];
+ 
+ const app = ['app.{vue,jsx,tsx}', 'error.{vue,jsx,tsx}', 'router.options.ts'];
+ const layout = (dir = 'layouts') => join(dir, '**/*.{vue,jsx,tsx}');
+-const middleware = (dir = 'middleware') => join(dir, '**/*.ts');
++const middleware = (dir = 'middleware') => join(dir, '**/*.{js,mjs,ts}');
+ const pages = (dir = 'pages') => join(dir, '**/*.{vue,jsx,tsx}');
+-const plugins = (dir = 'plugins') => join(dir, '**/*.ts');
++const plugins = (dir = 'plugins') => join(dir, '**/*.{js,mjs,ts}');
+ const modules = 'modules/**/*.{ts,vue}';
+ const server = ['api/**/*.ts', 'middleware/**/*.ts', 'plugins/**/*.ts', 'routes/**/*.ts', 'tasks/**/*.ts'];
+ 
+diff --git a/packages/knip/test/plugins/nuxt.test.ts b/packages/knip/test/plugins/nuxt.test.ts
+index c6d589079..df16384b4 100644
+--- a/packages/knip/test/plugins/nuxt.test.ts
++++ b/packages/knip/test/plugins/nuxt.test.ts
+@@ -18,7 +18,7 @@ test('Find dependencies with the Nuxt plugin without a config file', async () =>
+     ...baseCounters,
+     dependencies: 1,
+     exports: 1,
+-    processed: 7,
+-    total: 7,
++    processed: 10,
++    total: 10,
+   });
+ });

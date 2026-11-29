@@ -1,0 +1,492 @@
+diff --git a/packages/docs/src/content/docs/features/source-mapping.md b/packages/docs/src/content/docs/features/source-mapping.md
+index 81af845c..409ba263 100644
+--- a/packages/docs/src/content/docs/features/source-mapping.md
++++ b/packages/docs/src/content/docs/features/source-mapping.md
+@@ -48,6 +48,12 @@ With this TypeScript configuration:
+ - `./dist/internal/*` is translated to `./dist/internal/**` and files in this
+   directory and deeper are ignored when globbing entry files
+ 
++A `null` subpath also excludes the files it hides from less specific patterns,
++like `"./internal/*": null` combined with `"./*": "./dist/*.js"`. Files
++resolved from `./dist/internal/**/*.js` (and their mapped sources) are not
++entry files, unless a more specific subpath like `"./internal/public"` exports
++them.
++
+ (¹) full extensions list is actually: `js`, `mjs`, `cjs`, `jsx`, `ts`, `tsx`,
+ `mts`, `cts`
+ 
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/package.json b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/package.json
+new file mode 100644
+index 00000000..ce9b895e
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@fixtures/package-entry-points-null-subpath-dist",
++  "type": "module",
++  "exports": {
++    ".": "./dist/index.js",
++    "./*": "./dist/*.js",
++    "./internal/*": null
++  }
++}
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/index.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/index.ts
+new file mode 100644
+index 00000000..c2217118
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/index.ts
+@@ -0,0 +1,3 @@
++import { format } from './internal/format.ts';
++
++export const greet = (name: string) => format(name);
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/format.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/format.ts
+new file mode 100644
+index 00000000..716fcf62
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/format.ts
+@@ -0,0 +1,3 @@
++export const format = (name: string) => `Hello, ${name}`;
++
++export const formatLoud = (name: string) => format(name).toUpperCase();
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/orphan.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/orphan.ts
+new file mode 100644
+index 00000000..6faf7704
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/internal/orphan.ts
+@@ -0,0 +1 @@
++export const orphan = () => 'orphan';
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/version.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/version.ts
+new file mode 100644
+index 00000000..88715d81
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/src/version.ts
+@@ -0,0 +1 @@
++export const version = '1.0.0';
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/tsconfig.json b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/tsconfig.json
+new file mode 100644
+index 00000000..1dd8e13c
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-dist/tsconfig.json
+@@ -0,0 +1,6 @@
++{
++  "compilerOptions": {
++    "outDir": "dist",
++    "rootDir": "src"
++  }
++}
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/package.json b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/package.json
+new file mode 100644
+index 00000000..505bf520
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/package.json
+@@ -0,0 +1,10 @@
++{
++  "name": "@fixtures/package-entry-points-null-subpath-exported",
++  "type": "module",
++  "exports": {
++    ".": "./src/index.ts",
++    "./*": "./src/*.ts",
++    "./internal/*": null,
++    "./internal/public": "./src/internal/public.ts"
++  }
++}
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/index.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/index.ts
+new file mode 100644
+index 00000000..ea6b750c
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/index.ts
+@@ -0,0 +1 @@
++export const greet = (name: string) => `Hello, ${name}`;
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/internal/public.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/internal/public.ts
+new file mode 100644
+index 00000000..25cc1a26
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-exported/src/internal/public.ts
+@@ -0,0 +1 @@
++export const shout = (text: string) => text.toUpperCase();
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/package.json b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/package.json
+new file mode 100644
+index 00000000..f71c9ff6
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@fixtures/package-entry-points-null-subpath-suffix",
++  "type": "module",
++  "exports": {
++    ".": "./src/index.ts",
++    "./*": "./src/*.ts",
++    "./*.test": null
++  }
++}
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/index.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/index.ts
+new file mode 100644
+index 00000000..ea6b750c
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/index.ts
+@@ -0,0 +1 @@
++export const greet = (name: string) => `Hello, ${name}`;
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.test.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.test.ts
+new file mode 100644
+index 00000000..9f57d22a
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.test.ts
+@@ -0,0 +1 @@
++export const versionTest = true;
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.ts
+new file mode 100644
+index 00000000..88715d81
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath-suffix/src/version.ts
+@@ -0,0 +1 @@
++export const version = '1.0.0';
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath/package.json b/packages/knip/fixtures/entry/package-entry-points-null-subpath/package.json
+new file mode 100644
+index 00000000..4d8b1f07
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@fixtures/package-entry-points-null-subpath",
++  "type": "module",
++  "exports": {
++    ".": "./src/index.ts",
++    "./*": "./src/*.ts",
++    "./internal/*": null
++  }
++}
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/index.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/index.ts
+new file mode 100644
+index 00000000..c2217118
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/index.ts
+@@ -0,0 +1,3 @@
++import { format } from './internal/format.ts';
++
++export const greet = (name: string) => format(name);
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/format.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/format.ts
+new file mode 100644
+index 00000000..716fcf62
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/format.ts
+@@ -0,0 +1,3 @@
++export const format = (name: string) => `Hello, ${name}`;
++
++export const formatLoud = (name: string) => format(name).toUpperCase();
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/orphan.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/orphan.ts
+new file mode 100644
+index 00000000..6faf7704
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/internal/orphan.ts
+@@ -0,0 +1 @@
++export const orphan = () => 'orphan';
+diff --git a/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/version.ts b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/version.ts
+new file mode 100644
+index 00000000..88715d81
+--- /dev/null
++++ b/packages/knip/fixtures/entry/package-entry-points-null-subpath/src/version.ts
+@@ -0,0 +1 @@
++export const version = '1.0.0';
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index e9c1d01a..faaa5cb7 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -43,7 +43,7 @@ import { loadTSConfig } from '../util/load-tsconfig.ts';
+ import { createFileNode, updateImportMap } from '../util/module-graph.ts';
+ import { getPackageNameFromModuleSpecifier, isStartsLikePackageName, sanitizeSpecifier } from '../util/modules.ts';
+ import { perfObserver } from '../util/Performance.ts';
+-import { getEntrySpecifiersFromManifest, getManifestImportDependencies } from '../util/package-json.ts';
++import { getEntrySpecifierGroupsFromManifest, getManifestImportDependencies } from '../util/package-json.ts';
+ import { expandIgnorePatterns } from '../util/parse-and-convert-gitignores.ts';
+ import { dirname, extname, isAbsolute, isInNodeModules, isInternal, join, relative } from '../util/path.ts';
+ import { extensionAlias } from '../util/resolve.ts';
+@@ -211,10 +211,12 @@ export async function build({
+     collector.addIgnorePatterns(config.ignore.map(fn));
+     collector.addIgnoreFilesPatterns(config.ignoreFiles.map(fn));
+ 
+-    const entrySpecifiersFromManifest = getEntrySpecifiersFromManifest(manifest);
++    const entrySpecifierGroups = getEntrySpecifierGroupsFromManifest(manifest);
+     const label = 'entry paths from package.json';
+-    for (const filePath of await toSourceFilePaths(entrySpecifiersFromManifest, dir, extensionGlobStr, label)) {
+-      if (!isGitIgnored(filePath)) inputs.add(toProductionEntry(filePath));
++    for (const specifiers of entrySpecifierGroups) {
++      for (const filePath of await toSourceFilePaths(specifiers, dir, extensionGlobStr, label)) {
++        if (!isGitIgnored(filePath)) inputs.add(toProductionEntry(filePath));
++      }
+     }
+ 
+     if (getPublishedTypeDependencies && !manifest.private && !manifest.publishConfig?.directory) {
+@@ -241,7 +243,7 @@ export async function build({
+       }
+     }
+ 
+-    for (const identifier of entrySpecifiersFromManifest) {
++    for (const identifier of entrySpecifierGroups.flatMap(group => Array.from(group))) {
+       if (identifier.startsWith('!') || isGitIgnored(join(dir, identifier))) continue;
+       if (!identifier.startsWith('.') && !identifier.startsWith('/')) {
+         const packageName = getPackageNameFromModuleSpecifier(identifier);
+diff --git a/packages/knip/src/util/package-json.ts b/packages/knip/src/util/package-json.ts
+index ba795368..698046d1 100644
+--- a/packages/knip/src/util/package-json.ts
++++ b/packages/knip/src/util/package-json.ts
+@@ -36,9 +36,7 @@ const getEntriesFromExports = (obj: any): string[] => {
+   for (const prop in obj) {
+     if (typeof obj[prop] === 'string') {
+       values.push(obj[prop]);
+-    } else if (obj[prop] === null) {
+-      if (prop !== '.') values.push(`!${prop}`);
+-    } else if (typeof obj[prop] === 'object') {
++    } else if (obj[prop] && typeof obj[prop] === 'object') {
+       values = values.concat(getEntriesFromExports(obj[prop]));
+     }
+   }
+@@ -205,10 +203,44 @@ export const save = async (filePath: string, content: ExtendedPackageJson) => {
+   await writeFile(filePath, fileContent);
+ };
+ 
+-export const getEntrySpecifiersFromManifest = (manifest: PackageJson) => {
++const expandEntryPattern = (item: string) =>
++  item
++    .replace(/\/\*$/, '/**') // /* → /**
++    .replace(/\/\*\./, '/**/*.') // /*. → /**/*.
++    .replace(/\/\*\//, '/**/'); // /*/ → /**/
++
++const isMoreSpecificSubpath = (key: string, other: string) => {
++  const keyStar = key.indexOf('*');
++  const otherStar = other.indexOf('*');
++  if (keyStar < 0) return otherStar >= 0;
++  if (otherStar < 0) return false;
++  return keyStar > otherStar || (keyStar === otherStar && key.length > other.length);
++};
++
++const getHiddenPatternMatch = (nullKey: string, pattern: string) => {
++  const patternStar = pattern.indexOf('*');
++  const prefix = pattern.slice(0, patternStar);
++  const suffix = pattern.slice(patternStar + 1);
++  const nullStar = nullKey.indexOf('*');
++  if (nullStar < 0) {
++    if (nullKey.length < prefix.length + suffix.length || !nullKey.startsWith(prefix) || !nullKey.endsWith(suffix))
++      return;
++    return nullKey.slice(prefix.length, nullKey.length - suffix.length);
++  }
++  const nullPrefix = nullKey.slice(0, nullStar);
++  const nullSuffix = nullKey.slice(nullStar + 1);
++  if (!nullPrefix.startsWith(prefix)) return;
++  if (nullSuffix.endsWith(suffix)) {
++    return `${nullPrefix.slice(prefix.length)}*${nullSuffix.slice(0, nullSuffix.length - suffix.length)}`;
++  }
++  if (suffix.endsWith(nullSuffix)) return `${nullPrefix.slice(prefix.length)}*`;
++};
++
++export const getEntrySpecifierGroupsFromManifest = (manifest: PackageJson) => {
+   const { main, module, browser, bin, exports, types, typings } = manifest;
+ 
+   const entryPaths = new Set<string>();
++  const groups = [entryPaths];
+ 
+   if (typeof main === 'string' && main) entryPaths.add(main);
+   if (typeof module === 'string' && module) entryPaths.add(module);
+@@ -219,14 +251,35 @@ export const getEntrySpecifiersFromManifest = (manifest: PackageJson) => {
+   if (typeof typings === 'string' && typings) entryPaths.add(typings);
+ 
+   if (exports) {
+-    for (const item of getEntriesFromExports(exports)) {
+-      if (item === './*' || item.trim() === '') continue;
+-      const expanded = item
+-        .replace(/\/\*$/, '/**') // /* → /**
+-        .replace(/\/\*\./, '/**/*.') // /*. → /**/*.
+-        .replace(/\/\*\//, '/**/'); // /*/ → /**/
+-      entryPaths.add(expanded);
++    const entries = getExportEntries(exports);
++    const nullKeys: string[] = [];
++    for (const [key, target] of entries) if (target === null && key !== '.') nullKeys.push(key);
++
++    for (const [key, target] of entries) {
++      if (target === null) continue;
++      const items = getEntriesFromExports(target).filter(item => item !== './*' && item.trim() !== '');
++      const matches: string[] = [];
++      if (key.includes('*')) {
++        for (const nullKey of nullKeys) {
++          if (!isMoreSpecificSubpath(nullKey, key)) continue;
++          const match = getHiddenPatternMatch(nullKey, key);
++          if (match !== undefined) matches.push(match);
++        }
++      }
++      const hidden = new Set<string>();
++      for (const item of items) {
++        if (!item.includes('*')) continue;
++        for (const match of matches) hidden.add(`!${expandEntryPattern(item.replaceAll('*', match))}`);
++      }
++      let group = entryPaths;
++      if (hidden.size > 0) {
++        group = new Set(hidden);
++        groups.push(group);
++      }
++      for (const item of items) group.add(expandEntryPattern(item));
+     }
++
++    for (const group of groups) for (const key of nullKeys) group.add(`!${expandEntryPattern(key)}`);
+   }
+ 
+   if (manifest.imports) {
+@@ -238,7 +291,7 @@ export const getEntrySpecifiersFromManifest = (manifest: PackageJson) => {
+     }
+   }
+ 
+-  return entryPaths;
++  return groups;
+ };
+ 
+ export type Manifest = PackageJson & {
+diff --git a/packages/knip/src/util/to-source-path.ts b/packages/knip/src/util/to-source-path.ts
+index 0db32a78..0a529563 100644
+--- a/packages/knip/src/util/to-source-path.ts
++++ b/packages/knip/src/util/to-source-path.ts
+@@ -112,10 +112,12 @@ export const getToSourcePathsHandler = (chief: ConfigurationChief) => {
+     const patterns = new Set<string>();
+ 
+     for (const specifier of specifiers) {
++      const isNegated = specifier.startsWith('!');
+       const absSpecifier = isAbsolute(specifier) ? specifier : prependDirToPattern(dir, specifier);
+-      const ws = chief.findWorkspaceByFilePath(absSpecifier);
+-      const mapped = ws?.sourceMaps && rewritePattern(ws.sourceMaps, absSpecifier, extensions);
+-      patterns.add(mapped ?? absSpecifier);
++      const absPath = isNegated ? absSpecifier.slice(1) : absSpecifier;
++      const ws = chief.findWorkspaceByFilePath(absPath);
++      const mapped = ws?.sourceMaps && rewritePattern(ws.sourceMaps, absPath, extensions);
++      patterns.add(isNegated ? `!${mapped ?? absPath}` : (mapped ?? absPath));
+     }
+ 
+     const filePaths = await _glob({ patterns: Array.from(patterns), cwd: chief.cwd, dir, label });
+diff --git a/packages/knip/test/dependencies/declaration-dependencies.test.ts b/packages/knip/test/dependencies/declaration-dependencies.test.ts
+index 68052c84..7e17a2a4 100644
+--- a/packages/knip/test/dependencies/declaration-dependencies.test.ts
++++ b/packages/knip/test/dependencies/declaration-dependencies.test.ts
+@@ -19,10 +19,12 @@ test('Use the published declaration graph for dependency placement', async () =>
+   assert(issues.unlisted['dist/index.d.ts']['virtual-public']);
+   assert(!issues.unlisted['dist/features/private.d.ts']?.['private-pattern']);
+   assert(!issues.unlisted['src/index.ts']?.['private-source']);
++  assert('dist/features/private.d.ts' in issues.files);
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+     dependencies: 1,
++    files: 1,
+     unlisted: 5,
+     processed: 6,
+     total: 6,
+diff --git a/packages/knip/test/entry/package-entry-points-null-subpath-dist.test.ts b/packages/knip/test/entry/package-entry-points-null-subpath-dist.test.ts
+new file mode 100644
+index 00000000..f24db873
+--- /dev/null
++++ b/packages/knip/test/entry/package-entry-points-null-subpath-dist.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/package-entry-points-null-subpath-dist');
++
++test('Exclude source files behind a null package entry point with a dist target', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/internal/orphan.ts' in issues.files);
++  assert(issues.exports['src/internal/format.ts']?.['formatLoud']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 1,
++    files: 1,
++    processed: 4,
++    total: 4,
++  });
++});
+diff --git a/packages/knip/test/entry/package-entry-points-null-subpath-exported.test.ts b/packages/knip/test/entry/package-entry-points-null-subpath-exported.test.ts
+new file mode 100644
+index 00000000..3d7bc4da
+--- /dev/null
++++ b/packages/knip/test/entry/package-entry-points-null-subpath-exported.test.ts
+@@ -0,0 +1,21 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/package-entry-points-null-subpath-exported');
++
++test('Include files re-exported below a null package entry point', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert(!('src/internal/public.ts' in issues.files));
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 2,
++    total: 2,
++  });
++});
+diff --git a/packages/knip/test/entry/package-entry-points-null-subpath-suffix.test.ts b/packages/knip/test/entry/package-entry-points-null-subpath-suffix.test.ts
+new file mode 100644
+index 00000000..b83c13bd
+--- /dev/null
++++ b/packages/knip/test/entry/package-entry-points-null-subpath-suffix.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/package-entry-points-null-subpath-suffix');
++
++test('Exclude files matched by a null package entry point suffix', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/version.test.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 3,
++    total: 3,
++  });
++});
+diff --git a/packages/knip/test/entry/package-entry-points-null-subpath.test.ts b/packages/knip/test/entry/package-entry-points-null-subpath.test.ts
+new file mode 100644
+index 00000000..fb42b2fb
+--- /dev/null
++++ b/packages/knip/test/entry/package-entry-points-null-subpath.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/package-entry-points-null-subpath');
++
++test('Exclude files behind a null package entry point', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('src/internal/orphan.ts' in issues.files);
++  assert(issues.exports['src/internal/format.ts']?.['formatLoud']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 1,
++    files: 1,
++    processed: 4,
++    total: 4,
++  });
++});

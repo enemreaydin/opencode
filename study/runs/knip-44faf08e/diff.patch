@@ -1,0 +1,272 @@
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/berries/strawberry.ts b/packages/knip/fixtures/imports/node-fs-glob/berries/strawberry.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/berries/wild/blueberry.ts b/packages/knip/fixtures/imports/node-fs-glob/berries/wild/blueberry.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/fruits/apple.ts b/packages/knip/fixtures/imports/node-fs-glob/fruits/apple.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/fruits/pear.ts b/packages/knip/fixtures/imports/node-fs-glob/fruits/pear.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/index.ts b/packages/knip/fixtures/imports/node-fs-glob/index.ts
+new file mode 100644
+index 00000000..3a5e5825
+--- /dev/null
++++ b/packages/knip/fixtures/imports/node-fs-glob/index.ts
+@@ -0,0 +1,11 @@
++import * as fs from 'node:fs';
++import { glob as findFiles } from 'node:fs/promises';
++
++const getFiles = async () => Array.fromAsync(findFiles(['fruits/*.ts', 'berries/**/*.ts']));
++
++fs.globSync('*.ts', { cwd: 'nuts' });
++
++const seedsDir = process.argv[2];
++fs.globSync('*.ts', { cwd: seedsDir });
++
++export { getFiles };
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/nuts/almond.ts b/packages/knip/fixtures/imports/node-fs-glob/nuts/almond.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/nuts/walnut.ts b/packages/knip/fixtures/imports/node-fs-glob/nuts/walnut.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/package.json b/packages/knip/fixtures/imports/node-fs-glob/package.json
+new file mode 100644
+index 00000000..f7851d87
+--- /dev/null
++++ b/packages/knip/fixtures/imports/node-fs-glob/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@fixtures/node-fs-glob"
++}
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/seeds/sunflower.ts b/packages/knip/fixtures/imports/node-fs-glob/seeds/sunflower.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/imports/node-fs-glob/vegetables/carrot.ts b/packages/knip/fixtures/imports/node-fs-glob/vegetables/carrot.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/src/types/module-graph.ts b/packages/knip/src/types/module-graph.ts
+index 8d66b715..5dbb1790 100644
+--- a/packages/knip/src/types/module-graph.ts
++++ b/packages/knip/src/types/module-graph.ts
+@@ -101,6 +101,7 @@ export type FileNode = {
+ export interface ImportGlob {
+   patterns: string[];
+   base?: string;
++  cwd?: string;
+   filter?: RegExp;
+ }
+ 
+diff --git a/packages/knip/src/typescript/get-imports-and-exports.ts b/packages/knip/src/typescript/get-imports-and-exports.ts
+index 2f5289e3..899da40f 100644
+--- a/packages/knip/src/typescript/get-imports-and-exports.ts
++++ b/packages/knip/src/typescript/get-imports-and-exports.ts
+@@ -40,6 +40,8 @@ interface AddInternalImportOptions {
+ 
+ const EMPTY_CHILD_PROCESS_NAMES: ReadonlySet<string> = new Set();
+ const EMPTY_CHILD_PROCESS_METHODS: ReadonlyMap<string, string> = new Map();
++const EMPTY_FS_GLOB_NAMES: ReadonlySet<string> = new Set();
++const FS_MODULES: ReadonlySet<string> = new Set(['node:fs', 'fs', 'node:fs/promises', 'fs/promises']);
+ 
+ const getImportsAndExports = (
+   filePath: string,
+@@ -251,9 +253,13 @@ const getImportsAndExports = (
+   let hasPathResolveImport = false;
+   let childProcessNamespaces: Set<string> | undefined;
+   let childProcessMethods: Map<string, string> | undefined;
++  let hasFsGlobImport = false;
++  let fsGlobNamespaces: Set<string> | undefined;
++  let fsGlobMethods: Set<string> | undefined;
+ 
+   for (const _imports of result.module.staticImports) {
+     const specifier = _imports.moduleRequest.value;
++    const isFsImport = FS_MODULES.has(specifier);
+     const isPathImport = specifier === 'node:path' || specifier === 'path';
+     const isChildProcessImport = specifier === 'node:child_process' || specifier === 'child_process';
+     if (specifier === 'node:module' || specifier === 'module') hasNodeModuleImport = true;
+@@ -279,6 +285,10 @@ const getImportsAndExports = (
+       if (entry.importName.kind === 'NamespaceObject') {
+         const localName = entry.localName.value;
+         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
++        if (isFsImport) {
++          hasFsGlobImport = true;
++          (fsGlobNamespaces ??= new Set()).add(localName);
++        }
+         addImport(
+           specifier,
+           IMPORT_STAR,
+@@ -295,6 +305,10 @@ const getImportsAndExports = (
+       } else if (entry.importName.kind === 'Default') {
+         const localName = entry.localName.value;
+         if (isChildProcessImport) (childProcessNamespaces ??= new Set()).add(localName);
++        if (isFsImport) {
++          hasFsGlobImport = true;
++          (fsGlobNamespaces ??= new Set()).add(localName);
++        }
+         const alias = localName !== 'default' ? localName : undefined;
+         addImport(specifier, 'default', alias, undefined, entry.localName.start, modifiers, pos, jsdocTags, resolved);
+         if (internalPath)
+@@ -304,6 +318,10 @@ const getImportsAndExports = (
+         const localName = entry.localName.value;
+         const alias = localName !== importedName ? localName : undefined;
+         if (isChildProcessImport) (childProcessMethods ??= new Map()).set(localName, importedName);
++        if (isFsImport && (importedName === 'glob' || importedName === 'globSync')) {
++          hasFsGlobImport = true;
++          (fsGlobMethods ??= new Set()).add(localName);
++        }
+         if (isPathImport && !alias) {
+           if (importedName === 'join') hasPathJoinImport = true;
+           else if (importedName === 'resolve') hasPathResolveImport = true;
+@@ -411,6 +429,10 @@ const getImportsAndExports = (
+     hasChildProcessImport,
+     childProcessNamespaces: childProcessNamespaces ?? EMPTY_CHILD_PROCESS_NAMES,
+     childProcessMethods: childProcessMethods ?? EMPTY_CHILD_PROCESS_METHODS,
++    hasFsGlobImport,
++    fsGlobNamespaces: fsGlobNamespaces ?? EMPTY_FS_GLOB_NAMES,
++    fsGlobMethods: fsGlobMethods ?? EMPTY_FS_GLOB_NAMES,
++    importGlobs,
+     registeredCustomElements,
+     hasPathJoinImport,
+     hasPathResolveImport,
+diff --git a/packages/knip/src/typescript/glob-imports.ts b/packages/knip/src/typescript/glob-imports.ts
+index 254de4b1..47ef8b43 100644
+--- a/packages/knip/src/typescript/glob-imports.ts
++++ b/packages/knip/src/typescript/glob-imports.ts
+@@ -1,7 +1,7 @@
+ import { existsSync } from 'node:fs';
+ import type { ImportGlob } from '../types/module-graph.ts';
+ import { _syncGlob } from '../util/glob.ts';
+-import { dirname, isAbsolute, join, toRelative } from '../util/path.ts';
++import { dirname, isAbsolute, join, toAbsolute, toRelative } from '../util/path.ts';
+ import type { ResolveGlobPattern } from './resolve-module-names.ts';
+ 
+ function resolveBaseDir(base: string, dir: string, resolveGlobPattern: ResolveGlobPattern) {
+@@ -22,8 +22,10 @@ export function resolveImportGlobs(
+   const filePaths: string[] = [];
+   const dir = dirname(containingFile);
+ 
+-  for (const { patterns, base, filter } of items) {
+-    if (base !== undefined) {
++  for (const { patterns, base, cwd, filter } of items) {
++    if (cwd !== undefined) {
++      for (const filePath of _syncGlob({ patterns, cwd: toAbsolute(cwd, workspaceRoot) })) filePaths.push(filePath);
++    } else if (base !== undefined) {
+       const cwd = resolveBaseDir(base, dir, resolveGlobPattern);
+       if (!cwd) continue;
+       for (const filePath of _syncGlob({ patterns, cwd })) {
+diff --git a/packages/knip/src/typescript/visitors/calls.ts b/packages/knip/src/typescript/visitors/calls.ts
+index 9e0c34c6..5ea81e42 100644
+--- a/packages/knip/src/typescript/visitors/calls.ts
++++ b/packages/knip/src/typescript/visitors/calls.ts
+@@ -108,6 +108,49 @@ function getChildProcessMethod(node: CallExpression, s: WalkState): string | und
+   return undefined;
+ }
+ 
++const FS_GLOB_METHODS = new Set(['glob', 'globSync']);
++
++function isFsGlobCall(node: CallExpression, s: WalkState) {
++  const callee = node.callee;
++  if (callee.type === 'Identifier') return s.fsGlobMethods.has(callee.name) && !isShadowed(callee.name, callee.start);
++  return (
++    callee.type === 'MemberExpression' &&
++    !callee.computed &&
++    callee.object.type === 'Identifier' &&
++    callee.property.type === 'Identifier' &&
++    FS_GLOB_METHODS.has(callee.property.name) &&
++    s.fsGlobNamespaces.has(callee.object.name) &&
++    !isShadowed(callee.object.name, callee.object.start)
++  );
++}
++
++function handleFsGlob(node: CallExpression, s: WalkState) {
++  const arg = node.arguments[0];
++  const patterns: string[] = [];
++  if (isStringLiteral(arg)) {
++    patterns.push(getStringValue(arg)!);
++  } else if (arg.type === 'ArrayExpression') {
++    for (const el of arg.elements) {
++      if (el && isStringLiteral(el)) patterns.push(getStringValue(el)!);
++    }
++  }
++  if (patterns.length === 0) return false;
++
++  let cwd = '';
++  const options = node.arguments[1];
++  if (options?.type === 'ObjectExpression') {
++    for (const prop of options.properties) {
++      if (prop.type === 'Property' && !prop.computed && prop.key.type === 'Identifier' && prop.key.name === 'cwd') {
++        if (!isStringLiteral(prop.value)) return false;
++        cwd = getStringValue(prop.value)!;
++      }
++    }
++  }
++
++  s.importGlobs.push({ patterns, cwd });
++  return true;
++}
++
+ export function handleCallExpression(node: CallExpression, s: WalkState) {
+   if (node.arguments.length >= 2) {
+     const registered = getRegisteredCustomElement(node, s);
+@@ -191,6 +234,8 @@ export function handleCallExpression(node: CallExpression, s: WalkState) {
+     }
+   }
+ 
++  if (s.hasFsGlobImport && node.arguments.length >= 1 && isFsGlobCall(node, s) && handleFsGlob(node, s)) return;
++
+   if (s.hasChildProcessImport && node.arguments.length >= 1) {
+     const method = getChildProcessMethod(node, s);
+     if (method) {
+diff --git a/packages/knip/src/typescript/visitors/walk.ts b/packages/knip/src/typescript/visitors/walk.ts
+index 70f93743..78ab4ca5 100644
+--- a/packages/knip/src/typescript/visitors/walk.ts
++++ b/packages/knip/src/typescript/visitors/walk.ts
+@@ -16,7 +16,7 @@ import { FIX_FLAGS, IMPORT_FLAGS, OPAQUE, SYMBOL_TYPE } from '../../constants.ts
+ import type { GetImportsAndExportsOptions } from '../../types/config.ts';
+ import type { Fix } from '../../types/exports.ts';
+ import type { IssueSymbol, SymbolType } from '../../types/issues.ts';
+-import type { Export, ExportMember, ImportMap, ImportMaps } from '../../types/module-graph.ts';
++import type { Export, ExportMember, ImportGlob, ImportMap, ImportMaps } from '../../types/module-graph.ts';
+ import { addValue } from '../../util/module-graph.ts';
+ import { isInNodeModules } from '../../util/path.ts';
+ import { timerify } from '../../util/Performance.ts';
+@@ -74,6 +74,10 @@ interface WalkContext {
+   hasChildProcessImport: boolean;
+   childProcessNamespaces: ReadonlySet<string>;
+   childProcessMethods: ReadonlyMap<string, string>;
++  hasFsGlobImport: boolean;
++  fsGlobNamespaces: ReadonlySet<string>;
++  fsGlobMethods: ReadonlySet<string>;
++  importGlobs: ImportGlob[];
+   /** Local class names kept alive by a runtime registration (`customElements.define`, plugin-contributed `@customElement`). */
+   registeredCustomElements: Set<string>;
+   hasPathJoinImport: boolean;
+diff --git a/packages/knip/test/imports/node-fs-glob.test.ts b/packages/knip/test/imports/node-fs-glob.test.ts
+new file mode 100644
+index 00000000..25627425
+--- /dev/null
++++ b/packages/knip/test/imports/node-fs-glob.test.ts
+@@ -0,0 +1,20 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/imports/node-fs-glob');
++
++test('Resolve node:fs glob patterns as entry files', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 2,
++    processed: 9,
++    total: 9,
++  });
++});

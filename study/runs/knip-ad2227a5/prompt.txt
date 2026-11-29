@@ -1,0 +1,31 @@
+Read SWC plugins from `tools.swc` in the Rsbuild plugin
+
+Issue: 🐛 Rsbuild tools.swc plugin dependencies are reported as unused
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/drewbitt/knip-repros/tree/main/rsbuild-swc
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+`@swc/plugin-emotion` is listed in `tools.swc.jsc.experimental.plugins`. The Rsbuild build succeeds, but Knip reports the package unused.
+
+This is the configuration shown in [Rsbuild's Emotion example](https://rsbuild.rs/guide/configuration/swc#enable-emotion-support).
+
+Supplying the same SWC options through `tools.rspack`, in a `use` object for `builtin:swc-loader`, clears the finding.
+
+Expected: Knip counts the plugin named in `tools.swc`.
+
+Knip 6.43.0, Rsbuild 2.2.12, @swc/plugin-emotion 17.0.0.

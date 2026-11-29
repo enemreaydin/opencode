@@ -1,0 +1,171 @@
+diff --git a/packages/knip/src/binaries/fallback.ts b/packages/knip/src/binaries/fallback.ts
+index ea7042cc2..b378baa1e 100644
+--- a/packages/knip/src/binaries/fallback.ts
++++ b/packages/knip/src/binaries/fallback.ts
+@@ -1,5 +1,6 @@
+-import parseArgs from '../util/parse-args.ts';
+-import type { BinaryResolver } from '../types/config.ts';
++import type { Word } from 'unbash';
++import parseArgs, { type ParsedArgs } from '../util/parse-args.ts';
++import type { BinaryResolver, ScriptArg } from '../types/config.ts';
+ import { compact } from '../util/array.ts';
+ import { toModule, toEntry } from '../util/input.ts';
+ import { isValidBinary } from '../util/modules.ts';
+@@ -38,14 +39,31 @@ const positionalBinaries = new Set(['concurrently']);
+ export const isWrapper = (binary: string) =>
+   spawningBinaries.includes(binary) || endOfCommandBinaries.includes(binary) || positionalBinaries.has(binary);
+ 
+-export const resolve: BinaryResolver = (binary, words, options) => {
+-  const { fromArgs } = options;
+-  const commandFlags = commandFlagBinaries.get(binary) ?? [];
+-  const parsed = parseArgs(words, {
++const parse = (binary: string, words: Word[], commandFlags: string[]) =>
++  parseArgs(words, {
+     boolean: ['quiet', 'verbose'],
+     string: commandFlags,
+     '--': endOfCommandBinaries.includes(binary),
+   });
++
++const toCommands = (binary: string, words: Word[], parsed: ParsedArgs, commandFlags: string[]) => {
++  const commands: ScriptArg[][] = [];
++  if (parsed['--'] && parsed['--'].length > 0) commands.push(argsFrom(words, '--').slice(1));
++  if (positionalBinaries.has(binary)) for (const cmd of parsed._) commands.push([cmd]);
++  for (const flag of commandFlags) if (parsed[flag]) commands.push([parsed[flag]]);
++  return commands;
++};
++
++export const getWrappedCommands = (binary: string, words: Word[]) => {
++  if (!isWrapper(binary)) return [];
++  const commandFlags = commandFlagBinaries.get(binary) ?? [];
++  return toCommands(binary, words, parse(binary, words, commandFlags), commandFlags);
++};
++
++export const resolve: BinaryResolver = (binary, words, options) => {
++  const { fromArgs } = options;
++  const commandFlags = commandFlagBinaries.get(binary) ?? [];
++  const parsed = parse(binary, words, commandFlags);
+   const bin =
+     binary.startsWith('.') || (binary.includes('/') && !isAbsolute(binary))
+       ? toEntry(binary)
+@@ -53,8 +71,6 @@ export const resolve: BinaryResolver = (binary, words, options) => {
+         ? toCommandBinary(binary, options)
+         : undefined;
+   const pos = positionals.has(binary) ? [toModule(parsed._[0])] : [];
+-  const newCommand = parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsFrom(words, '--').slice(1)) : [];
+-  const commands = positionalBinaries.has(binary) ? parsed._.flatMap(cmd => fromArgs([cmd])) : [];
+-  const flagCommands = commandFlags.flatMap(flag => (parsed[flag] ? fromArgs([parsed[flag]]) : []));
+-  return compact([bin, ...pos, ...newCommand, ...commands, ...flagCommands]);
++  const commands = toCommands(binary, words, parsed, commandFlags).flatMap(command => fromArgs(command));
++  return compact([bin, ...pos, ...commands]);
+ };
+diff --git a/packages/knip/src/binaries/plugins.ts b/packages/knip/src/binaries/plugins.ts
+index 479a014a8..d02f93984 100644
+--- a/packages/knip/src/binaries/plugins.ts
++++ b/packages/knip/src/binaries/plugins.ts
+@@ -11,6 +11,7 @@ import { collectCommands, getCommandWords } from '../util/scripts.ts';
+ import {
+   getEnvAssignmentCount,
+   isWrapper as isFallbackWrapper,
++  getWrappedCommands as fallbackGetWrappedCommands,
+   resolve as fallbackResolve,
+   shellSpawningBinaries,
+   spawningBinaries,
+@@ -82,20 +83,35 @@ export const toForwardedScript = (args: ScriptArg[]): string => {
+ const toCommandArgs = (command: string[] | string, words: Word[]): ScriptArg[] =>
+   typeof command === 'string' ? (command ? [command] : []) : toWordArgs(command, words);
+ 
++const getPluginArgs = (binary: string) =>
++  pluginArgsMap.get(binary)?.[1] ??
++  (shellSpawningBinaries.includes(binary)
++    ? shellSpawningPluginArgs
++    : spawningBinaries.includes(binary)
++      ? spawningPluginArgs
++      : undefined);
++
+ export const getWrappedCommand = (binary: string, words: Word[], cwd = process.cwd()): ScriptArg[] | undefined => {
+-  const pluginArgs =
+-    pluginArgsMap.get(binary)?.[1] ??
+-    (shellSpawningBinaries.includes(binary)
+-      ? shellSpawningPluginArgs
+-      : spawningBinaries.includes(binary)
+-        ? spawningPluginArgs
+-        : undefined);
++  const pluginArgs = getPluginArgs(binary);
+   const fromArgs = pluginArgs?.fromArgs;
+   if (!pluginArgs || typeof fromArgs !== 'function') return;
+   const args = toArgs(pluginArgs, words);
+   return toCommandArgs(fromArgs(parse(pluginArgs, args), args, { cwd }), words);
+ };
+ 
++const getWrappedCommands = (binary: string, words: Word[], cwd: string): ScriptArg[][] => {
++  const pluginArgs = getPluginArgs(binary);
++  if (!pluginArgs) return fallbackGetWrappedCommands(binary, words);
++  if (!Array.isArray(pluginArgs.fromArgs)) {
++    const command = getWrappedCommand(binary, words, cwd);
++    return command ? [command] : [];
++  }
++  const parsed = parse(pluginArgs, toArgs(pluginArgs, words));
++  const commands: ScriptArg[][] = [];
++  for (const key of pluginArgs.fromArgs) for (const value of [parsed[key]].flat()) if (value) commands.push([value]);
++  return commands;
++};
++
+ export const getScriptCommands: GetScriptCommands = (script, cwd = process.cwd()) => {
+   if (!script) return [];
+   const out: ScriptCommand[] = [];
+@@ -106,9 +122,9 @@ export const getScriptCommands: GetScriptCommands = (script, cwd = process.cwd()
+         if (!text) continue;
+         const binary = extractBinary(text);
+         const words = getCommandWords(node);
+-        const command = getWrappedCommand(binary, words, cwd);
+-        if (command?.length) out.push(...getScriptCommands(toForwardedScript(command), cwd));
+-        else out.push({ binary, args: words.map(word => word.value) });
++        const commands = getWrappedCommands(binary, words, cwd).filter(command => command.length > 0);
++        if (commands.length === 0) out.push({ binary, args: words.map(word => word.value) });
++        for (const command of commands) out.push(...getScriptCommands(toForwardedScript(command), cwd));
+       }
+     }
+   } catch {
+diff --git a/packages/knip/test/util/scripts.test.ts b/packages/knip/test/util/scripts.test.ts
+index 0cdb87b38..231f38648 100644
+--- a/packages/knip/test/util/scripts.test.ts
++++ b/packages/knip/test/util/scripts.test.ts
+@@ -57,6 +57,38 @@ test('getScriptCommands unwraps spawning binaries', () => {
+   assert.deepEqual(getScriptCommands('c8 node --test'), [{ binary: 'node', args: ['--test'] }]);
+ });
+ 
++test('getScriptCommands unwraps the commands of fromArgs options', () => {
++  assert.deepEqual(getScriptCommands('nodemon --exec "bun test" src/index.js'), [{ binary: 'bun', args: ['test'] }]);
++  assert.deepEqual(getScriptCommands('nodemon -x "node --test && bun test"'), [
++    { binary: 'node', args: ['--test'] },
++    { binary: 'bun', args: ['test'] },
++  ]);
++  assert.deepEqual(getScriptCommands('glob "src/**/*.js" --cmd="node --test"'), [{ binary: 'node', args: ['--test'] }]);
++  assert.deepEqual(getScriptCommands('nodemon --exec "bun test" --exec "node --test"'), [
++    { binary: 'bun', args: ['test'] },
++    { binary: 'node', args: ['--test'] },
++  ]);
++  assert.deepEqual(getScriptCommands('nodemon src/index.js'), [{ binary: 'nodemon', args: ['src/index.js'] }]);
++});
++
++test('getScriptCommands unwraps fallback wrappers', () => {
++  assert.deepEqual(getScriptCommands('doppler run -- bun test'), [{ binary: 'bun', args: ['test'] }]);
++  assert.deepEqual(getScriptCommands('dotenvx run --quiet -- node --test'), [{ binary: 'node', args: ['--test'] }]);
++  assert.deepEqual(getScriptCommands('op run -- node ./script.js "title=hello world"'), [
++    { binary: 'node', args: ['./script.js', 'title=hello world'] },
++  ]);
++  assert.deepEqual(getScriptCommands('doppler run --command "bun test && node --test"'), [
++    { binary: 'bun', args: ['test'] },
++    { binary: 'node', args: ['--test'] },
++  ]);
++  assert.deepEqual(getScriptCommands('infisical run -c "bun test"'), [{ binary: 'bun', args: ['test'] }]);
++  assert.deepEqual(getScriptCommands('concurrently "bun test" "node --test"'), [
++    { binary: 'bun', args: ['test'] },
++    { binary: 'node', args: ['--test'] },
++  ]);
++  assert.deepEqual(getScriptCommands('doppler run'), [{ binary: 'doppler', args: ['run'] }]);
++});
++
+ test('getScriptCommands skips options of spawning binaries', () => {
+   assert.deepEqual(getScriptCommands('c8 --reporter=lcov --reporter text node --test'), [
+     { binary: 'node', args: ['--test'] },

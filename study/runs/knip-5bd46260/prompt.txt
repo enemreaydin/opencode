@@ -1,0 +1,67 @@
+Resolve null package exports to the files they hide (resolve #2084, close #2085)
+
+Issue: Wildcard `null` export subpaths do not exclude the files they hide
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/jonathanong/knip/tree/fe5278a8ccdd466ffd4cf7a0642b8cff6e7fc014
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+A wildcard `null` subpath in `exports` doesn't exclude the files it hides, so they are still entries.
+
+```json
+{
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts",
+    "./internal/*": null
+  }
+}
+```
+
+Node.js doesn't export anything under `./internal/`. Resolving `<pkg>/internal/orphan` or `<pkg>/internal/nested/orphan` throws `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+`src/index.ts` imports `format` from `src/internal/format.ts`. Nothing imports `src/internal/orphan.ts`. Running `knip` on `main` (99cac78):
+
+- **Expected:** `src/internal/orphan.ts` is reported as an unused file, and `formatLoud` in `src/internal/format.ts` as an unused export.
+- **Actual:** nothing is reported. `--trace-file src/internal/orphan.ts` shows the file as an entry:
+
+  ```
+  src/internal/orphan.ts:orphan ⎆
+  └── (no imports found) ✓
+  ```
+
+Knip negates the `null` key as a file path (`!./internal/**`). That doesn't match the `./src/internal/*.ts` files that `"./*"` resolves those subpaths to.
+
+Other variants:
+
+- **`"./src/internal/*": null`** gives the expected knip output, but Node.js still resolves `<pkg>/internal/orphan` through `"./*"`.
+- **`"./*": "./dist/*.js"`** with a tsconfig `outDir` has the same problem: `src/internal/orphan.ts` is still an entry.
+
+Commit fe5278a adds three fixtures and tests:
+
+```sh
+cd packages/knip
+bun test test/entry/package-entry-points-null-subpath.test.ts test/entry/package-entry-points-null-subpath-dist.test.ts test/entry/package-entry-points-null-subpath-exported.test.ts
+```
+
+- **Failing on `main`:** the first two.
+- **Passing on `main`:** the third, for a more specific key below the `null` pattern (`"./internal/public": "./src/internal/public.ts"`). Node.js still exports that file, so it should stay an entry.
+
+This is also why `"./*.test": null` didn't exclude test files in #2082.
+
+Fix: #2085

@@ -1,0 +1,238 @@
+diff --git a/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/index.js b/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/index.js
+new file mode 100644
+index 00000000..6402de8a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/index.js
+@@ -0,0 +1 @@
++export default () => ({ name: 'laravel' });
+diff --git a/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/package.json b/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/package.json
+new file mode 100644
+index 00000000..4a707363
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "laravel-vite-plugin",
++  "type": "module",
++  "main": "index.js"
++}
+diff --git a/packages/knip/fixtures/plugins/laravel/node_modules/vite/index.js b/packages/knip/fixtures/plugins/laravel/node_modules/vite/index.js
+new file mode 100644
+index 00000000..0bb34874
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/node_modules/vite/index.js
+@@ -0,0 +1 @@
++export const defineConfig = config => config;
+diff --git a/packages/knip/fixtures/plugins/laravel/node_modules/vite/package.json b/packages/knip/fixtures/plugins/laravel/node_modules/vite/package.json
+new file mode 100644
+index 00000000..c03dbdc2
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/node_modules/vite/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "vite",
++  "type": "module",
++  "main": "index.js"
++}
+diff --git a/packages/knip/fixtures/plugins/laravel/package.json b/packages/knip/fixtures/plugins/laravel/package.json
+new file mode 100644
+index 00000000..921aa50e
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@plugins/laravel",
++  "devDependencies": {
++    "laravel-vite-plugin": "*",
++    "vite": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/laravel/resources/js/cart.ts b/packages/knip/fixtures/plugins/laravel/resources/js/cart.ts
+new file mode 100644
+index 00000000..506075ee
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/resources/js/cart.ts
+@@ -0,0 +1 @@
++export const cart = [];
+diff --git a/packages/knip/fixtures/plugins/laravel/resources/js/orphan.ts b/packages/knip/fixtures/plugins/laravel/resources/js/orphan.ts
+new file mode 100644
+index 00000000..bddae4ee
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/resources/js/orphan.ts
+@@ -0,0 +1 @@
++export const orphan = true;
+diff --git a/packages/knip/fixtures/plugins/laravel/resources/js/storefront-ssr.ts b/packages/knip/fixtures/plugins/laravel/resources/js/storefront-ssr.ts
+new file mode 100644
+index 00000000..77ab0a02
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/resources/js/storefront-ssr.ts
+@@ -0,0 +1 @@
++export const ssr = true;
+diff --git a/packages/knip/fixtures/plugins/laravel/resources/js/storefront.ts b/packages/knip/fixtures/plugins/laravel/resources/js/storefront.ts
+new file mode 100644
+index 00000000..2eb8df5d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/resources/js/storefront.ts
+@@ -0,0 +1,3 @@
++import { cart } from './cart.ts';
++
++console.log(cart);
+diff --git a/packages/knip/fixtures/plugins/laravel/vite.config.ts b/packages/knip/fixtures/plugins/laravel/vite.config.ts
+new file mode 100644
+index 00000000..c364fa7c
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/laravel/vite.config.ts
+@@ -0,0 +1,12 @@
++import laravel from 'laravel-vite-plugin';
++import { defineConfig } from 'vite';
++
++export default defineConfig({
++  plugins: [
++    laravel({
++      input: ['resources/js/storefront.ts'],
++      ssr: 'resources/js/storefront-ssr.ts',
++      refresh: true,
++    }),
++  ],
++});
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 712a2590..9a6355e1 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -590,6 +590,10 @@
+           "title": "ladle plugin configuration (https://knip.dev/reference/plugins/ladle)",
+           "$ref": "#/definitions/plugin"
+         },
++        "laravel": {
++          "title": "laravel plugin configuration (https://knip.dev/reference/plugins/laravel)",
++          "$ref": "#/definitions/plugin"
++        },
+         "lefthook": {
+           "title": "lefthook plugin configuration (https://knip.dev/reference/plugins/lefthook)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index e2895173..0992dfdb 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -49,6 +49,7 @@ import { default as jest } from './jest/index.ts';
+ import { default as karma } from './karma/index.ts';
+ import { default as knex } from './knex/index.ts';
+ import { default as ladle } from './ladle/index.ts';
++import { default as laravel } from './laravel/index.ts';
+ import { default as lefthook } from './lefthook/index.ts';
+ import { default as lintStaged } from './lint-staged/index.ts';
+ import { default as linthtml } from './linthtml/index.ts';
+@@ -225,6 +226,7 @@ export const Plugins = {
+   karma,
+   knex,
+   ladle,
++  laravel,
+   lefthook,
+   'lint-staged': lintStaged,
+   linthtml,
+diff --git a/packages/knip/src/plugins/laravel/index.ts b/packages/knip/src/plugins/laravel/index.ts
+new file mode 100644
+index 00000000..b424ee48
+--- /dev/null
++++ b/packages/knip/src/plugins/laravel/index.ts
+@@ -0,0 +1,38 @@
++import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
++import { findImportedCalls, getPropertyValues } from '../../typescript/ast-helpers.ts';
++import { type Input, toProductionEntry } from '../../util/input.ts';
++import { isAbsolute, join } from '../../util/path.ts';
++import { hasDependency } from '../../util/plugin.ts';
++
++// https://laravel.com/docs/vite
++
++const title = 'Laravel';
++
++const enablers = ['laravel-vite-plugin'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];
++
++const resolveFromAST: ResolveFromAST = (program, options) => {
++  const inputs: Input[] = [];
++  for (const call of findImportedCalls(program, 'laravel-vite-plugin')) {
++    const arg = call.arguments?.[0];
++    for (const key of ['input', 'ssr']) {
++      for (const id of getPropertyValues(arg, key)) {
++        inputs.push(toProductionEntry(isAbsolute(id) ? id : join(options.configFileDir, id)));
++      }
++    }
++  }
++  return inputs;
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  resolveFromAST,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index 27abe1c8..8df1ad12 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -63,6 +63,7 @@ export const pluginsSchema = z.object({
+   karma: pluginSchema,
+   knex: pluginSchema,
+   ladle: pluginSchema,
++  laravel: pluginSchema,
+   lefthook: pluginSchema,
+   'lint-staged': pluginSchema,
+   linthtml: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 109e83b8..c051a760 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -50,6 +50,7 @@ export type PluginName =
+   | 'karma'
+   | 'knex'
+   | 'ladle'
++  | 'laravel'
+   | 'lefthook'
+   | 'lint-staged'
+   | 'linthtml'
+@@ -226,6 +227,7 @@ export const pluginNames = [
+   'karma',
+   'knex',
+   'ladle',
++  'laravel',
+   'lefthook',
+   'lint-staged',
+   'linthtml',
+diff --git a/packages/knip/test/plugins/laravel.test.ts b/packages/knip/test/plugins/laravel.test.ts
+new file mode 100644
+index 00000000..35bfbb4c
+--- /dev/null
++++ b/packages/knip/test/plugins/laravel.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/laravel');
++
++test('Find dependencies with the laravel plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert(!('resources/js/storefront.ts' in issues.files));
++  assert(!('resources/js/storefront-ssr.ts' in issues.files));
++  assert('resources/js/orphan.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 5,
++    total: 5,
++  });
++});

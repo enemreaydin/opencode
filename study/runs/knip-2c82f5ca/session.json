@@ -1,0 +1,543 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6c3f26fffe0doQVBigZXLYF9",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.09690100000000001,
+      "tokens": {
+        "input": 16,
+        "output": 2485,
+        "reasoning": 1094,
+        "cache": {
+          "read": 127965,
+          "write": 19313
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795988131457,
+        "updated": 1795988165885,
+        "busy": 1795988131617,
+        "idle": 1795988165888
+      },
+      "title": "knip-2c82f5ca",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-2c82f5ca"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2293c0e8f0015N2k4D7dd1e6Tl",
+        "time": {
+          "created": 1795988131626
+        },
+        "text": "Match Docusaurus plugin, theme and preset names to listed packages\n\nIssue: 🐛 Docusaurus plugin mis-resolves bare plugin names like docusaurus-lunr-search\n\n## Summary\n\nThe Docusaurus plugin maps a bare plugin/theme name from `docusaurus.config.js` to `docusaurus-<type>-<name>` unless the name already contains `<type>-`. Community packages whose full name starts with `docusaurus-` but has no `plugin-` segment (e.g. `docusaurus-lunr-search`) are therefore mapped to a package that does not exist, and the real dependency is not matched.\n\n## Reproduction\n\n`package.json`:\n\n```json\n{ \"dependencies\": { \"@docusaurus/core\": \"3.x\", \"docusaurus-lunr-search\": \"3.6.0\" } }\n```\n\n`docusaurus.config.js`:\n\n```js\nmodule.exports = { plugins: ['docusaurus-lunr-search'] };\n```\n\nThe site builds and the plugin loads, so Docusaurus resolves the bare name.\n\n## Actual\n\nSince 6.4x (`toDependency` in `plugins/docusaurus/helpers.js`; earlier `toDeferResolve`, reported as unresolved):\n\n```\nUnlisted dependencies (1)\ndocusaurus-plugin-docusaurus-lunr-search  docusaurus.config.js\n```\n\nThe declared `docusaurus-lunr-search` is also not credited as used.\n\n## Cause\n\n`resolveModuleName` in `plugins/docusaurus/helpers.js`:\n\n```js\nif (name.includes(`${type}-`)) return name;\nif (!name.startsWith('@')) {\n  const prefix = FIRST_PARTY_MODULES.has(name) ? '@docusaurus/' : 'docusaurus-';\n  return `${prefix}${type}-${name}`;   // docusaurus-plugin-docusaurus-lunr-search\n}\n```\n\n## Expected\n\nNo unlisted dependency; the bare name `docusaurus-lunr-search` should be accepted as the package name (e.g. also try the name as-is, or prefer an installed/declared candidate).\n\nWorkaround: `ignoreDependencies: [\"docusaurus-plugin-docusaurus-lunr-search\"]` plus `ignoreDependencies: [\"docusaurus-lunr-search\"]`.\n\nKnip version: 6.45.1",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_2293c0f2f001nhPRs4fZcdf7j0",
+        "time": {
+          "created": 1795988131634,
+          "firstToken": 1795988132975,
+          "streamed": 1795988134185,
+          "completed": 1795988134414
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_0198b6TL3NTUfWVSqpT95FZ6",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins/docusaurus && ls && cat helpers.ts index.ts 2>/dev/null || cat helpers.js; ls ../../../test/plugins | grep -i docus; ls ../../../fixtures/plugins/docusaurus*"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "helpers.ts\nindex.ts\ntypes.ts\nimport type { PluginOptions as Options } from '../../types/config.ts';\nimport { type Input, toDependency, toEntryPath } from '../../util/input.ts';\nimport { isAbsolute, toAbsolute } from '../../util/path.ts';\nimport { findWebpackDependenciesFromConfig } from '../webpack/index.ts';\nimport type { ConfigItem, ModuleType, PluginOptions, PresetOptions } from './types.ts';\n\nconst isLocalPath = (name: string): boolean => name.startsWith('.') || isAbsolute(name);\n\nconst FIRST_PARTY_MODULES = new Set([\n  'content-docs',\n  'content-blog',\n  'content-pages',\n  'debug',\n  'sitemap',\n  'svgr',\n  'rsdoctor',\n  'pwa',\n  'client-redirects',\n  'ideal-image',\n  'google-analytics',\n  'google-gtag',\n  'google-tag-manager',\n  'classic',\n  'live-codeblock',\n  'search-algolia',\n  'mermaid',\n]);\n\nexport const CORE_CLIENT_API = [\n  'BrowserOnly',\n  'ComponentCreator',\n  'constants',\n  'ExecutionEnvironment',\n  'Head',\n  'Interpolate',\n  'isInternalUrl',\n  'Link',\n  'Noop',\n  'renderRoutes',\n  'router',\n  'Translate',\n  'useBaseUrl',\n  'useBrokenLinks',\n  'useDocusaurusContext',\n  'useGlobalData',\n  'useIsBrowser',\n  'useIsomorphicLayoutEffect',\n  'useRouteContext',\n];\n\nconst resolveModuleName = (name: string, type: ModuleType): string => {\n  // If it's already a full package name, return it\n  if (name.includes(`${type}-`)) return name;\n\n  if (!name.startsWith('@')) {\n    const prefix = FIRST_PARTY_MODULES.has(name) ? '@docusaurus/' : 'docusaurus-';\n    return `${prefix}${type}-${name}`;\n  }\n\n  const [scope, ...rest] = name.split('/');\n  const baseName = rest.length ? `-${rest.join('/')}` : '';\n  return `${scope}/docusaurus-${type}${baseName}`;\n};\n\nconst resolveSidebarPath = (config: PresetOptions | PluginOptions): string | undefined => {\n  const path = config?.sidebarPath ?? (config as PresetOptions)?.docs?.sidebarPath;\n  return typeof path === 'string' ? path : undefined;\n};\n\nconst resolveArrayConfig = ([name, config]: [string, unknown], type: ModuleType, cwd: string) => {\n  if (typeof name !== 'string') return [];\n\n  const sidebarPath = type !== 'theme' ? resolveSidebarPath(config as PresetOptions | PluginOptions) : undefined;\n  const sidebar = sidebarPath ? [toEntryPath(sidebarPath, { production: true, dir: cwd })] : [];\n\n  if (isLocalPath(name)) return [toEntryPath(toAbsolute(name, cwd), { production: true }), ...sidebar];\n\n  return [toDependency(resolveModuleName(name, type), { production: type !== 'plugin' }), ...sidebar];\n};\n\nexport const resolveConfigItems = async (items: ConfigItem[], type: ModuleType, options: Options) => {\n  const inputs = new Set<Input>();\n\n  for (let item of items) {\n    if (typeof item === 'function') item = item();\n\n    if (!item) continue;\n\n    if (typeof item === 'string') {\n      if (isLocalPath(item)) inputs.add(toEntryPath(toAbsolute(item, options.cwd), { production: true }));\n      else inputs.add(toDependency(resolveModuleName(item, type), { production: type !== 'plugin' }));\n    } else if (Array.isArray(item)) {\n      for (const input of resolveArrayConfig(item, type, options.cwd)) inputs.add(input);\n    } else if (typeof item.configureWebpack === 'function') {\n      const utils = { getStyleLoaders: () => [], getJSLoader: () => null };\n      const config = item.configureWebpack({}, false, utils);\n      for (const input of await findWebpackDependenciesFromConfig(config, options)) inputs.add(input);\n    } else if (typeof item.configurePostCss === 'function') {\n      // ignore\n    }\n  }\n\n  return inputs;\n};\nimport type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';\nimport { type Input, toAlias, toConfig, toEntryPath, toDependency, toIgnore, toEntry } from '../../util/input.ts';\nimport { join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { CORE_CLIENT_API, resolveConfigItems } from './helpers.ts';\nimport type { DocusaurusConfig } from './types.ts';\n\n// https://docusaurus.io/docs/configuration\n\nconst title = 'Docusaurus';\n\nconst enablers = ['@docusaurus/core'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['docusaurus.config.{js,cjs,mjs,ts,cts,mts}'];\n\nconst production = ['src/pages/**/*.{js,ts,jsx,tsx}', '{blog,docs}/**/*.mdx', 'versioned_docs/**/*.{mdx,jsx,tsx}'];\n\n// https://docusaurus.io/docs/babel\nconst resolve: Resolve = () => [toConfig('babel', 'babel.config')];\n\nconst resolveStaticAssets = (items: DocusaurusConfig['scripts'] | DocusaurusConfig['stylesheets'], cwd: string) => {\n  const entries: Input[] = [];\n  for (const item of items ?? []) {\n    const value = typeof item === 'string' ? item : (item.src ?? item.href);\n    if (typeof value === 'string' && !value.includes('://'))\n      entries.push(toEntryPath(join(cwd, 'static', value), { production: true }));\n  }\n  return entries;\n};\n\nconst resolveConfig: ResolveConfig<DocusaurusConfig> = async (config, options) => {\n  const themes = await resolveConfigItems(config.themes ?? [], 'theme', options);\n  const plugins = await resolveConfigItems(config.plugins ?? [], 'plugin', options);\n  const presets = await resolveConfigItems(config.presets ?? [], 'preset', options);\n\n  const hasClassicTheme =\n    options.manifest.dependencies?.['@docusaurus/theme-classic'] ||\n    options.manifest.dependencies?.['@docusaurus/preset-classic'];\n\n  const scripts = resolveStaticAssets(config.scripts ?? [], options.cwd);\n  const stylesheets = resolveStaticAssets(config.stylesheets ?? [], options.cwd);\n\n  return [\n    toAlias('@site/*', './*'),\n    toDependency('@docusaurus/module-type-aliases', { optional: true }),\n    // Ignore aliases for @docusaurus/theme-classic/lib/theme/ https://docusaurus.io/docs/advanced/client#theme-aliases\n    ...(hasClassicTheme ? [toIgnore('(@theme|@theme-init|@theme-original)/*', 'dependencies')] : []),\n    // Ignore aliases for @docusaurus/core/lib/client/exports/ https://docusaurus.io/docs/docusaurus-core\n    toIgnore(`@docusaurus/(${CORE_CLIENT_API.join('|')})`, 'dependencies'),\n    // Virtual modules generated by Docusaurus at build time https://docusaurus.io/docs/advanced/routing\n    toIgnore('@generated/.*', 'dependencies'),\n    // https://docusaurus.io/blog/releases/3.8\n    ...(config.future?.experimental_faster ? [toDependency('@docusaurus/faster')] : []),\n    ...production.map(id => toEntry(id, { production: true })),\n    ...themes,\n    ...plugins,\n    ...presets,\n    ...scripts,\n    ...stylesheets,\n  ];\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  production,\n  resolve,\n  resolveConfig,\n};\n\nexport default plugin;\ndocusaurus.test.ts\nbabel.config.js\nblog\ndocs\ndocusaurus.config.js\ndocusaurus.config.ts\nnode_modules\npackage.json\nplugins\nsidebars.js\nsidebars.ts\nsrc\nstatic\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988132976,
+              "ran": 1795988134173,
+              "completed": 1795988134256
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012bGhrkNkb8F1sTB7Nzdxjh",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-2c82f5ca/.agents/TESTS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-2c82f5ca/.agents/TESTS.md, lines 1-103\n1: # Tests\n2: \n3: `packages/knip/test`, fixtures in `packages/knip/fixtures`. Most tests run\n4: `main()` on a fixture directory and assert on the returned `counters`/`issues`.\n5: \n6: ## Convention\n7: \n8: `test/<theme>/<leaf>.test.ts` ↔ `fixtures/<theme>/<leaf>`, passed as\n9: `resolve('fixtures/<theme>/<leaf>')` — `resolve` anchors at `packages/knip`, so\n10: the path is explicit, not relative to the test file.\n11: \n12: - A theme's base test uses the leaf `basic`.\n13: - `cli/`, `fix/`, `e2e/` intentionally reuse other themes' fixtures by their\n14:   full path (they test the reporter/fixer/toolchain, not the fixture).\n15: - Runtimes and platforms walk directories in different orders, so issue maps\n16:   like `issues.files` have no stable key order. Sort the keys before comparing\n17:   more than one.\n18: - Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.\n19:   `baseCounters` zeroes every issue type, so assert on `issues.*` only for a\n20:   non-zero count or a specific identifier.\n21: - `counters.total` counts project files and `processed` analyzed files; neither\n22:   counts findings.\n23: \n24: ## Structure & placement\n25: \n26: Tests vary along four axes (mechanism · issue-type · config · scope) that a flat\n27: name can't capture. Each test is filed by its subject, first match wins — this\n28: is also the map:\n29: \n30: 1. Mechanism — graph construction / reference-following; asserts `counters`:\n31:    `re-exports`, `imports`, `namespaces`, `resolution`\n32:    (tsconfig/subpath/module-resolution), `compilers`, `language`\n33:    (jsx/jsdoc/commonjs/custom-elements).\n34: 2. Issue type — a reported finding (`issues.*`): `exports`, `dependencies`\n35:    (incl. peer, catalog, binaries), `types` (incl. enum members, dts).\n36: 3. Config / mode: `entry`, `ignore`, `ignore-exports-used-in-file`,\n37:    `tags-hints`, `plugin-config` (plugin entry & script parsing), `infra`\n38:    (gitignore, zero-config).\n39: 4. Scope: `workspaces` — only when the test is _about_ monorepo orchestration; a\n40:    workspace merely used to exercise a mechanism/issue stays with it (leaf\n41:    carries `-workspace`).\n42: \n43: So `imports` (does knip follow a syntax → `counters`) and `exports` (is an\n44: unused export reported → `issues`) are different axes, not competing categories.\n45: \n46: Outside the axis, by their own conventions: `plugins/` (one+ per plugin), `cli/`\n47: (flags & reporters via `exec`), `fix/` (`--fix` via `copyFixture`), `e2e/` (tsgo\n48: round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.\n49: \n50: ## Fixtures\n51: \n52: - Extend an existing fixture whenever possible; several tests may share one\n53:   (e.g. a default and an `isProduction` run). Add a fixture only for a scenario\n54:   that can't coexist with existing ones, like a function vs an object config\n55:   export.\n56: - Use descriptive names like `module.ts` and `barrel.ts`, or a theme such as\n57:   fruits or animals to show relation/hierarchy. Avoid `foo` and other vague\n58:   names.\n59: - Use empty files when sufficient (e.g. to verify an import specifier or entry\n60:   file).\n61: - Use committed fixtures; don't generate fixture files at test time. Ignored\n62:   files and nested `.gitignore` files can be force-added.\n63: - Don't stretch a regression fixture whose shape exercises a specific heuristic;\n64:   add a minimal fixture for the new bug instead.\n65: - In workspace fixtures, cross-workspace imports reach source only through the\n66:   package's `exports` or committed `node_modules` symlinks. With only `main` the\n67:   edge silently drops, so confirm it before debugging analysis.\n68: \n69: ### Plugin fixtures\n70: \n71: - Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.\n72: - Write readable tests. Cover a new config location with one or a few cases in a\n73:   committed fixture; don't enumerate every supported location, loop over cases\n74:   or generate config files at test time. Accepted loops are single `[false,\n75: true]` flags.\n76: - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n77:   `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;\n78:   default entry patterns would pick those up regardless.\n79: - Keep function config fixtures realistic: check parameters in branch conditions\n80:   so a wrong value leaves an entry file unused. Don't `throw` to assert\n81:   parameters (an error drops all inputs of that config); reserve it for what\n82:   counters can't observe, like call counts.\n83: - Put files a config references where the config file's own directory wouldn't\n84:   resolve them, so the test exercises the plugin's path base.\n85: - Check that package names in plugin fixtures exist on npm; use `\"*\"` version.\n86: \n87: ## Running\n88: \n89: `scripts/run-test.js` globs files and hands the list to `bun test` / `node\n90: --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but\n91: `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently\n92: reports old behavior. Spawn the CLI only through the `exec` helper in\n93: `test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI\n94: legs. `pnpm build` type-checks `src` only, so type-check changed tests apart.\n95: \n96: - default → `test/**/*.test.ts`\n97: - `--smoke` → `test/!(cli|e2e|fix)/**` — everything except the heavy integration\n98:   groups (`cli` spawns the CLI, `e2e` runs tsgo, `fix` mutates copies); the\n99:   negation auto-includes any new theme dir, so one can't silently fall out of\n100:   smoke.\n101: - `--e2e` → `test/e2e/**`\n102: \n103: Reporter, `--fix`, or format changes need the full `pnpm build && pnpm test`."
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795988134174,
+              "ran": 1795988134183,
+              "completed": 1795988134188
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "end": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.021992599999999998,
+        "tokens": {
+          "input": 4,
+          "output": 215,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7716
+          }
+        }
+      },
+      {
+        "id": "msg_2293c1a15001vX3WEoNP1rVgyg",
+        "time": {
+          "created": 1795988134424,
+          "firstToken": 1795988136187,
+          "streamed": 1795988139269,
+          "completed": 1795988139449
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSpAsKEAgUGAI4AUIIdGhpbmtpbmcSDBrqrZcEFNm2JP+G2hoM4n/x9fQN2g0iJtIzIjCgRTyHamvDtJ1AH8aWxraM4t5GBDzhUYNqImA/d2hQi+XbZTRzPI1taHnSmKi12yEqwQoz5dZlCFQjazKgU5TEKHl9CbkfifmRgVcFUdYfS22x2kfOcC2fop594n2JV0+EB2pOc3xWEl9ivglHIApuZNTODrW+oL6N71qwAvW0y6A7a7jq/ehWJEDz2Dx41COSQEt1NOO7ecMa91y73Xukx8N+REiIGwiaKbx5H/gpwAs41nbNmkD7hkA0nI/3gdoIB9vQwyaUFSmEo8BvJ3doyLiwI93TLAnRCClyEZlk68qNlHPSZ1Go4IGn5qS4eSlyHXuRySkWInERfNHztCNP9d+EkHhnzi0uMGJIfYt8qdzaGBNXTkmxX0iqNy6783elINVUo3a/ez3rUVmf8eTdNpVIQqakpQei/qDHXeL91hC5U3nGbrEfkXowtlvAmvIIMoHU+a9g+90QMGBeIaC90vp2BHPmmOtJRWYdh4+tORuSMu/G59lSjr1jFKjM/x3uTLg0Ory2doCFwtJ9jQEVRTLR6bPVdd9/jAGk6CjEYlc4WnXg/4V25L2EqOCRVQ5O+s5oNi6bfvzQTdKUZK5VXWcNH7Xyve9Ie630tXFwN+83jlyC3Ub0Gs1PKZcmq214yPkVjrB3y7Z5qZ57SCSldVbKKLMQPSV4JVlMCyLDSYekpaFgGJT4Twcow/5QkoJjvOSBjdfBqyu6fTPMQQ4FWPnfjqXzZuB5Ofzf/RITWhJHqAM14ApKWsRZYOJM7Di3r2xmE+hGE09XB3sUn2BkuDZjwq3Yvz/kaWbvhVUAMASZhaU0o7n0Z4s+vgaF6kPPIupCLaXIHGTlYKDpwbALc8E8N82cmfhuV2k0t1Elu2muhotxdW9exxdAmfeU3YMgrYeWQb9MhqDtYhD1lnBtBW/v1inGDN9xhiA45Z1tg1d99tL6Ehatx0+tvYrSX26u18GPCvOYtQT1+FOO4b32/TBafzydnjT4tk6tE94fqgycFKJIBBdShlUtVgM0E0gkovjjdgB4VmqFi5Rj6FQIJWCaeGFUiC5bXUeTSixrjmLz4C+HMJFv2mGVsI3sF0mendev/v4MFXLE9DzDW7NcMbukYWBINh5UVYCottBW0W+aChEtJu7wU1w0RrtmMM8ix7T+6p/QPOR6JEac9XjaQO+TwwVGU+Nn/1wN5bXbUFYQkfliHQi+3Bg+aiq66fqRcqQ+qYr3qKa8rWIrtukbkssS8dBmikNMZeJO/NIEugrC0fM8dM3kHEbv0DmXOq/plXXqunhkBt4wqoRUFqTNabyhAEIrxvhiYCa5AjC9SsUev7Pzzb1idKiAgzkQSsomKvHZNdjILyRKe5RLYCOiQ7NSQhzuD2kYPN++bjVc9bBuTcPigdopLlBPTy3MrY4Ck7MXhbtHhl+g57xVbVKnfDt0dlNzBIovsAYoKgbk7NFjfStGZtZCYfXJ4GtYLDAZiam8+NBaqiYW6B848dTqpx/roKqjj1Ckr9LQogly0ldlrpm4fdReKFmKtXlHr8c1REHEGI3vd1tEkQVSZEf2MWdKHuWGfWxI8FAtnLuXwtTiQN005Xg9tafWL/Ano8XgIw2RwBp+T4e9mT4BY88YFTgfrnEKcyrTuuULhjwA3/+ZSGjKy5Tyqgc0WtEr2OOQfJOUAmSqYhn6LPKz8Gsh7EcR4CSKo57XYxtqsZ1CoH7si+6rw6MR90rnuEioBlEORWJoUp6CMXQcSPdW18lOxbLOfhuG+w+wzJp9J5K4QxyGdVLVE91J348xSEWdrczws9JAokOE7itI1xT89yTr8X1gblHtAP8XxCv56kVpEBa3jvvtMlqBMm0tUmcK9rWF78vFGAE="
+            },
+            "time": {
+              "created": 1795988136188,
+              "completed": 1795988138845
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KQQEipGumY8UfBgcm9a8Aj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat test/plugins/docusaurus.test.ts fixtures/plugins/docusaurus/package.json fixtures/plugins/docusaurus/docusaurus.config.js; ls fixtures/plugins/docusaurus/node_modules fixtures/plugins/docusaurus/node_modules/*; grep -n \"manifest\\|dependencies\\|packageNames\" src/types/config.ts | head -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/docusaurus');\n\ntest('Find dependencies and literal script entries with the docusaurus plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert.deepEqual(Object.keys(issues.files), ['static/js/v/client.js']);\n\n  assert(issues.unlisted['docusaurus.config.js']['@docusaurus/theme-search-algolia']);\n  assert(issues.unlisted['docusaurus.config.js']['@docusaurus/plugin-content-blog']);\n  assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    unlisted: 3,\n    files: 1,\n    processed: 17,\n    total: 17,\n  });\n});\n\ntest('Find dependencies with the docusaurus plugin (production)', async () => {\n  const options = await createOptions({ cwd, isProduction: true });\n  const { issues, counters } = await main(options);\n\n  assert(!issues.dependencies['package.json']['@docusaurus/theme-mermaid']);\n  assert(!issues.dependencies['package.json']['@docusaurus/preset-classic']);\n  assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);\n  assert.deepEqual(Object.keys(issues.unlisted['docusaurus.config.js']), ['@docusaurus/theme-search-algolia']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    dependencies: 7,\n    unlisted: 1,\n    files: 1,\n    processed: 14,\n    total: 14,\n  });\n});\n{\n  \"name\": \"@plugins/docusaurus\",\n  \"scripts\": {\n    \"docusaurus\": \"docusaurus\",\n    \"start\": \"docusaurus start\",\n    \"build\": \"docusaurus build\"\n  },\n  \"dependencies\": {\n    \"@docusaurus/core\": \"*\",\n    \"@docusaurus/faster\": \"*\",\n    \"@docusaurus/plugin-content-pages\": \"*\",\n    \"@docusaurus/plugin-sitemap\": \"*\",\n    \"@docusaurus/preset-classic\": \"*\",\n    \"@docusaurus/theme-mermaid\": \"*\",\n    \"@mdx-js/react\": \"*\",\n    \"@my-company/docusaurus-plugin\": \"*\",\n    \"@my-company/docusaurus-plugin-awesome\": \"*\",\n    \"@my-company/docusaurus-plugin-cool\": \"*\",\n    \"docusaurus-plugin-awesome\": \"*\"\n  },\n  \"devDependencies\": {\n    \"@docusaurus/types\": \"*\",\n    \"babel-plugin-module-resolver\": \"*\"\n  }\n}\nimport { join } from 'node:path';\n\nexport default {\n  title: 'Docusaurus',\n  url: 'https://docusaurus.io',\n  scripts: ['/js/custom.js', { src: '/js/analytics.js', async: true }, 'https://example.com/external.js', '/js/[variant]/client.js'],\n  stylesheets: ['/css/custom.css', { href: '/css/theme.css' }, 'https://example.com/external.css'],\n  future: {\n    experimental_faster: true,\n  },\n  themes: ['@docusaurus/theme-mermaid', '@docusaurus/theme-search-algolia'],\n  markdown: {\n    mermaid: true,\n  },\n  plugins: [\n    [\n      '@docusaurus/plugin-content-blog',\n      {\n        path: 'blog',\n        routeBasePath: 'blog',\n        include: ['*.md', '*.mdx'],\n        sidebarPath: './sidebars.js',\n      },\n    ],\n    '@docusaurus/plugin-content-pages',\n    ['sitemap', { changefreq: 'weekly' }],\n    'awesome',\n    'sass',\n    '@my-company',\n    '@my-company/awesome',\n    '@my-company/cool/web',\n    './plugins/local-plugin.js',\n    ['./plugins/local-plugin-with-options.js', { foo: 'bar' }],\n    join(import.meta.dirname, 'plugins/absolute-plugin.js'),\n    [join(import.meta.dirname, 'plugins/absolute-plugin-with-options.js'), { foo: 'bar' }],\n  ],\n  presets: [\n    [\n      '@docusaurus/preset-classic',\n      {\n        debug: false,\n      },\n    ],\n  ],\n};\nfixtures/plugins/docusaurus/node_modules:\n@docusaurus\n\nfixtures/plugins/docusaurus/node_modules/@docusaurus:\ncore\n19:  manifestDir?: string;\n123:  manifest: Manifest;\n130:  manifest: Manifest;\n131:  dependencies: Set<string>;\n154:export type IsLoadConfig = (options: PluginOptions, dependencies: Set<string>) => boolean;\n166:  manifest: Manifest;\n167:  dependencies: Set<string>;\n192:  dependencies: Set<string>;\n231:  packageJsonPath?: string | ((manifest: PackageJson) => unknown);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988138847,
+              "ran": 1795988139268,
+              "completed": 1795988139285
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "end": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0207227,
+        "tokens": {
+          "input": 2,
+          "output": 191,
+          "reasoning": 331,
+          "cache": {
+            "read": 13162,
+            "write": 5673
+          }
+        }
+      },
+      {
+        "id": "msg_2293c2dc00017iaYgtD6EPWX9w",
+        "time": {
+          "created": 1795988139458,
+          "firstToken": 1795988141202,
+          "streamed": 1795988141887,
+          "completed": 1795988142098
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShAYKEAgUGAI4AUIIdGhpbmtpbmcSDOtsRPDkkvcfhMQxzRoMFalvmKu/NN9LeiBcIjC6GmzGrsz26Rf+zl+iHdA9/ZDE+VKZlakSacWameSKZvF3k4BTAYAo/ocu/UXlprMqoQVGccyQnlu3ZVXMKTmE7UT8t8ducb14jEqqlewpzK0300ciNNBjM4gyTlN5OYXJYPa4IIG4DIshOp3FwHW1lbO62yZCyNpjjh4Wnd7MOwfZvvAHTCRK9iP36SrdJfOH0rPXltpUDyFaLDodJPr/PL1pPjPGzADLJJkLBMq6xrNR57kWCuvN68N39IQY1795KFdIQjMTyGORQXTScmooWQ+kB4lmR2La6Rj/BgJ8gmFGE9BpEXleDm+8HL51I0VAB5YMB5IxXh+l8beB0r/7VJZr473DzNwDx568BiGYk9bkSF1apu5WrzPwhpsWuSMGNSto7xnDNBQcxN7Rjbl+S8j8owgY5pEtrgsD/1476ygBiKNmY4yi6B10YW2VYPKc0yT2SijIhVfwodY0cBbtqj7zRBbGYbaKGCvQRlaXEbWGeXvA2e/AAS0bpG6avRTuxWYPexuBIwe26zdlAZ8pGwRVStUfcw8rPwC57uWZcM7SJSglQn+Gnn5T2taRuUG9MLJdhHgC3hznFupic18qAuGnGf50mYwwjqu/8H5IA02i8dVKwElidWnTgMsD7w+soXsC9M6YeMdoY9rNJtmMu42xF0diBhmNt6NDrrrdfNRpf1v3vRg7JRzYaDefCHN6wdGyxH57DQZ13ifJmKSUoJDGZp345uKGqB14m0iKdl8cUCcM5QSJszHt+tnIQzmFOtl0lA5v6AAHQN+0lyqaxgFMQfoGdW1+VTEbzeaJ2x02iitsXaLG3Ka5rghb75Aw9aVT5Cz5AJZz3oHZ7OgN8l1sTvi3xU+tf2u6aUFvRvjqOv0Xdb57UFOFrhs4oRVSJEs6LMGKciwKs+UTbaedtG+HBzr7eeFRYnhlTZQjbMJ5CZpDR88c0Sn2QcqDDx8Y4zzyGAE="
+            },
+            "time": {
+              "created": 1795988141202,
+              "completed": 1795988141363
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WDsvhSCDM53JZkJzU84afN",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 120,135p src/types/config.ts; sed -n 160,170p src/types/config.ts; grep -rn \"options.dependencies\" src/plugins | head -5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "interface BaseOptions {\n  rootCwd: string;\n  cwd: string;\n  manifest: Manifest;\n  rootManifest: Manifest | undefined;\n  getManifest: (dir: string) => Manifest | undefined;\n}\n\ntype IsPluginEnabledOptions = {\n  cwd: string;\n  manifest: Manifest;\n  dependencies: Set<string>;\n  config: WorkspaceConfiguration;\n  getScriptCommands: GetScriptCommands;\n};\n\nexport type Resolve = (options: PluginOptions) => Promise<Input[]> | Input[];\n\nexport type SourceMap = { srcDir: string; outDir: string };\n\ninterface ResolveSourceMapOptions {\n  cwd: string;\n  manifest: Manifest;\n  dependencies: Set<string>;\n  rootCwd: string;\n  rootManifest: Manifest | undefined;\n}\nsrc/plugins/metro/index.ts:14:const isEnabled: IsPluginEnabled = options => hasDependency(options.dependencies, enablers);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988141364,
+              "ran": 1795988141886,
+              "completed": 1795988141938
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "end": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0092725,
+        "tokens": {
+          "input": 2,
+          "output": 112,
+          "reasoning": 26,
+          "cache": {
+            "read": 18835,
+            "write": 2402
+          }
+        }
+      },
+      {
+        "id": "msg_2293c3819001cvkYt8uM2X3jML",
+        "time": {
+          "created": 1795988142107,
+          "firstToken": 1795988143459,
+          "streamed": 1795988151032,
+          "completed": 1795988152190
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795988143460,
+              "completed": 1795988149751
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JR4JTkh9Y8T7z1nRNepA7j",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'E'\np='src/plugins/docusaurus/helpers.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  if (name.includes(`${type}-`)) return name;\n\"\"\",\"\"\"  if (name.includes(`${type}-`) || name.startsWith('docusaurus-')) return name;\n\"\"\")\nopen(p,'w').write(s)\np='fixtures/plugins/docusaurus/package.json'\ns=open(p).read()\ns=s.replace('''    \"docusaurus-plugin-awesome\": \"*\"\n''','''    \"docusaurus-lunr-search\": \"*\",\n    \"docusaurus-plugin-awesome\": \"*\"\n''')\nopen(p,'w').write(s)\np='fixtures/plugins/docusaurus/docusaurus.config.js'\ns=open(p).read()\ns=s.replace(\"    'awesome',\\n\",\"    'awesome',\\n    'docusaurus-lunr-search',\\n\")\nopen(p,'w').write(s)\nE\ngit diff --stat; bun test test/plugins/docusaurus.test.ts 2>&1 | tail -30"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js | 1 +\n packages/knip/fixtures/plugins/docusaurus/package.json         | 1 +\n packages/knip/src/plugins/docusaurus/helpers.ts                | 2 +-\n 3 files changed, 3 insertions(+), 1 deletion(-)\n  devDependencies: 0,\n  optionalPeerDependencies: 0,\n  unlisted: 1,\n  binaries: 0,\n  unresolved: 0,\n  exports: 0,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  catalogReferences: 0,\n  cycles: 0,\n  processed: 14,\n  total: 14,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-2c82f5ca/packages/knip/test/plugins/docusaurus.test.ts:38:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies with the docusaurus plugin (production) [10.98ms]\n\n 1 pass\n 1 fail\nRan 2 tests across 1 file. [762.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988149752,
+              "ran": 1795988151031,
+              "completed": 1795988151951
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "e93ecfb0f88352c0d4b33b7778a5b44ec2c68a0a",
+          "end": "f26f4e222703eac7d6ccc2d71e9a6c4e50f69837",
+          "files": [
+            "packages/knip/fixtures/plugins/docusaurus/docusaurus.config.js",
+            "packages/knip/fixtures/plugins/docusaurus/package.json",
+            "packages/knip/src/plugins/docusaurus/helpers.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0149452,
+        "tokens": {
+          "input": 2,
+          "output": 421,
+          "reasoning": 737,
+          "cache": {
+            "read": 21237,
+            "write": 495
+          }
+        }
+      },
+      {
+        "id": "msg_2293c5f87001pkHxyF28d2wXG5",
+        "time": {
+          "created": 1795988152201,
+          "firstToken": 1795988154323,
+          "streamed": 1795988156433,
+          "completed": 1795988157335
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "As predicted, the production run now has one more unused dependency, because plugins are non-production. I'll update the count and verify the test fails without the fix."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014piNaiATprwLdyumB4uWA3",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -i 's/dependencies: 7,/dependencies: 8,/' test/plugins/docusaurus.test.ts && python3 - <<'E'\np='test/plugins/docusaurus.test.ts'\ns=open(p).read()\ns=s.replace(\"  assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);\\n\",\"  assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);\\n  assert(issues.dependencies['package.json']['docusaurus-lunr-search']);\\n\",1)\ns=s.replace(\"  assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);\\n\",\"  assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);\\n  assert(!issues.unlisted['docusaurus.config.js']['docusaurus-plugin-docusaurus-lunr-search']);\\n\")\nopen(p,'w').write(s)\nE\nbun test test/plugins/docusaurus.test.ts 2>&1 | tail -5\ngit stash push src -q; bun test test/plugins/docusaurus.test.ts 2>&1 | tail -5; git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 2: \"test/plugins/docusaurus ...\": undefined label 'est/plugins/docusaurus.test.ts'\n(fail) Find dependencies with the docusaurus plugin (production) [12.00ms]\n\n 1 pass\n 1 fail\nRan 2 tests across 1 file. [185.00ms]\n(fail) Find dependencies with the docusaurus plugin (production) [10.33ms]\n\n 0 pass\n 2 fail\nRan 2 tests across 1 file. [169.00ms]\n M fixtures/plugins/docusaurus/docusaurus.config.js\n M fixtures/plugins/docusaurus/package.json\n M src/plugins/docusaurus/helpers.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988154326,
+              "ran": 1795988156432,
+              "completed": 1795988157166
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f26f4e222703eac7d6ccc2d71e9a6c4e50f69837",
+          "end": "f26f4e222703eac7d6ccc2d71e9a6c4e50f69837",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0116147,
+        "tokens": {
+          "input": 2,
+          "output": 530,
+          "reasoning": 0,
+          "cache": {
+            "read": 21732,
+            "write": 1655
+          }
+        }
+      },
+      {
+        "id": "msg_2293c739e001BtdQdJxVOovYEu",
+        "time": {
+          "created": 1795988157344,
+          "firstToken": 1795988158814,
+          "streamed": 1795988160802,
+          "completed": 1795988161552
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The `sed` failed on macOS, so the test file wasn't edited. I'll redo it with Python."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018rjGPWvAnQAuMVo53JhRHU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'E'\np='test/plugins/docusaurus.test.ts'\ns=open(p).read()\ns=s.replace(\"dependencies: 7,\",\"dependencies: 8,\")\ns=s.replace(\"  assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);\\n\",\"  assert(issues.dependencies['package.json']['@docusaurus/plugin-sitemap']);\\n  assert(issues.dependencies['package.json']['docusaurus-lunr-search']);\\n\",1)\ns=s.replace(\"  assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);\\n\",\"  assert(issues.unlisted['docusaurus.config.js']['docusaurus-plugin-sass']);\\n  assert(!issues.unlisted['docusaurus.config.js']['docusaurus-plugin-docusaurus-lunr-search']);\\n\")\nopen(p,'w').write(s)\nE\nbun test test/plugins/docusaurus.test.ts 2>&1 | tail -4\ngit stash push src -q; bun test test/plugins/docusaurus.test.ts 2>&1 | grep -E \"pass|fail|error\" | head; git stash pop -q"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n 2 pass\n 0 fail\nRan 2 tests across 1 file. [166.00ms]\n(fail) Find dependencies and literal script entries with the docusaurus plugin [30.02ms]\n 1 pass\n 1 fail\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795988158816,
+              "ran": 1795988160799,
+              "completed": 1795988161361
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f26f4e222703eac7d6ccc2d71e9a6c4e50f69837",
+          "end": "bbd1b29aaca8a07cc9cb65e031db4b247c457a89",
+          "files": [
+            "packages/knip/test/plugins/docusaurus.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0093602,
+        "tokens": {
+          "input": 2,
+          "output": 507,
+          "reasoning": 0,
+          "cache": {
+            "read": 23387,
+            "write": 779
+          }
+        }
+      },
+      {
+        "id": "msg_2293c8416001etJCWF7PvwV3z1",
+        "time": {
+          "created": 1795988161560,
+          "firstToken": 1795988165685,
+          "streamed": 1795988165698,
+          "completed": 1795988165885
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Bare Docusaurus plugin and theme names that start with `docusaurus-` (like `docusaurus-lunr-search`) are now treated as the full package name. The docusaurus plugin tests pass. With the source change stashed, the first test fails, because the unlisted `docusaurus-plugin-docusaurus-lunr-search` appears again. I didn't run `pnpm qa` or the wider suite.\n\nThe fix is one line in `resolveModuleName` in `packages/knip/src/plugins/docusaurus/helpers.ts`. A name that starts with `docusaurus-` is no longer prefixed with `docusaurus-<type>-`. Docusaurus tries the bare name as-is first, so this matches how it resolves them. I didn't check declared dependencies as the issue also suggested. If a name starts with `docusaurus-` but isn't declared, Knip now reports the real name as unlisted instead of a made-up one.\n\nFor the test, I added `docusaurus-lunr-search` to the docusaurus fixture's `docusaurus.config.js` plugins and to its `package.json` dependencies. In `packages/knip/test/plugins/docusaurus.test.ts`:\n- **Default run:** it asserts that `docusaurus-plugin-docusaurus-lunr-search` is not reported as unlisted.\n- **Production run:** it asserts that `docusaurus-lunr-search` shows up as an unused dependency, because plugins aren't production inputs. That raises the expected `dependencies` count from 7 to 8."
+          }
+        ],
+        "snapshot": {
+          "start": "bbd1b29aaca8a07cc9cb65e031db4b247c457a89",
+          "end": "bbd1b29aaca8a07cc9cb65e031db4b247c457a89",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0089931,
+        "tokens": {
+          "input": 2,
+          "output": 509,
+          "reasoning": 0,
+          "cache": {
+            "read": 24166,
+            "write": 593
+          }
+        }
+      },
+      {
+        "id": "msg_2293c9500001GG5t5aV0XLsKwZ",
+        "time": {
+          "created": 1795988165888
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

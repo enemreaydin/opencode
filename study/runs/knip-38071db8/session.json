@@ -1,0 +1,1162 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6e77aaaffeCLpVNKIYZU0ALH",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.1507064,
+      "tokens": {
+        "input": 32,
+        "output": 5173,
+        "reasoning": 631,
+        "cache": {
+          "read": 321149,
+          "write": 24195
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985802979,
+        "updated": 1795985861086,
+        "busy": 1795985803243,
+        "idle": 1795985861089
+      },
+      "title": "knip-38071db8",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-38071db8"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_2291886fc0012cz0r72PptW6Wl",
+        "time": {
+          "created": 1795985803259
+        },
+        "text": "Support function configs in Rsbuild plugin\n\nIssue: 🐛 Rsbuild plugin ignores function configs\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/drewbitt/knip-repros/tree/main/rsbuild-function-config\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\n```ts\n// rsbuild.config.ts\nexport default () => ({ source: { entry: { index: './src/app.ts' } } });\n```\n\nknip reports `src/app.ts` as unused. Export the same config as a plain object and it's clean. An async function fails too.\n\nRsbuild's `defineConfig` accepts an object or a [function](https://rsbuild.rs/guide/configuration/rsbuild#export-function) (sync or async), but the plugin reads `config.source` without calling it. The Vite plugin calls function configs once per command and mode, so that approach could work here too.\n\nRelated: #2077 calls `tools.rspack` functions, but not a function-form config.\n\nknip 6.39.0, @rsbuild/core 2.2.11",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_229188802001Eq98thoR1dEjgB",
+        "time": {
+          "created": 1795985803270,
+          "firstToken": 1795985804177,
+          "streamed": 1795985805205,
+          "completed": 1795985805748
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Ae5eSuJsbDokzp3JDvLgv7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins; cat rsbuild/index.ts; ls rsbuild vite; grep -n \"function\\|Function\\|command\\|mode\" vite/index.ts | head -40; grep -rn \"load\\b\\|loadConfig\" ../util/load-config.ts 2>/dev/null | head; ls ../../../../.agents"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { Configuration } from 'webpack';\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { type Input, toProductionEntry } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { resolveConfig as resolveRspackConfig } from '../rspack/index.ts';\nimport type { RsbuildConfig } from './types.ts';\n\n// https://rsbuild.rs/config/\n\nconst title = 'Rsbuild';\n\nconst enablers = ['@rsbuild/core'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];\n\nconst resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {\n  const entries = new Set<string>();\n  const inputs: Input[] = [];\n\n  const checkSource = (source: RsbuildConfig['source']) => {\n    if (source?.entry) {\n      for (const entry of Object.values(source.entry)) {\n        if (typeof entry === 'string') entries.add(entry);\n        else if (Array.isArray(entry)) for (const e of entry) entries.add(e);\n        else {\n          if (typeof entry.import === 'string') entries.add(entry.import);\n          else if (Array.isArray(entry.import)) for (const e of entry.import) entries.add(e);\n        }\n      }\n    }\n\n    if (source?.preEntry) {\n      const entry = source.preEntry;\n      if (typeof entry === 'string') entries.add(entry);\n      else if (Array.isArray(entry)) for (const e of entry) entries.add(e);\n    }\n  };\n\n  const checkConfig = async (localConfig: RsbuildConfig) => {\n    checkSource(localConfig.source);\n\n    if (!localConfig.tools?.rspack) return;\n    const target = localConfig.output?.target ?? config.output?.target ?? 'web';\n    const mode = localConfig.mode ?? config.mode;\n    const passes = mode ? [mode === 'production'] : options.isProduction ? [true] : [false, true];\n\n    for (const rspack of [localConfig.tools.rspack].flat()) {\n      for (const isProduction of typeof rspack === 'function' ? passes : [options.isProduction]) {\n        const baseConfig = {\n          mode: mode ?? (isProduction ? 'production' : 'development'),\n          entry: {},\n          resolve: { alias: {} },\n          module: { rules: [] },\n          plugins: [],\n        } satisfies Configuration;\n        const utils = {\n          env: process.env.NODE_ENV ?? '',\n          isDev: baseConfig.mode === 'development',\n          isProd: baseConfig.mode === 'production',\n          target,\n          isServer: target === 'node',\n          isWebWorker: target === 'web-worker',\n        };\n        const resolvedConfig = typeof rspack === 'function' ? await rspack(baseConfig, utils) : rspack;\n        const resolvedInputs = await resolveRspackConfig(resolvedConfig ?? baseConfig, {\n          ...options,\n          isProduction: options.isProduction || isProduction,\n        });\n        for (const input of resolvedInputs) inputs.push(input);\n      }\n    }\n  };\n\n  await checkConfig(config);\n\n  if (config.environments) {\n    for (const environment of Object.values(config.environments)) {\n      await checkConfig(environment);\n    }\n  }\n\n  for (const entry of entries) inputs.push(toProductionEntry(entry));\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveConfig,\n};\n\nexport default plugin;\nrsbuild:\nindex.ts\ntypes.ts\n\nvite:\nhelpers.ts\nindex.ts\nvisitors\n../util/load-config.ts:4:import { _load } from './loader.ts';\n../util/load-config.ts:21:  const loadedValue = await _load(configPath);\nCOMPILERS.md\nEXPORTS.md\nMODULE-GRAPH.md\nPERFORMANCE.md\nPLUGINS.md\nTESTS.md\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985804178,
+              "ran": 1795985805203,
+              "completed": 1795985805396
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.019172599999999998,
+        "tokens": {
+          "input": 4,
+          "output": 160,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6808
+          }
+        }
+      },
+      {
+        "id": "msg_2291891c5001ps7APHaTkgH8pY",
+        "time": {
+          "created": 1795985805772,
+          "firstToken": 1795985806841,
+          "streamed": 1795985807827,
+          "completed": 1795985807975
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01P6bw8pFgn8pwgFTb4GcBJU",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins; cat vite/index.ts | head -80; cat rsbuild/types.ts | head -30; grep -rn \"ConfigEnv\\|command\" ../util/plugin.ts ../util/load-config.ts | head; ls ../../fixtures | grep -i rsbuild; ls ../../test/plugins | grep rsbuild; cat ../../fixtures/plugins/rsbuild/package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { resolveConfig } from '../vitest/index.ts';\nimport { getBabelInputs, getIndexHtmlEntries } from './helpers.ts';\nimport { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';\n\n// https://vitejs.dev/config/\n\nconst title = 'Vite';\n\nconst enablers = ['vite', 'vitest', 'vite-plus'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nexport const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];\n\nconst resolveFromAST: ResolveFromAST = getBabelInputs;\n\nconst registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {\n  registerVisitor(createImportMetaGlobVisitor(ctx));\n};\n\nconst resolve: Resolve = async options => {\n  return getIndexHtmlEntries(options.cwd);\n};\n\nconst args: Args = {\n  config: true,\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveConfig,\n  resolveFromAST,\n  resolve,\n  registerVisitors,\n  args,\n};\n\nexport default plugin;\nimport type { Configuration } from 'webpack';\n\ntype EntryDescription = Record<string, unknown>;\n\ntype Entry = Record<string, string | string[] | (EntryDescription & { html?: boolean })>;\n\ntype RspackConfigUtils = {\n  env: string;\n  isDev: boolean;\n  isProd: boolean;\n  target: 'web' | 'node' | 'web-worker';\n  isServer: boolean;\n  isWebWorker: boolean;\n};\n\ntype RspackConfig =\n  | Configuration\n  | ((config: Configuration, utils: RspackConfigUtils) => Configuration | void | Promise<Configuration | void>);\n\nexport type RsbuildConfig = {\n  plugins?: unknown[];\n  mode?: 'development' | 'production' | 'none';\n  output?: { target?: RspackConfigUtils['target'] };\n  source?: { entry?: Entry; preEntry?: string | string[] };\n  tools?: {\n    rspack?: RspackConfig | RspackConfig[];\n  };\n  environments?: {\n    [k: string]: Omit<RsbuildConfig, 'environments'>;\n  };\nrsbuild.test.ts\n{\n  \"name\": \"@plugins/rsbuild\",\n  \"scripts\": {\n    \"dev\": \"rsbuild dev --open\",\n    \"build\": \"rsbuild build\",\n    \"preview\": \"rsbuild preview\"\n  },\n  \"devDependencies\": {\n    \"@rsbuild/core\": \"*\",\n    \"@rsbuild/plugin-react\": \"*\",\n    \"raw-loader\": \"*\",\n    \"development-loader\": \"*\",\n    \"production-loader\": \"*\"\n  }\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985806841,
+              "ran": 1795985807826,
+              "completed": 1795985807851
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071969,
+        "tokens": {
+          "input": 2,
+          "output": 192,
+          "reasoning": 0,
+          "cache": {
+            "read": 12254,
+            "write": 1619
+          }
+        }
+      },
+      {
+        "id": "msg_229189a6d001Gw8lmwj2EY2cox",
+        "time": {
+          "created": 1795985807984,
+          "firstToken": 1795985809344,
+          "streamed": 1795985810066,
+          "completed": 1795985810206
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_017C63cBT5uN4MTVfsuKP8X4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; grep -n \"function\\|command\" src/plugins/vitest/index.ts | head -30; cat test/plugins/rsbuild.test.ts; ls fixtures/plugins/rsbuild fixtures/plugins/rsbuild/src; cat fixtures/plugins/rsbuild/rsbuild.config.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "105:      if (typeof config === 'function') {\n106:        for (const command of ['serve', 'build'] as COMMAND[]) {\n108:            for (const ssrBuild of command === 'build' ? [undefined, false, true] : [undefined]) {\n109:              const cfg = await config({ command, mode, ssrBuild });\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport rsbuild from '../../src/plugins/rsbuild/index.ts';\nimport type { RsbuildConfig } from '../../src/plugins/rsbuild/types.ts';\nimport type { PluginOptions } from '../../src/types/config.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/rsbuild');\n\nconst pluginOptions: PluginOptions = {\n  cwd,\n  rootCwd: cwd,\n  manifest: {},\n  rootManifest: {},\n  manifestScriptNames: new Set(),\n  config: { config: null, entry: null, project: null },\n  configFileDir: cwd,\n  configFileName: 'rsbuild.config.ts',\n  configFilePath: resolve('fixtures/plugins/rsbuild/rsbuild.config.ts'),\n  isProduction: false,\n  enabledPlugins: [],\n  getInputsFromScripts: () => [],\n};\n\ntest('Propagate Rspack callback errors instead of returning partial inputs', async () => {\n  const error = new Error('Cannot resolve Rspack configuration');\n  const config: RsbuildConfig = {\n    source: { entry: { app: './app-entry.ts' }, preEntry: './pre-entry-1.ts' },\n    tools: {\n      rspack: [\n        { entry: './worker-entry.ts' },\n        () => {\n          throw error;\n        },\n      ],\n    },\n  };\n  const resolveConfig = rsbuild.resolveConfig;\n  assert(resolveConfig);\n  await assert.rejects(async () => resolveConfig(config, pluginOptions), error);\n});\n\ntest('Read object and callback inputs from a tools.rspack array', async () => {\n  const config: RsbuildConfig = {\n    source: { entry: { app: './app-entry.ts' }, preEntry: './pre-entry-1.ts' },\n    tools: {\n      rspack: [\n        { module: { rules: [{ loader: 'array-loader' }] } },\n        config => {\n          config.entry = { worker: { import: ['./worker-entry.ts'] } };\n        },\n      ],\n    },\n  };\n  assert(rsbuild.resolveConfig);\n  const inputs = await rsbuild.resolveConfig(config, pluginOptions);\n\n  assert(inputs.some(input => input.specifier.endsWith('/worker-entry.ts')));\n  assert(inputs.some(input => input.specifier === 'array-loader'));\n  assert(inputs.some(input => input.specifier.endsWith('/app-entry.ts')));\n  assert(inputs.some(input => input.specifier.endsWith('/pre-entry-1.ts')));\n});\n\ntest('Find dependencies with the rsbuild plugin', async () => {\n  const nodeEnv = process.env.NODE_ENV;\n  const options = await createOptions({ cwd });\n  const { counters, issues } = await main(options);\n\n  assert.equal(process.env.NODE_ENV, nodeEnv);\n  assert(issues.unresolved['rsbuild.config.ts']['missing-loader']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    binaries: 1,\n    unresolved: 1,\n    processed: 14,\n    total: 14,\n  });\n});\n\ntest('Find dependencies with the rsbuild plugin (production)', async () => {\n  const nodeEnv = process.env.NODE_ENV;\n  const options = await createOptions({ cwd, isProduction: true });\n  const { counters } = await main(options);\n\n  assert.equal(process.env.NODE_ENV, nodeEnv);\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 13,\n    total: 13,\n  });\n});\nls: fixtures/plugins/rsbuild/src: No such file or directory\nfixtures/plugins/rsbuild:\napp-entry.ts\nentry-1.ts\nentry-2.ts\nentry-3.ts\nentry-4.ts\nentry-5.ts\nentry-6.ts\nentry-7.ts\nentry-8.ts\nnode_modules\npackage.json\npre-entry-1.ts\npre-entry-2.ts\npre-entry-3.ts\nrsbuild.config.ts\nworker-entry.ts\nimport assert from 'node:assert/strict';\nimport { defineConfig } from '@rsbuild/core';\nimport { pluginReact } from '@rsbuild/plugin-react';\n\nconst workerConfig = {\n  entry: './worker-entry.ts',\n};\n\nexport default defineConfig({\n  plugins: [pluginReact()],\n  output: { target: 'node' },\n  source: {\n    entry: {\n      entry1: 'entry-1.ts',\n      entry2: ['entry-2.ts'],\n      entry3: { import: 'entry-3.ts' },\n      entry4: { import: ['entry-4.ts'] },\n    },\n    preEntry: 'pre-entry-1.ts',\n  },\n  tools: {\n    rspack: {\n      entry: './app-entry.ts',\n      module: { rules: [{ loader: 'raw-loader' }, { loader: 'builtin:swc-loader' }] },\n    },\n  },\n  environments: {\n    test: {\n      output: { target: 'web-worker' },\n      source: {\n        entry: {\n          entry5: 'entry-5.ts',\n          entry6: ['entry-6.ts'],\n          entry7: { import: 'entry-7.ts' },\n          entry8: { import: ['entry-8.ts'] },\n        },\n        preEntry: ['pre-entry-2.ts', 'pre-entry-3.ts'],\n      },\n      tools: {\n        rspack: async (config, { isProd, target, isWebWorker }) => {\n          assert.equal(target, 'web-worker');\n          assert.equal(isWebWorker, true);\n          config.module.rules.push({ loader: isProd ? 'production-loader' : 'development-loader' });\n          config.plugins.push({ apply() {} });\n          return { ...config, ...workerConfig };\n        },\n      },\n    },\n    aliases: {\n      tools: {\n        rspack: (config, { target, isServer }) => {\n          assert.equal(target, 'node');\n          assert.equal(isServer, true);\n          config.resolve.alias['@shared$'] = './entry-1.ts';\n          config.module.rules.push({ loader: 'missing-loader' });\n        },\n      },\n    },\n  },\n});\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985809344,
+              "ran": 1795985810065,
+              "completed": 1795985810082
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0062013,
+        "tokens": {
+          "input": 2,
+          "output": 161,
+          "reasoning": 0,
+          "cache": {
+            "read": 13873,
+            "write": 1280
+          }
+        }
+      },
+      {
+        "id": "msg_22918a3250013c6DK02CwGjbnh",
+        "time": {
+          "created": 1795985810215,
+          "firstToken": 1795985811558,
+          "streamed": 1795985812558,
+          "completed": 1795985812701
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_015KqkUR1KF9VoyVPBJQTptg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; sed -n 85,140p src/plugins/vitest/index.ts; grep -n \"ResolveConfig\\b\" -A6 src/types/config.ts | head -20; grep -n \"rsbuild\" -B3 -A30 ../docs/src/content/docs/explanations/plugins.md | head -5; sed -n 30,50p src/plugins/rsbuild/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "    ...reporters,\n    ...coverage.map(id => toDependency(id)),\n    ...setupFiles,\n    ...snapshotSerializers,\n    ...globalSetup,\n    ...workspaceDependencies,\n    ...projectsDependencies,\n  ];\n};\n\nconst getOptimizeDepsIncludePackageName = (specifier: string) => {\n  const separatorIndex = specifier.indexOf('>');\n  const id = (separatorIndex === -1 ? specifier : specifier.slice(0, separatorIndex)).trim();\n  return getPackageNameFromModuleSpecifier(id);\n};\n\nconst getConfigs = async (localConfig: ViteConfigOrFn | VitestWorkspaceConfig) => {\n  const configs: ViteConfig[] = [];\n  for (const config of [localConfig].flat()) {\n    if (config && typeof config !== 'string') {\n      if (typeof config === 'function') {\n        for (const command of ['serve', 'build'] as COMMAND[]) {\n          for (const mode of ['development', 'production'] as MODE[]) {\n            for (const ssrBuild of command === 'build' ? [undefined, false, true] : [undefined]) {\n              const cfg = await config({ command, mode, ssrBuild });\n              configs.push(cfg);\n              if (cfg.test?.projects) {\n                for (const project of cfg.test.projects) {\n                  if (typeof project !== 'string') {\n                    configs.push(project);\n                  }\n                }\n              }\n            }\n          }\n        }\n      } else {\n        configs.push(config);\n        if (config.test?.projects) {\n          for (const project of config.test.projects) {\n            if (typeof project !== 'string') {\n              configs.push(project);\n            }\n          }\n        }\n      }\n    }\n  }\n  return configs;\n};\n\nexport const resolveConfig: ResolveConfig<ViteConfigOrFn | VitestWorkspaceConfig> = async (localConfig, options) => {\n  const inputs = new Set<Input>();\n  const lintInputs: Input[] = [];\n\n  inputs.add(toEntry(join(options.cwd, 'src/vite-env.d.ts')));\n149:export type ResolveConfig<T = any> = (config: T, options: PluginOptions) => Promise<Input[]> | Input[];\n150-\n151-export type Resolve = (options: PluginOptions) => Promise<Input[]> | Input[];\n152-\n153-export type SourceMap = { srcDir: string; outDir: string };\n154-\n155-interface ResolveSourceMapOptions {\n--\n231:  resolveConfig?: ResolveConfig;\n232-  resolve?: Resolve;\n233-  /**\n234-   * Contributes src↔out mappings so knip can rewire files in the emitted output tree back to\n235-   * their source counterparts (e.g. `package.json#exports` pointing into `dist/`). Runs per\n236-   * workspace, before any other plugin hook, so it cannot depend on state populated by\n237-   * `resolveConfig`/`resolveFromAST`/`resolve`.\n  };\n};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985811558,
+              "ran": 1795985812558,
+              "completed": 1795985812578
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0096443,
+        "tokens": {
+          "input": 2,
+          "output": 179,
+          "reasoning": 0,
+          "cache": {
+            "read": 15153,
+            "write": 2534
+          }
+        }
+      },
+      {
+        "id": "msg_22918ace4001N51OhOmykMawWi",
+        "time": {
+          "created": 1795985812710,
+          "firstToken": 1795985814183,
+          "streamed": 1795985814720,
+          "completed": 1795985815272
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqgYKEAgUGAI4AUIIdGhpbmtpbmcSDOJciRHaS7O0QuG9khoM6wSstfUCjYGsGcjTIjB36OIQx49Fr88S3T/zzPyDU0+1Wz6ObZjwX2sNI/7l31f7JzVuL3QCSUbpYqTiKhIqxwXjIld382fiUxF9ebvVRDqKV+d+JzCkYMIwti7QYDXwWF2mK/qrLZJGuqvrSrw/8bMyQvORggv5XzFCxPEPc2jbdIeLxTYhQcp5dOGOrkmh84yAM5482x46JCdAhmc9Fy4hREBKV4re16Gts7oLMk8Fq8/kMTXc9k6exZc+03SQYwgTGEBeOQYnyRMwCXBA5kJJvTkQWuP96BWyWZrBUTSXi4Y+yN+ebzJi2OdMnjezPsKZN2z+iVi2LWmy5lMrccpy4jwg0nUrWMjy/9GUeCMNHsoVyQ/5pI9k6PKWUx4AxoT7dc8qU1bqR7iBj/HjD+S8VqIoE5IB0mw1HAFYzTuJaoV5pdtr4/Bptr5/a4JdGQGavDX0pR0OYuTPv1SoWo9iK8vd3KAncsMe+OcFd+JY+N9YUkFR14d60Y4uFwve3DMr3uQYXwxQL3y32pzqoMFlks11FrfHreWptvjg48vRe9qiOJxzPV0PSPFqvu51NjRsVJJ9/a0IGlEZHOUS20JHNjygw9RcG09esA5k94597GlcjVi2FAqn6mx500y827wA5WjY02e2nIxMstYExBdDLKWHwQUaWcH9kCOyNABjNMfgfbA76YZpiutsGJia3+GMM7j9wUfcv2BHGZC4UxrITOb68UAk6n08k/MOgj8JpK4dhxaM7Z87K1XY3gIAV7P46DJB/nR0IEldFaFyCQIFLH1FbPyM55IRDt13wrSXWbVII7a8f5W/4fGCYilw6ZhHepETHau6fhTRsxW3x/uk1dV5YFwGfzpK17C/YpfxY934h6bVZWCqksRrNaiULz/Y+xns2nSatiz19Vs5qBRdnVitWImIuFqhsk0mIkkY3fupon+R1+YEYTi1ut2d1IxzawHYCC8oIfxEFNzx667ahsbvg6mSBYQmbJlM3PxTeQg9kbnAH8/pn+UGugNcBJeV1CWcG8AYAQ=="
+            },
+            "time": {
+              "created": 1795985814184,
+              "completed": 1795985814509
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01N1rPWuMnwSQwmJy1nDsq92",
+            "name": "webfetch",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "url": "https://rsbuild.rs/guide/configuration/rsbuild"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> For AI agents: the complete documentation index is available at https://rsbuild.rs/llms.txt, the full documentation bundle is available at https://rsbuild.rs/llms-full.txt.\n\n# Configure Rsbuild\n\nRsbuild provides a wide range of configuration options with sensible defaults for most use cases. In most scenarios, you can use Rsbuild out of the box without any configuration.\n\nWhen you need to customize build behavior, use the options below.\n\n## Configuration structure\n\nThe Rsbuild configuration structure looks like this:\n\n```js title=\"rsbuild.config.mjs\"\nexport default {\n  plugins: [\n    // configure Rsbuild plugins\n  ],\n  dev: {\n    // options for local development\n  },\n  html: {\n    // options for HTML generation\n  },\n  tools: {\n    // options for the low-level tools\n  },\n  output: {\n    // options for build outputs\n  },\n  resolve: {\n    // options for module resolution\n  },\n  source: {\n    // options for input source code\n  },\n  server: {\n    // options for the Rsbuild server\n    // mainly for local development and preview\n    // some options (e.g. publicDir, base) also affect production builds\n  },\n  security: {\n    // options for Web security\n  },\n  performance: {\n    // options for build performance and runtime performance\n  },\n  moduleFederation: {\n    // options for module federation\n  },\n  environments: {\n    // define different Rsbuild configurations for each environment\n  },\n};\n```\n\nYou can find detailed descriptions of every option on the [Config overview](https://rsbuild.rs/config/index.md) page.\n\n## Configuration file\n\nWhen you use the Rsbuild CLI, or call `loadConfig` without specifying `path`, Rsbuild looks for a configuration file in the project root in the following order:\n\n- rsbuild.config.ts\n- rsbuild.config.js\n- rsbuild.config.mts\n- rsbuild.config.mjs\n- rsbuild.config.cts\n- rsbuild.config.cjs\n\nIf multiple config files exist at the same time, Rsbuild uses the first matching file in this list.\n\nWe recommend using `rsbuild.config.ts` and importing the `defineConfig` utility from `@rsbuild/core`. It provides TypeScript hints and autocompletion to help you avoid configuration mistakes.\n\nFor example, in `rsbuild.config.ts`, you can define the Rsbuild [resolve.alias](https://rsbuild.rs/config/resolve/alias.md) configuration:\n\n```ts title=\"rsbuild.config.ts\"\nimport { defineConfig } from '@rsbuild/core';\n\nexport default defineConfig({\n  resolve: {\n    alias: {\n      '@common': './src/common',\n    },\n  },\n});\n```\n\n:::tip\nIf Node.js shows the `[MODULE_TYPELESS_PACKAGE_JSON]` warning for `rsbuild.config.ts`, you can add `\"type\": \"module\"` to package.json or rename the file to `rsbuild.config.mts` to resolve the warning.\n:::\n\nIf you are developing a non-TypeScript project, you can use the `.mjs` format for the configuration file:\n\n```js title=\"rsbuild.config.mjs\"\nimport { defineConfig } from '@rsbuild/core';\n\nexport default defineConfig({\n  resolve: {\n    alias: (opts) => {\n      opts['@common'] = './src/common';\n    },\n  },\n});\n```\n\n## Specify config file\n\nThe Rsbuild CLI uses the `--config` option to specify the config file. It can be set to a relative or absolute path.\n\nFor example, if you need to use the `rsbuild.prod.config.mjs` file when running `build`, add the following scripts to `package.json`:\n\n```json title=\"package.json\"\n{\n  \"scripts\": {\n    \"build\": \"rsbuild build --config rsbuild.prod.config.mjs\"\n  }\n}\n```\n\nYou can also abbreviate the `--config` option to `-c`:\n\n```bash\nrsbuild build -c rsbuild.prod.config.mjs\n```\n\n## Specify config loader\n\nRsbuild provides three ways to load configuration files:\n\n- `auto` (Default): Use Node.js's native loader to load configuration files first, falling back to jiti if it fails.\n- `jiti`: Use [jiti](https://github.com/unjs/jiti) to load the configuration file, providing interoperability between ESM and CommonJS. The module resolution behavior differs slightly from Node.js native behavior.\n- `native`: Use Node.js native loader to load the configuration file. This ensures that module resolution behavior is consistent with Node.js native behavior and has better performance. This requires your JavaScript runtime to natively support TypeScript.\n\n  For example, Node.js v22.6.0+ natively supports TypeScript. You can use the following command with the Node.js native loader to load the configuration file:\n\n  ```bash\n  # Node.js >= v22.18.0\n  # No need to set --experimental-strip-types\n  npx rsbuild build --config-loader native\n\n  # Node.js v22.6.0 - v22.17.1\n  # Need to set --experimental-strip-types\n  NODE_OPTIONS=\"--experimental-strip-types\" npx rsbuild build --config-loader native\n  ```\n\n### About Node.js native loader\n\nWhen using Node.js's native loader, note the following limitations:\n\n1. When importing JSON files, you need to use import attributes:\n\n   ```ts\n   import pkgJson from './package.json' with { type: 'json' }; // ✅ Correct\n   import pkgJson from './package.json'; // ❌ Incorrect\n   ```\n\n2. When importing TypeScript files, you need to include the `.ts` extension:\n\n   ```ts\n   import baseConfig from './rsbuild.base.config.ts'; // ✅ Correct\n   import baseConfig from './rsbuild.base.config'; // ❌ Incorrect\n   ```\n\n> See [Node.js - Running TypeScript Natively](https://nodejs.org/en/learn/typescript/run-natively#running-typescript-natively) for more details.\n\n## Using environment variables\n\nIn the configuration file, you can use Node.js environment variables such as `process.env.NODE_ENV` to dynamically set different configurations:\n\n```ts title=\"rsbuild.config.ts\"\nimport { defineConfig } from '@rsbuild/core';\n\nexport default defineConfig({\n  resolve: {\n    alias: {\n      '@request':\n        process.env.NODE_ENV === 'development'\n          ? './src/request.dev.js'\n          : './src/request.prod.js',\n    },\n  },\n});\n```\n\n## Export function\n\nRsbuild supports exporting a function in the config file, which allows you to dynamically compute the config and return it to Rsbuild.\n\n```js title=\"rsbuild.config.js\"\nimport { defineConfig } from '@rsbuild/core';\n\nexport default defineConfig(({ env, command, envMode }) => ({\n  resolve: {\n    alias: {\n      '@foo': env === 'development' ? './src/foo.dev.ts' : './src/foo.prod.ts',\n    },\n  },\n}));\n```\n\n:::tip\nThe exported config function must provide a return value. If you do not need to return any config, you can return an empty object.\n:::\n\nThe function accepts the following parameters:\n\n### env\n\n- **Type:** `string`\n- **Default:** `process.env.NODE_ENV`\n\nThe current runtime environment.\n\n- When running `rsbuild dev`, the default value of env is `development`.\n- When running `rsbuild build` or `rsbuild preview`, the default value of env is `production`.\n\n### envMode\n\n- **Type:** `string`\n- **Default:** `process.env.NODE_ENV`\n\nThe current value of the CLI parameter `--env-mode`.\n\nFor example, when running `rsbuild build --env-mode test`, the value of `envMode` is `test`.\n\n### command\n\n- **Type:** `string`\n\nThe current CLI command, such as `dev`, `build`, `preview`.\n\n## Export async function\n\nRsbuild also supports exporting an async function in the config file, which lets you perform async work:\n\n```js title=\"rsbuild.config.js\"\nimport { defineConfig } from '@rsbuild/core';\n\nexport default defineConfig(async ({ env, command }) => {\n  const result = await someAsyncFunction();\n\n  return {\n    html: {\n      title: result,\n    },\n  };\n});\n```\n\n## Merge configurations\n\nYou can use the [mergeRsbuildConfig](https://rsbuild.rs/api/javascript-api/core.md#mergersbuildconfig) function exported by `@rsbuild/core` to merge multiple configurations.\n\n```ts title=\"rsbuild.config.ts\"\nimport { defineConfig, mergeRsbuildConfig } from '@rsbuild/core';\n\nconst config1 = defineConfig({\n  dev: { port: '3000' },\n});\nconst config2 = defineConfig({\n  dev: { port: '3001' },\n});\n\n// { dev: { port: '3001' }\nexport default mergeRsbuildConfig(config1, config2);\n```\n\n## Configuration file watching\n\n### Rsbuild CLI\n\nWhen using the Rsbuild CLI, `rsbuild dev` and `rsbuild build --watch` automatically watch the loaded configuration file and its imported dependencies.\n\nWhen one of these files changes, Rsbuild reloads the configuration and restarts the current dev server or watch build.\n\n### JavaScript API\n\nWhen using the JavaScript API, pass the complete result returned by [`loadConfig`](https://rsbuild.rs/api/javascript-api/core.md#loadconfig) to `createRsbuild`. This allows Rsbuild to track the configuration file and its imported dependencies.\n\nWhen calling `rsbuild.startDevServer()`, `rsbuild.createDevServer()`, or `rsbuild.build({ watch: true })`, Rsbuild installs a restart watcher and automatically watches these files. Regular builds and preview servers do not install a watcher. When a watched file changes, Rsbuild calls the [onRestart hook](https://rsbuild.rs/plugins/dev/hooks.md#onrestart).\n\nBy default, Rsbuild only calls this hook and does not automatically restart the current task. To run the restart process, pass the [`restart` option](https://rsbuild.rs/api/javascript-api/core.md#restart-handling).\n\n## Debug the config\n\nYou can enable Rsbuild's debug mode by setting `DEBUG=rsbuild` when running a build.\n\n```bash\nDEBUG=rsbuild pnpm dev\n```\n\nIn debug mode, Rsbuild writes the config to the dist directory, making it easier to inspect and debug.\n\n```\nconfig inspection completed, open the following files to view the content:\n\n   - Rsbuild config: /Project/demo/dist/.rsbuild/rsbuild.config.mjs\n   - Rspack config (web): /Project/demo/dist/.rsbuild/rspack.config.web.mjs\n```\n\nOpen the generated `/dist/.rsbuild/rsbuild.config.mjs` file to see the complete content of the Rsbuild config.\n\nFor a complete introduction to debug mode, see the [Debug mode](https://rsbuild.rs/guide/debug/debug-mode.md) chapter.\n"
+                }
+              ],
+              "metadata": {
+                "contentType": "text/markdown; charset=utf-8",
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985814510,
+              "ran": 1795985814719,
+              "completed": 1795985815141
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0062127,
+        "tokens": {
+          "input": 2,
+          "output": 71,
+          "reasoning": 67,
+          "cache": {
+            "read": 17687,
+            "write": 1224
+          }
+        }
+      },
+      {
+        "id": "msg_22918b6ee0011NDnAE3sfyU49m",
+        "time": {
+          "created": 1795985815281,
+          "firstToken": 1795985816714,
+          "streamed": 1795985822601,
+          "completed": 1795985822991
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSjAsKEAgUGAI4AUIIdGhpbmtpbmcSDBxylscuurVpjp9LYBoMXBERhG7d4+qBImdiIjAHZ5MvKEfwnGPOgwQQNkGtvmMBQl+xrt+zEDjS5xUr721KZ7F8ECTW4r5KByiwJIgqqQrzpnnmmELsMT7SKcp1QkJBdgZGPbM49rRB7Ealkqj/xPu0vBdchlff6UkkdeshaUy0/oNun/BZnvF3e+SHQLC4qRsqXjIefCN6Hdltvofo1flaHdumjrbt2akDYJPOm1yqPczbhM6oklKUCrYa30jnfztlTgwJkqxWdQ+Ss8llMQMGvAx+jdvgq6yhSpudHct460wQxDoqYHDADT0NGPBuofoFNJjiaM3lHZx8ynZnkBub3hNqk4ihgQFsk9HHZ0jnBgqdc9xSCFBPydbJiIg9qHT/91qn4xnxs01b2GU0N4f2O9nfrHbht5LJmX8SgDxgCXeCuisRokd/cN35EB57yzCzNPGsTbJRM8ARljCk1Xi0qnSAV638h1gJUkMTY5syXnWRo12ZJr1FwffwnnmmQqhwcW7Blmnk4OVpSFdTdGVG3/lvBDLNpPtLL8dQ/h0Xg4u+1cnjdImwiwTub5gZnc7y2Flvl2uzNQfBKpEHfAWRmCBnESasHQqZ5WKCLae35gSxOBgRbvhyCUvmNozd6AddwgiAXD3MLbr9ON2VdnEyn1JH85Eed51hTw3Qc+5LBLc9lR1BeeG1aU3BwtYJX4jgG1PnKKjMEbutxKMtMm+doLIaVpIIArgAp6aNM4xBs/B10GCK7XXVxJH1mu9pAQ5rpUoogm394isVs1IFp9EiBqYNXvtTZtPlJoF679H/2LW7HAv69J6Q9I1Qk3GpBNSJVboQnDii/B6A7wo1IjTJdJkzPIsmqjz1xemr7u7zC2sCgz9ut/O48NgfYl8I9Wthp9lydHH6dNr+6CmWDBQb+3UIpMZjFchm9rhPsLvDDJjvuw9qYaA5qqCFCRwsldR5la3RE8ATuj9Imt+Mu9UMESF2/olHe8S2m4Wtc+pegpeYvKwLgvGYk55iBc59X/f0/4Lh3rGtFl5kOR7s8a40+d90JnE7T11EiKCk5k+kb5aJaJEnYdgRCeGws5gCPmEQvpV9ko+Z+DM3Hue8pNozN/Is8D+ac9XBbh46jKUggwQVxhpkr6VlphMQEi5U6sNWcAL4a+IQjnlTMZvAPM8ydpASPjM9xaoErzwJzkF5T52ios+XugHWaSChcGv9zy35O8vp3YYXbIc6NiMUEcYqmEIpvGCkIdvsZSEqyuzVJThIUSW7CI61QP711vBdmMIDdudkUDMmXxVtk4FSAglbTcI9iJLRZvtL84vZ5f1n9ZthPSQKmGmAf0V4Yl7lRDhTWkkrMo/ULvRWSfzMOoNi48AGzpb6gg/HSmQRjFTnNHrgXyTt7mXSM7K20w+lvklKVh0IxXARXjLwf2IHz8mfN4sEykpIHmtiefhWnQCbs44zHaFH4hBktVlNzy1ZH2Uxe6Lq3RuBk9UyFbpopYuhKD3+ONmYHq5mFQp5YtnXVHGQrAqEbFdAgP/khEVEjiZxsZk4CgIwgRP+zkBo8dIAc3xlN6ljbEVt1IgdRATgdHfGUODTDYUqJPG5B3z76a1Aw0jFYw+IOrUhbPxqKbM8RXf8Nu4g2W6N5Ww5Ipc3JYgw8cpgRCF2JGv+Sh/LnrRjKbyPNABKH4L16WEEDv7nYuuUTMDBcS3HE+D1CeMm7Gv7Bwi0rbs87g1rLLRPF1qq9DVj03303X8ByvM12NvFsbHBhzNQIvSztAs4BjdqEMv3UTM3nwUJZLRygOmQBgYithq6G+jmCvOIxBzxE4QW0npKGXAfyLeT0HErH/6imdyy1c6uHNBM04jA02Afo/krSGGNJE+yGAE="
+            },
+            "time": {
+              "created": 1795985816714,
+              "completed": 1795985818765
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012kSfsfcYLMwSqzR75cm1uF",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='src/plugins/rsbuild/index.ts'\ns=open(p).read()\ns=s.replace(\"import type { RsbuildConfig } from './types.ts';\",\"import type { RsbuildConfig, RsbuildConfigOrFn } from './types.ts';\")\ns=s.replace(\"const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {\",\"const commands = ['dev', 'build', 'preview'] as const;\\n\\nconst resolveConfig: ResolveConfig<RsbuildConfigOrFn> = async (localConfig, options) => {\")\ns=s.replace(\"  const checkConfig = async (localConfig: RsbuildConfig) => {\\n    checkSource(localConfig.source);\\n\\n    if (!localConfig.tools?.rspack) return;\\n    const target = localConfig.output?.target ?? config.output?.target ?? 'web';\\n    const mode = localConfig.mode ?? config.mode;\",\n\"  const checkConfig = async (config: RsbuildConfig, localConfig: RsbuildConfig) => {\\n    checkSource(localConfig.source);\\n\\n    if (!localConfig.tools?.rspack) return;\\n    const target = localConfig.output?.target ?? config.output?.target ?? 'web';\\n    const mode = localConfig.mode ?? config.mode;\")\nold=s[s.index(\"  await checkConfig(config);\"):s.index(\"  for (const entry of entries)\")]\nnew=\"\"\"  const configs: RsbuildConfig[] = [];\n  if (typeof localConfig === 'function') {\n    for (const command of commands) {\n      const env = command === 'dev' ? 'development' : 'production';\n      configs.push(await localConfig({ env, command, envMode: env }));\n    }\n  } else {\n    configs.push(localConfig);\n  }\n\n  for (const config of configs) {\n    await checkConfig(config, config);\n    if (config.environments) {\n      for (const environment of Object.values(config.environments)) {\n        await checkConfig(config, environment);\n      }\n    }\n  }\n\n\"\"\"\ns=s.replace(old,new)\nopen(p,'w').write(s)\nEOF\nsed -n 25,40p src/plugins/rsbuild/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  tools?: {\n    rspack?: RspackConfig | RspackConfig[];\n  };\n  environments?: {\n    [k: string]: Omit<RsbuildConfig, 'environments'>;\n  };\n};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985818767,
+              "ran": 1795985822159,
+              "completed": 1795985822243
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013TLiMbYj2cKeCVDRYzcubo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git diff --stat; cat src/plugins/rsbuild/types.ts | tail -8; grep -rn \"rsbuild\" src --include=*.ts -l"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/src/plugins/rsbuild/index.ts | 27 ++++++++++++++++++++-------\n 1 file changed, 20 insertions(+), 7 deletions(-)\n  source?: { entry?: Entry; preEntry?: string | string[] };\n  tools?: {\n    rspack?: RspackConfig | RspackConfig[];\n  };\n  environments?: {\n    [k: string]: Omit<RsbuildConfig, 'environments'>;\n  };\n};\nsrc/types/PluginNames.ts\nsrc/plugins/rsbuild/index.ts\nsrc/plugins/rstest/index.ts\nsrc/plugins/index.ts\nsrc/schema/plugins.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985822160,
+              "ran": 1795985822600,
+              "completed": 1795985822722
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "cd2ce9316edf94df15c9d8ad44e4ff85af1ffefc",
+          "end": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "files": [
+            "packages/knip/src/plugins/rsbuild/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.022912599999999998,
+        "tokens": {
+          "input": 2,
+          "output": 919,
+          "reasoning": 222,
+          "cache": {
+            "read": 18911,
+            "write": 3843
+          }
+        }
+      },
+      {
+        "id": "msg_22918d517001kJRPjtDmH99bwe",
+        "time": {
+          "created": 1795985823002,
+          "firstToken": 1795985824209,
+          "streamed": 1795985828334,
+          "completed": 1795985828471
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSowYKEAgUGAI4AUIIdGhpbmtpbmcSDFqg6kzgbhLerucDfRoMIyAM89g80vvx97QwIjCOeE1EqQslHqkOp9EgzNDM9Wz8ExChxORZ+76VExokuba5ZZEM/zxGP+m1rx4yu6QqwAXvPmBB5ciZuREy3iM+939GGmAV9IBHDUAE5tJe6XWxuWoA18kwBUitRug0FhkYSLJ5RIOq5qKquxZDosb4k5pDyxQRqlWmOhxbBuHhU7n/sADKWIoBwMFGngwMBRvPa/oVwsPRMjrg6aZxX+Y9t/3F5eyStPmY+mP8INGJ/yM/m01AD3jgDf3pNllitS9vZ6qxhzVoxw3UNcYjuS2d+L3RqDQZoxyv+9bWrIpWKSNw2MKzD9nWOmxfw0BO3kmz7Kp9qQrrPpB0Gc731dvHtLXkfOv3kHb+3NZZLtFjv3O+uCjKcrOE0dWudf5OQ8NNZ0j3UBLKCXnH4dsFtvDZe3xaBDxBcByLiBs8G53nVIUCFYOptZW7vAiCwd8QES2nqb7Eq21BEnIpEd33vawHl/k2v8JpMW6D+U7EYlhI5tAyOrH6kBWNq7b/t53AYLUdUMTmQ8kFUtWGkXWKO0I0eIvcwXcYGLvnpeBYD/wqjwRljTed+39EEtBDq6TAqh19wOppgMDL9C7qlXBbrHBFhN11gKKw+cHfzpzjVwyOqrza5socN5nw9C8a2TTv4hQeWxCpIeAHTKPdvQGpKRyx6ZwjfyRguW2KEp6bx/a5otkVnU5oA9pcAxzTk2Qb1kmUPLCR4WWcLedwgP8QilTxIJoKgkYOoBJj+NvSYw/avWFgu2ZIsN3lj1Ib14Dm2Hsllb5Ht/N4T6oJHl1WAOqV2AfBvisi9DQSEf7aTy6p0AIhM1Y2yzhyRo2uKOUVW09MBT4mRZJvs6oQmMZzJDd+8SqrILZM0A6jLlSEePWN2JrARiS8VQqHV46DJU1590rKXqHGiNq3eBK2Yh8WDmUz32MiVc0AFGLI8AJjVOnhOjEOvQ88DqNep7xar3Le4taBASz8iuXbMPnLP+PKKzh+guzz1mOGFPd4re2ctCRtmjDz9BgB"
+            },
+            "time": {
+              "created": 1795985824210,
+              "completed": 1795985824304
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WhHhVG1RcM8DZpxGA6WLhh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && cat >> src/plugins/rsbuild/types.ts <<'EOF'\n\ntype RsbuildConfigParams = {\n  env: string;\n  command: 'dev' | 'build' | 'preview';\n  envMode: string;\n};\n\nexport type RsbuildConfigOrFn = RsbuildConfig | ((params: RsbuildConfigParams) => RsbuildConfig | Promise<RsbuildConfig>);\nEOF\ngrep -n rsbuild src/plugins/rstest/index.ts\npython3 - <<'EOF'\np='test/plugins/rsbuild.test.ts'\ns=open(p).read()\ns=s.replace(\"import type { RsbuildConfig } from\",\"import type { RsbuildConfig, RsbuildConfigOrFn } from\")\ns=s.replace(\"test('Find dependencies with the rsbuild plugin', async\",\"\"\"test('Read inputs from sync and async function configs', async () => {\n  assert(rsbuild.resolveConfig);\n  const commands: string[] = [];\n  const sync: RsbuildConfigOrFn = ({ command }) => {\n    commands.push(command);\n    return { source: { entry: { index: './sync-entry.ts' } } };\n  };\n  const async: RsbuildConfigOrFn = async ({ env }) => ({\n    source: { entry: { index: env === 'development' ? './dev-entry.ts' : './prod-entry.ts' } },\n  });\n\n  const syncInputs = await rsbuild.resolveConfig(sync, pluginOptions);\n  assert(syncInputs.some(input => input.specifier.endsWith('/sync-entry.ts')));\n  assert.deepEqual(commands, ['dev', 'build', 'preview']);\n\n  const asyncInputs = await rsbuild.resolveConfig(async, pluginOptions);\n  assert(asyncInputs.some(input => input.specifier.endsWith('/dev-entry.ts')));\n  assert(asyncInputs.some(input => input.specifier.endsWith('/prod-entry.ts')));\n});\n\ntest('Find dependencies with the rsbuild plugin', async\"\"\",1)\nopen(p,'w').write(s)\nEOF\nbun test test/plugins/rsbuild.test.ts 2>&1 | tail -20; npx tsc --noEmit -p . 2>&1 | tail; cd ../.. && npx biome check packages/knip/src/plugins/rsbuild packages/knip/test/plugins/rsbuild.test.ts 2>&1 | tail -20"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795985824305,
+              "ran": 1795985828333,
+              "completed": 1795985828337
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "end": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0152669,
+        "tokens": {
+          "input": 2,
+          "output": 899,
+          "reasoning": 25,
+          "cache": {
+            "read": 22754,
+            "write": 1499
+          }
+        }
+      },
+      {
+        "id": "msg_22918ea7d001tvqnFo8jx3HSGX",
+        "time": {
+          "created": 1795985828480,
+          "firstToken": 1795985830044,
+          "streamed": 1795985830885,
+          "completed": 1795985831170
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2wcKEAgUGAI4AUIIdGhpbmtpbmcSDFjoBtu25UZglb3Y5xoMlhv9EgGwFeWLmwAjIjAlYR/EePFbHy+ydIInhnLnNjmH3tXJg9AVkjj0jVja0ICxsE2ESNgGgGPNPzzRlPUq+AbS2IAY2bZxOUBOEUIZA0BVUOsSbcR4PQko+3zpDz9Lr3z2lGHVwMrrQddhtlSZjVuqzJI4nQJSfoql7JpM2XmqH+KLi7YiimmVgULv4w5VUvAvD8yrEtxWMeu/5+oGQdn25YuEGy4nAOuPQHcjQNY9rSURvXznpR9uwoi2cFmNNVymYKCYCDdeP9KenalAd54l1p/mzOO/gGdYrR3yvNoK3MEUA/apOPH2ORe05poVmu8QzYkVwr2RoR/alI2P7uVI8rMi9M4WnXknOAoVRRiIm+mzN9xB8Yuyx9N3uk60435pJ9mpuUn/u+M1yI6gZbfyO36ipF8/G8XPOuv+K0nr9aLx9W/M25IIwjI+I8TDs84crnrfPyUq5TA0gALe/nuHQozWOgOWEA3GZnBBUYX4w4BJ+GAIPnbMoy30RcNXEEjhpbBu/y2LeCXQKICS2aoIeIvyt989/rPX20mZjuoT2M7wmqFDoxICcevApcMyweNZMXLpvo1f/Z/+mhf8/L75w/VfJchd9ppfa+0oQHN4hBWwEEC8VcOoxD3Q+at/zDo0eI8WGSbRs5m3CMzYFZXmYuEYR/wtRjKjeDy218ANrpmFIg97uUrYKlzVWyylBmv2fjOVCezAmayq3mgC6kGctFFOwDXan2wKDnPc4QCuBYylxRjUBZZ028bXB+TNtiF4MKvku6xJB4Ck7SjU7wka909LCBUmXbW4bsmFRb2LMTb3JOnB7h30LEIvPCQ8sNlkO44hkKa+pGDCyvCbgNIgoU/xTarCwUiUidVqloZHvCLRxQcKfpmtC7hSOP6xSNGcGTkPFZRjQOnguVKAtgigHL0a7KykL0aj6Ti2hskPjmxaTnJyxLxAAAYSoyTdUFrzEMgA8EBJ/xEAswQKGpKt1fYv2ti3FsAVAzdEdTSItxe82EWITJ4VSgXsX/BTmbtTJeY6fhPZcHLpof7vziK5nq11zLqVCSOpNKSwt2CocT6maG20/6v2MexXOQ8tgpYrGvdYvyjec6h1MIfUxZXhIKQy8bZBz8WacZCqFKa1oBEwowD1UFBqgJaEdOAaqToT6nAioMiZikpjvDsAsQ4bID18tU/reMyq4A6Z7C1PsxNREz7/nsX3CDkRM8D/kgV8Lu1Iw1+9e60+U5oa32j0WrpTMk0D9vJrfXQS2N1WePVMpx1fh+UYAQ=="
+            },
+            "time": {
+              "created": 1795985830044,
+              "completed": 1795985830592
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014znrLG6AP4mArnUgGhFeWN",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; tail -9 packages/knip/src/plugins/rsbuild/types.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M packages/knip/src/plugins/rsbuild/index.ts\n  output?: { target?: RspackConfigUtils['target'] };\n  source?: { entry?: Entry; preEntry?: string | string[] };\n  tools?: {\n    rspack?: RspackConfig | RspackConfig[];\n  };\n  environments?: {\n    [k: string]: Omit<RsbuildConfig, 'environments'>;\n  };\n};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985830593,
+              "ran": 1795985830884,
+              "completed": 1795985831058
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "end": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0064893,
+        "tokens": {
+          "input": 2,
+          "output": 78,
+          "reasoning": 85,
+          "cache": {
+            "read": 24253,
+            "write": 972
+          }
+        }
+      },
+      {
+        "id": "msg_22918f509001b5wOfNLTcWb1RJ",
+        "time": {
+          "created": 1795985831179,
+          "firstToken": 1795985832517,
+          "streamed": 1795985836529,
+          "completed": 1795985836712
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing from that call ran. I'll redo it in steps."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TZQuqSx2ZLngheE4s51GRN",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat >> packages/knip/src/plugins/rsbuild/types.ts <<'EOF'\n\ntype RsbuildConfigParams = {\n  env: string;\n  command: 'dev' | 'build' | 'preview';\n  envMode: string;\n};\n\nexport type RsbuildConfigOrFn = RsbuildConfig | ((params: RsbuildConfigParams) => RsbuildConfig | Promise<RsbuildConfig>);\nEOF\ngrep -n rsbuild packages/knip/src/plugins/rstest/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "38:// https://github.com/web-infra-dev/rsbuild/blob/v2.2.7/packages/core/src/loadConfig.ts#L94-L108\n80:    // https://rsbuild.rs/config/resolve/alias\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985832519,
+              "ran": 1795985833608,
+              "completed": 1795985833646
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RexqigA3ypCN7d5v6nrwWD",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip/test/plugins/rsbuild.test.ts",
+                "oldString": "test('Find dependencies with the rsbuild plugin', async",
+                "newString": "test('Read inputs from sync and async function configs', async () => {\n  assert(rsbuild.resolveConfig);\n  const commands: string[] = [];\n  const sync: RsbuildConfigOrFn = ({ command }) => {\n    commands.push(command);\n    return { source: { entry: { index: './sync-entry.ts' } } };\n  };\n  const async: RsbuildConfigOrFn = async ({ env }) => ({\n    source: { entry: { index: env === 'development' ? './dev-entry.ts' : './prod-entry.ts' } },\n  });\n\n  const syncInputs = await rsbuild.resolveConfig(sync, pluginOptions);\n  assert(syncInputs.some(input => input.specifier.endsWith('/sync-entry.ts')));\n  assert.deepEqual(commands, ['dev', 'build', 'preview']);\n\n  const asyncInputs = await rsbuild.resolveConfig(async, pluginOptions);\n  assert(asyncInputs.some(input => input.specifier.endsWith('/dev-entry.ts')));\n  assert(asyncInputs.some(input => input.specifier.endsWith('/prod-entry.ts')));\n});\n\ntest('Find dependencies with the rsbuild plugin', async"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/rsbuild.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/rsbuild.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/rsbuild.test.ts\n===================================================================\n--- packages/knip/test/plugins/rsbuild.test.ts\n+++ packages/knip/test/plugins/rsbuild.test.ts\n@@ -63,8 +63,28 @@\n   assert(inputs.some(input => input.specifier.endsWith('/app-entry.ts')));\n   assert(inputs.some(input => input.specifier.endsWith('/pre-entry-1.ts')));\n });\n \n+test('Read inputs from sync and async function configs', async () => {\n+  assert(rsbuild.resolveConfig);\n+  const commands: string[] = [];\n+  const sync: RsbuildConfigOrFn = ({ command }) => {\n+    commands.push(command);\n+    return { source: { entry: { index: './sync-entry.ts' } } };\n+  };\n+  const async: RsbuildConfigOrFn = async ({ env }) => ({\n+    source: { entry: { index: env === 'development' ? './dev-entry.ts' : './prod-entry.ts' } },\n+  });\n+\n+  const syncInputs = await rsbuild.resolveConfig(sync, pluginOptions);\n+  assert(syncInputs.some(input => input.specifier.endsWith('/sync-entry.ts')));\n+  assert.deepEqual(commands, ['dev', 'build', 'preview']);\n+\n+  const asyncInputs = await rsbuild.resolveConfig(async, pluginOptions);\n+  assert(asyncInputs.some(input => input.specifier.endsWith('/dev-entry.ts')));\n+  assert(asyncInputs.some(input => input.specifier.endsWith('/prod-entry.ts')));\n+});\n+\n test('Find dependencies with the rsbuild plugin', async () => {\n   const nodeEnv = process.env.NODE_ENV;\n   const options = await createOptions({ cwd });\n   const { counters, issues } = await main(options);\n",
+                    "status": "modified",
+                    "additions": 20,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985833609,
+              "ran": 1795985835910,
+              "completed": 1795985835913
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017zRbEhwLwWYb6RYedo63yQ",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip/test/plugins/rsbuild.test.ts",
+                "oldString": "import type { RsbuildConfig } from",
+                "newString": "import type { RsbuildConfig, RsbuildConfigOrFn } from"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/rsbuild.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/rsbuild.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/rsbuild.test.ts\n===================================================================\n--- packages/knip/test/plugins/rsbuild.test.ts\n+++ packages/knip/test/plugins/rsbuild.test.ts\n@@ -1,9 +1,9 @@\n import assert from 'node:assert/strict';\n import test from 'node:test';\n import { main } from '../../src/index.ts';\n import rsbuild from '../../src/plugins/rsbuild/index.ts';\n-import type { RsbuildConfig } from '../../src/plugins/rsbuild/types.ts';\n+import type { RsbuildConfig, RsbuildConfigOrFn } from '../../src/plugins/rsbuild/types.ts';\n import type { PluginOptions } from '../../src/types/config.ts';\n import baseCounters from '../helpers/baseCounters.ts';\n import { createOptions } from '../helpers/create-options.ts';\n import { resolve } from '../helpers/resolve.ts';\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795985835910,
+              "ran": 1795985836528,
+              "completed": 1795985836531
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1017f8507ef1e2d3381e8548efd6654bf3876db1",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": [
+            "packages/knip/src/plugins/rsbuild/types.ts",
+            "packages/knip/test/plugins/rsbuild.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0131815,
+        "tokens": {
+          "input": 2,
+          "output": 987,
+          "reasoning": 0,
+          "cache": {
+            "read": 25225,
+            "write": 314
+          }
+        }
+      },
+      {
+        "id": "msg_229190aae001lAVdvSeJo0hoxJ",
+        "time": {
+          "created": 1795985836720,
+          "firstToken": 1795985838167,
+          "streamed": 1795985838944,
+          "completed": 1795985842557
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01J3hmXD4c9TPRd3zS9Roz4X",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/rsbuild.test.ts 2>&1 | tail -20; npx tsc --noEmit 2>&1 | tail; cd ../.. && pnpm fmt >/dev/null 2>&1; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 5 pass\n 0 fail\nRan 5 tests across 1 file. [924.00ms]\n\n\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n M packages/knip/src/plugins/rsbuild/index.ts\n M packages/knip/src/plugins/rsbuild/types.ts\n M packages/knip/test/plugins/rsbuild.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985838167,
+              "ran": 1795985838944,
+              "completed": 1795985842444
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007347899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 177,
+          "reasoning": 0,
+          "cache": {
+            "read": 25539,
+            "write": 1208
+          }
+        }
+      },
+      {
+        "id": "msg_2291921860010Hp6YBj51a0777",
+        "time": {
+          "created": 1795985842569,
+          "firstToken": 1795985843954,
+          "streamed": 1795985845393,
+          "completed": 1795985845535
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS3AgKEAgUGAI4AUIIdGhpbmtpbmcSDDZsbrBYgQy0lhqTKxoM0G9hUjT0v5fhiqqIIjBA7sXfic0Toqp55cxwAWEhaAhru4C83f16Dc/ogzSLX5gHOU3zB7S0duM6uZRA19Uq+QdHfEsbVrsO2w2iOGWrlNc1AKk+3dhFe+vdCwpkNKUnxO9c28DdhNooIvHlKWanzJw24T7nTF5etPF93+sjTmX1JT3hf0lpVV64Rk39itzUCuwN3TILxfaNu+ygOl9c5EYIYetShLXOwNopI8qCNsvcE+prFjTDpouY2+ObvCDC6dVcm+YDTKFgPSvsSlXoS9Z0fjvigZsr9i0eOAxtcVUzg6hYuUhVtvDpFXGONvcpJmAvPypOyItxXgGVWwCMAQ4RPxUVsR3NWTEc5Td8A1cMl828EYJdoDFo/5M+9VrqMgTiPmOylWLyV4to87h1ygqV7Opv+9uERAiwX/eNxSTFPsDUzwsoTkmOPAqRBL4eMH2LIy9Z+e3rWSqnlW8B0ROW1/HmKRaY8SZAFenKD7Fhf2WmfK+3YtexhZUZFmoIG3FiOWn06ENEr420B17TRlnU9ZzH2yzMqF53Pk088ksXgK4A7hulLXnjw4nSoWiSRm963g7KV/sT/ftK0GpktAI021ARq0CuEc5ptNzhPYT5k7uj6zfGKfITwz1QwBSGeWrPf4RctdUH2cjiSPiMlozX6jem8Hbt5aUQWPv3UD+k1rIgN7Ijs3k4CF5M/2N+heQEzfHO9+7BUy9FnHNYHs4TUqe5AhZmShdfXqQbThbFj6VT5MfgxstvwCSTUHZlNUORYl9KUgvh9fx5ysxJLXMP5gO8Wy7++qE3XcRbpH771Y0FEJL1zl3IfNhebO/IQnBAcx85n7HQLuhQbIPsJ72gWZLglpgdbSZTSR9ZDQuf2mHcEisRQfGSdWKvF/k2yPVUCdKJEnVYHdVn369enQOR0riD3CcvIClcAx6ujDT44LF/QRmWCYNWk5E/BJvgZxfTrt6cc1Vi4++h3H/HphfqUiLtRy9UmyX90nzD0TAgU87jc9fN+Hq07KjRQhUQsDoGlTmeaxRHgYz+qEI4JQE9pz+DBri3Ezl93dFnXLETip+v1flRENsTPcMmw2Vg6NTmRYM0IWhmj19nMCnSAX+OWYWZWQ6sxEIPkzwf9J8j8AlHKutJudLOsm5mAAGU/gWXVeAsIsWMTNRkNfAM/tRiijA11okl+QG1TFbhbQimSdE+0Sr81xHTmyYBY6kMnY2ial3lnm3+l6F1StW/aDrDPv5M+GDsTLT9Qo+xZVX7nQin4heU7Ms6GozK9s97yjmNKS6u9+ZzgXeizMccwmIjKPkqXosKsAAeeXkupicnij+vj3bmxlz3jzZYnnFiCt8kvdK54wC0v3EDtQ/GV08XR6JXlFRLM8MBtOkPIPMR9f79tiCtCB+6OJZvsiJoVOWA1h7z8OQXoRy64+I6Tant+e6pMwO4hisYAQ=="
+            },
+            "time": {
+              "created": 1795985843954,
+              "completed": 1795985845082
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XQGaguyX9X4ynB1E8uDwhi",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat src/util/load-config.ts; ls node_modules/.bin | grep -c tsc; (pnpm exec tsc --noEmit 2>&1 | tail)",
+                "workdir": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { ParsedCLIArgs } from './cli-arguments.ts';\nimport { debugLogObject } from './debug.ts';\nimport { ConfigurationError } from './errors.ts';\nimport { _load } from './loader.ts';\n\nconst unwrapFunction = async (maybeFunction: unknown, options: ParsedCLIArgs) => {\n  if (typeof maybeFunction === 'function') {\n    try {\n      return await maybeFunction(options);\n    } catch (error) {\n      debugLogObject('*', 'Error executing function:', error);\n      throw error;\n    }\n  }\n  return maybeFunction;\n};\n\nconst isObject = (value: unknown) => typeof value === 'object' && value !== null && !Array.isArray(value);\n\nexport async function loadResolvedConfigFile(configPath: string, options: ParsedCLIArgs) {\n  const loadedValue = await _load(configPath);\n  let config;\n  try {\n    config = await unwrapFunction(loadedValue, options);\n  } catch (_error) {\n    throw new ConfigurationError(`Error running the function from ${configPath}`);\n  }\n  if (!isObject(config)) throw new ConfigurationError(`Expected an object as configuration from ${configPath}`);\n  return config;\n}\n1\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985845083,
+              "ran": 1795985845392,
+              "completed": 1795985845411
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0064137000000000005,
+        "tokens": {
+          "input": 2,
+          "output": 154,
+          "reasoning": 105,
+          "cache": {
+            "read": 26747,
+            "write": 458
+          }
+        }
+      },
+      {
+        "id": "msg_229192d26001lwpcSnWkfFRv03",
+        "time": {
+          "created": 1795985845544,
+          "firstToken": 1795985846897,
+          "streamed": 1795985847806,
+          "completed": 1795985847993
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4QYKEAgUGAI4AUIIdGhpbmtpbmcSDJb2zVw9nwQteU71zBoMvjlucFC8oEGzIFPSIjAj1uOpJwuTSdt3V2GDKldL7AexixqSL05hu0+rvCQ2T59Qgdi3VL8bRd3VWLkAZIcq/gWCnXs6X+akdNup/qqEX8KHhniiWX6h0hrzoJqFQzKfHmwftXPCOythBAubXmzzltFICNeOOSA6NieTFVDtB/y3GlYJA5fD23P/hD1woSFETPBYEWipVkKh0STnAGKWK8aagf2DxCvKhFannf7oy2Qc3r1ejfdCAFHxWNaytos8DUaQvgdbxxfCR5K3WsNqTACuIjgs3aBOGmsDucaSmmYfZPiJbHtn5oWabbvjnuOWwWfBE0rF6E89nmepI83SsHooOfSxc75hghamPX/tlgh9ZGH4lNiwH7ZW1UMDFy9PVPiMosp4LuvnVL1m3FzevQ2n08OBl4egvrS9GYNQtmf5DfMYI8Dn38N6qbS5dscEa+93Sda7UhJdKOsbwAYcXLPQdltXwxb95gf9It5M59iuENkUvIsaccQrLaHTfs0MM5mdfSw6SvOMEUZSWfDbYtPWWGCZVsG6bFhiynF/qqBLnzPUVVASL8XTCwun14RDrfXSRRONLu1WDA3Ehi1mk1c3covoCar0xpuQdeNGpBeniKCf1Nz0KKZOyCwt2ZrNbry15Sh+HbOG3GOFxqIitUSyJaCChTfJUnoXyGFSq6RZpyISNEeO6KRGVOPK+Qnss8RjbV7xdtXKg4eqf/guEeREjC2k9ExQSlkN1kWK6uLHDAr677HPyjR3N2teVrlz8FQk/OS+VovvfrZVi7C5EFSKsLHS4QfjbUEMpYBs5mo+AEJhyFycU1xvny/Qsp1HyZRUHztDxj5VCgzCTABZLvNAhUeI2BLCwZbcqMIA3z5ra9gUXWFMID/0VdaOUWpZfFd2Cty4w3mf8Ya3GvHe0W8lh6C/tU4IQJoON5e7RQzgoe6Vz/lEmf6/avER3moI/WUkKgXkBKBP0M2932KjKz3q4a8IqvaBrRyj8iAN/gqnrnhOzpMMTAJ+QtcbDYv2xfDb6VayDR6hh+JXtr0cv/KKBoT0Kbrk7rDDbbk+/3DQnTfdg45tFe4SflmS0khEQ8b3PEJtN4hTb/uEh4qkGAE="
+            },
+            "time": {
+              "created": 1795985846897,
+              "completed": 1795985847035
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WgDYyMy8x4Ke5939o4m8uz",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "grep -rn \"resolveConfig\" src --include=*.ts | grep -v \"plugins/\" ; grep -rn \"typeof.*=== 'function'\" src/WorkspaceWorker.ts src/util/loader.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/types/config.ts:231:  resolveConfig?: ResolveConfig;\nsrc/types/config.ts:237:   * `resolveConfig`/`resolveFromAST`/`resolve`.\nsrc/WorkspaceWorker.ts:67:type CacheItem = { resolveConfig?: Input[]; resolveFromAST?: Input[]; configFile?: Input };\nsrc/WorkspaceWorker.ts:410:        (!plugin.resolveConfig && !plugin.resolveFromAST) ||\nsrc/WorkspaceWorker.ts:430:          if (data.resolveConfig) for (const id of data.resolveConfig) addInput(id, configFilePath);\nsrc/WorkspaceWorker.ts:458:        if (plugin.resolveConfig) {\nsrc/WorkspaceWorker.ts:460:            cache.resolveConfig = [];\nsrc/WorkspaceWorker.ts:463:          if (!cache.resolveConfig) {\nsrc/WorkspaceWorker.ts:470:                  const inputs = await plugin.resolveConfig(localConfig, resolveOpts);\nsrc/WorkspaceWorker.ts:475:                  cache.resolveConfig = inputs;\nsrc/plugins.ts:14:const timerifyMethods = ['resolve', 'resolveConfig', 'resolveFromAST'] as const;\nsrc/WorkspaceWorker.ts:162:        (typeof plugin.isEnabled === 'function' &&\nsrc/WorkspaceWorker.ts:204:    return typeof plugin.config === 'function' ? plugin.config({ cwd: this.dir }) : plugin.config;\nsrc/WorkspaceWorker.ts:419:      if (typeof plugin.setup === 'function') await plugin.setup();\nsrc/WorkspaceWorker.ts:465:              typeof plugin.isLoadConfig === 'function' ? plugin.isLoadConfig(resolveOpts, this.dependencies) : true;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985847036,
+              "ran": 1795985847805,
+              "completed": 1795985847872
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065045,
+        "tokens": {
+          "input": 2,
+          "output": 172,
+          "reasoning": 31,
+          "cache": {
+            "read": 27205,
+            "write": 700
+          }
+        }
+      },
+      {
+        "id": "msg_2291936c00014oOtrVCSCKbklI",
+        "time": {
+          "created": 1795985848002,
+          "firstToken": 1795985849790,
+          "streamed": 1795985852150,
+          "completed": 1795985852893
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Plugins receive the raw loaded value, so function configs reach `resolveConfig`. I'll confirm this end to end with a temporary fixture."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01G68qKZPNCRuD6KXCw92EZf",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "d=$(mktemp -d /private/var/folders/gj/b76h_x6j05qbzqzqj6_p1lvm0000gn/T/opencode/rsb.XXXX); mkdir -p $d/src $d/node_modules/@rsbuild/core; echo '{\"name\":\"x\",\"devDependencies\":{\"@rsbuild/core\":\"*\"}}' > $d/package.json; echo '{\"name\":\"@rsbuild/core\",\"version\":\"1.0.0\"}' > $d/node_modules/@rsbuild/core/package.json; echo 'export default async () => ({ source: { entry: { index: \"./src/app.ts\" } } });' > $d/rsbuild.config.ts; echo 'export const a = 1;' > $d/src/app.ts; cd $d && bun /Users/Shared/opencode-study/active/knip-38071db8/packages/knip/src/cli.ts; echo exit $?; cd /Users/Shared/opencode-study/active/knip-38071db8/packages/knip && git stash -q && (cd $d && bun /Users/Shared/opencode-study/active/knip-38071db8/packages/knip/src/cli.ts); git stash pop -q; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused devDependencies (1)\n@rsbuild/core  package.json\nexit 1\nUnused files (1)\nsrc/app.ts\nUnused devDependencies (1)\n@rsbuild/core  package.json\n M src/plugins/rsbuild/index.ts\n M src/plugins/rsbuild/types.ts\n M test/plugins/rsbuild.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985849793,
+              "ran": 1795985852149,
+              "completed": 1795985852753
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0099445,
+        "tokens": {
+          "input": 2,
+          "output": 495,
+          "reasoning": 0,
+          "cache": {
+            "read": 27905,
+            "write": 880
+          }
+        }
+      },
+      {
+        "id": "msg_2291949e4001z7FdIijBPHuHt8",
+        "time": {
+          "created": 1795985852902,
+          "firstToken": 1795985854332,
+          "streamed": 1795985855541,
+          "completed": 1795985857045
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShQgKEAgUGAI4AUIIdGhpbmtpbmcSDKFNU5TTRvD0RjqlEBoMWwiqXe+XvElU8l0UIjBjGPx9Pr0txIE8BTJW0uD0S5o1FPY8NoKtJqKAZLAiTqhXEKblvLNMiW0zGEcnFGQqogdyI403d5+tl4tIzXNKp7DaXyuaswrVMD8zKoaME97boqAWdCEAYiUbR2LXRt9UwzUDmKk5+j2+6DPztHdH9/AosSK0jZOuSwHyU6fBvXXfU2RkLn/x+Xe96dI6n004o1y2psZ/IFEc8UYWp26mGzNGucpyi1ocUD/8wl7mp3ncmDSDY3wF9q3bEe3wEo70WtIfNrJPJXP09KfLTf2AE7Nbh0ys1r1ws0mRj5M/8sbL1tUxpEXeNlTXn6wWqUZ0aWiuUU/OoAYZOXgOQGoKhkD3uY+mBUCtIj92j4/CRnzEmpabJl2kjmCHGMc7Ua01yltyojpV9qu4D83vdNoD/+253lkHaTxBCFcZ9GAdMsu3H4oPda+xFiHo7KyoadJyCpVOCBsDasQ1Wyls/EHrzn0WG0y3TVh1FQyqM5GhXTqnM1D/VauzlocPgu1paSVuHXTwgwFPzLqjCI/nIhT49jIdKdSvTFxYzwvgbo0dNPm5H8p3CKhCUWvo53dcV1G3SXfo4yK+M55wqgkn6oLHVe2RDO/oxpgT90JXYUkkjVlbIKdmgt41OsjwjdEg6PzHs3C9JpOJPar+JMLqJVYhDW75bhcVtI8Clz7aoamhf/POs1a37PTMdx1mH8m5uat3Krqh2Pji5OpPgpS1jbiyIL1kmlCDhChlw4+JtOMLI5kXRT5DN3V4mrloUnflt69fSQ4u2jyqh8RWsihZ2fxtQWOWUw/PeSH+5BBe9lOw8dYQEaP0y9F65nE2sycnC7v9nUDLX+6cB/Mkb2BMs/9cvQ7gdqm1Ceo4nSH+Iv7zlFgXNgeUMZdb60/o/DJBs+mMoClR7mXh8i661ziFTzziCZD/P0DyAhyBk/sA3025rVCupSuFXcMdeA2RWaQErDtlGz5hzcerA4zkqpF8lvI7PKp1HN6Wfe8iJiJWGS5HDo2akFUJnBRe5T0AiOoki5WpbIpGrBJe57zVO/XTRJKvPM6NMLX+28Vws7fzIjG2tScFb9+7EGrzKPvzr88GMREW0QiDEWPFlPOeIs+q89E/CpMHqBSczb5Wd0mmop49+uO/9ofy5d53VCqfbsqo45rLiVSbRbLUqjIfSe3Lph6/s9Vz8/wk7t27DxWSRk6DdeYUNScoUAYFeSx7O0gPRGQ2n91iCPXSkb5X7H3AZJySGu7H4NExeP0LBAi0rb3WmiOumdkWRo/4b9WCArEERz6Q7eHYSX1tAX5YmhOqL7uStFn+fdEYAQ=="
+            },
+            "time": {
+              "created": 1795985854333,
+              "completed": 1795985855192
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016GzUGZcBxMh9H3ehZEfGWb",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "./node_modules/.bin/tsc --noEmit 2>&1 | tail",
+                "workdir": "/Users/Shared/opencode-study/active/knip-38071db8/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(no output)"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985855193,
+              "ran": 1795985855538,
+              "completed": 1795985856913
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.00665,
+        "tokens": {
+          "input": 2,
+          "output": 124,
+          "reasoning": 96,
+          "cache": {
+            "read": 28785,
+            "write": 627
+          }
+        }
+      },
+      {
+        "id": "msg_229195a1e001n8ArM9BeXpEnyZ",
+        "time": {
+          "created": 1795985857057,
+          "firstToken": 1795985860949,
+          "streamed": 1795985860954,
+          "completed": 1795985861086
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The Rsbuild plugin now handles function configs, sync or async. In a throwaway project with `export default async () => ({ source: { entry: { index: './src/app.ts' } } })`, `src/app.ts` was reported as unused before the change and isn't now. The rsbuild tests pass and `tsc` is clean.\n\nThe plugin calls a function config once for each of `dev`, `build` and `preview`. It passes `env` and `envMode` as `development` for `dev` and `production` for the other two. This means configs that branch on `env` or `command` have all branches read.\n\nEach result goes through the same handling as an object config, including `source.entry`, `source.preEntry`, `tools.rspack` and `environments`.\n\n- **Plugin:** the change is in `packages/knip/src/plugins/rsbuild/index.ts`.\n- **Types:** I added a `RsbuildConfigOrFn` type in `packages/knip/src/plugins/rsbuild/types.ts`.\n- **Test:** `packages/knip/test/plugins/rsbuild.test.ts` has a new test for sync and async function configs. It checks the three commands are called and that the `env` branching is picked up.\n\nI didn't add a fixture or run the full test suite."
+          }
+        ],
+        "snapshot": {
+          "start": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "end": "30b345e44cafd5723b1bbe03d8d3c3589343e315",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.007567700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 405,
+          "reasoning": 0,
+          "cache": {
+            "read": 29412,
+            "write": 229
+          }
+        }
+      },
+      {
+        "id": "msg_2291969e1001ixrL3Xvm26XMLB",
+        "time": {
+          "created": 1795985861089
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

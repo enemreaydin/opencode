@@ -1,0 +1,222 @@
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/package.json b/packages/knip/fixtures/plugins/nx-local-plugin/package.json
+new file mode 100644
+index 000000000..a01cc2df1
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/package.json
+@@ -0,0 +1,4 @@
++{
++  "name": "@plugins/nx-local-plugin",
++  "workspaces": ["tools/*"]
++}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/executors.json b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/executors.json
+new file mode 100644
+index 000000000..e1e9fbe80
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/executors.json
+@@ -0,0 +1,5 @@
++{
++  "executors": {
++    "build": { "implementation": "./src/build/executor.ts", "schema": "./src/build/schema.json" }
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/generators.json b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/generators.json
+new file mode 100644
+index 000000000..08e9fed5d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/generators.json
+@@ -0,0 +1,6 @@
++{
++  "generators": {
++    "foo": { "factory": "./src/foo/generator", "schema": "./src/foo/schema.json" },
++    "bar": { "factory": "./src/foo/bar-generator#barGenerator" }
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/package.json b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/package.json
+new file mode 100644
+index 000000000..b172ea998
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "my-plugin",
++  "generators": "./generators.json",
++  "executors": "./executors.json",
++  "dependencies": {
++    "@nx/devkit": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/executor.ts b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/executor.ts
+new file mode 100644
+index 000000000..2d1ec2382
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/executor.ts
+@@ -0,0 +1 @@
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/schema.json b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/schema.json
+new file mode 100644
+index 000000000..0967ef424
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/build/schema.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/bar-generator.ts b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/bar-generator.ts
+new file mode 100644
+index 000000000..2ace81fab
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/bar-generator.ts
+@@ -0,0 +1 @@
++export const barGenerator = () => {};
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/generator.ts b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/generator.ts
+new file mode 100644
+index 000000000..cc16b1d98
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/generator.ts
+@@ -0,0 +1,2 @@
++import '@nx/devkit';
++export default () => {};
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/schema.json b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/schema.json
+new file mode 100644
+index 000000000..0967ef424
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/foo/schema.json
+@@ -0,0 +1 @@
++{}
+diff --git a/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/unused/file.ts b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/unused/file.ts
+new file mode 100644
+index 000000000..7d2886431
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/nx-local-plugin/tools/my-plugin/src/unused/file.ts
+@@ -0,0 +1 @@
++export const unused = 1;
+diff --git a/packages/knip/src/plugins/nx/index.ts b/packages/knip/src/plugins/nx/index.ts
+index 776b7e990..051e25a58 100644
+--- a/packages/knip/src/plugins/nx/index.ts
++++ b/packages/knip/src/plugins/nx/index.ts
+@@ -1,11 +1,13 @@
+ import type { ParsedArgs } from '../../util/parse-args.ts';
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
++import type { PackageJson } from '../../types/package-json.ts';
+ import { compact } from '../../util/array.ts';
+-import { toConfig, toDependency } from '../../util/input.ts';
+-import { join, relative } from '../../util/path.ts';
++import { type Input, toConfig, toDeferResolveEntry, toDependency } from '../../util/input.ts';
++import { _load } from '../../util/loader.ts';
++import { dirname, join, relative, toAbsolute } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { substringBefore } from '../../util/string.ts';
+-import type { NxConfigRoot, NxProjectConfiguration } from './types.ts';
++import type { NxCollection, NxConfigRoot, NxProjectConfiguration } from './types.ts';
+ 
+ const title = 'Nx';
+ 
+@@ -15,6 +17,31 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['nx.json', 'project.json', '{apps,libs}/**/project.json', 'package.json'];
+ 
++const packageJsonPath = (manifest: PackageJson) => manifest.nx ?? {};
++
++const findLocalPluginEntries = async (dir: string, manifest: PackageJson) => {
++  const inputs: Input[] = [];
++  for (const [collectionFile, key, field] of [
++    [manifest.generators, 'generators', 'factory'],
++    [manifest.executors, 'executors', 'implementation'],
++  ] as const) {
++    if (typeof collectionFile !== 'string') continue;
++    const collectionPath = toAbsolute(collectionFile, dir);
++    try {
++      const collection: NxCollection = await _load(collectionPath);
++      const items = collection[key];
++      if (!items) continue;
++      for (const item of Object.values(items)) {
++        const specifier = item[field];
++        if (typeof specifier === 'string') {
++          inputs.push(toDeferResolveEntry(toAbsolute(substringBefore(specifier, '#'), dirname(collectionPath))));
++        }
++      }
++    } catch {}
++  }
++  return inputs;
++};
++
+ const findNxDependenciesInNxJson: ResolveConfig<NxConfigRoot> = async localConfig => {
+   const targetsDefault = localConfig.targetDefaults
+     ? Object.keys(localConfig.targetDefaults)
+@@ -113,9 +140,13 @@ const resolveConfig: ResolveConfig<NxProjectConfiguration | NxConfigRoot> = asyn
+     return configs;
+   });
+ 
+-  return compact([...executors, ...inputs, ...configInputs]).map(id =>
+-    typeof id === 'string' ? toDependency(id) : id
+-  );
++  const localPluginEntries =
++    configFileName === 'package.json' ? await findLocalPluginEntries(options.configFileDir, options.manifest) : [];
++
++  return [
++    ...compact([...executors, ...inputs, ...configInputs]).map(id => (typeof id === 'string' ? toDependency(id) : id)),
++    ...localPluginEntries,
++  ];
+ };
+ 
+ const args = {
+@@ -132,6 +163,7 @@ const plugin: Plugin = {
+   enablers,
+   isEnabled,
+   config,
++  packageJsonPath,
+   resolveConfig,
+   args,
+ };
+diff --git a/packages/knip/src/plugins/nx/types.ts b/packages/knip/src/plugins/nx/types.ts
+index 376589f5b..4eee30f52 100644
+--- a/packages/knip/src/plugins/nx/types.ts
++++ b/packages/knip/src/plugins/nx/types.ts
+@@ -27,3 +27,8 @@ export interface NxConfigRoot {
+   generators?: Record<string, unknown>;
+   targetDefaults?: Record<string, unknown>;
+ }
++
++export interface NxCollection {
++  generators?: Record<string, { factory?: string }>;
++  executors?: Record<string, { implementation?: string }>;
++}
+diff --git a/packages/knip/src/types/package-json.ts b/packages/knip/src/types/package-json.ts
+index a6b8e23fc..02aaf0677 100755
+--- a/packages/knip/src/types/package-json.ts
++++ b/packages/knip/src/types/package-json.ts
+@@ -78,6 +78,8 @@ export type PackageJson = {
+     overrides?: Dependencies;
+     packageExtensions?: PackageExtensions;
+   };
++  generators?: string;
++  executors?: string;
+   knip?: WorkspaceConfiguration;
+ } & Plugins;
+ 
+diff --git a/packages/knip/test/plugins/nx-local-plugin.test.ts b/packages/knip/test/plugins/nx-local-plugin.test.ts
+new file mode 100644
+index 000000000..894c0ced4
+--- /dev/null
++++ b/packages/knip/test/plugins/nx-local-plugin.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/nx-local-plugin');
++
++test('Find local generator and executor entry points with the Nx plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.files), ['tools/my-plugin/src/unused/file.ts']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 4,
++    total: 4,
++  });
++});

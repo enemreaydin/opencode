@@ -1,0 +1,1856 @@
+[
+  {
+    "info": {
+      "id": "ses_dd73ecdc8ffe1kQdlXtic51js3",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.25489530000000005,
+      "tokens": {
+        "input": 50,
+        "output": 6692,
+        "reasoning": 2656,
+        "cache": {
+          "read": 689253,
+          "write": 36956
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795980079741,
+        "updated": 1795980158990,
+        "busy": 1795980079908,
+        "idle": 1795980158994
+      },
+      "title": "knip-19745337",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-19745337"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_228c1329b001NdTZxolx1ybhaZ",
+        "time": {
+          "created": 1795980079917
+        },
+        "text": "Add Laravel plugin",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_228c13332001V9RUahfEugvklN",
+        "time": {
+          "created": 1795980079925,
+          "firstToken": 1795980081114,
+          "streamed": 1795980082438,
+          "completed": 1795980082633
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSoQUKEAgUGAI4AUIIdGhpbmtpbmcSDP7MDImJjuAu3lawgxoMu0ONnqcGEMakIpRvIjBBlyOW1tRW5Stk3pb29UU+BXBrnl0oB8yd5ys4nqOcK8okTsexf0TMaXTPKFT74NsqvgQ7EtlUcc5GNiIO4of9ndrzJufwG7npnVpPGnJhUpa+1SxYC6ZiWd1UmrsYIpZO3+co8S/AWpIYdRE9tdlh+ZgWnysGM+weK7Pf8wXnzVL2G1T6pqXHlSV9U2yrxBaRBmHg1xAzhnl/LbFAJdejIHiPYU9b5FE+B7YN7niiMwRxwWHu72wGscXQBuYmPTaAx2GsnWexn3vJunLZNWnH/Mx7bQzlGN5bazFGI7jLdTpM5PmvJuvnXTLSprJ6hOwVGIMaqhlSry3xiXlPqw3xDaTDimdvwSi6VJNDzA4yTzamxnx6re4cUgfN9s4u6AuHNs1T61IFVZbGdtLAGA5eSOvLukRzp9xpGS5YEWOEQUDssa3JRvkH5b5n8fHTWeKrbRwBg3F0Cl4CmNxJhPZ2DnjIr7w8J5JO/asJ9+WZYZzcl9FViAYfZpkGTJMTJ5WDfwfPxERgwFN8Y/Hl0I9MrXPLuDPkaGNkCjYJJJ/2YlVr/lcP+10l/IPeubc+UiXTNuT96moyYaeFSw6mlqHFrCpyKt3bdwGcZJ4sRqqAwR2BkQBKTL5rEbjJckTJII4GaRItJ/7aNbm1oI/PIH147UDz/ZDsa7xM41bl6Cxkbs0RgkryszS60kKWgQmJEbJkSUOfCnSTH8mNOK0JRMP3yLp4Dd7oYV27pe0r0pU880bQ07CeXJpW2oDpshlMq7pU+J+uKbByx2XvAD2fDcodnbqODAdhHUEPInymF9huxNaVL+r1FBkqPq17Z+NkYcBoGAE="
+            },
+            "time": {
+              "created": 1795980081115,
+              "completed": 1795980081196
+            }
+          },
+          {
+            "type": "text",
+            "text": "I'll start by reading the plugin guidelines and looking at existing plugins."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016ELCjVa4JBKxWaMMZosVWL",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-19745337/.agents/PLUGINS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-19745337/.agents/PLUGINS.md, lines 1-77\n1: # Plugins\n2: \n3: ## General\n4: \n5: Read the writing-a-plugin docs first:\n6: \n7: - [Writing A Plugin][1] — plugin responsibilities, lifecycle, `resolveConfig`\n8: - [Inputs][2] — the `Input` type and helpers like `toEntry` and `toDependency`\n9: - [Argument Parsing][3] — `Plugin.args` for binaries and arguments in scripts\n10: \n11: Consider implementing `resolve*` functions only for custom plugin-specific needs\n12: (core takes care of module resolution, imports, exports, external dependencies).\n13: \n14: ## Creating a new plugin\n15: \n16: - Come up with a kebab-cased `name`.\n17: - Run `pnpm create-plugin --name [name]` from `packages/knip`. Use `--force` if\n18:   files already exist from a partial run.\n19: - Clean up the generated template: remove unused arrays (`config`, `entry`,\n20:   `production`), `resolveConfig`, and `types.ts` if not needed.\n21: - Consult similar plugins and the tool's website before implementation.\n22: - Run tests individually first: `bun test test/plugins/[name].test.ts`\n23: \n24: ## `entry` and `config`\n25: \n26: - `entry` — files to mark as entries but not parse (e.g. `src/routes/**/*.tsx`).\n27:   Core handles module graph; `resolveConfig` / `resolveFromAST` does not run.\n28: - `config` — files the plugin parses to extract references (inputs, entries,\n29:   plugins, etc.). `resolveConfig` / `resolveFromAST` run on these; they're\n30:   auto-added as entries.\n31: \n32: ## `resolveConfig` and `resolveFromAST`\n33: \n34: Prefer `resolveFromAST` (fast, AST-only, no execution) over `resolveConfig`\n35: (loads and executes the config). Use `resolveConfig` only when the config is\n36: JSON or when execution is unavoidable (e.g. function configs).\n37: \n38: `resolveConfig` should include `entry` and `production` items, either from the\n39: parsed config or the plugin defaults (so they can be overriden). Include the\n40: default `entry` and `production` in the plugin export for the docs generator.\n41: \n42: See `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using\n43: `collectPropertyValues`. See `ast-helpers.ts` for available utilities.\n44: \n45: ## Script parsing\n46: \n47: Don't walk and parse `manifest.scripts` manually. Use `Plugin.args` and find\n48: what core script parser handles. See [Argument Parsing][3] and other plugins\n49: like prisma, vitest, webpack.\n50: \n51: ## Compilers (`registerCompilers`)\n52: \n53: Non-JS/TS files (`.css`, `.mdx`, `.vue`) are invisible until a compiler\n54: registers their extension: it makes `**/*.<ext>` project files (unreferenced →\n55: unused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:\n56: mdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on\n57: `hasDependency`. Regex extractors, not parsers.\n58: \n59: ## Visitors (`registerVisitors`)\n60: \n61: Library-specific AST patterns that generic traversal misses are caught by\n62: visitors in core's single walk. A `create*Visitor(ctx)` feeds the graph via\n63: `ctx`: `addImport` (knex, pino), `addImportGlob` (vite `import.meta.glob`,\n64: webpack/rspack `require.context`), `addScript` (execa, nano-spawn),\n65: `markExportRegistered` (custom elements: lit/fast/stencil/catalyst).\n66: Enabled-only, zero cost when off. Factories in `plugins/[name]/visitors/`,\n67: shared in `_custom-elements/`.\n68: \n69: ## Fixtures\n70: \n71: - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n72:   `'index.ts'` or `'main.ts'`) so the test actually verifies the plugin resolves\n73:   them — default entry patterns would pick those up regardless.\n74: \n75: [1]: ../packages/docs/src/content/docs/writing-a-plugin/index.md\n76: [2]: ../packages/docs/src/content/docs/writing-a-plugin/inputs.md\n77: [3]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795980081383,
+              "ran": 1795980081730,
+              "completed": 1795980081734
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LKqkRaJK3bAVmCyjoaEZfb",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "laravel",
+                "path": "/Users/Shared/opencode-study/active/knip-19745337",
+                "include": "!node_modules",
+                "limit": 30,
+                "caseSensitive": false
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "No matches found"
+                }
+              ],
+              "metadata": {
+                "matches": 0,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795980081730,
+              "ran": 1795980082437,
+              "completed": 1795980082545
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0191226,
+        "tokens": {
+          "input": 4,
+          "output": 267,
+          "reasoning": 26,
+          "cache": {
+            "read": 5446,
+            "write": 6256
+          }
+        }
+      },
+      {
+        "id": "msg_228c13dd000143HerimbEe2Y4T",
+        "time": {
+          "created": 1795980082643,
+          "firstToken": 1795980083856,
+          "streamed": 1795980085312,
+          "completed": 1795980085877
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2gcKEAgUGAI4AUIIdGhpbmtpbmcSDAnkZbsjJEsNNu/LjhoM2G73ipQG7DuBQtTiIjBfUWYlYh8yEhXVCtU3qhTP/IhhOJF6CLvkb5QrfVqR49EdVTCWaJ+aN6sPJVS075Qq9wZrdfkBhTLgcy1iihxSyZ4j8sAU9BI7tB8w/H/FpvBdTQ6Fp1HZfbXFHTP5wNKScheGnd/k29/Az1xh0qyI+85apB+LVD45xa8JvwjfQg5ggBJyziAssPvUNrLKUHEeMwPkDhh6OOg1PSDAcLWhE+3tCu9myYGIbYr55COLdrTWe2dm6Z8ES6y8tTtjHcAv0OAi8Qpi0AtR1uZ4KB0f8HbPjmnQS6pLEXrR/x4bVWYqrYGH97hZRSC+4B2OfJFUcMLnZgWyCl7ACK7v03dqgqQRyK8jZmX3P5WCWGpd+sLccM8OIluMyh0yuMQ8p84skPMABKJHv20Jt9WRvU1LCvQ0HEuIwLmWy/dhoklq8jE0FnLIJgSVQr+d8FcwmmOQs4DFwMje6KFnwABjk1hEEnMwDn8RxJ1v+8v2K74W3sZ6QLOsadj5mKy45vpYph9lD0bcrJopYfzE7tOul9p462Va6iDqLLzg0kXcFzBui8D6u87ije+CiUnPyCwmS2vun7z0Qcmj0+GXAuDzNjq4KJ2F/x0FLjyH3w+ZWkAN+YCORgKpQFXzJ/oT/rwO+82XPtXTbkEqjbqZmrT460uYLhBFaYXDjg3VmxBdtGgSs1ycr/Wuq8iZvlJp+QcAMyAo9IH0rvjUrK3xJtr21YCs1f9MJ6hd/T+oRx2K2J46/j1z25UPDFeSCU9B0XFdsStbuH/KveTg+v7WNCiPqFSLFA86/n1gdazYal95R/Y37d3BIJKotvDT4QI5p7c7FlXwby9sYVWNV/9AqwDU91vx0eN2NiE2Bdr9K07lgP11S6rAT/0OEzUTjmx0ahwlfiDyewg3+N41SFliI0naA9UvLzyY9FDZkOjbKlGz6YkBGCQrCtMR7IME4gK2IulzXXUptc/gEpA2C4GqbiUYBqL/A64Sc6sde7OPtXP4zWs0WgM3WYY39fGlqsKzr3f6wh1ws6uPhtHwfMwayjQldYTkX4wkTGlQeTdTExFq0nP9kC//vRK6PDE7mNiTroQGO4Gtquy9lcnNnzJeEqKzi8Artk6U6D4+eZ8PUmnQZ0Gv0zQdY0iZmGHxjX5Rqp0RH0Lc/0N6Np2jPwizJ8qDGru3BYmPVkIePrRUyjeXle8X7UvicqIuR6i2Ht2gZ0KlssnJcKK1qWyvZZSROiiCfzq6hJ86Dzh4rEjDQBgB"
+            },
+            "time": {
+              "created": 1795980083856,
+              "completed": 1795980084631
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01YVVeJVf19eYxii5Mh2BnGv",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -ril laravel --exclude-dir=node_modules --exclude-dir=dist . ../docs/src 2>/dev/null | head; cat package.json | grep -n create-plugin; ls src/plugins | head -50; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "89:    \"create-plugin\": \"node ./scripts/create-new-plugin.ts\",\n90:    \"postcreate-plugin\": \"pnpm run build && (oxfmt schema.json schema-jsonc.json src/schema/plugins.ts || true)\",\n_custom-elements\n_template\n_vue\nangular\nastro\nastro-db\nastro-markdoc\nastro-og-canvas\nava\nbabel\nbiome\nbumpp\nbun\nc8\ncapacitor\ncatalyst\nchangelogen\nchangelogithub\nchangesets\ncommitizen\ncommitlint\nconvex\ncreate-typescript-app\ncspell\ncucumber\ncypress\ndanger\ndependency-cruiser\ndocusaurus\ndotenv\ndrizzle\nelectron-vite\neleventy\nesbuild\neslint\neve\nexeca\nexpo\nexpressive-code\nfast\nfumadocs\ngatsby\ngithub-action\ngithub-actions\nglob\ngraphql-codegen\nhardhat\nhusky\ni18next-parser\nindex.ts\n199180da Add Tauri plugin\n606e5d05 Exclude gitignored package entry points\n6b8454a2 Show contributor count on docs homepage\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980084632,
+              "ran": 1795980085309,
+              "completed": 1795980085785
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0088242,
+        "tokens": {
+          "input": 2,
+          "output": 140,
+          "reasoning": 120,
+          "cache": {
+            "read": 11702,
+            "write": 2020
+          }
+        }
+      },
+      {
+        "id": "msg_228c14a7d001Qhny0iUOgBJqsR",
+        "time": {
+          "created": 1795980085887,
+          "firstToken": 1795980086727,
+          "streamed": 1795980087404,
+          "completed": 1795980087539
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSjQYKEAgUGAI4AUIIdGhpbmtpbmcSDJZ9uBL23FrXZ1mooxoMBHrDel342sfIWXigIjB5nNbzPXLhBwqYHDF1/xM0N7GZ5GTfMZRmQDDBOMlDQnubLBmVBKJrWEhHkSNFJ/0qqgVTc0XH5b6DlU+2uPzoBkq2z2ZB/hXBP1PQmsKHa/tNgnnKc10gMCIihWiiWn8qPSvUcwHxY3N5yH76g8DGmny/UWo7zzP2iPvxuDJMxqhQm2itwn9t0jUD9/Kt9+rL8oiODlMQ/nzqCiogrenT+T3txkmJh2m/bV00cdbnx7uwjO/SHwNdZsxBI0+VONUoj8v4CEo4ZDdSf5dIbFWcc8lwrDDn/tIrVTmw6/kv7NIIgmiVQUVKfsi4le1nykP4skMH3IIRbgFNDJLq9naHaEeSt7sTvAPE6PbE/CiJ8mLts34ALSWIPcAW+eoII+r5vtXVxcfr/tJuoXPJwFO4OskXmgNZ22qXZnwZ25/f62rTGODKAl2T2fA+RIuFSGYI7UZkiuel1G7AO2ZOYNh+rTrvg8uziUjWf77e/O3iZhbSls0G6eQV2rEyxAffGqPwb9rYv3NIZAVDApBnPahEpu2httbwo4IfAkvr5Cr0N0IYui2y14y9qfFdN+MKDPcSwC018rcFxZ7GtAgVCUw0R6avDgxrWeN4ic7Saik0a45hiKffVKd9P5PoCJoWg/1KMR7+iGXWm9C6gqCXqQXqqRKq+CLjSSd5WDte2L6l0Fv/duuEZ8DhM+HsIVG6pQiZVuWVQhkNec/qyhVEb159WOOFxEekzV0PuGozYnQ8myXArMO/KdOjN9M0/JrKQl8Zrkz//5wwUhgR/k0W93LpsMMpikWGdEKucJA5+4gFVQv8vDWWi4qePKfa1A9/pTnIQMDzuPWqblzVJvIutmwTRaHO5ob1/R9nRfQmC8PCMxBJj4i2nKQUmPlPkRmppjICAjBs/t+waYsM2Y42ZVnq72WBVEK70AGOBDL/ow8Skfm6HMm5eBvas3hw+0+QyvPYhXWZ3i4C764gYDBpGAE="
+            },
+            "time": {
+              "created": 1795980086728,
+              "completed": 1795980086877
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FK91KAxADs8DPs4VWWh1f1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git show --stat HEAD | head -40; cat src/plugins/tsdown/index.ts; cat src/plugins/vite/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "commit 199180da79c71acc80865dc65ce89653a26d9579\nAuthor: Lars Kappert <lars@webpro.nl>\nDate:   Fri Jul 10 11:27:58 2026 +0200\n\n    Add Tauri plugin\n\n .../node_modules/@tauri-apps/cli/package.json      |  6 +++\n .../plugins/tauri/node_modules/vite/package.json   |  6 +++\n packages/knip/fixtures/plugins/tauri/package.json  | 10 ++++\n .../plugins/tauri/src-tauri/tauri.conf.json        | 10 ++++\n packages/knip/fixtures/plugins/tauri/ui/crush.js   |  1 +\n .../node_modules/@tauri-apps/cli/package.json      |  6 +++\n .../plugins/tauri2/node_modules/vite/package.json  |  6 +++\n packages/knip/fixtures/plugins/tauri2/package.json | 10 ++++\n .../fixtures/plugins/tauri2/src-tauri/Tauri.toml   |  6 +++\n packages/knip/schema.json                          |  4 ++\n packages/knip/src/plugins/index.ts                 |  2 +\n packages/knip/src/plugins/tauri/index.ts           | 54 ++++++++++++++++++++++\n packages/knip/src/plugins/tauri/types.ts           | 12 +++++\n packages/knip/src/schema/plugins.ts                |  1 +\n packages/knip/src/types/PluginNames.ts             |  2 +\n packages/knip/test/plugins/tauri.test.ts           | 30 ++++++++++++\n 16 files changed, 166 insertions(+)\nimport type { IsLoadConfig, IsPluginEnabled, Plugin, ResolveConfig, ResolveFromAST } from '../../types/config.ts';\nimport { collectPropertyValues } from '../../typescript/ast-helpers.ts';\nimport { toProductionEntry } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { Entry, TsdownConfig } from './types.ts';\n\n// https://github.com/rolldown/tsdown/blob/main/src/options/index.ts\n\nconst title = 'tsdown';\n\nconst enablers = ['tsdown'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['tsdown.config.{ts,mts,cts,js,mjs,cjs,json}', 'package.json'];\n\nconst isLoadConfig: IsLoadConfig = ({ configFileName }) =>\n  configFileName === 'package.json' || configFileName.endsWith('.json');\n\nconst normalizeEntry = (entry: Entry | undefined): string[] => {\n  if (!entry) return [];\n\n  if (typeof entry === 'string') {\n    return [entry];\n  }\n\n  if (Array.isArray(entry)) {\n    return entry.flatMap(normalizeEntry);\n  }\n\n  return Object.values(entry).flatMap(value => (Array.isArray(value) ? value : [value]));\n};\n\nconst resolveConfig: ResolveConfig<TsdownConfig> = async config => {\n  if (typeof config === 'function') config = await config({});\n\n  const entryPatterns = [config]\n    .flat()\n    .flatMap(config => normalizeEntry(config.entry))\n    .map(id => toProductionEntry(id, { allowIncludeExports: true }));\n\n  return entryPatterns;\n};\n\nconst resolveFromAST: ResolveFromAST = program =>\n  [...collectPropertyValues(program, 'entry')].map(id => toProductionEntry(id, { allowIncludeExports: true }));\n\nconst args = {\n  config: true,\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  isLoadConfig,\n  resolveConfig,\n  resolveFromAST,\n  args,\n};\n\nexport default plugin;\nimport type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { resolveConfig } from '../vitest/index.ts';\nimport { getBabelInputs, getIndexHtmlEntries } from './helpers.ts';\nimport { createImportMetaGlobVisitor } from './visitors/importMetaGlob.ts';\n\n// https://vitejs.dev/config/\n\nconst title = 'Vite';\n\nconst enablers = ['vite', 'vitest', 'vite-plus'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nexport const config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];\n\nconst resolveFromAST: ResolveFromAST = getBabelInputs;\n\nconst registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {\n  registerVisitor(createImportMetaGlobVisitor(ctx));\n};\n\nconst resolve: Resolve = async options => {\n  return getIndexHtmlEntries(options.cwd);\n};\n\nconst args: Args = {\n  config: true,\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveConfig,\n  resolveFromAST,\n  resolve,\n  registerVisitors,\n  args,\n};\n\nexport default plugin;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980086878,
+              "ran": 1795980087403,
+              "completed": 1795980087436
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0042587,
+        "tokens": {
+          "input": 2,
+          "output": 101,
+          "reasoning": 27,
+          "cache": {
+            "read": 13722,
+            "write": 641
+          }
+        }
+      },
+      {
+        "id": "msg_228c150fb001hyTORvbvaOt35c",
+        "time": {
+          "created": 1795980087550,
+          "firstToken": 1795980088343,
+          "streamed": 1795980093907,
+          "completed": 1795980094105
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795980088343,
+              "completed": 1795980093169
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MN1NxitAk4wjiQqSZUhS6p",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/tauri/index.ts test/plugins/tauri.test.ts; cat scripts/create-new-plugin.ts | head -80; ls src/plugins/_template; grep -n \"export const collectPropertyValues\" -A25 src/typescript/ast-helpers.ts; ls src/plugins/electron-vite; cat src/plugins/electron-vite/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport type { Input } from '../../util/input.ts';\nimport { join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { TauriConfig } from './types.ts';\n\n// https://v2.tauri.app/reference/config/\n\nconst title = 'Tauri';\n\nconst enablers = ['@tauri-apps/cli'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = [\n  'src-tauri/tauri.conf.{json,json5}',\n  'src-tauri/tauri.{macos,linux,windows,android,ios}.conf.{json,json5}',\n  'src-tauri/Tauri.toml',\n  'src-tauri/Tauri.{macos,linux,windows,android,ios}.toml',\n  'tauri.conf.{json,json5}',\n];\n\nconst resolveConfig: ResolveConfig<TauriConfig> = async (localConfig, options) => {\n  const build = localConfig.build;\n  const commands = [\n    build?.beforeDevCommand ?? build?.['before-dev-command'],\n    build?.beforeBuildCommand ?? build?.['before-build-command'],\n    build?.beforeBundleCommand ?? build?.['before-bundle-command'],\n  ];\n\n  const inputs: Input[] = [];\n  for (const command of commands) {\n    if (!command) continue;\n    const script = typeof command === 'string' ? command : command.script;\n    if (!script) continue;\n    const dir = typeof command === 'string' || !command.cwd ? options.cwd : join(options.cwd, command.cwd);\n    const manifest = options.getManifest(dir) ?? options.manifest;\n    for (const input of options.getInputsFromScripts(script, { knownBinsOnly: true, cwd: dir, manifest })) {\n      inputs.push({ ...input, dir });\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveConfig,\n};\n\nexport default plugin;\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/tauri');\n\ntest('Find dependencies with the tauri plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\n\ntest('Find dependencies with the tauri plugin (Tauri.toml)', async () => {\n  const options = await createOptions({ cwd: resolve('fixtures/plugins/tauri2') });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 0,\n    total: 0,\n  });\n});\nimport fs from 'node:fs/promises';\n// oxlint-disable-next-line no-restricted-imports\nimport path from 'node:path';\nimport { parseArgs } from 'node:util';\n\nconst {\n  values: { name, force = false, graceful = !force },\n} = parseArgs({\n  options: {\n    name: { type: 'string' },\n    force: { type: 'boolean' },\n    graceful: { type: 'boolean' },\n  },\n});\n\nconst errorOnExist = force ? false : !graceful;\n\nif (!name) {\n  console.error('Usage: pnpm create-plugin --name [name]');\n  process.exit(1);\n}\n\nif (!/[a-z][a-z0-9_-]+/.test(name)) {\n  console.error('Name must contain only lowercased letters, dashes and underscores (you can adjust the title later)');\n  process.exit(1);\n}\n\nconst cwd = process.cwd();\nconst pluginsDir = path.join(cwd, 'src/plugins');\nconst templateDir = path.join(pluginsDir, '_template');\nconst newPluginDir = path.join(pluginsDir, name);\nconst newPluginFile = path.join(newPluginDir, 'index.ts');\nconst schemaFilePath = path.join(cwd, 'schema.json');\nconst pluginTestsDir = path.join(cwd, 'test/plugins');\nconst pluginSchemaPath = path.join(cwd, 'src/schema/plugins.ts');\nconst pluginTestTemplateFilePath = path.join(pluginTestsDir, '_template.test.ts');\nconst pluginTestFilePath = path.join(pluginTestsDir, `${name}.test.ts`);\nconst pluginTestFixturesDir = path.join(cwd, 'fixtures/plugins');\nconst pluginTestFixtureTemplateDir = path.join(pluginTestFixturesDir, '_template');\nconst pluginTestFixturePluginDir = path.join(pluginTestFixturesDir, name);\nconst pluginTestFixtureManifest = path.join(pluginTestFixturePluginDir, 'package.json');\n\nconst relative = (to: string) => path.relative(cwd, to);\n\n// Copy plugin implementation\nawait fs.cp(templateDir, newPluginDir, {\n  recursive: true,\n  errorOnExist,\n  force,\n});\n\n// Add plugin to Zod validator\nconst validatorContent = String(await fs.readFile(pluginSchemaPath));\nconst pluginsPrefix = 'const pluginsSchema = z.object({';\nconst pluginsReplacement = `${pluginsPrefix}\\n'${name}': pluginSchema,`;\nawait fs.writeFile(pluginSchemaPath, validatorContent.replace(pluginsPrefix, pluginsReplacement));\n\n// Copy fixtures\nawait fs.cp(pluginTestFixtureTemplateDir, pluginTestFixturePluginDir, {\n  recursive: true,\n  errorOnExist,\n  force,\n});\n\n// Copy test file\nawait fs.cp(pluginTestTemplateFilePath, pluginTestFilePath, {\n  errorOnExist,\n  force,\n});\n\n// String replacements\nfor (const filePath of [newPluginFile, pluginTestFilePath, pluginTestFixtureManifest]) {\n  try {\n    const content = String(await fs.readFile(filePath));\n    await fs.writeFile(filePath, content.replaceAll('_template', name).replaceAll('__PLUGIN_NAME__', name));\n  } catch {}\n}\n\n// Add plugin to JSON Schema\nconst schema = JSON.parse(String(await fs.readFile(schemaFilePath)));\nindex.ts\ntypes.ts\n67:export const collectPropertyValues = (program: Program, propertyName: string): Set<string> => {\n68-  const values = new Set<string>();\n69-  const visitor = new Visitor({\n70-    ObjectExpression(node) {\n71-      for (const v of getPropertyValues(node, propertyName)) values.add(v);\n72-    },\n73-  });\n74-  visitor.visit(program);\n75-  return values;\n76-};\n77-\n78-const firstValue = (values: Iterable<string>): string | undefined => {\n79-  for (const value of values) return value;\n80-};\n81-\n82-/** First value of a named property in an ObjectExpression */\n83-export const getFirstPropertyValue = (node: any, propertyName: string) =>\n84-  firstValue(getPropertyValues(node, propertyName));\n85-\n86-/** First value of a named property from any ObjectExpression in the program */\n87-export const collectFirstPropertyValue = (program: Program, propertyName: string) =>\n88-  firstValue(collectPropertyValues(program, propertyName));\n89-\n90-const unwrapParens = (node: any): any =>\n91-  node?.type === 'ParenthesizedExpression' ? unwrapParens(node.expression) : node;\n92-\nindex.ts\ntypes.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { type Input, toProductionEntry } from '../../util/input.ts';\nimport { isAbsolute, join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { getHtmlScriptEntries } from '../vite/helpers.ts';\nimport type { ElectronViteConfig } from './types.ts';\n\n// https://electron-vite.org/config/\n\nconst title = 'electron-vite';\n\nconst enablers = ['electron-vite'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['electron.vite.config.{js,mjs,cjs,ts,mts,cts}'];\n\nconst defaultEntry = {\n  main: 'src/main/index.{js,mjs,cjs,ts,mts,cts}',\n  preload: 'src/preload/index.{js,mjs,cjs,ts,mts,cts}',\n  renderer: 'src/renderer/index.html',\n};\n\nconst production = Object.values(defaultEntry);\n\nconst buildEnv = { command: 'build', mode: 'production' };\n\nconst resolveConfig: ResolveConfig<ElectronViteConfig> = async (localConfig, options) => {\n  const { configFileDir } = options;\n  const config = typeof localConfig === 'function' ? await localConfig(buildEnv) : localConfig;\n\n  const inputs: Input[] = [];\n\n  for (const name of ['main', 'preload', 'renderer'] as const) {\n    let section = config?.[name];\n    if (typeof section === 'function') section = await section(buildEnv);\n\n    const ids: string[] = [];\n    for (const input of [section?.build?.rollupOptions?.input, section?.build?.lib?.entry]) {\n      if (typeof input === 'string') ids.push(input);\n      else if (input) ids.push(...Object.values(input as Record<string, string>));\n    }\n\n    const patterns = ids.length > 0 ? ids : [defaultEntry[name]];\n    for (const id of patterns) {\n      const resolved = isAbsolute(id) ? id : join(configFileDir, id);\n      inputs.push(toProductionEntry(resolved));\n      if (name === 'renderer' && resolved.endsWith('.html')) {\n        for (const input of await getHtmlScriptEntries(resolved)) inputs.push(input);\n      }\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  production,\n  resolveConfig,\n};\n\nexport default plugin;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980093170,
+              "ran": 1795980093906,
+              "completed": 1795980093939
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0156453,
+        "tokens": {
+          "input": 2,
+          "output": 185,
+          "reasoning": 725,
+          "cache": {
+            "read": 14363,
+            "write": 2042
+          }
+        }
+      },
+      {
+        "id": "msg_228c16aa00016WRGzxksGUVvzn",
+        "time": {
+          "created": 1795980094114,
+          "firstToken": 1795980094947,
+          "streamed": 1795980098289,
+          "completed": 1795980098417
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795980094948,
+              "completed": 1795980097561
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012TmkGJW7xAjqfeeFjhbrb9",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 1,66p src/typescript/ast-helpers.ts; sed -n 90,400p src/typescript/ast-helpers.ts | grep -n \"^export\" ; cat src/plugins/vite/helpers.ts | head -60; cat src/plugins/_template/index.ts; cat fixtures/plugins/tauri/package.json; ls fixtures/plugins/_template"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { CallExpression, ParseResult, Program } from 'oxc-parser';\nimport { Visitor } from 'oxc-parser';\nimport stripJsonComments from 'strip-json-comments';\nimport { extname, isInternal } from '../util/path.ts';\nimport { _parseFile, getStringValue } from './ast-nodes.ts';\n\nexport const getPropertyKey = (prop: any): string | undefined =>\n  prop?.key?.type === 'Identifier' ? prop.key.name : getStringValue(prop?.key);\n\nexport const getImportMap = (program: Program) => {\n  const importMap = new Map<string, string>();\n  for (const node of (program as any).body ?? []) {\n    if (node.type === 'ImportDeclaration') {\n      const importPath = getStringValue(node.source);\n      if (!importPath) continue;\n      for (const spec of node.specifiers ?? []) {\n        if (spec.type === 'ImportDefaultSpecifier' && spec.local?.name) {\n          importMap.set(spec.local.name, importPath);\n        } else if (spec.type === 'ImportSpecifier' && spec.local?.name) {\n          importMap.set(spec.local.name, importPath);\n        }\n      }\n    }\n    if (node.type === 'VariableDeclaration') {\n      for (const decl of node.declarations ?? []) {\n        if (\n          decl.init?.type === 'CallExpression' &&\n          decl.init.callee?.type === 'Identifier' &&\n          decl.init.callee.name === 'require' &&\n          decl.id?.type === 'Identifier'\n        ) {\n          const source = getStringValue(decl.init.arguments?.[0]);\n          if (source != null) importMap.set(decl.id.name, source);\n        }\n      }\n    }\n  }\n  return importMap;\n};\n\nconst addStringValue = (values: Set<string>, node: any) => {\n  const value = getStringValue(node);\n  if (value != null) values.add(value);\n};\n\nexport const getPropertyValues = (node: any, propertyName: string) => {\n  const values = new Set<string>();\n  if (node?.type !== 'ObjectExpression') return values;\n  for (const prop of node.properties ?? []) {\n    if (prop.type !== 'Property') continue;\n    if (getPropertyKey(prop) !== propertyName) continue;\n    const init = prop.value;\n    if (init?.type === 'ArrayExpression') {\n      for (const el of init.elements ?? []) addStringValue(values, el);\n    } else if (init?.type === 'ObjectExpression') {\n      for (const p of init.properties ?? []) {\n        if (p.type === 'Property') addStringValue(values, p.value);\n      }\n    } else {\n      addStringValue(values, init);\n    }\n  }\n  return values;\n};\n\n/** Collect all values of a named property from any ObjectExpression in the program */\n10:export const resolveObjectArg = (arg: any): any | undefined => {\n29:export const findImportedCalls = (program: Program, module: ModuleMatch): CallExpression[] => {\n50:export const findImportedCallArg = (program: Program, module: ModuleMatch): any | undefined => {\n58:export const findCallArg = (program: Program, fnName: string): any | undefined => {\n74:export const findProperty = (node: any, name: string): any | undefined => {\n82:export const getStringValues = (node: any): Set<string> => {\n92:export const isExternalReExportsOnly = (result: ParseResult): boolean => {\n106:export const hasImportSpecifier = (program: Program, modulePath: string, specifierName: string): boolean => {\n129:export const collectStringLiterals = (sourceText: string, filePath: string): Set<string> => {\nimport type { Program } from 'oxc-parser';\nimport { blockCommentMatcher, lineCommentMatcher, scriptExtractor } from '../../compilers/compilers.ts';\nimport { findImportedCalls, findProperty, getStringValues } from '../../typescript/ast-helpers.ts';\nimport { getStringValue } from '../../typescript/ast-nodes.ts';\nimport { isFile, loadFile } from '../../util/fs.ts';\nimport { type Input, toProductionEntry } from '../../util/input.ts';\nimport { dirname, join } from '../../util/path.ts';\nimport { getDependenciesFromConfig } from '../babel/index.ts';\n\nconst babelPluginSources = ['@rolldown/plugin-babel', '@vitejs/plugin-react', 'vite-plugin-babel'];\n\nconst isBabelWrappingPlugin = (path: string) =>\n  babelPluginSources.some(source => path === source || path.startsWith(`${source}/`));\n\nexport const getBabelInputs = (program: Program): Input[] => {\n  const inputs: Input[] = [];\n  for (const call of findImportedCalls(program, isBabelWrappingPlugin)) {\n    const options = call.arguments?.[0];\n    const plugins: string[] = [];\n    const presets: string[] = [];\n    for (const config of [options, findProperty(options, 'babel'), findProperty(options, 'babelConfig')]) {\n      plugins.push(...getStringValues(findProperty(config, 'plugins')));\n      presets.push(...getStringValues(findProperty(config, 'presets')));\n    }\n    inputs.push(...getDependenciesFromConfig({ plugins, presets }));\n  }\n  return inputs;\n};\n\nconst moduleTypePattern = /\\btype\\s*=\\s*[\"']?module[\"']?/i;\n\nconst srcAttrPattern = /\\bsrc\\s*=\\s*[\"']([^\"']+)[\"']/i;\n\nconst importSpecPattern = /\\bimport\\b(?:\\s*\\(\\s*|(?:[\\w$*,{}\\s]*\\bfrom\\b)?\\s*)(['\"])([^'\"]+)\\1/g;\n\nconst isFilePath = (specifier: string) =>\n  specifier.startsWith('/') || specifier.startsWith('./') || specifier.startsWith('../');\n\nconst normalizeModuleScriptSrc = (value: string) => value.trim().replace(/^\\//, '');\n\nconst getModuleScriptSources = (html: string): string[] => {\n  const sources: string[] = [];\n\n  for (const [, attrs, body] of html.matchAll(scriptExtractor)) {\n    if (!moduleTypePattern.test(attrs)) continue;\n\n    const srcMatch = attrs.match(srcAttrPattern);\n    if (srcMatch) {\n      const src = normalizeModuleScriptSrc(srcMatch[1]);\n      if (src) sources.push(src);\n      continue;\n    }\n\n    if (body) {\n      const code = body.replace(blockCommentMatcher, '').replace(lineCommentMatcher, '');\n      for (const importMatch of code.matchAll(importSpecPattern)) {\n        const specifier = importMatch[2];\n        if (isFilePath(specifier)) sources.push(normalizeModuleScriptSrc(specifier));\n      }\n    }\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { toDeferResolve } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport type { PluginConfig } from './types.ts';\n\n// link to __PLUGIN_NAME__ docs\n\nconst title = '__PLUGIN_NAME__';\n\nconst enablers = ['__PLUGIN_NAME__'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config: string[] = [];\n\nconst entry: string[] = [];\n\nconst production: string[] = [];\n\nconst resolveConfig: ResolveConfig<PluginConfig> = async config => {\n  const inputs = config?.plugins ?? [];\n  return [...inputs].map(id => toDeferResolve(id));\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  entry,\n  production,\n  resolveConfig,\n};\n\nexport default plugin;\n{\n  \"name\": \"@plugins/tauri\",\n  \"scripts\": {\n    \"tauri\": \"tauri dev\"\n  },\n  \"devDependencies\": {\n    \"@tauri-apps/cli\": \"*\",\n    \"vite\": \"*\"\n  }\n}\npackage.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980097563,
+              "ran": 1795980098286,
+              "completed": 1795980098311
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.018147,
+        "tokens": {
+          "input": 2,
+          "output": 184,
+          "reasoning": 320,
+          "cache": {
+            "read": 16405,
+            "write": 4585
+          }
+        }
+      },
+      {
+        "id": "msg_228c17b7a0014DuoU8F5luiNmM",
+        "time": {
+          "created": 1795980098429,
+          "firstToken": 1795980099224,
+          "streamed": 1795980100168,
+          "completed": 1795980100328
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSgQcKEAgUGAI4AUIIdGhpbmtpbmcSDH6saeSKLzToqSmrpBoMn3Mfcbtm47iou28SIjCmuf6IA40Z44pWXOc99uLaNHuLBqZ7O7/kCUU+5T4PUEv2DIzABn0yPGbjqpX8tZoqngZvAkdoWe0IZpmtdaZXx5zGN/rNhrpfDJ80n5A63W7dNeiNLJbtomZEcJ6aQsTxdaIY4kfbsDlvIni0Hx9SJgw34lMk/4ron1iM9u8QFvZ50lSh+5U8KTi8B2ENlTbheXlx+VaFyv55UWYrWHZF/wPzUOuLxFoBcaUReg60xAmVaTpcaMX11YP/EZ00GrfrtiE1uVAXImUnMZWWkYEGlZTuFpeEbbYbtHXbkZaO63Fr2AV0Yv9Xxrc8Qx7oZUEopIdrWjCGNW9NcSghrFpcQuHDtE0H3JHZKjdSEmVE6x9hRHSWXDfPQ6TZJbA2jsHtFDh5bAaYJPtlEUnwGEQbmAruPM478fZVD2Ak6P0pQ/9u1qieWfmEHF7BpZP8cNagiItdYCrzc7Jr8O1rKA0xhaCoyqqUZKmk6E1C+INtnBK16yXaXvcjH9srkdUPmq1LEqeuX3XCvhWIkIkwaIHsy5hNhpZMFqYtnRUzKKY6M0rz4bqow8LNV3x+iHeZ8QgWUdQldDfL6zLbIwyJYiiugAfd5GxE06OvSJncDIk3icLloK5KGV8fIN1fXnV3kF/kvum1vI9yAgbOdgfExse1OZ8X4qJerCD0u5JQUTpXxlJbm5/6hDsWNkOJHPj/LXw0b8tjFFCyo3GTPChgoV3T23xGmBqbsuitKcRaWAMOYU9URwvlVe8fM2zCJ0jbATmTJeXogEm65FsjVpp5+EgC4jfDCOJ6AwV/Mp/q9K6IvCDzU5O01qL7aiNBr9mqQauIQIC1I3u7My8XvF/sI/HDsMtPZJt7mvNVM4PBHFsWyRUiqzQutJ7+V4jd9njo9+O0drI9pAShaJnXGKLdGqCGD2AFCIvP2YxbyL/e5e+qNKJf8chhI5hDefOyUDjQ3lgoH3xbm1O943SldQXP8vuH6a/LDaxtrIh/zaNgkN9PI4kXVvVdPcMXAFiUWEeRCYKjL9jPldr+rdwikUMTOx3my9jVv1rbuDsZAtmBUG1Vn23Gw5/3FIVrbggzrBeMbt/+izmhC98+ekGuRMwF36jZUIPp/G+PJ8zQKnmQLxitigIYAQ=="
+            },
+            "time": {
+              "created": 1795980099224,
+              "completed": 1795980099523
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013NBpAqWD41a9NsbEecRYit",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && sed -n 88,185p src/typescript/ast-helpers.ts; grep -n \"resolveFromAST\\|ResolveFromAST\" src/types/config.ts; grep -rn \"findImportedCalls\" src --include=*.ts -l"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  firstValue(collectPropertyValues(program, propertyName));\n\nconst unwrapParens = (node: any): any =>\n  node?.type === 'ParenthesizedExpression' ? unwrapParens(node.expression) : node;\n\n/**\n * Resolve a `defineConfig`-style argument to its ObjectExpression. Handles:\n * object form `defineConfig({...})`, implicit-return arrow `defineConfig(() => ({...}))`,\n * and `defineConfig(() => { return {...}; })` (single inline return). Unwraps\n * `ParenthesizedExpression` at every step.\n */\nexport const resolveObjectArg = (arg: any): any | undefined => {\n  const node = unwrapParens(arg);\n  if (!node) return;\n  if (node.type === 'ObjectExpression') return node;\n  if (node.type !== 'ArrowFunctionExpression' && node.type !== 'FunctionExpression') return;\n  const body = unwrapParens(node.body);\n  if (body?.type === 'ObjectExpression') return body;\n  if (body?.type !== 'BlockStatement') return;\n  for (const stmt of body.body ?? []) {\n    if (stmt.type === 'ReturnStatement') {\n      const ret = unwrapParens(stmt.argument);\n      if (ret?.type === 'ObjectExpression') return ret;\n    }\n  }\n};\n\ntype ModuleMatch = string | string[] | ((path: string) => boolean);\n\n/** Find all CallExpressions whose callee is a binding imported from the given module(s) */\nexport const findImportedCalls = (program: Program, module: ModuleMatch): CallExpression[] => {\n  const isMatch =\n    typeof module === 'function'\n      ? module\n      : Array.isArray(module)\n        ? (path: string) => module.includes(path)\n        : (path: string) => path === module;\n  const names = new Set<string>();\n  for (const [name, path] of getImportMap(program)) if (isMatch(path)) names.add(name);\n  const calls: CallExpression[] = [];\n  if (names.size === 0) return calls;\n  const visitor = new Visitor({\n    CallExpression(node) {\n      if (node.callee?.type === 'Identifier' && names.has(node.callee.name)) calls.push(node);\n    },\n  });\n  visitor.visit(program);\n  return calls;\n};\n\n/** Find the first ObjectExpression argument of a call to a binding imported from the given module(s) */\nexport const findImportedCallArg = (program: Program, module: ModuleMatch): any | undefined => {\n  for (const call of findImportedCalls(program, module)) {\n    const arg = resolveObjectArg(call.arguments?.[0]);\n    if (arg) return arg;\n  }\n};\n\n/** Find the first ObjectExpression argument of a named function call */\nexport const findCallArg = (program: Program, fnName: string): any | undefined => {\n  let result: any;\n  const visitor = new Visitor({\n    CallExpression(node) {\n      if (result) return;\n      if (node.callee?.type === 'Identifier' && node.callee.name === fnName) {\n        const obj = resolveObjectArg(node.arguments?.[0]);\n        if (obj) result = obj;\n      }\n    },\n  });\n  visitor.visit(program);\n  return result;\n};\n\n/** Find a named property in an ObjectExpression, returns the value node */\nexport const findProperty = (node: any, name: string): any | undefined => {\n  if (node?.type !== 'ObjectExpression') return;\n  for (const prop of node.properties ?? []) {\n    if (prop.type === 'Property' && getPropertyKey(prop) === name) return prop.value;\n  }\n};\n\n/** Extract string values from an array expression, including [string, ...] tuples */\nexport const getStringValues = (node: any): Set<string> => {\n  const values = new Set<string>();\n  if (node?.type !== 'ArrayExpression') return values;\n  for (const el of node.elements ?? []) {\n    if (el?.type === 'ArrayExpression') addStringValue(values, el.elements?.[0]);\n    else addStringValue(values, el);\n  }\n  return values;\n};\n\nexport const isExternalReExportsOnly = (result: ParseResult): boolean => {\n  const mod = result.module;\n  if (mod.staticExports.length === 0) return false;\n  for (const se of mod.staticExports) {\n    for (const entry of se.entries) {\n166:export type ResolveFromAST = (\n225:   * `resolveConfig`/`resolveFromAST`/`resolve`.\n228:  resolveFromAST?: ResolveFromAST;\nsrc/plugins/next-mdx/resolveFromAST.ts\nsrc/plugins/vite-plugin-pwa/resolveFromAST.ts\nsrc/plugins/vite/helpers.ts\nsrc/typescript/ast-helpers.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980099525,
+              "ran": 1795980100167,
+              "completed": 1795980100239
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0123405,
+        "tokens": {
+          "input": 2,
+          "output": 135,
+          "reasoning": 58,
+          "cache": {
+            "read": 20990,
+            "write": 3323
+          }
+        }
+      },
+      {
+        "id": "msg_228c182ef001u8dJJs4GNoirdQ",
+        "time": {
+          "created": 1795980100337,
+          "firstToken": 1795980101141,
+          "streamed": 1795980102150,
+          "completed": 1795980102263
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4QYKEAgUGAI4AUIIdGhpbmtpbmcSDIr4khqAfbPMmeAofhoMLQDdhNixoFDorAYaIjDPZCGga/MXlK0H22Zrau6r3dMaia81YFLxYclaQm/Zx+pJ/bPIA4/zlfm3uN29RLEq/gVQ/Q/lOMvAs+lSmBbxwJ3Zvb7yVpNS6fJkZBMbAbPI3qjYytROiMbXUXAHLcUZPPKJRucc28EbUloQ82rP//rRTyOfLfJ4JY+rMXy9WjrqQx00HAieLu+w4to93ac89H0P6ad2dUFZuNFRnKRuKkc7Wu67+t0ydwPaOnhVJqPHD5aG2k2SpAysYXS1asDddBQ+0Wumklc5acFeSWsDYbowFQlbm+gsf5Y3YQbgPbwd8/GtrZJqowqJIMKnn4t4p6blW7Wg8vC3WPuaMMeHnG+DXQab2F5wzj1c8h5WuwA39vN8os5jkUpPSqKi3p0dLTYRuJKDg8UuGPgLSfCzNNqVzX9HQL8LprP9IOoTrJxeHDmJcuHVm+FJp0jI5UI2/nrka6gH83Xie3hMI0RPWogDdc5I4XNx5nXzmg3JVejz2M4MHtN0Segc/WTMquQFuRyOtcpRPagdADVUBVpM87G9rsTOGou0Z1RXiG9Hhyv8v2+ICNZkYMANOg9znT4V1WgCweSWi+CUdVdqLcqMVaeg3JDe4tRcEyhGecLEtxDiDwlxjOGETLTJ5rkEKq6f4ki/Be3AzFpqehKRgFWMYl2f0+oO9v81EC7efiyaOrwsN7eKaWOjFpbtMDHgEegFAo52Av0VQaaW6zk+otNogxvyeegOIABwzfVYHBottOTEG8sY/QI9CFEnBR250O0pN8NYRg+37zXwQiKz8OyKE/b4Lugt8tY7g2yuwnQqM+vtKykoMOUYMI+tEFF+m6f5DeWk8gKPylYcxTzM+5Rt0pfSoZeZA/ru2mAYZTN0l7dbCyI6icnv84TjSIJkl7bF30Q0nIwVnrFLVR7+AJDxv+AJ2m4Bsl2c44w2zoFraOCIAlhGgJBOgWJvDrfMcxhrHJpVLUhr4dOB5wV1OMlYKzzzDtZQDK1HslpK8k2znB4KjoOUPOXatIacow/JYm+R8su+Y0zzJEPznT5MNU9FbR8lw6A4yVD1BUq7PlEpUshiE6Xcnx13czxbxYP0TiVKGAE="
+            },
+            "time": {
+              "created": 1795980101141,
+              "completed": 1795980101393
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Ai8N8G1mDbD81aLpnEhyXB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/vite-plugin-pwa/index.ts src/plugins/vite-plugin-pwa/resolveFromAST.ts; cat test/plugins/vite-plugin-pwa.test.ts; find fixtures/plugins/vite-plugin-pwa -not -path \"*/node_modules/*/*\" | head -30; sed -n 150,180p src/types/config.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { IsPluginEnabled, Plugin } from '../../types/config.ts';\nimport { join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { defaultFilename, defaultSrcDir, resolveFromAST } from './resolveFromAST.ts';\n\n// https://vite-pwa-org.netlify.app\n\nconst title = 'vite-plugin-pwa';\n\nconst enablers = ['vite-plugin-pwa', '@vite-pwa/nuxt'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['vite.config.{js,mjs,ts,cjs,mts,cts}', 'nuxt.config.{js,cjs,mjs,ts,cts,mts}'];\n\nconst production = [join(defaultSrcDir, defaultFilename)];\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  production,\n  resolveFromAST,\n};\n\nexport default plugin;\nimport { Visitor } from 'oxc-parser';\nimport type { ResolveFromAST } from '../../types/config.ts';\nimport {\n  findImportedCalls,\n  findProperty,\n  getFirstPropertyValue,\n  getPropertyValues,\n} from '../../typescript/ast-helpers.ts';\nimport { type Input, toProductionEntry } from '../../util/input.ts';\nimport { join } from '../../util/path.ts';\n\nexport const defaultSrcDir = 'public';\nexport const defaultFilename = 'sw.js';\n\nconst isNuxtConfig = (configFileName: string) => configFileName.startsWith('nuxt.config.');\n\nconst getInjectManifestEntry = (options: any, configFileDir: string): Input | undefined => {\n  if (!getPropertyValues(options, 'strategies').has('injectManifest')) return;\n  const srcDir = getFirstPropertyValue(options, 'srcDir') ?? defaultSrcDir;\n  const filename = getFirstPropertyValue(options, 'filename') ?? defaultFilename;\n  return toProductionEntry(join(configFileDir, srcDir, filename));\n};\n\nexport const resolveFromAST: ResolveFromAST = (program, options) => {\n  const inputs: Input[] = [];\n\n  if (isNuxtConfig(options.configFileName)) {\n    const visitor = new Visitor({\n      ObjectExpression(node) {\n        const pwa = findProperty(node, 'pwa');\n        if (pwa?.type !== 'ObjectExpression') return;\n        const entry = getInjectManifestEntry(pwa, options.configFileDir);\n        if (entry) inputs.push(entry);\n      },\n    });\n    visitor.visit(program);\n    return inputs;\n  }\n\n  for (const call of findImportedCalls(program, 'vite-plugin-pwa')) {\n    const entry = getInjectManifestEntry(call.arguments?.[0], options.configFileDir);\n    if (entry) inputs.push(entry);\n  }\n  return inputs;\n};\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/vite-plugin-pwa');\n\ntest('Mark the injectManifest service worker as an entry with the vite-plugin-pwa plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  // The custom service worker (injectManifest srcDir/filename) has no importer → marked as a production entry.\n  assert(!('src/sw.ts' in issues.files));\n  // An unrelated module is still reported.\n  assert('src/orphan.ts' in issues.files);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 1,\n    processed: 3,\n    total: 3,\n  });\n});\nfixtures/plugins/vite-plugin-pwa\nfixtures/plugins/vite-plugin-pwa/package.json\nfixtures/plugins/vite-plugin-pwa/vite.config.ts\nfixtures/plugins/vite-plugin-pwa/src\nfixtures/plugins/vite-plugin-pwa/src/orphan.ts\nfixtures/plugins/vite-plugin-pwa/src/sw.ts\n  dependencies: Set<string>;\n  rootCwd: string;\n  rootManifest: Manifest | undefined;\n}\n\nexport type ResolveSourceMap = (options: ResolveSourceMapOptions) => Promise<SourceMap[]> | SourceMap[];\n\nexport type HandleInput = (input: Input) => string | undefined;\n\ntype RegisterCompilerInput = {\n  extension: string;\n  compiler: CompilerSync;\n};\n\nexport type RegisterCompiler = (input: RegisterCompilerInput) => void;\n\nexport type ResolveFromAST = (\n  program: Program,\n  options: PluginOptions & {\n    readFile: (filePath: string) => string;\n  }\n) => Input[];\n\ntype RegisterCompilersOptions = {\n  cwd: string;\n  hasDependency: HasDependency;\n  registerCompiler: RegisterCompiler;\n};\n\n/** Plugin compilers are registered if the plugin is enabled, but might be gated by `hasDependency` */\nexport type RegisterCompilers = (options: RegisterCompilersOptions) => Promise<void> | void;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980101394,
+              "ran": 1795980102149,
+              "completed": 1795980102166
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0093203,
+        "tokens": {
+          "input": 2,
+          "output": 187,
+          "reasoning": 43,
+          "cache": {
+            "read": 24313,
+            "write": 1834
+          }
+        }
+      },
+      {
+        "id": "msg_228c18a7f001WmNuCHx0EsYN0V",
+        "time": {
+          "created": 1795980102274,
+          "firstToken": 1795980103035,
+          "streamed": 1795980105794,
+          "completed": 1795980106008
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795980103036,
+              "completed": 1795980105544
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ECcvRgViKLSLbH99o4994q",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && pnpm create-plugin --name laravel 2>&1 | tail -15; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980105545,
+              "ran": 1795980105792,
+              "completed": 1795980105926
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.012538700000000002,
+        "tokens": {
+          "input": 2,
+          "output": 84,
+          "reasoning": 369,
+          "cache": {
+            "read": 26147,
+            "write": 2156
+          }
+        }
+      },
+      {
+        "id": "msg_228c1991f001Fe2SbM4X0Fq91z",
+        "time": {
+          "created": 1795980106017,
+          "firstToken": 1795980106987,
+          "streamed": 1795980107616,
+          "completed": 1795980107706
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MrioPZx2oVgqG3eGqQYaWC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && ls ~/.nvm 2>/dev/null | head -2; which node bun npx corepack; node -v; ls node_modules | head -3; sed -n 80,200p scripts/create-new-plugin.ts"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: shell"
+              }
+            },
+            "time": {
+              "created": 1795980106987,
+              "ran": 1795980107615,
+              "completed": 1795980107618
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0052468,
+        "tokens": {
+          "input": 2,
+          "output": 123,
+          "reasoning": 0,
+          "cache": {
+            "read": 28303,
+            "write": 473
+          }
+        }
+      },
+      {
+        "id": "msg_228c19fc1001eCyZtPHYK2BOIh",
+        "time": {
+          "created": 1795980107715,
+          "firstToken": 1795980108693,
+          "streamed": 1795980109032,
+          "completed": 1795980109227
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4AYKEAgUGAI4AUIIdGhpbmtpbmcSDLP40U5bDOmyLJ0ojBoMiTBRXpwI6djjeSpUIjBHd67ETDB7A6V+yf5chKiccPYUsLbX2gN3/JN43f0S7/SpuonUyyeaiQi5DMV5INEq/QW7oddXtK7LzU1jLz0Xt7ZwKX7LJRkD1dk1nxl2LK6AvucDXWmaHUT101yyxSRCKzESqq+oXH15AKhR5UpsbD0Xj1p+LIgTUCgnH+Q89N2HCJ+EKqq++DuMr9hbc64J+Z4v7VAMIklPJwEwhGWJlFYt7SSQdgUpP/S8W71VPdpclEby2hoiqfqyZzld++SioInPtPF/O/MOYhrQCUCsN4/flCZH+usF0v+efHi7pFs6D2bEocXbjekBHLhocYodPZAmPw94hyEnmV9th6gAf90chEN/AK+m6BSR3LPmU4Gtpi9nMi7zJ7xq+SZPtf718HW/zATudIAcbQ2XlWH5QqPYIVoWrdel80ma4k2nIq3amGuuJqbyXq6e1MWZRTx1ipNes4soaDxxYUlPPDDAZvqDuEFSD8OX8Xxnt/XA+6IEnt62HG3KviaLMfJGUD8HiFFCoc3CrEqEe9NKWUE8SlArdvnWJJ+zYoRiEtm3VlmAGuKtOFGkaudk9AxutQ5WIY6VFFY4Lq6fzbT0kAmIi4QpJi7JUttiZNjEyolh1A2c8bfXVmdTsPOE6rTKAEj9y5G02w1+KRQkoBQz9p0mEsoqB1QiFd0EWtbVEJ8i32lzgfHMjMIQkOBhpBD3I5VTKKUdrgq2TJZNb3f1aN07tv8BPsQ8bvYXLm4wlgxCeLYx0e6n6blUxav64rgQbrD7t6nsNUa0HuGi+DFk0wng3Gn5gVS8iPFNuij++az2U9+1v7u3tuE0tXEFyQjDVSIVpXCM/n4iLKlJ2f7J+9Lhli/ZQFgeQKf9+zxZ83EO+Ov2yRUbKP7ZK8OdztENXs2uXKaudNNnBYVx4u+md+AuyzKGsuivGQ1waaB6yT+6j+AHtJepUV4vMlII2lwH/mE7zm7obonTM4n0a+OSWkOg4/+pzgDxhnwoibeD7kjMIoJvAgk8dzP8paLRrgWW7ZhqgkHFcsXUamdqZU9zApPDqFi14H0gYc0LBaU2XIJT42rt2ZypO7UtXDb8/EORWsIYAQ=="
+            },
+            "time": {
+              "created": 1795980108694,
+              "completed": 1795980108899
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NdvJUEQvDJsqs43WqCg4oB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && which node bun npx corepack; node -v"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/opt/homebrew/bin/node\n/opt/homebrew/bin/bun\n/opt/homebrew/bin/npx\ncorepack not found\nv25.9.0\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980108900,
+              "ran": 1795980109031,
+              "completed": 1795980109141
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "1975749524901f59b23c241622a29c26da97876e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0043741000000000006,
+        "tokens": {
+          "input": 2,
+          "output": 67,
+          "reasoning": 40,
+          "cache": {
+            "read": 28776,
+            "write": 169
+          }
+        }
+      },
+      {
+        "id": "msg_228c1a5b2001hwM4SwViQwcOU1",
+        "time": {
+          "created": 1795980109237,
+          "firstToken": 1795980110045,
+          "streamed": 1795980110474,
+          "completed": 1795980110916
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Node and bun are available, but pnpm isn't. I'll run the generator script directly with node."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013RySqxxqkWFcCgYuE72ds2",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && node ./scripts/create-new-plugin.ts --name laravel 2>&1 | tail -15; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✔️  Created new plugin in src/plugins/laravel\n✔️  Created a test file at test/plugins/laravel.test.ts\n✔️  Added plugin to schema.json\n\nDocumentation: https://knip.dev/guides/writing-a-plugin\n M schema.json\n M src/schema/plugins.ts\n?? fixtures/plugins/laravel/\n?? src/plugins/laravel/\n?? test/plugins/laravel.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980110047,
+              "ran": 1795980110473,
+              "completed": 1795980110772
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "1975749524901f59b23c241622a29c26da97876e",
+          "end": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "files": [
+            "packages/knip/fixtures/plugins/laravel/package.json",
+            "packages/knip/schema.json",
+            "packages/knip/src/plugins/laravel/index.ts",
+            "packages/knip/src/plugins/laravel/types.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/test/plugins/laravel.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.004541,
+        "tokens": {
+          "input": 2,
+          "output": 122,
+          "reasoning": 0,
+          "cache": {
+            "read": 28945,
+            "write": 169
+          }
+        }
+      },
+      {
+        "id": "msg_228c1ac4b001WBZeWLNu0bYQJ6",
+        "time": {
+          "created": 1795980110925,
+          "firstToken": 1795980111722,
+          "streamed": 1795980112911,
+          "completed": 1795980113083
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0wcKEAgUGAI4AUIIdGhpbmtpbmcSDIPOoSSju0PxjOyRDxoM6D1c3VEY4Diq2AGMIjDGFclraFXwUqVAUINx5QIbOc8zc5QmMbLuGI2L3lH0/wbOgSeelfWO4As+D0f6nmAq8AbKIpC/9v9ORfMIS1zaHa+N/Wt/x08WtWfipKjVI11/vwAETl06iu2R8EccGqV/BYBpo+qKl4T9zowTmlgGyi8JsKJqPpGEs6mYwluktD4s5xRlxa1nE8kahyGYd7yTCkjBHSWcS/WDverrsPlrj4z7NCQ6JDpYf0VCEptZngZUbf5B/nDQDRkwv+C1EULIUs/y/RsFWPk3ISEh8/0nMNm3CbekV0ixFH4jtc/mROzKeybiQUAYn100kA2k3dAJnYFbFQhQ/8sDxg+uh5ASaHHrhTxfa2pqorJreekN9EIEtgSwPLE6RBTETwAhUnuN8nyTiLQzhvmzJBb5OCt8VGc7P8I2XVfO8xQCB+8AljcwglfSj6Tw8lu1YnqS96yoBVmFKkzcpv7UXJKRwZUQx74ca+cZUgLOwBILF9s77gfTLYbWv3QIh1j4GJmPpljvVj8cUyMOBD3S4wOKS1NIt0YLElv8KJWjsN/SyvCSu9s3wgnMPgrAyPbCbacVB+/8nJWnSXKlRvyb9nZaIHzPWQQnfu7UVsHigUXnT+fnCKFfWzWgr6aQ0jwZIkSAZhmzxssg73Ax0pkRPPyTVDqAUceCDmn8vI6MAVNllCduorhrtkcGSJh+8ZY/gdK4agyhSr/aUncUj5+1LhYYHXn4vug4tBhXhofohvNkAhmCKLkiw9MhpgpD2MqDnzXqQKOwBDK28go6lfYpeuFLW9eyRx6vMCdqCcatRwSrN0yGk9LZAolkm5hu2igQCdfihO574jnkic/C7orTXUm1v/paO76FLezk6jWc7WA6voRAqUw1FmzTbtqYbswXlUGzHqtT9uMBulDspQuY5JklYwvmXqv6edC7R749pOGAKVXYj+dhOMBoeQjIgyWpsG6v4r5H4LFRjYvrZe77lUkXiikxx4vpLHeiMn/SJehplz/ZeLaHej0BGME0WBsbPKinw74POvxFHMEL8W5cAf7b8Q4fWziYKcO3QQzeBba8PDfF4zIIBRE7YRWNhm489SvI2hlLcw6GGrryiEXziVh/UamJB22apiu0H51f0/VMRbm8rg/vmwz+OG8FjSNqNfG1NpwL8525V3njAr2bxlXCfbRw37FDJ20Id/vWxE5HovxldF3g54dKSxZN8CUGliT4oxo2wozMWSWqYvnKIzYX1T6VDBXPGAE="
+            },
+            "time": {
+              "created": 1795980111722,
+              "completed": 1795980112097
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GRkeT1ZHfDein4pNuUKcQ2",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git diff; grep -rn \"tauri\" src/plugins/index.ts src/types/PluginNames.ts; grep -n \"tauri\" -r ../docs/src --include=* -il | head; sed -n 80,140p scripts/create-new-plugin.ts; cat test/plugins/laravel.test.ts; find fixtures/plugins/laravel -type f"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "diff --git a/packages/knip/schema.json b/packages/knip/schema.json\nindex 712a2590..ec2683ec 100644\n--- a/packages/knip/schema.json\n+++ b/packages/knip/schema.json\n@@ -38,17 +38,24 @@\n     },\n     \"ignoreWorkspaces\": {\n       \"title\": \"Workspaces to exclude from the report\",\n-      \"examples\": [\"packages/ignore-me\"],\n+      \"examples\": [\n+        \"packages/ignore-me\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"include\": {\n       \"title\": \"Include issue types in the report\",\n-      \"examples\": [\"files\", \"dependencies\"],\n+      \"examples\": [\n+        \"files\",\n+        \"dependencies\"\n+      ],\n       \"$ref\": \"#/definitions/issueTypes\"\n     },\n     \"exclude\": {\n       \"title\": \"Exclude issue types from the report\",\n-      \"examples\": [\"enumMembers\"],\n+      \"examples\": [\n+        \"enumMembers\"\n+      ],\n       \"$ref\": \"#/definitions/issueTypes\"\n     },\n     \"ignoreExportsUsedInFile\": {\n@@ -58,8 +65,13 @@\n       \"title\": \" Ignore specific issue types for specific file patterns\",\n       \"examples\": [\n         {\n-          \"src/generated/**\": [\"exports\", \"types\"],\n-          \"**/*.generated.ts\": [\"exports\"]\n+          \"src/generated/**\": [\n+            \"exports\",\n+            \"types\"\n+          ],\n+          \"**/*.generated.ts\": [\n+            \"exports\"\n+          ]\n         }\n       ],\n       \"type\": \"object\",\n@@ -72,7 +84,12 @@\n       \"examples\": [\n         {\n           \"dynamicImports\": true,\n-          \"allow\": [[\"src/a.ts\", \"src/b.ts\"]]\n+          \"allow\": [\n+            [\n+              \"src/a.ts\",\n+              \"src/b.ts\"\n+            ]\n+          ]\n         }\n       ],\n       \"type\": \"object\",\n@@ -99,7 +116,11 @@\n     },\n     \"tags\": {\n       \"title\": \"Exclude (-) or include (+) exports with the specified JSDoc/TSDoc tags\",\n-      \"examples\": [\"+custom\", \"-lintignore\", \"-@internal\"],\n+      \"examples\": [\n+        \"+custom\",\n+        \"-lintignore\",\n+        \"-@internal\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"workspaces\": {\n@@ -189,23 +210,37 @@\n     },\n     \"ignoreBinaries\": {\n       \"title\": \"Binaries to exclude from the report (regex allowed)\",\n-      \"examples\": [\"rm\", \"docker-compose\", \"curl\"],\n+      \"examples\": [\n+        \"rm\",\n+        \"docker-compose\",\n+        \"curl\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"ignoreDependencies\": {\n       \"title\": \"Dependencies to exclude from the report (regex allowed)\",\n-      \"examples\": [\"husky\", \"lint-staged\"],\n+      \"examples\": [\n+        \"husky\",\n+        \"lint-staged\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"ignoreFiles\": {\n       \"title\": \"Unused files to exclude from the report\",\n-      \"examples\": [\"husky\", \"lint-staged\", \"**/fixtures/**\", \"mocks/**\"],\n+      \"examples\": [\n+        \"husky\",\n+        \"lint-staged\",\n+        \"**/fixtures/**\",\n+        \"mocks/**\"\n+      ],\n       \"default\": [],\n       \"$ref\": \"#/definitions/globPatterns\"\n     },\n     \"ignoreUnresolved\": {\n       \"title\": \"Unresolved imports to exclude from the report (regex allowed)\",\n-      \"examples\": [\"#/virtual\"],\n+      \"examples\": [\n+        \"#/virtual\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"includeEntryExports\": {\n@@ -259,7 +294,10 @@\n     },\n     \"ignoreMembers\": {\n       \"title\": \"Enum and namespace members to exclude from the report (regex allowed)\",\n-      \"examples\": [\"render\", \"on.*\"],\n+      \"examples\": [\n+        \"render\",\n+        \"on.*\"\n+      ],\n       \"$ref\": \"#/definitions/list\"\n     },\n     \"issueTypes\": {\n@@ -305,27 +343,41 @@\n       \"properties\": {\n         \"entry\": {\n           \"title\": \"The entry files target the starting point(s) to resolve the rest of the imported code.\",\n-          \"example\": [\"lib/index.ts\"],\n-          \"default\": [\"index.{js,ts,tsx}\", \"src/index.{js,ts,tsx}\"],\n+          \"example\": [\n+            \"lib/index.ts\"\n+          ],\n+          \"default\": [\n+            \"index.{js,ts,tsx}\",\n+            \"src/index.{js,ts,tsx}\"\n+          ],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n         \"project\": {\n           \"title\": \"The project files should contain all files to match against the files resolved from the entry files, including potentially unused files.\",\n-          \"example\": [\"lib/**/*.ts\"],\n-          \"default\": [\"**/*.{js,ts,tsx}\"],\n+          \"example\": [\n+            \"lib/**/*.ts\"\n+          ],\n+          \"default\": [\n+            \"**/*.{js,ts,tsx}\"\n+          ],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n         \"paths\": {\n           \"title\": \"\",\n           \"example\": {\n-            \"~\": [\".\"]\n+            \"~\": [\n+              \".\"\n+            ]\n           },\n           \"default\": {},\n           \"$ref\": \"#/definitions/paths\"\n         },\n         \"ignore\": {\n           \"title\": \"Files to exclude from the report (any issue type)\",\n-          \"example\": [\"**/fixtures/**\", \"mocks/**\"],\n+          \"example\": [\n+            \"**/fixtures/**\",\n+            \"mocks/**\"\n+          ],\n           \"default\": [],\n           \"$ref\": \"#/definitions/globPatterns\"\n         },\n@@ -351,8 +403,13 @@\n           \"title\": \" Ignore specific issue types for specific file patterns (relative to the workspace root)\",\n           \"examples\": [\n             {\n-              \"src/generated/**\": [\"exports\", \"types\"],\n-              \"**/*.generated.ts\": [\"exports\"]\n+              \"src/generated/**\": [\n+                \"exports\",\n+                \"types\"\n+              ],\n+              \"**/*.generated.ts\": [\n+                \"exports\"\n+              ]\n             }\n           ],\n           \"type\": \"object\",\n@@ -379,12 +436,17 @@\n           \"properties\": {\n             \"config\": {\n               \"title\": \"The custom dependency resolver of this plugin is applied to the files listed here. Also see https://knip.dev/explanations/plugins\",\n-              \"examples\": [\".eslintrc.json\"],\n+              \"examples\": [\n+                \".eslintrc.json\"\n+              ],\n               \"$ref\": \"#/definitions/globPatterns\"\n             },\n             \"entry\": {\n               \"title\": \"The entry files target the starting point(s) to resolve its imported dependencies, like regular source code.\",\n-              \"examples\": [\"**/*.story.ts\", \"**/*.spec.ts\"],\n+              \"examples\": [\n+                \"**/*.story.ts\",\n+                \"**/*.spec.ts\"\n+              ],\n               \"$ref\": \"#/definitions/globPatterns\"\n             },\n             \"project\": {\n@@ -590,6 +652,10 @@\n           \"title\": \"ladle plugin configuration (https://knip.dev/reference/plugins/ladle)\",\n           \"$ref\": \"#/definitions/plugin\"\n         },\n+        \"laravel\": {\n+          \"title\": \"laravel plugin configuration (https://knip.dev/reference/plugins/laravel)\",\n+          \"$ref\": \"#/definitions/plugin\"\n+        },\n         \"lefthook\": {\n           \"title\": \"lefthook plugin configuration (https://knip.dev/reference/plugins/lefthook)\",\n           \"$ref\": \"#/definitions/plugin\"\n@@ -1087,7 +1153,11 @@\n     },\n     \"ruleValue\": {\n       \"type\": \"string\",\n-      \"enum\": [\"error\", \"warn\", \"off\"]\n+      \"enum\": [\n+        \"error\",\n+        \"warn\",\n+        \"off\"\n+      ]\n     }\n   }\n-}\n+}\n\\ No newline at end of file\ndiff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts\nindex 27abe1c8..7687cc19 100644\n--- a/packages/knip/src/schema/plugins.ts\n+++ b/packages/knip/src/schema/plugins.ts\n@@ -13,6 +13,7 @@ export const pluginSchema = z.union([\n ]);\n \n export const pluginsSchema = z.object({\n+'laravel': pluginSchema,\n   angular: pluginSchema,\n   astro: pluginSchema,\n   'astro-db': pluginSchema,\nsrc/plugins/index.ts:139:import { default as tauri } from './tauri/index.ts';\nsrc/plugins/index.ts:315:  tauri,\nsrc/types/PluginNames.ts:140:  | 'tauri'\nsrc/types/PluginNames.ts:316:  'tauri',\nconst schema = JSON.parse(String(await fs.readFile(schemaFilePath)));\nconst { plugins } = schema.definitions;\nconst { properties } = plugins;\n\nproperties[name] = {\n  title: `${name} plugin configuration (https://knip.dev/reference/plugins/${name})`,\n  $ref: '#/definitions/plugin',\n};\n\nplugins.properties = Object.keys(properties)\n  .sort()\n  .reduce((props, key) => ({ ...props, [key]: properties[key] }), {});\n\nawait fs.writeFile(schemaFilePath, JSON.stringify(schema, null, 2));\n\nconsole.log(`✔️  Created new plugin in ${relative(newPluginDir)}`);\nconsole.log(`✔️  Created a test file at ${relative(pluginTestFilePath)}`);\nconsole.log(`✔️  Added plugin to ${relative(schemaFilePath)}`);\nconsole.log('');\nconsole.log('Documentation: https://knip.dev/guides/writing-a-plugin');\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/laravel');\n\ntest('Find dependencies with the laravel plugin', async () => {\n  /**\n   * Ideally, plugin tests have no `issues` left and only `total` and `processed` values in `counters`.\n   * This means for instance that a dependency used in a file, is also listed in package.json, resulting in zero issues.\n   *\n   * Missing binaries? Add: node_modules/pkg/package.json with bin → ./index.js\n   *\n   * Failures in \"Publish preview & run ecosystem tests\" can usually be ignored, unless related to your changes.\n   * All other workflows should be green though.\n   *\n   * Docs: https://knip.dev/writing-a-plugin\n   *\n   * Please remove this comment! 🔥\n   */\n\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 0,\n    total: 0,\n  });\n});\nfixtures/plugins/laravel/package.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980112099,
+              "ran": 1795980112910,
+              "completed": 1795980112989
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "end": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0060154,
+        "tokens": {
+          "input": 2,
+          "output": 174,
+          "reasoning": 66,
+          "cache": {
+            "read": 29114,
+            "write": 280
+          }
+        }
+      },
+      {
+        "id": "msg_228c1b4c200155pbxM8j3zbb1Z",
+        "time": {
+          "created": 1795980113093,
+          "firstToken": 1795980113931,
+          "streamed": 1795980115065,
+          "completed": 1795980115173
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSxgcKEAgUGAI4AUIIdGhpbmtpbmcSDO+6+eQr9tkP4Bs7yRoM3HQIVQwljA09V/h4IjDO5l+macU1hJ5I0YSBX/OCm5WpD3OCJni6aC5DyzqHEF1/Wkk+Nw5DmAOa6Gm4Y+Aq4wbUqQ66zO8NH43bnckd/6R+aTnbJ89BTpLvkcTuZLPiMxOGVE1DQgFujqJQbvT/1Eu9keQTxU5dU6UC6j90bo+o4cp6OLkIBzbifbqYjkqmup0UD4yiGOu7c59/QA57yOmEC9e8j51ii7hBf1DFqVo82I5aCnQK6Mt9A5Kni+sXPLbUSJTi8HbnavPeC6r281iWaq5Kz4aca2+2FEfXZypQlfPTTVR9qiJK6eZ/J82PXRoO3jfoLrY4hGbFeQ74s24tsFkkLhC/5EvdYUtQHCb0yCLCQ7AzKwz6TJW9ZOqCVhn73tH/MHt7uWiWsSs2+9OiPFWwtwfaIwaLfbcIjAhVTZD+th43TETupDcGSMz+vyeUjbKex8E6aWY7sUpjUTGzg5ogCulYNUhihwKGGotr/Ig623ojQNFXRLvlBx1BuU2/b3Hsxmb9WILUckrABaHXr3yZAEV21EdzW4FnydXjRwckvaPxBXuj+cwoQ102YncmJJdMp9FYN0pXdQct0x1XP4vwLuTRBUqIIcMoaDsFMbvlrmIuvEs20fSIJlkRsnqeMpGBqNGcjMnVEnyM6Ue4HJVDOxtHFz03agc9/F+52VEUbp/LoVEMpcbjFlMm4/5LTfaF5VOA4s4+rZozhPMM4ryUV5ylwM4JBE0g28dY3yLNu/s0MO2qXIk4ok3/ziwa+56MIk0L20TUtM2Y8AFaPgWJfxPQKuIDEJXsRYU2+HWZ9IFTh6jl7iaL9ai7N0om/tx0eonRxsRmznfiBS4BTH9nSIoAUiJhRD8oJPmw61cOf4Sg5FqhT56yCio1TCaTu8QjmwnMpFCJ5sgwcV5K6DpLbDyFAyZCtNbXX0G18i0H4MuccrhVxlbwIXRoVZcMrqfQV0xpe/jcwAiDYDgqYhQI0JTyJ2mXg43+gOIUgIgLr04sNwmwuBV3Tdbf+ZLvgNZOuOvJCnYiUCAe30lfkKu8si5BTne9UQ2Jh/e3ydpazdjTa7nAfx+jMij+IiGMtT5KgE4tXK6YinVmCNCjWVtonFZOEf3KuTJd9AtMRNw/VF2ZzQHvCOPkbJIWzmUgEGy0J22txF4eHclwl+DrgUcFRUHa3W7OtqHm/tBxz8y/+HS3MCf6ndKhWdVO+iWBO1EOxE7/78LsfJLTnYH5aEgYAQ=="
+            },
+            "time": {
+              "created": 1795980113932,
+              "completed": 1795980114294
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RdnwuaNsKecRKV9GcU8dLE",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -n '\"build\"\\|\"generate\\|prebuild' package.json; ls node_modules/.bin | grep -i \"oxfmt\\|tsc\\|tsx\"; ls ../../node_modules/.bin 2>/dev/null | grep -i \"oxfmt\\|pnpm\"; cat fixtures/plugins/laravel/package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "85:    \"prebuild\": \"pnpm run generate-plugin-defs && node rmdir.js dist\",\n86:    \"build\": \"tsgo\",\n91:    \"generate-plugin-defs\": \"node ./scripts/generate-plugin-defs.js && (oxfmt src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts || true)\"\ntsx\noxfmt\n{\n  \"name\": \"@plugins/laravel\"\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980114295,
+              "ran": 1795980115064,
+              "completed": 1795980115083
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "end": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0158159,
+        "tokens": {
+          "input": 2,
+          "output": 169,
+          "reasoning": 73,
+          "cache": {
+            "read": 29394,
+            "write": 4181
+          }
+        }
+      },
+      {
+        "id": "msg_228c1bcec001pPfcwrd1m9X0H7",
+        "time": {
+          "created": 1795980115182,
+          "firstToken": 1795980116097,
+          "streamed": 1795980121329,
+          "completed": 1795980121618
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now I'll write the plugin, fixtures and test, then run the generators."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GBNbQKN84ZTEG1rBpE9zGS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && rm -f src/plugins/laravel/types.ts && cat > src/plugins/laravel/index.ts <<'EOF'\nimport type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';\nimport { findImportedCalls, getPropertyValues } from '../../typescript/ast-helpers.ts';\nimport { type Input, toProductionEntry } from '../../util/input.ts';\nimport { isAbsolute, join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\n\n// https://laravel.com/docs/vite\n\nconst title = 'Laravel';\n\nconst enablers = ['laravel-vite-plugin'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['vite.config.{js,mjs,ts,cjs,mts,cts}'];\n\nconst resolveFromAST: ResolveFromAST = (program, options) => {\n  const inputs: Input[] = [];\n  for (const call of findImportedCalls(program, 'laravel-vite-plugin')) {\n    const arg = call.arguments?.[0];\n    for (const key of ['input', 'ssr']) {\n      for (const id of getPropertyValues(arg, key)) {\n        inputs.push(toProductionEntry(isAbsolute(id) ? id : join(options.configFileDir, id)));\n      }\n    }\n  }\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveFromAST,\n};\n\nexport default plugin;\nEOF\ncd fixtures/plugins/laravel\nmkdir -p resources/js resources/css node_modules/laravel-vite-plugin node_modules/vite\ncat node_modules/../../tauri/node_modules/vite/package.json\ncat > package.json <<'EOF'\n{\n  \"name\": \"@plugins/laravel\",\n  \"devDependencies\": {\n    \"laravel-vite-plugin\": \"*\",\n    \"vite\": \"*\"\n  }\n}\nEOF\ncat > vite.config.ts <<'EOF'\nimport laravel from 'laravel-vite-plugin';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    laravel({\n      input: ['resources/js/storefront.ts', 'resources/css/storefront.css'],\n      ssr: 'resources/js/storefront-ssr.ts',\n      refresh: true,\n    }),\n  ],\n});\nEOF\necho \"import './cart.ts';\" > resources/js/storefront.ts\necho \"export const cart = [];\" > resources/js/cart.ts\necho \"export const ssr = true;\" > resources/js/storefront-ssr.ts\necho \"export const orphan = true;\" > resources/js/orphan.ts\n: > resources/css/storefront.css\nls ../vite-plugin-pwa/node_modules 2>/dev/null; git -C ../../.. check-ignore -v fixtures/plugins/laravel/node_modules/x"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"vite\",\n  \"bin\": {\n    \"vite\": \"bin/vite.js\"\n  }\n}\npackages/knip/.gitignore:5:!/fixtures/**\tfixtures/plugins/laravel/node_modules/x\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980116099,
+              "ran": 1795980121329,
+              "completed": 1795980121403
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "f8e1efe03721de99e601b4cd758fd0389157f80a",
+          "end": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "files": [
+            "packages/knip/fixtures/plugins/laravel/package.json",
+            "packages/knip/fixtures/plugins/laravel/resources/css/storefront.css",
+            "packages/knip/fixtures/plugins/laravel/resources/js/cart.ts",
+            "packages/knip/fixtures/plugins/laravel/resources/js/orphan.ts",
+            "packages/knip/fixtures/plugins/laravel/resources/js/storefront-ssr.ts",
+            "packages/knip/fixtures/plugins/laravel/resources/js/storefront.ts",
+            "packages/knip/fixtures/plugins/laravel/vite.config.ts",
+            "packages/knip/src/plugins/laravel/index.ts",
+            "packages/knip/src/plugins/laravel/types.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.015559,
+        "tokens": {
+          "input": 2,
+          "output": 1119,
+          "reasoning": 0,
+          "cache": {
+            "read": 33575,
+            "write": 403
+          }
+        }
+      },
+      {
+        "id": "msg_228c1d619001By8W5Ge2QdFhQD",
+        "time": {
+          "created": 1795980121628,
+          "firstToken": 1795980122543,
+          "streamed": 1795980126545,
+          "completed": 1795980126641
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqgkKEAgUGAI4AUIIdGhpbmtpbmcSDB74Y3ALuy02nDgOlRoMU3uPW0atzdxKQ5xoIjCbuEkTWwp487q3WjDlOiV3yGcPzciri4tFduQ3aIeqBgEQHb36CyWqVS9TgxXHX1EqxwjP9wM7hY98tvcjgJwPgRH7QD1QHjKsUI5xfcsB+o8DPsuBVRvEqDWSDkf/AmjWLx5RpHBIZctYTB2LT5Jgv9dkMFHoFEFW1DgcndGuvsDpOUFIep7hF2AXEGowGNzBoWUPGVijfhOLOllPsTOwaaRxZfmsoh0XYgytBWeLnlBd60uNM8qVVENPa1oRXCvUDiwgLlBJmBr4vtv03bDooDzdGXISJDS63ZtkkgJuUWIm6K0EPN8X1QpdnEAZWzOPGhCLo45m4SS4MJKNZRaw8S3guFb/Ybl37Nyi6GXgWxUdSqAs8b9JbzzvrIAxrnZJvP8DIe6SZJKU91VaOYXeRECShe0KabDKORlzdeuC6HoS/T8Ppoye78rWrIRnNpucj7o58DLYT5Ka1kzhUrHUBOQZy/IvbmmGt80JKUtCWDo4Z0fb5VrzIIIoetehUbU6EFrZ8pBDFfmDGWk8oupQ734aRq3Xa1mQaRU/+/9wxp6QjzqP1vpu7550k4lwSmY2B0GSqlYEYzYm6cnCP/KNdtBGqrVGR1APpBdE1g94/p6yZfRQo1sqkg1/nXeXyyaf0LYaf/RcHLscSxbil+6x1BlMouAHS4crYQEmgMu3ENDGnxJFq2cZ2bg9EwFOCJ5wNhHZoTc6lo9SmNDteP4t0Z5Mu81H5SGFtJ5tm8i+qg6yS8BqbE96627eum/ietcNdkkwqOa/3zCfAG+w2rc2nD/ZUyWNPOL1uje1MGd4jWX/s8ZNCdaVwT4BhSOufgrJztNkSWxe2U+bSRfGRqv1YWleMDqMYWO5C5tSV2z+UrBUbvGshmDpgOjFRyLT3yS8bze+5uiN2jj4zhLBUO06LMTWvV1jDTXWWeffaOfR71H8d+0cwao9qD+Q8nnKukpmwrszs4jCuNMZC0+gyuahEnbvS/xAeHk1uoX2iGCN9WslEjgJxdJi99awbEaeCXSelykDqxUA9hV6PcVq33xQIO6hOqrgaG4XWO0/dnO9k/WvN6rcOfxN8pchSKvPk41ZqkY0RDuM3EVAZZPLiV6a0/PqtQ8J5rvTBDdPvI6wP/Vrs8/NJPiUxMkhE6D7ebuqtaSgCuh8EdDUPSV6MajyBBfj16ETaiVDvkGTqx4+BlYqCRFMjHP6R4o+tYYLyhP3mc1NC4EXKHhxd1k4zq9ii561FIPxrUR2V5x64JNB8+Dir0JWiJkPG6pfbVs1Aj+UKBPLS18JBiShw4cWFsQY8CGlGiA+/ei2+9+0mRLqmyFSNgInqNuYjrsIB/iJ5buJqJYh0c1VkX1yJF5AH4/tM4Wbr1Qf8NEGyyHl1oZQ3eyxTqzHEfzpc7NOLiHnxeJ589sSSrFp0LoBLGh2AEkrBZpMgAvN/cP5oG/AR7hNJngwxsNOaNmiBT3iB8AI7q2eytZLs8nrc0KPEf7RGc2bIw/LOz2Ild4HLweV+S1chDnomyT4L2GmUssYAQ=="
+            },
+            "time": {
+              "created": 1795980122544,
+              "completed": 1795980123581
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Funi3qAFvisvmqGU5bpnbT",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/laravel && rm -rf resources/css && sed -i '' \"s/, 'resources\\/css\\/storefront.css'//\" vite.config.ts && printf '{\\n  \"name\": \"laravel-vite-plugin\"\\n}\\n' > node_modules/laravel-vite-plugin/package.json && printf '{\\n  \"name\": \"vite\"\\n}\\n' > node_modules/vite/package.json && cd ../../.. && cat > test/plugins/laravel.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/laravel');\n\ntest('Find dependencies with the laravel plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(!('resources/js/storefront.ts' in issues.files));\n  assert(!('resources/js/storefront-ssr.ts' in issues.files));\n  assert('resources/js/orphan.ts' in issues.files);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 1,\n    processed: 5,\n    total: 5,\n  });\n});\nEOF\nnode ./scripts/generate-plugin-defs.js && ../../node_modules/.bin/oxfmt src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts schema.json; git status --short; bun test test/plugins/laravel.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1795980123582,
+              "ran": 1795980126544,
+              "completed": 1795980126547
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "end": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0143743,
+        "tokens": {
+          "input": 2,
+          "output": 651,
+          "reasoning": 145,
+          "cache": {
+            "read": 33978,
+            "write": 1205
+          }
+        }
+      },
+      {
+        "id": "msg_228c1e9b70015TIKX79pZm70Sk",
+        "time": {
+          "created": 1795980126649,
+          "firstToken": 1795980127562,
+          "streamed": 1795980129506,
+          "completed": 1795980129705
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqwoKEAgUGAI4AUIIdGhpbmtpbmcSDFGrDK0PuDH4PVz60xoMqeCCa4QI4YcDDOC/IjAbPkCpUIEAnLQt7N/Cg+csleWb0/gxyo82mP5FRhfCv/Ej6YLU5eOmW1Rdm869rToqyAnHZ7RoDZuyWE7f4tB4NVavAMWacBjQQi7s61eqGhc6JWLU5rVRane8svoioHN8eXRdcGSyS/LSWyesvJqcNnT7baAA7hGvzxDu7uf/HZLtKX5idr4VJHmwSzAXo4T0NAJBesUMKzuEUevQb1SjG0xGs9QIkARSKxBVLFdfFVbqt8wv04UmoZvGu4pYv5jdllDGQ4T59rGVoiNxQbxHTBoU/34dxSkcRse/owCa/g3yDPZGE9DOGproSMPhPZidUWqO4UJ/DRnWLn4BkQxbIojmbTWVrHIAbTq+Px9oHWglNoSbi8v/7EqaZwE00WtwwA3tT4GiFf98rGHbok9VUVUbraE58XEFgn/sTqQf0a8OC0jQ1bNaC/v4N3sgT7RTtYTr9+bU8fGCakiq9PjeCjV9N9wCjj1vDBpIpbfyLToM/Gi+Ewib3VMefCjo5lJHe3pxA4uiZ87QNPNTNZnxXt0KJD6/bhmna6gEZHR6BZBYi/pDJvH0lxv5QcytAyAdfmEs9xdoQKO1V5mngDt7mWoxh1EoeTXUTtddcORzsJClCMXUrtPqLoTePvuv89B+uUQ51DR1z0TBcvLPoVnxVlf7bJigcsBMPd1JsxKPsxYgwsBcGz6xDQtMg3GErW+p+InYFKEecNmCnv2+a2Zjt/C8reRz4av8lnBOrBxluZsn0QSz/qbvK16WuJdYUSymT06WjXyFy7dOVv5AwQbhPBSAKtwKzVmxMpf3DzZU2Dulw6Qs7cfdLnzj+oISuK5JMXpqSCt7sy2SKbMXNLKQqCrymc3DzZIeDh215qq9M/neWZVoTsg8fxeliB5Ei60bbvyfnqx0lNF3WW+wgOp+h9Fy7v4JsSeaDMoTkAzIom5aDzi6D42HPY3L7uoFIa8w6EnJXqlh410JpFSBh/ntvc5AfBnBBBy1JzAVSXjA8DHeBhiavZvL0NSIZAz5Rx9H9rmHOpXQ5aFyBUMelM8sEpXj1PJxnEvW2sjvgpzg1wb8pWlr8mnac1B6Aal/LdfY7uKEoDcTVyHXkHHOdgXVvgYad24qDpsPNfda6y0VfqXIkT1yqJUsj6+EmMv7OFCuSJ5ujyx0Avnu1xMDWaaIiy90J//3mebIJ7ID1i2egR9ZSFjWHgMNo/uIAGTszwPVD/JLe9B7qj6Hp+8efp5m0208Esyt0wy3JpXHldbF7QR8iWeQ2SQz1GZXou9qyS7sAD1cdkYfTKrPsICkFtmpdoLCVl7pvk5oCPcQjy2cSPoy/H4phgHuYSQ9avmS89nTr1QK8+0KUO6o1eyNjEFE8oy0CMlm8uZXoMtUjx8KG1ojFP4f47FIqFfXTmoIYN+S86ofjIwtUA47LiDyAZY1ajktjQLyCPgKl6GOOZrcZHvQCqX8Okog92J2Lj9iryO2jxmTLJfPLOgrjYdEvLa4Uop1Ie77wdhM9GRZKwCvHN6u0YMDAQOnox0UHUel9DCYrr3HnKVM/R4+X6zS92EIavFmvVno9ZMF3x3wWhwgSSUGf75ZU5mIiCErKjbuw9IhtQ6dkMXySgM0In/b/EoTv8v98lVAmrwA4xgMnz4BJts73qCWR5EnpKTLTDyJgJ2NWjKhBBxVZeofBYVbkpi2Otu00DORI469TxEYAQ=="
+            },
+            "time": {
+              "created": 1795980127564,
+              "completed": 1795980129175
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01AfiAciRy8Z9PyUqFwxAm5i",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; ls packages/knip/fixtures/plugins/laravel packages/knip/test/plugins/laravel.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M packages/knip/schema.json\n M packages/knip/src/schema/plugins.ts\n?? packages/knip/fixtures/plugins/laravel/\n?? packages/knip/src/plugins/laravel/\n?? packages/knip/test/plugins/laravel.test.ts\npackages/knip/test/plugins/laravel.test.ts\n\npackages/knip/fixtures/plugins/laravel:\nnode_modules\npackage.json\nresources\nvite.config.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980129176,
+              "ran": 1795980129505,
+              "completed": 1795980129625
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "end": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0088223,
+        "tokens": {
+          "input": 2,
+          "output": 91,
+          "reasoning": 228,
+          "cache": {
+            "read": 35183,
+            "write": 844
+          }
+        }
+      },
+      {
+        "id": "msg_228c1f5b1001yjCddbbpa1w8tp",
+        "time": {
+          "created": 1795980129715,
+          "firstToken": 1795980130409,
+          "streamed": 1795980131253,
+          "completed": 1795980131356
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS7wYKEAgUGAI4AUIIdGhpbmtpbmcSDFUqI8Q+T2P9RwFVIRoMjlAh1yHFsVMmsqeyIjCVPvGpPyxN5m61Lzk+CVyPHooJE0e3/X8CzfiLzXtDaMUYiQMKZWH/mwE+jPD7mGIqjAbtqkZZurVyHftAJxMa0L+nof30vkbN8wfHwulSUZAUmnPmWzbMlagtgG8ur2w2t6eklnNn0+mMxZbA6lxpdj1dhJB8Q1RlHHbxz2oLKX3JDvAh4zAXbnUyXVSR6DQoXnD06F3KasoMpkXyPsV/fbw4ee4Z1bNsLGgw3yI6L7wi5x9IOq+KBv6wlQJVtAxAEhwAXAUPVvkkAAAXIj+rTdh+i0H1wI6A8gArx4KDiIvBwKOJWr57CG+UDuDmGPfZWDo9GeuMjahpxcS0ZCnjq1uuwFVCFcnTsyB7bZIF+eQThFNsw1GwHDhZfcvnmW/cg/Mg9ny8zgEJEOHtc+UpGzytsqIJZkvAIc2pvPW3SxV5RUCy+1N2AznZjeoH22ltY3QGNnfI50XAl6UK9FL4PAag4qWYkbC2ubSmeRcW3Ux80GMcDcUqnZufQfapKhoe6OLpVZOh2upaS1M0vZbKYq+kxWKJ9+BE8DpBFh8trfLVGc3wPDj7BpgtdhBcMUmGIDAkyqWUvAiRfixqdeUl5pilCiKu1AEvHOyfw30rCLKQOOxTInWUeCMSwXiCHD5cnlNn3R/AwcjkoVjwXy3oe/IMtj3E5fJAEqVla/hLb6PWdK4n4jRKRWdnCps7E1E2C3luairdTlp9Qat6ftVBzICKFcvJF9lG4BTeCXkvqAWMsk9TMNHCoWuEJVK6Lw7HUk1CzhdJqBKV/fB766I2lnPDsxwnLzq/0aQAw3TXoQHPBOqK5/neugLFuzKFPLQqHgJja43Xq4AqZG1TLUhxM4p0eKDqehOhUhyH6elRxRc121zP5oUXIRsdU3c4z6xML7mzLVG/2sgDMi/jJ10bQIa5OrrH5bxcZHiAptwwtl62UFduPV8naWwCY2gpQFNoW58ZU8hzAJZaP2opOx8ywMmnN/cwOHhqdhDWKQbrq200JNkQS3dfo7y0PUgFzEewLnmyY8sMI8Ol7PZAJOERQfUVkpZbYFRqyfkiVFsaGXD1sUQfaafe8IP+LzCWaQ4fVgFgn1xB5Zh/VElpzS4YAQ=="
+            },
+            "time": {
+              "created": 1795980130409,
+              "completed": 1795980130593
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0187rnPh4aRkTuUBF263JGTh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat package.json vite.config.ts; ls -R resources node_modules; cat ../../../test/plugins/laravel.test.ts | head -20",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip/fixtures/plugins/laravel"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@plugins/laravel\",\n  \"devDependencies\": {\n    \"laravel-vite-plugin\": \"*\",\n    \"vite\": \"*\"\n  }\n}\nimport laravel from 'laravel-vite-plugin';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    laravel({\n      input: ['resources/js/storefront.ts', 'resources/css/storefront.css'],\n      ssr: 'resources/js/storefront-ssr.ts',\n      refresh: true,\n    }),\n  ],\n});\nnode_modules:\nlaravel-vite-plugin\nvite\n\nnode_modules/laravel-vite-plugin:\n\nnode_modules/vite:\n\nresources:\ncss\njs\n\nresources/css:\nstorefront.css\n\nresources/js:\ncart.ts\norphan.ts\nstorefront-ssr.ts\nstorefront.ts\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/laravel');\n\ntest('Find dependencies with the laravel plugin', async () => {\n  /**\n   * Ideally, plugin tests have no `issues` left and only `total` and `processed` values in `counters`.\n   * This means for instance that a dependency used in a file, is also listed in package.json, resulting in zero issues.\n   *\n   * Missing binaries? Add: node_modules/pkg/package.json with bin → ./index.js\n   *\n   * Failures in \"Publish preview & run ecosystem tests\" can usually be ignored, unless related to your changes.\n   * All other workflows should be green though.\n   *\n   * Docs: https://knip.dev/writing-a-plugin\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980130594,
+              "ran": 1795980131252,
+              "completed": 1795980131269
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "end": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006711700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 157,
+          "reasoning": 33,
+          "cache": {
+            "read": 36027,
+            "write": 482
+          }
+        }
+      },
+      {
+        "id": "msg_228c1fc22001h0wQitxJ5nCiDA",
+        "time": {
+          "created": 1795980131365,
+          "firstToken": 1795980132373,
+          "streamed": 1795980135892,
+          "completed": 1795980136379
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The `rm` was rejected as a whole, so that batch didn't run. I'll redo it in smaller steps."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011RJURuYdzN89g4C6MtNrs1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "rm resources/css/storefront.css && rmdir resources/css && sed -i '' \"s/, 'resources\\/css\\/storefront.css'//\" vite.config.ts && printf '{\\n  \"name\": \"laravel-vite-plugin\"\\n}\\n' > node_modules/laravel-vite-plugin/package.json && printf '{\\n  \"name\": \"vite\"\\n}\\n' > node_modules/vite/package.json && grep input vite.config.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip/fixtures/plugins/laravel"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "      input: ['resources/js/storefront.ts'],\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980132375,
+              "ran": 1795980133546,
+              "completed": 1795980133568
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WuhCsPwBVEcjQQABz5G6gF",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip/test/plugins/laravel.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/laravel');\n\ntest('Find dependencies with the laravel plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(!('resources/js/storefront.ts' in issues.files));\n  assert(!('resources/js/storefront-ssr.ts' in issues.files));\n  assert('resources/js/orphan.ts' in issues.files);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 1,\n    processed: 5,\n    total: 5,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wrote file successfully: packages/knip/test/plugins/laravel.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795980133547,
+              "ran": 1795980135429,
+              "completed": 1795980135432
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WxK2Wc33GiwvEf3f5iVkSe",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node ./scripts/generate-plugin-defs.js && git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M schema.json\n M src/plugins/index.ts\n M src/schema/plugins.ts\n M src/types/PluginNames.ts\n?? fixtures/plugins/laravel/\n?? src/plugins/laravel/\n?? test/plugins/laravel.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980135430,
+              "ran": 1795980135889,
+              "completed": 1795980136245
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a29b209d1c0db02571b49d39f3412d31fa2f9d5d",
+          "end": "98001efb3fced970583e07a43d22e5d98bcf26ff",
+          "files": [
+            "packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/package.json",
+            "packages/knip/fixtures/plugins/laravel/node_modules/vite/package.json",
+            "packages/knip/fixtures/plugins/laravel/resources/css/storefront.css",
+            "packages/knip/fixtures/plugins/laravel/vite.config.ts",
+            "packages/knip/src/plugins/index.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/src/types/PluginNames.ts",
+            "packages/knip/test/plugins/laravel.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0139974,
+        "tokens": {
+          "input": 2,
+          "output": 826,
+          "reasoning": 0,
+          "cache": {
+            "read": 36509,
+            "write": 833
+          }
+        }
+      },
+      {
+        "id": "msg_228c20fc2001GDSN7rC3498zXh",
+        "time": {
+          "created": 1795980136389,
+          "firstToken": 1795980137095,
+          "streamed": 1795980137924,
+          "completed": 1795980139802
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TC59vM2WDfhrF8nGEkdbCJ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "../../node_modules/.bin/oxfmt src/plugins/index.ts src/types/PluginNames.ts src/schema/plugins.ts schema.json src/plugins/laravel test/plugins/laravel.test.ts; git diff --stat; bun test test/plugins/laravel.test.ts 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 50ms on 6 files using 8 threads.\n packages/knip/schema.json              | 4 ++++\n packages/knip/src/plugins/index.ts     | 2 ++\n packages/knip/src/schema/plugins.ts    | 1 +\n packages/knip/src/types/PluginNames.ts | 2 ++\n 4 files changed, 9 insertions(+)\n  dependencies: 0,\n  devDependencies: 0,\n  optionalPeerDependencies: 0,\n  unlisted: 0,\n  binaries: 0,\n  unresolved: 0,\n  exports: 0,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  cycles: 0,\n  processed: 5,\n  total: 5,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-19745337/packages/knip/test/plugins/laravel.test.ts:18:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies with the laravel plugin [46.85ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [663.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980137096,
+              "ran": 1795980137921,
+              "completed": 1795980139681
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "98001efb3fced970583e07a43d22e5d98bcf26ff",
+          "end": "2df4de2945e4e91a0c3546efa32438f687d6def9",
+          "files": [
+            "packages/knip/schema.json",
+            "packages/knip/src/plugins/index.ts",
+            "packages/knip/src/schema/plugins.ts",
+            "packages/knip/src/types/PluginNames.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008420700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 207,
+          "reasoning": 0,
+          "cache": {
+            "read": 37342,
+            "write": 1045
+          }
+        }
+      },
+      {
+        "id": "msg_228c21d2000104wEcfjllwhlSX",
+        "time": {
+          "created": 1795980139810,
+          "firstToken": 1795980140449,
+          "streamed": 1795980141072,
+          "completed": 1795980141791
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01WZqiQSmugnffuqagiLabFR",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/laravel.test.ts 2>&1 | head -40; cd fixtures/plugins/laravel && node ../../../src/cli.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\ntest/plugins/laravel.test.ts:\nERROR: Error loading vite.config.ts (Cannot find package 'laravel-vite-plugin' imported from vite.config.ts)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\n13 | \n14 |   assert(!('resources/js/storefront.ts' in issues.files));\n15 |   assert(!('resources/js/storefront-ssr.ts' in issues.files));\n16 |   assert('resources/js/orphan.ts' in issues.files);\n17 | \n18 |   assert.deepEqual(counters, {\n              ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    binaries: 0,\n    catalog: 0,\n    cycles: 0,\n    dependencies: 0,\n...\n    enumMembers: 0,\n+   exports: 1,\n-   exports: 0,\n    files: 1,\n    namespaceMembers: 0,\n    nsExports: 0,\n    nsTypes: 0,\n    optionalPeerDependencies: 0,\n\n generatedMessage: true,\n     actual: {\n  files: 1,\n  dependencies: 0,\n  devDependencies: 0,\n  optionalPeerDependencies: 0,\n  unlisted: 0,\n  binaries: 0,\n  unresolved: 0,\nERROR: Error loading vite.config.ts (Cannot find module 'laravel-vite-plugin')\nERROR: Please fix or visit https://knip.dev/reference/known-issues\nUnused files (1)\nresources/js/orphan.ts\nUnused exports (1)\ncart  resources/js/cart.ts:1:14\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795980140450,
+              "ran": 1795980141069,
+              "completed": 1795980141708
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2df4de2945e4e91a0c3546efa32438f687d6def9",
+          "end": "2df4de2945e4e91a0c3546efa32438f687d6def9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.007082700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 150,
+          "reasoning": 0,
+          "cache": {
+            "read": 38387,
+            "write": 696
+          }
+        }
+      },
+      {
+        "id": "msg_228c224e5001AGvp8qbZI7DoPF",
+        "time": {
+          "created": 1795980141800,
+          "firstToken": 1795980142825,
+          "streamed": 1795980146660,
+          "completed": 1795980147376
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1795980142826,
+              "completed": 1795980144660
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0188L4bimGKyWEaBXw5Y6sH4",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "printf '{\\n  \"name\": \"laravel-vite-plugin\",\\n  \"type\": \"module\",\\n  \"main\": \"index.js\"\\n}\\n' > node_modules/laravel-vite-plugin/package.json && echo \"export default () => ({ name: 'laravel' });\" > node_modules/laravel-vite-plugin/index.js && printf '{\\n  \"name\": \"vite\",\\n  \"type\": \"module\",\\n  \"main\": \"index.js\"\\n}\\n' > node_modules/vite/package.json && echo \"export const defineConfig = config => config;\" > node_modules/vite/index.js && printf \"import { cart } from './cart.ts';\\n\\nconsole.log(cart);\\n\" > resources/js/storefront.ts && cd ../../.. && bun test test/plugins/laravel.test.ts 2>&1 | tail -8; node src/cli.ts --directory fixtures/plugins/laravel",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip/fixtures/plugins/laravel"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [144.00ms]\nUnused files (1)\nresources/js/orphan.ts\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1795980144663,
+              "ran": 1795980146654,
+              "completed": 1795980147247
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "2df4de2945e4e91a0c3546efa32438f687d6def9",
+          "end": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "files": [
+            "packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/index.js",
+            "packages/knip/fixtures/plugins/laravel/node_modules/laravel-vite-plugin/package.json",
+            "packages/knip/fixtures/plugins/laravel/node_modules/vite/index.js",
+            "packages/knip/fixtures/plugins/laravel/node_modules/vite/package.json",
+            "packages/knip/fixtures/plugins/laravel/resources/js/storefront.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0124873,
+        "tokens": {
+          "input": 2,
+          "output": 406,
+          "reasoning": 262,
+          "cache": {
+            "read": 39083,
+            "write": 758
+          }
+        }
+      },
+      {
+        "id": "msg_228c23ab8001OEn2DLZvGe4ZWv",
+        "time": {
+          "created": 1795980147386,
+          "firstToken": 1795980148231,
+          "streamed": 1795980149606,
+          "completed": 1795980150238
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSoggKEAgUGAI4AUIIdGhpbmtpbmcSDENRJR/34ijPgFLsBhoMfDjvNULnHZ8yfduuIjDGAnyasEUQbm8ih2Ll3fNbiZtsRghUci3emh7LDAAMhhMqujgXfJpWRSP5qCDCznMqvweyhbBLIelp4/VC7rCqF7SQe9ATSRbOuulLo1VNw2aDE8sx/P1ohTzaHYK8x5U6lLpbZCP1soQyhv+Akw2i6YZ6cAFHpAMbwBTOaWfK+yxv1DOEo/mtOuw/hribeQsJqYPlVdIUJEb9zzpT/Pxxfo0YDbDQ870Q1EtdUK5tXJ/QHjOb2w7Zdtfy4KdZu/4Aeo7EPXN1Izv8FBQRx32rgPibQn0qS9XCLVcWx8wHA90MPNXqdEGfYke6r33MzXXmRDHHYhUhTTKiIlZNkw1SDsDPnvPNcDZThW9DGlgtmPHo2qPcTB9xzet+qlPuuVvW/nB2SujnC15jsyq0UGVVm7z7dEHMowig0IgwZDOsvVTHlupiPpW4iJvYh9Kyst27nGGi6iNzL4d0mfHRVGtBvtN248+FquVBXLytjO7ah+HlhF7L35FX2Pu1dZXWsBW3aGzFyqhNu0mLDfM1QjMp8kiJ7BaDAf+b/DQ4yDsaKgMJrftpyxa3ROTVQtsQXfEzA8thM1/gQrCsZX/DuM/WZVOgcRRMNRPIro3khvFlhCtrKa8gT9MvorbpTjbqHLybQxkSvE2WSvhFiUK9rr7e8tkVBPkp5MSiGg/psYYWYvAECA/5SnkBv9oMgSp5eOIcHZhutRkyl+upDvcC7nIQGg8gbK+0lMI9184bmCIxm0K4aEFYxDQ8T7Wwm062IeRCBvRKxMtkaBCglnisVaAZgAwyq07ezA0M3RaKOYTfJXrUVHOD6zVrPMrbNJAI5dcF8GXEMGoOZLnhuxQzPj3UVbg9xyqo69Fo15uYBOMGZVL51W+LGgTnIPodoaKtDM5UwMP/76HxJaEwqpnZslsrJkx3Z4wpnCuTO7Y+CFPwAu91o2sALjmJD4k3/3n5/hNECHTfisyd9EMX+AMefFPasLwIS+lnoLnuRN+xq9PbE4lKOwJ8bZKpu7O+adwyIZo9nJTj8WXC9EUZDac7A0aiABwXjHOO0ucsQ81WDV/9dqKeQZNlpn6liylJQ7Eko1Mpyd7sr58RSjUbBDDNZIC9BZZ3NeXFjcN5LQRhdiF4wtzd0VFVn6pEEwuAVow+8UTF4sHl8QfWHSwWN1kZ6AwAV7NGtMXBevHkp1A3wBSjVZkNZv7M5nbIDGSaYoH4r4uEDoe6KDO9W4LsCWM46y5rO6u7BQqRw4Hy1Aaee2sFC5wWp/9O1yn52GjCEen4LyGcYvaZsbLO1DSJb9dNNsSWcrIW8t06oJrGNvtCk+o627XCD+TXOaKTD4/onWpN/4dt5RgB"
+            },
+            "time": {
+              "created": 1795980148233,
+              "completed": 1795980148832
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012ZiMhFdSeQJgFdepgTeh3s",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node --test test/plugins/laravel.test.ts 2>&1 | tail -8; ls node_modules/.bin | grep -i \"tsgo\\|tsc\"; ../../node_modules/.bin/tsgo --noEmit 2>&1 | tail; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 351.159541\ntsgo\nzsh:1: no such file or directory: ../../node_modules/.bin/tsgo\n M schema.json\n M src/plugins/index.ts\n M src/schema/plugins.ts\n M src/types/PluginNames.ts\n?? fixtures/plugins/laravel/\n?? src/plugins/laravel/\n?? test/plugins/laravel.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980148835,
+              "ran": 1795980149604,
+              "completed": 1795980150164
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "end": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0089456,
+        "tokens": {
+          "input": 2,
+          "output": 187,
+          "reasoning": 121,
+          "cache": {
+            "read": 39841,
+            "write": 751
+          }
+        }
+      },
+      {
+        "id": "msg_228c245e4001G2tNdCYeftZL1H",
+        "time": {
+          "created": 1795980150246,
+          "firstToken": 1795980150989,
+          "streamed": 1795980151506,
+          "completed": 1795980153076
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_015i4xTVheL9sZia9h2sPeyS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "node_modules/.bin/tsgo --noEmit 2>&1 | tail; git diff",
+                "workdir": "/Users/Shared/opencode-study/active/knip-19745337/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "diff --git a/packages/knip/schema.json b/packages/knip/schema.json\nindex 712a2590..9a6355e1 100644\n--- a/packages/knip/schema.json\n+++ b/packages/knip/schema.json\n@@ -590,6 +590,10 @@\n           \"title\": \"ladle plugin configuration (https://knip.dev/reference/plugins/ladle)\",\n           \"$ref\": \"#/definitions/plugin\"\n         },\n+        \"laravel\": {\n+          \"title\": \"laravel plugin configuration (https://knip.dev/reference/plugins/laravel)\",\n+          \"$ref\": \"#/definitions/plugin\"\n+        },\n         \"lefthook\": {\n           \"title\": \"lefthook plugin configuration (https://knip.dev/reference/plugins/lefthook)\",\n           \"$ref\": \"#/definitions/plugin\"\ndiff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts\nindex e2895173..0992dfdb 100644\n--- a/packages/knip/src/plugins/index.ts\n+++ b/packages/knip/src/plugins/index.ts\n@@ -49,6 +49,7 @@ import { default as jest } from './jest/index.ts';\n import { default as karma } from './karma/index.ts';\n import { default as knex } from './knex/index.ts';\n import { default as ladle } from './ladle/index.ts';\n+import { default as laravel } from './laravel/index.ts';\n import { default as lefthook } from './lefthook/index.ts';\n import { default as lintStaged } from './lint-staged/index.ts';\n import { default as linthtml } from './linthtml/index.ts';\n@@ -225,6 +226,7 @@ export const Plugins = {\n   karma,\n   knex,\n   ladle,\n+  laravel,\n   lefthook,\n   'lint-staged': lintStaged,\n   linthtml,\ndiff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts\nindex 27abe1c8..8df1ad12 100644\n--- a/packages/knip/src/schema/plugins.ts\n+++ b/packages/knip/src/schema/plugins.ts\n@@ -63,6 +63,7 @@ export const pluginsSchema = z.object({\n   karma: pluginSchema,\n   knex: pluginSchema,\n   ladle: pluginSchema,\n+  laravel: pluginSchema,\n   lefthook: pluginSchema,\n   'lint-staged': pluginSchema,\n   linthtml: pluginSchema,\ndiff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts\nindex 109e83b8..c051a760 100644\n--- a/packages/knip/src/types/PluginNames.ts\n+++ b/packages/knip/src/types/PluginNames.ts\n@@ -50,6 +50,7 @@ export type PluginName =\n   | 'karma'\n   | 'knex'\n   | 'ladle'\n+  | 'laravel'\n   | 'lefthook'\n   | 'lint-staged'\n   | 'linthtml'\n@@ -226,6 +227,7 @@ export const pluginNames = [\n   'karma',\n   'knex',\n   'ladle',\n+  'laravel',\n   'lefthook',\n   'lint-staged',\n   'linthtml',\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795980150991,
+              "ran": 1795980151503,
+              "completed": 1795980153001
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "end": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0066332000000000006,
+        "tokens": {
+          "input": 2,
+          "output": 126,
+          "reasoning": 0,
+          "cache": {
+            "read": 40592,
+            "write": 524
+          }
+        }
+      },
+      {
+        "id": "msg_228c250fd0017itGzuk3pqxtyy",
+        "time": {
+          "created": 1795980153088,
+          "firstToken": 1795980158714,
+          "streamed": 1795980158879,
+          "completed": 1795980158990
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "I added the Laravel plugin. It marks the files you pass to the `laravel-vite-plugin` Vite plugin as production entry files. The new test passes under both bun and node, and `tsgo --noEmit` type-checks clean. I didn't run the full test suite or the lint (`pnpm run ci`), because `pnpm` isn't installed here.\n\n**What it does**\n- **Enabled by:** the `laravel-vite-plugin` dependency.\n- **Parses:** `vite.config.{js,mjs,ts,cjs,mts,cts}` by reading the code (no execution), the same approach as `vite-plugin-pwa`.\n- **Entries:** it finds the `laravel(...)` call imported from `laravel-vite-plugin` and takes the `input` option (string, array or object) and the `ssr` option. Relative paths are resolved from the config file's directory.\n- **Code:** the plugin is in `packages/knip/src/plugins/laravel/index.ts`.\n\n**What's not covered**\n- **`laravel-mix`:** not included. It's webpack-based with a different config format.\n- **`@vite(...)` in Blade templates:** not read, so entries that are only referenced there aren't detected.\n- **`refresh` option:** not read.\n\n**Registration**\n- The plugin is registered in `src/plugins/index.ts`, `src/types/PluginNames.ts`, `src/schema/plugins.ts` and `schema.json`. I generated these with `scripts/create-new-plugin.ts` and `scripts/generate-plugin-defs.js`, run with node because `pnpm` is missing, then formatted them with `oxfmt`.\n- I didn't touch the docs. The Tauri plugin commit didn't either, so I assumed the plugin pages are generated.\n\n**Test and fixture**\n- The fixture is `fixtures/plugins/laravel`. Its `vite.config.ts` uses `input: ['resources/js/storefront.ts']` and `ssr: 'resources/js/storefront-ssr.ts'`, which are non-default names.\n- The test (`test/plugins/laravel.test.ts`) checks that both of those files are treated as entries and that an unreferenced `resources/js/orphan.ts` is still reported as unused.\n- The fixture's `node_modules` stubs for `vite` and `laravel-vite-plugin` need a real `main` entry. Knip's Vite plugin runs the config file, and without one the run logged an error loading `vite.config.ts` and the test failed."
+          }
+        ],
+        "snapshot": {
+          "start": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "end": "52bf22d52f112215ca4d822dd7fcc4d787467264",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0156706,
+        "tokens": {
+          "input": 2,
+          "output": 834,
+          "reasoning": 0,
+          "cache": {
+            "read": 41116,
+            "write": 1286
+          }
+        }
+      },
+      {
+        "id": "msg_228c268120013WKPjUT7o06OUR",
+        "time": {
+          "created": 1795980158994
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

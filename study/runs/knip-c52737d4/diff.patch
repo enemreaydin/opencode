@@ -1,0 +1,383 @@
+diff --git a/packages/knip/fixtures/plugins/flue/flue.config.ts b/packages/knip/fixtures/plugins/flue/flue.config.ts
+new file mode 100644
+index 000000000..e39013cc4
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/flue.config.ts
+@@ -0,0 +1,6 @@
++import { defineConfig } from '@flue/runtime/config';
++
++export default defineConfig({
++  target: 'node',
++  db: 'src/persistence.ts',
++});
+diff --git a/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/config.js b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/config.js
+new file mode 100644
+index 000000000..0bb348749
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/config.js
+@@ -0,0 +1 @@
++export const defineConfig = config => config;
+diff --git a/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/index.js b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/index.js
+new file mode 100644
+index 000000000..aa2d3c523
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/index.js
+@@ -0,0 +1 @@
++export const useModel = () => {};
+diff --git a/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/package.json b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/package.json
+new file mode 100644
+index 000000000..6b73cd4d9
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/node_modules/@flue/runtime/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@flue/runtime",
++  "version": "1.0.0",
++  "type": "module",
++  "exports": {
++    ".": "./index.js",
++    "./config": "./config.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/flue/package.json b/packages/knip/fixtures/plugins/flue/package.json
+new file mode 100644
+index 000000000..05ae7a674
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@plugins/flue",
++  "type": "module",
++  "dependencies": {
++    "@flue/runtime": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/flue/src/agents/helpers.ts b/packages/knip/fixtures/plugins/flue/src/agents/helpers.ts
+new file mode 100644
+index 000000000..de9d12c9a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/agents/helpers.ts
+@@ -0,0 +1 @@
++export function Helper() {}
+diff --git a/packages/knip/fixtures/plugins/flue/src/agents/shared/prompts.ts b/packages/knip/fixtures/plugins/flue/src/agents/shared/prompts.ts
+new file mode 100644
+index 000000000..fc13e053b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/agents/shared/prompts.ts
+@@ -0,0 +1 @@
++export const unusedPrompt = 'unused';
+diff --git a/packages/knip/fixtures/plugins/flue/src/agents/summary-agent.ts b/packages/knip/fixtures/plugins/flue/src/agents/summary-agent.ts
+new file mode 100644
+index 000000000..d3ddee127
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/agents/summary-agent.ts
+@@ -0,0 +1,5 @@
++'use agent';
++
++export function SummaryAgent() {
++  return 'Summarize the conversation.';
++}
+diff --git a/packages/knip/fixtures/plugins/flue/src/agents/triage-agent.ts b/packages/knip/fixtures/plugins/flue/src/agents/triage-agent.ts
+new file mode 100644
+index 000000000..6c8c9427d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/agents/triage-agent.ts
+@@ -0,0 +1,22 @@
++// Agents are registered by the directive
++'use agent';
++import { useModel } from '@flue/runtime';
++import { searchIssues } from '../tools/search-issues.ts';
++
++export function TriageAgent() {
++  useModel('anthropic/claude-sonnet-4-6');
++  searchIssues();
++  return 'Investigate the reported issue and recommend the next action.';
++}
++
++export const SupportAgent = () => 'Help the customer.';
++
++function ReviewAgent() {
++  return 'Review the change.';
++}
++
++export { ReviewAgent as CodeReviewAgent };
++
++export const triageLabels = ['bug', 'feature'];
++
++export function triageHelper() {}
+diff --git a/packages/knip/fixtures/plugins/flue/src/agents/unused-agent.ts b/packages/knip/fixtures/plugins/flue/src/agents/unused-agent.ts
+new file mode 100644
+index 000000000..e08ff28ea
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/agents/unused-agent.ts
+@@ -0,0 +1,6 @@
++import { useModel } from '@flue/runtime';
++
++export function UnusedAgent() {
++  useModel('anthropic/claude-sonnet-4-6');
++  return 'Not registered, no directive.';
++}
+diff --git a/packages/knip/fixtures/plugins/flue/src/app.ts b/packages/knip/fixtures/plugins/flue/src/app.ts
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/app.ts
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/fixtures/plugins/flue/src/cloudflare.ts b/packages/knip/fixtures/plugins/flue/src/cloudflare.ts
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/cloudflare.ts
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/fixtures/plugins/flue/src/persistence.ts b/packages/knip/fixtures/plugins/flue/src/persistence.ts
+new file mode 100644
+index 000000000..ff8b4c563
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/persistence.ts
+@@ -0,0 +1 @@
++export default {};
+diff --git a/packages/knip/fixtures/plugins/flue/src/tools/search-issues.ts b/packages/knip/fixtures/plugins/flue/src/tools/search-issues.ts
+new file mode 100644
+index 000000000..c18f88a00
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/flue/src/tools/search-issues.ts
+@@ -0,0 +1 @@
++export const searchIssues = () => [];
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 8601122e4..0b41e99d7 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -570,6 +570,10 @@
+           "title": "fast plugin configuration (https://knip.dev/reference/plugins/fast)",
+           "$ref": "#/definitions/plugin"
+         },
++        "flue": {
++          "title": "flue plugin configuration (https://knip.dev/reference/plugins/flue)",
++          "$ref": "#/definitions/plugin"
++        },
+         "fumadocs": {
+           "title": "fumadocs plugin configuration (https://knip.dev/reference/plugins/fumadocs)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/flue/index.ts b/packages/knip/src/plugins/flue/index.ts
+new file mode 100644
+index 000000000..7b8d44ae3
+--- /dev/null
++++ b/packages/knip/src/plugins/flue/index.ts
+@@ -0,0 +1,75 @@
++import { readFileSync } from 'node:fs';
++import type { IsPluginEnabled, Plugin, RegisterVisitors, Resolve, ResolveFromAST } from '../../types/config.ts';
++import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
++import { isDirectory } from '../../util/fs.ts';
++import { _glob } from '../../util/glob.ts';
++import { toProductionEntry } from '../../util/input.ts';
++import { join, toAbsolute } from '../../util/path.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import { createUseAgentVisitor } from './visitors/use-agent.ts';
++
++// https://flueframework.com/docs/guide/project-layout
++
++const title = 'Flue';
++
++const enablers = ['@flue/runtime', '@flue/vite', '@flue/cli'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const config = ['flue.config.{ts,mts,mjs,js,cjs,cts}'];
++
++const production = [
++  '.flue/{app,db,cloudflare}.{ts,mts,js,mjs}',
++  'src/{app,db,cloudflare}.{ts,mts,js,mjs}',
++  '{app,db,cloudflare}.{ts,mts,js,mjs}',
++];
++
++const entryFields = ['app', 'db', 'cloudflare'];
++
++const scanPatterns = ['**/*.{ts,mts,js,mjs}', '!**/{node_modules,dist,output,.wrangler}/**', '!**/.*/**'];
++
++const useAgentDirective = /^(?:\s*(?:\/\/.*|\/\*[\s\S]*?\*\/))*\s*(['"])use agent\1/;
++
++const resolveSourceRoot = (cwd: string) => {
++  const flueDir = join(cwd, '.flue');
++  if (isDirectory(flueDir)) return flueDir;
++  const srcDir = join(cwd, 'src');
++  return isDirectory(srcDir) ? srcDir : cwd;
++};
++
++const resolve: Resolve = async ({ cwd }) => {
++  const files = await _glob({ cwd: resolveSourceRoot(cwd), patterns: scanPatterns, gitignore: false });
++  const inputs = [];
++  for (const file of files) {
++    if (useAgentDirective.test(readFileSync(file, 'utf8')))
++      inputs.push(toProductionEntry(file, { allowIncludeExports: true }));
++  }
++  return inputs;
++};
++
++const resolveFromAST: ResolveFromAST = (program, { configFileDir }) => {
++  const inputs = production.map(id => toProductionEntry(id));
++  for (const field of entryFields) {
++    for (const value of collectPropertyValues(program, field)) {
++      inputs.push(toProductionEntry(toAbsolute(value, configFileDir)));
++    }
++  }
++  return inputs;
++};
++
++const registerVisitors: RegisterVisitors = ({ ctx, registerVisitor }) => {
++  registerVisitor(createUseAgentVisitor(ctx));
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  production,
++  resolve,
++  resolveFromAST,
++  registerVisitors,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/flue/visitors/use-agent.ts b/packages/knip/src/plugins/flue/visitors/use-agent.ts
+new file mode 100644
+index 000000000..b35853106
+--- /dev/null
++++ b/packages/knip/src/plugins/flue/visitors/use-agent.ts
+@@ -0,0 +1,41 @@
++import type { PluginVisitorContext, PluginVisitorObject } from '../../../types/config.ts';
++
++const isCapitalized = (name: string) => name >= 'A' && name <= 'Z';
++
++export const createUseAgentVisitor = (ctx: PluginVisitorContext): PluginVisitorObject => ({
++  Program(node) {
++    let hasDirective = false;
++    for (const statement of node.body) {
++      if (statement.type !== 'ExpressionStatement' || typeof statement.directive !== 'string') break;
++      if (statement.directive === 'use agent') hasDirective = true;
++    }
++    if (!hasDirective) return;
++
++    const functions = new Set<string>();
++    const exported = new Set<string>();
++
++    for (const statement of node.body) {
++      const isExport = statement.type === 'ExportNamedDeclaration';
++      const declaration = isExport ? statement.declaration : statement;
++      const names: string[] = [];
++
++      if (declaration?.type === 'FunctionDeclaration' && declaration.id) {
++        names.push(declaration.id.name);
++      } else if (declaration?.type === 'VariableDeclaration') {
++        for (const { id, init } of declaration.declarations) {
++          const isFunction = init?.type === 'ArrowFunctionExpression' || init?.type === 'FunctionExpression';
++          if (id.type === 'Identifier' && isFunction) names.push(id.name);
++        }
++      } else if (isExport && !statement.source) {
++        for (const { local } of statement.specifiers) if (local.type === 'Identifier') exported.add(local.name);
++      }
++
++      for (const name of names) {
++        functions.add(name);
++        if (isExport) exported.add(name);
++      }
++    }
++
++    for (const name of exported) if (functions.has(name) && isCapitalized(name)) ctx.markExportRegistered(name);
++  },
++});
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index e59dd6d58..2b2230033 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -37,6 +37,7 @@ import { default as execa } from './execa/index.ts';
+ import { default as expo } from './expo/index.ts';
+ import { default as expressiveCode } from './expressive-code/index.ts';
+ import { default as fast } from './fast/index.ts';
++import { default as flue } from './flue/index.ts';
+ import { default as fumadocs } from './fumadocs/index.ts';
+ import { default as gatsby } from './gatsby/index.ts';
+ import { default as githubAction } from './github-action/index.ts';
+@@ -229,6 +230,7 @@ export const Plugins = {
+   expo,
+   'expressive-code': expressiveCode,
+   fast,
++  flue,
+   fumadocs,
+   gatsby,
+   'github-action': githubAction,
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index d246edf21..380f4bc46 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -51,6 +51,7 @@ export const pluginsSchema = z.object({
+   expo: pluginSchema,
+   'expressive-code': pluginSchema,
+   fast: pluginSchema,
++  flue: pluginSchema,
+   fumadocs: pluginSchema,
+   gatsby: pluginSchema,
+   'github-action': pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 736264d9c..6eb83af60 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -38,6 +38,7 @@ export type PluginName =
+   | 'expo'
+   | 'expressive-code'
+   | 'fast'
++  | 'flue'
+   | 'fumadocs'
+   | 'gatsby'
+   | 'github-action'
+@@ -230,6 +231,7 @@ export const pluginNames = [
+   'expo',
+   'expressive-code',
+   'fast',
++  'flue',
+   'fumadocs',
+   'gatsby',
+   'github-action',
+diff --git a/packages/knip/test/plugins/flue.test.ts b/packages/knip/test/plugins/flue.test.ts
+new file mode 100644
+index 000000000..b6c80db05
+--- /dev/null
++++ b/packages/knip/test/plugins/flue.test.ts
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/flue');
++
++test('Find dependencies with the Flue plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert.deepEqual(Object.keys(issues.files).sort(), [
++    'src/agents/helpers.ts',
++    'src/agents/shared/prompts.ts',
++    'src/agents/unused-agent.ts',
++  ]);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 3,
++    processed: 10,
++    total: 10,
++  });
++});
++
++test('Credit exported capitalized functions in modules with the "use agent" directive', async () => {
++  const options = await createOptions({ cwd, isIncludeEntryExports: true });
++  const { issues } = await main(options);
++
++  const flagged = Object.keys(issues.exports['src/agents/triage-agent.ts'] ?? {}).sort();
++  assert.deepEqual(flagged, ['triageHelper', 'triageLabels']);
++  assert(!issues.exports['src/agents/summary-agent.ts']);
++});

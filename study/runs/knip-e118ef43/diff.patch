@@ -1,0 +1,26 @@
+diff --git a/packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml b/packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml
+index 93b7f1ff4..a20381c92 100644
+--- a/packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml
++++ b/packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml
+@@ -5,6 +5,7 @@ packageExtensions:
+     peerDependencies:
+       is-odd: "*"
+       is-even: "*"
++      is-number: "*"
+     peerDependenciesMeta:
+       is-even:
+         optional: true
+diff --git a/packages/knip/src/plugins/pnpm/index.ts b/packages/knip/src/plugins/pnpm/index.ts
+index d86982032..2e216740d 100644
+--- a/packages/knip/src/plugins/pnpm/index.ts
++++ b/packages/knip/src/plugins/pnpm/index.ts
+@@ -29,8 +29,7 @@ const resolveConfig: ResolveConfig<PnpmConfig> = config => {
+     for (const extension of Object.values(packageExtensions)) {
+       if (extension.peerDependencies) {
+         for (const dep of Object.keys(extension.peerDependencies)) {
+-          const optional = extension.peerDependenciesMeta?.[dep]?.optional === true;
+-          inputs.push(optional ? toDependency(dep, { optional: true }) : toDependency(dep));
++          inputs.push(toDependency(dep, { optional: true }));
+         }
+       }
+     }

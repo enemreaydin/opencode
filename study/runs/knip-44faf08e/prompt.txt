@@ -1,0 +1,23 @@
+💡 Add support for `node:fs/promises` `glob`
+
+Issue: 💡 Add support for `node:fs/promises` `glob`
+
+### Suggest an idea for Knip
+
+While Knip already supports `import.meta.glob()`, the `node:fs/promises` `glob` remains uncovered.
+
+Example usage:
+
+```ts
+const getMigrationFileRelativePaths = async () => {
+	const migrationsRoot = path.resolve(process.cwd(), migrationsDirectory);
+
+	const relativePaths = await Array.fromAsync(
+		glob(['typescript/*.ts', 'drizzle/*/migration.sql'], {
+			cwd: migrationsRoot
+		})
+	);
+
+	return relativePaths.map((relativePath) => normalizeToPlatformAgnosticPath(relativePath));
+};
+```

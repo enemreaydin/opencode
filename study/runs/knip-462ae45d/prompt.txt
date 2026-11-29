@@ -1,0 +1,40 @@
+fix: compile files with workspace-scoped compilers
+
+Issue: 🐛 Knip compiler registration process is not workspace-aware, leading to false positives in monorepos
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/caseycarroll/knip-marko-monorepo-repro
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+When Knip registers plugin compilers, it stores them project-wide by file extension without retaining their workspace scope.
+
+The Marko plugin correctly builds a tag-to-dependency map for each workspace using that workspace’s package.json and module-resolution path. However, Knip retains only the first compiler registered for .marko; later workspace-specific compilers are discarded.
+
+Because Knip processes the root workspace first, when the root enables Marko, every .marko file is compiled using the root-derived tag map. Tags provided only by child-workspace dependencies are therefore not converted into synthetic imports, causing those dependencies to be reported as unused.
+
+A workspace-aware compiler registry and lookup could resemble: 
+```
+.marko
+  ├── repository root → rootMarkoCompiler
+  ├── brandhub-ui     → brandhubMarkoCompiler
+  └── map-view        → mapViewMarkoCompiler
+```
+
+When compiling a file, Knip would select the compiler belonging to the workspace that owns that file.
+This is not necessarily limited to Marko. Other plugins that construct workspace-specific compilers—such as Nuxt, whose compiler captures workspace-specific generated auto-import metadata—may be affected by the same project-wide compiler registry. Stateless compilers are not affected.
+
+https://github.com/webpro-nl/knip/blob/f21bcbb653377682dd690fb99b0f02977ac524d2/packages/knip/src/ProjectPrincipal.ts#L82-L95

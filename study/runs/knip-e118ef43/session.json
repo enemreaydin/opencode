@@ -1,0 +1,384 @@
+[
+  {
+    "info": {
+      "id": "ses_dd6ec84f8ffej6MEcVG8FmV4Zp",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.047318299999999994,
+      "tokens": {
+        "input": 12,
+        "output": 1226,
+        "reasoning": 198,
+        "cache": {
+          "read": 63593,
+          "write": 10678
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1795985472362,
+        "updated": 1795985489984,
+        "busy": 1795985472665,
+        "idle": 1795985489987
+      },
+      "title": "knip-e118ef43",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-e118ef43"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_229137bbc001ZgM01BsEZzA04C",
+        "time": {
+          "created": 1795985472680
+        },
+        "text": "Treat packageExtensions peers as optional\n\nIssue: pnpm packageExtensions peer is reported as unlisted at the root despite a workspace consumer declaration\n\nKnip 6.43.0 reports a peer added through pnpm `packageExtensions` as an unlisted root dependency when the package and its peer are declared in a child workspace. This makes the dependency check fail for a workspace whose consumer already supplies the required peer.\n\nThe affected entry point is the pnpm plugin's `resolveConfig` in the published `dist/plugins/pnpm/index.js`.\n\n### Reproduce\n\nTested with Node.js 26.12.1 and pnpm 12.15.0. In an empty directory, create these files:\n\n`package.json`:\n\n```json\n{\n  \"name\": \"pnpm-peer-extension-repro\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"packageManager\": \"pnpm@12.15.0\",\n  \"devDependencies\": {\n    \"knip\": \"6.43.0\"\n  }\n}\n```\n\n`pnpm-workspace.yaml`:\n\n```yaml\npackages:\n  - packages/*\n\npackageExtensions:\n  tiptap-markdown@0.9.0:\n    peerDependencies:\n      \"@tiptap/pm\": \"^3.0.1\"\n```\n\n`packages/consumer/package.json`:\n\n```json\n{\n  \"name\": \"consumer\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@tiptap/core\": \"3.32.0\",\n    \"@tiptap/pm\": \"3.32.0\",\n    \"tiptap-markdown\": \"0.9.0\"\n  }\n}\n```\n\n`packages/consumer/index.js`:\n\n```js\nimport { Editor } from \"@tiptap/core\";\nimport { Plugin } from \"@tiptap/pm/state\";\nimport { Markdown } from \"tiptap-markdown\";\nconsole.log(Editor, Plugin, Markdown);\n```\n\nRun:\n\n```sh\npnpm install --ignore-scripts\npnpm exec knip --no-progress --reporter json\n```\n\n### Actual / expected\n\nThe command exits 1 with a single `unlisted` finding for `@tiptap/pm` attributed to `pnpm-workspace.yaml`. Both `@tiptap/pm` and the package receiving the extension are declared and imported by `packages/consumer`; the root does not consume either package.\n\nExpected: the added peer should be checked in the consumer's dependency context, without requiring a duplicate declaration in the root package.\n\nThis is a standalone workspace reproduction using released packages, not a runtime failure in the editor packages. No dependency patches or Knip exclusions are involved. The extension adds the missing peer declaration in `tiptap-markdown@0.9.0`; it does not install a root application dependency.",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_229137cb2001ti6kUe2SvTfTfx",
+        "time": {
+          "created": 1795985472694,
+          "firstToken": 1795985474098,
+          "streamed": 1795985474762,
+          "completed": 1795985475044
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Qg62C6SCxvGWLB57DA6fzB",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/src/plugins/pnpm && ls && cat index.ts && ls ../../../fixtures/plugins/pnpm* -d; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "index.ts\ntypes.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { isFile } from '../../util/fs.ts';\nimport type { Input } from '../../util/input.ts';\nimport { toDependency, toEntry } from '../../util/input.ts';\nimport type { PnpmConfig } from './types.ts';\n\n// https://pnpm.io/\n\nconst title = 'pnpm';\n\nconst enablers =\n  'This plugin is enabled when a `pnpm-lock.yaml` or `pnpm-workspace.yaml` file is found in the root directory, or when `pnpm@` is specified in the `packageManager` field of `package.json`.';\n\nconst isEnabled: IsPluginEnabled = async ({ cwd, manifest }) =>\n  manifest.packageManager?.startsWith('pnpm@') || isFile(cwd, 'pnpm-lock.yaml') || isFile(cwd, 'pnpm-workspace.yaml');\n\nconst isRootOnly = true;\n\nconst entry: string[] = ['.pnpmfile.{cjs,mjs}'];\n\nconst config: string[] = ['package.json', 'pnpm-workspace.yaml'];\n\nconst resolveConfig: ResolveConfig<PnpmConfig> = config => {\n  const inputs: Input[] = entry.map(toEntry);\n\n  const packageExtensions = config?.pnpm?.packageExtensions || config?.packageExtensions;\n\n  if (packageExtensions) {\n    for (const extension of Object.values(packageExtensions)) {\n      if (extension.peerDependencies) {\n        for (const dep of Object.keys(extension.peerDependencies)) {\n          const optional = extension.peerDependenciesMeta?.[dep]?.optional === true;\n          inputs.push(optional ? toDependency(dep, { optional: true }) : toDependency(dep));\n        }\n      }\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  isRootOnly,\n  entry,\n  config,\n  resolveConfig,\n};\n\nexport default plugin;\nls: -d: No such file or directory\n../../../fixtures/plugins/pnpm:\npackage.json\n\n../../../fixtures/plugins/pnpm-workspace:\npackage.json\npnpm-lock.yaml\npnpm-workspace.yaml\n1a58eb5cc Add --output-file option to write reporter output to a file (#2243)\n5d10668b1 Let core resolve script entries from `dir` in the Playwright, Railway and mise plugins\n381e3e31b Parse MCP server commands against their `cwd`\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985474100,
+              "ran": 1795985474760,
+              "completed": 1795985474864
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0f0c700fbef266dede3b1d521f1a9e15ad1bb3e8",
+          "end": "0f0c700fbef266dede3b1d521f1a9e15ad1bb3e8",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.020910099999999997,
+        "tokens": {
+          "input": 4,
+          "output": 107,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7715
+          }
+        }
+      },
+      {
+        "id": "msg_2291385ec001oIdLx46enxPbXO",
+        "time": {
+          "created": 1795985475055,
+          "firstToken": 1795985476359,
+          "streamed": 1795985477070,
+          "completed": 1795985477221
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqwUKEAgUGAI4AUIIdGhpbmtpbmcSDEV19iYad7KgtCW6ExoMuUHPnM133quCM5KFIjB0PmO9jJgWajq+6QEsKVka3RvOG8wtJIr1eCoUGr8d2GFupeoAR0gJPxQ0byQi31cqyARx8OU95u9JtpqnpB5n2smgW0d4nt08FRp1CV3hQcdlE6ln8w9CrRsS/rHUk7ggOGx5G4T9hJlDhqeaQY31cb5PGDuZZA8Wyj9qVWJYC6CKu0YMcVElkFZz+n8NMqVXvelhxQAfqv2AuXXwqsF8UmgAx5g1TBcTJcVur6o77uWYUrorR3jtAL+sgoQvlxPuhr9g9Yy3MdQ52kjrz0EXw1jHQlTDKuGLQO5woqZQQE3kGGGkTu8qx7dMwv0aeRJXS4bArDl3bIL+j2AUgnE8mAFghWv/Zu9WuwiQjBXtyQRpPpWofS8h5fOWhmQQ5P3LLvPbAWK6VMpjSsBtTpAuxe7SIY71FVC1xftKqzNv0iu6F7DdmnzEww+kae9oRc+wKt+OymmZHQfDyKTkSGrrgJzqHwpYtM57XbGUYxpvjFCyqsnYVfueupYB453Zm1KiKFME7/o+LY0rFE1nCR05eLOUxxqsKQcM95MuFfhPYRN1kUjFPuZGUY8T0aGEGcZJ7x3aTuVRED2OfHss/t8jf63i8yt05aF8jujUHuaqlvjOLeixtNwFLL6ZZLBrksJ7HWOtlphFZVofznTGui78w4g8Vq2cITNiufwaG7PaIoTDTXyONmOZgQRKkkB7oDuL769KBS7daStbQooB3khWsMWM9jQ99DiDWgcIu83ipLGdealsX/q37VEW2vCLly4EYep7NZG+BLOKQRyzeDM9VQqR7HwMzpb1J9TxTX7l2tVOKLl1Iz2lUwiA9aD6TmeaJijbxwx82tYHgRgB"
+            },
+            "time": {
+              "created": 1795985476360,
+              "completed": 1795985476399
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RkwV9mJBDAWuAfuS2HY28s",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat test/plugins/pnpm*.test.ts; cat fixtures/plugins/pnpm-workspace/{package.json,pnpm-workspace.yaml}; ls fixtures/plugins/pnpm; cat fixtures/plugins/pnpm/package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\ntest('Find dependencies with the pnpm plugin', async () => {\n  const cwd = resolve('fixtures/plugins/pnpm');\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\n\ntest('Find dependencies with the pnpm plugin in pnpm-workspace.yaml', async () => {\n  const cwd = resolve('fixtures/plugins/pnpm-workspace');\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\n{\n  \"name\": \"@plugins/pnpm2\",\n  \"dependencies\": {\n    \"is-odd\": \"*\"\n  }\n}\npackages:\n  - 'packages/*'\npackageExtensions:\n  react-csv@*:\n    peerDependencies:\n      is-odd: \"*\"\n      is-even: \"*\"\n    peerDependenciesMeta:\n      is-even:\n        optional: true\npackage.json\n{\n  \"name\": \"@plugins/pnpm\",\n  \"packageManager\": \"pnpm@10.14.0\",\n  \"dependencies\": {\n    \"prop-types\": \"*\"\n  },\n  \"pnpm\": {\n    \"packageExtensions\": {\n      \"react-csv@*\": {\n        \"peerDependencies\": {\n          \"prop-types\": \"*\"\n        }\n      }\n    }\n  }\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985476400,
+              "ran": 1795985477069,
+              "completed": 1795985477087
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0f0c700fbef266dede3b1d521f1a9e15ad1bb3e8",
+          "end": "0f0c700fbef266dede3b1d521f1a9e15ad1bb3e8",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0055826,
+        "tokens": {
+          "input": 2,
+          "output": 147,
+          "reasoning": 25,
+          "cache": {
+            "read": 13161,
+            "write": 1017
+          }
+        }
+      },
+      {
+        "id": "msg_229138e6b001oxFZ5imFDjP4q9",
+        "time": {
+          "created": 1795985477230,
+          "firstToken": 1795985478774,
+          "streamed": 1795985481824,
+          "completed": 1795985483298
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrQgKEAgUGAI4AUIIdGhpbmtpbmcSDMPNjFnSxNUQiB4A3BoMv3V7N+FYeKPi891LIjDX2RM746ubfGIAZakoe6Hf/EL8OURWlT4ekIobovzGkDvprRYtPZZP7XDaprp1pDQqygdn0KdQzcgrqWQ2NdUj3YzQiMwppR02N9bGUTRfb1xXqzVx9YrsfqAzOIx8JNbVWHy5GM9XWIrbV1qtN7eSkw51pTfTj84yEi77UWeBPYUTBfTeES6nqx8xPh8Nuu5LIuA0dsNxbmpvc6ReSjS4NmeqK8SjpNEDTnPffKwWxhy5eXTduVzToU1/cnd3ZFQOG52WxIDWz9tYRt26GfEDAlk7JQ8Drg6EqjiiSkZ8su/tFy3Dr0Ivl3oVsFcuvLwDC2i7kSfW0/pAd8Wb3qweIKwv7O7Y07Xz8qMH1+IrAKLL/fSO6L2agmgcoKjm0pJaveQI/qGeVUV4Bz/sJobgYkgdrdPFbbNlkHF1OJKaB5ZrfZoZp4i8D0JGzdwIQ9fPp2pFVwRKdcMFAFxZCLsL8eVW8M/wW+mhM7WycWkmrT016j2EU6B32iSRoGM4WfqFoOKmFT2y5r8FQzeuGEdsu/hHAhAXLeN+zlnLcPvYKVZdLuBMk4EV/WWgrSW9XPQOAj2eTUtlrJTDWj32mJX/QkGggQSAPp6k/Jsp3IYmX6sirPO4fBGaYTWb2CMb7o96IhYotzSFtHI1Jqw1NLFhJuyJRcTJYq/Y025Ymnx4VgKvVikfPFDsrMG+IXi/HLC5SMA7zZaOpnGn0S1n3fRmdhDPnbqCtNWXL3oieCDa09/vAG39ZArNg4s9BphuyRxX2I9h+a44UXHNh6OdCI8pGdBnlkF2O0UHHy9EWLOmPcfCXGjH2fjFYnp4A6DIj/bN5dczJmAFfFcUCH3TN2WUk3RW3a7fhM6uwp8FWQyLzbrCcd764vN0lxH6ufMbhx6O+2sZ5JvJz5yfQ3INm7PlM0l+XTX58Mp1HJ19OKEs14wOyMM0JtRPJ9d4egrYR7QUh6nIhTduMl0G/yg4yBralTMPnBtAfUQhh4ghd/SpsUvvAot1vJ2aTXvJXUUVGteSyznZ/jUeNSH4ej5URhxv3eId7h9WCrN8A1Q+kPIc9LzAemfaROMSFZXs2c9NuM8c51sVq1j2H5zd1kKf8wo6v1u2KeudpCek2JHxLV5vxEWae2XZyA5G+StGI+RIKCXEK606OfZHk1yDVhzC+vIh/54/pHttHC0XnaD1KXl1Ef4zkRRO5Xj6Mwy0/5uDIfuMrDOlYE66YEg9Hl3xjfb0O/gNMgIUOsA8GhH4v+3UB93wxc8AVzngEZ+tE1uEkpZpyQ2rZwhhixjB7qoOl2kbxqk2KwXn48RY3fGYLIQ1vG+DvDrHTz/vrJJd1qrdG8SRory33QTq1xzclseQGAE="
+            },
+            "time": {
+              "created": 1795985478775,
+              "completed": 1795985480133
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XdFVim4t2dYC6HoSXQFdEE",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'E'\np='src/plugins/pnpm/index.ts'\ns=open(p).read()\ns=s.replace(\"\"\"          const optional = extension.peerDependenciesMeta?.[dep]?.optional === true;\n          inputs.push(optional ? toDependency(dep, { optional: true }) : toDependency(dep));\n\"\"\",\"\"\"          inputs.push(toDependency(dep, { optional: true }));\n\"\"\")\nopen(p,'w').write(s)\np='fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml'\ns=open(p).read().replace('      is-even: \"*\"\\n','      is-even: \"*\"\\n      is-number: \"*\"\\n')\nopen(p,'w').write(s)\nE\ngit diff --stat; bun test test/plugins/pnpm.test.ts; git stash -q -- src; bun test test/plugins/pnpm.test.ts 2>&1 | grep -E \"pass|fail|unlisted\"; git stash pop -q; grep -rn \"peerDependenciesMeta\" ../docs/src/content/docs/reference/plugins/pnpm* src/plugins/pnpm 2>/dev/null"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml | 1 +\n packages/knip/src/plugins/pnpm/index.ts                           | 3 +--\n 2 files changed, 2 insertions(+), 2 deletions(-)\nbun test v1.4.5 (a7733435c)\n\n 2 pass\n 0 fail\nRan 2 tests across 1 file. [795.00ms]\n+   unlisted: 1,\n-   unlisted: 0,\n  unlisted: 1,\n  unlisted: 0,\n(fail) Find dependencies with the pnpm plugin in pnpm-workspace.yaml [9.79ms]\n 1 pass\n 1 fail\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 2"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 2
+              }
+            },
+            "time": {
+              "created": 1795985480134,
+              "ran": 1795985481823,
+              "completed": 1795985483093
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0f0c700fbef266dede3b1d521f1a9e15ad1bb3e8",
+          "end": "571033ceee30149bf945a8f56f2f54b77e0c0430",
+          "files": [
+            "packages/knip/fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml",
+            "packages/knip/src/plugins/pnpm/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0092743,
+        "tokens": {
+          "input": 2,
+          "output": 445,
+          "reasoning": 139,
+          "cache": {
+            "read": 14178,
+            "write": 805
+          }
+        }
+      },
+      {
+        "id": "msg_22913a628001uttPoeQEZ1vPiN",
+        "time": {
+          "created": 1795985483306,
+          "firstToken": 1795985484677,
+          "streamed": 1795985485190,
+          "completed": 1795985485667
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkgYKEAgUGAI4AUIIdGhpbmtpbmcSDJV61MHkVmwPvz/RNhoMjITHyMf98ChxMQ2JIjDHIoNOGK9wv4qxUNy5+qkLqo4uFZvEl8JVNbUx1Znq4YD4GW6O3ih+UiLPK4kqZOUqrwXE9LczrNmhlJK0WtRRyMX5jJL5TM/b/7jiquDGHfzMZrgg9I3GDI5lnyH0niOTeFGcmxLCU9h6yQSMWrc25zc4jVtNWnOxEhrX65+vFk0oDBEjYdV6pjM9uUVez4jul3hUs36xHj49xgBz24MKOemvnXSd13QmM/aXtUAKUd1uNiW7gKl7mDdvIJ1EwWy8ZYukqqLU1u3OLF04zHgVD375vjZTifsCASXNVPaiTuv3klsykpg1hvWezonjavyBKgMYKVcLlC7vkiHHWBgrGDgf9Ptau5/KvwXqSNxQHsGndzoZGZ/DLP/GyYuQmhFexzD2aDsrwcHIsixPb/9caQLcLd4xkQYr6HXXDc4BvtogV9+kI53k5MDbmb+T9TgJOo9rlhhqQ5vqWVqd5slO5vWOQaauDB/REzWTxqqP6JhRti1keu8d3MNaC9ydsUo10HWcSnA1KlEg6Xm/+mvWZPoxr0srGTzys5TVJqn20AbV9HAQTgWyrjfvWgf5MYaBZ50YGsO6P+YTFlnbk9ASe1uB4DTSX1lc2tlsT1cHHT8P7iExYR3FGxFhIauvrRPr8MBtmvBspRx+Dc2WSH6863d68YtDVjCGuYhvuF5NQNDVEpL1ufe1HXOZCu/CskKLOx0RpB6bROfJkTsTmZ5hyS8M1w65MVpKq6lRXO+mnJ7g3pF5D89YNJhUVyaY4l9YFMUysPd125TtbQCxrONe1XVvAv+O5L+ei+pEnLLE/X8DVBELRXjfbEu9EW941I/v8xt6/1v6iBQ8FfphBUFlN4gABRLfD05z0dCzTvGHBtp99o/HTbZmzG4DMBzCJJeBkdsv3VsnG2s16+cL+wArI9sMVJLwzswrwLLoB/8URMLP7YrOUKBXPYIsM9TMWGliM8fuTXF1Dm3mjaS2vyyq4zUYAQ=="
+            },
+            "time": {
+              "created": 1795985484678,
+              "completed": 1795985484749
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SvF4NgR9XH9LWboAz3AogW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && git status --short; cat src/plugins/pnpm/types.ts; bun test test/plugins/pnpm.test.ts 2>&1 | tail -4"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml\n M src/plugins/pnpm/index.ts\nimport type { PackageExtensions, PackageJson } from '../../types/package-json.ts';\n\nexport type PnpmConfig = PackageJson & {\n  packageExtensions?: PackageExtensions;\n};\n\n 2 pass\n 0 fail\nRan 2 tests across 1 file. [182.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795985484750,
+              "ran": 1795985485189,
+              "completed": 1795985485534
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "571033ceee30149bf945a8f56f2f54b77e0c0430",
+          "end": "571033ceee30149bf945a8f56f2f54b77e0c0430",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0050073,
+        "tokens": {
+          "input": 2,
+          "output": 106,
+          "reasoning": 34,
+          "cache": {
+            "read": 14983,
+            "write": 842
+          }
+        }
+      },
+      {
+        "id": "msg_22913af690011FSEAeIVMwYbH8",
+        "time": {
+          "created": 1795985485675,
+          "firstToken": 1795985489824,
+          "streamed": 1795985489830,
+          "completed": 1795985489984
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Peers added through pnpm `packageExtensions` are now treated as optional, so Knip no longer reports them as unlisted at the root. I haven't run your standalone repro (the `pnpm install` plus Knip run on the released 6.43.0).\n\nThe change is in `packages/knip/src/plugins/pnpm/index.ts`. Every `peerDependencies` entry from an extension is now registered with `toDependency(dep, { optional: true })`. The old code only did that when `peerDependenciesMeta` marked the peer optional.\n\nKnip still sees each peer as a dependency, but it doesn't require the root `package.json` to list it. A peer that's missing from the consumer workspace should still be reported there, since the consumer is what resolves it.\n\nFor a test, I added an `is-number` peer to the extension in `fixtures/plugins/pnpm-workspace/pnpm-workspace.yaml`. The root doesn't list it. With the old code, `test/plugins/pnpm.test.ts` fails with one unlisted dependency; with the fix both tests pass. I haven't run `pnpm qa` or the wider test suite.\n\nI left the `peerDependenciesMeta` lookup out entirely. That means an extension that marks a peer optional and one that doesn't now behave the same."
+          }
+        ],
+        "snapshot": {
+          "start": "571033ceee30149bf945a8f56f2f54b77e0c0430",
+          "end": "571033ceee30149bf945a8f56f2f54b77e0c0430",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.006544,
+        "tokens": {
+          "input": 2,
+          "output": 421,
+          "reasoning": 0,
+          "cache": {
+            "read": 15825,
+            "write": 299
+          }
+        }
+      },
+      {
+        "id": "msg_22913c043001zKw1q2n0f1Ju1t",
+        "time": {
+          "created": 1795985489987
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

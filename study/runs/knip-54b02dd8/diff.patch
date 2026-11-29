@@ -1,0 +1,267 @@
+diff --git a/packages/knip/src/CacheConsultant.ts b/packages/knip/src/CacheConsultant.ts
+index 8f6c54f82..752e4614d 100644
+--- a/packages/knip/src/CacheConsultant.ts
++++ b/packages/knip/src/CacheConsultant.ts
+@@ -7,7 +7,9 @@ const dummyFileDescriptor: FileDescriptor<any> = { key: '', changed: true, notFo
+ 
+ export class CacheConsultant<T> {
+   private cache: FileEntryCache<T> | undefined;
++  isEnabled = false;
+   getFileDescriptor: (filePath: string) => FileDescriptor<T> = () => dummyFileDescriptor;
++  setData: (fd: FileDescriptor<T>, data: T) => void = () => {};
+   reconcile: () => void = () => {};
+   removeEntry: (filePath: string) => void = () => {};
+ 
+@@ -15,7 +17,9 @@ export class CacheConsultant<T> {
+     if (!options.isCache) return;
+     const cacheName = `${name.replace(/[^a-z0-9]/g, '-').replace(/-*$/, '')}-${options.isProduction ? '-prod' : ''}-${version}`;
+     this.cache = new FileEntryCache(cacheName, options.cacheLocation);
++    this.isEnabled = true;
+     this.getFileDescriptor = timerify(this.cache.getFileDescriptor.bind(this.cache));
++    this.setData = this.cache.setData.bind(this.cache);
+     this.reconcile = timerify(this.cache.reconcile.bind(this.cache));
+     this.removeEntry = timerify(this.cache.removeEntry.bind(this.cache));
+   }
+diff --git a/packages/knip/src/ProjectPrincipal.ts b/packages/knip/src/ProjectPrincipal.ts
+index 8c0c5d605..787d7a543 100644
+--- a/packages/knip/src/ProjectPrincipal.ts
++++ b/packages/knip/src/ProjectPrincipal.ts
+@@ -10,7 +10,7 @@ import type {
+   PluginVisitorContext,
+   PluginVisitorObject,
+ } from './types/config.ts';
+-import type { FileNode, ModuleGraph } from './types/module-graph.ts';
++import type { FileNode } from './types/module-graph.ts';
+ import type { Paths } from './types/project.ts';
+ import { _getImportsAndExports } from './typescript/get-imports-and-exports.ts';
+ import { createBunShellVisitor } from './typescript/visitors/script-visitors.ts';
+@@ -285,10 +285,8 @@ export class ProjectPrincipal {
+     parseResult?: ParseResult,
+     cachedFile?: FileNode
+   ) {
+-    if (cachedFile) return cachedFile;
+-
+-    const cached = this.getCachedFile(filePath);
+-    if (cached) return cached;
++    const cached = cachedFile ?? this.getCachedFile(filePath);
++    if (cached) return this.toWorkingFile(cached);
+ 
+     const skipExports = this.skipExportsAnalysis.has(filePath);
+ 
+@@ -303,7 +301,7 @@ export class ProjectPrincipal {
+       ? (this._localRefsVisitor ??= buildVisitor(this.pluginVisitorObjects, true))
+       : (this._visitor ??= buildVisitor(this.pluginVisitorObjects, false));
+ 
+-    return _getImportsAndExports(
++    const file = _getImportsAndExports(
+       filePath,
+       sourceText,
+       this.resolveModule,
+@@ -314,19 +312,23 @@ export class ProjectPrincipal {
+       this.pluginVisitorObjects.length > 0 ? this.pluginCtx : undefined,
+       parseResult
+     );
++
++    if (!this.cache.isEnabled) return file;
++    this.cache.setData(this.cache.getFileDescriptor(filePath), file);
++    return this.toWorkingFile(file);
++  }
++
++  private toWorkingFile(file: FileNode): FileNode {
++    if (!this.cache.isEnabled) return file;
++    const { imports } = file;
++    return {
++      ...file,
++      imports: { ...imports, external: new Set(imports.external), externalRefs: new Set(imports.externalRefs) },
++    };
+   }
+ 
+   invalidateFile(filePath: string) {
+     this.fileManager.invalidate(filePath);
+     this.cache.removeEntry(filePath);
+   }
+-
+-  reconcileCache(graph: ModuleGraph) {
+-    for (const [filePath, file] of graph) {
+-      const fd = this.cache.getFileDescriptor(filePath);
+-      if (!fd?.meta) continue;
+-      fd.meta.data = { ...file, internalImportCache: undefined, importedBy: undefined };
+-    }
+-    this.cache.reconcile();
+-  }
+ }
+diff --git a/packages/knip/src/WorkspaceWorker.ts b/packages/knip/src/WorkspaceWorker.ts
+index b42757cc5..1713f199d 100644
+--- a/packages/knip/src/WorkspaceWorker.ts
++++ b/packages/knip/src/WorkspaceWorker.ts
+@@ -511,7 +511,7 @@ export class WorkspaceWorker {
+           if (hasLoadConfigError) {
+             this.cache.removeEntry(configFilePath);
+           } else if (fd?.meta) {
+-            fd.meta.data = { ...fd.meta.data, [pluginName]: cache };
++            this.cache.setData(fd, { ...fd.meta.data, [pluginName]: cache });
+           }
+         }
+       }
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index 588c3c1f2..60cfc84fa 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -630,7 +630,7 @@ export async function build({
+   }
+   for (const filePath of principal.entryPaths) entryPaths.add(filePath);
+ 
+-  principal.reconcileCache(graph);
++  principal.cache.reconcile();
+ 
+   perfObserver.addMemoryMark('build');
+ 
+diff --git a/packages/knip/src/util/file-entry-cache.ts b/packages/knip/src/util/file-entry-cache.ts
+index 11230c0ea..b141bf5b8 100644
+--- a/packages/knip/src/util/file-entry-cache.ts
++++ b/packages/knip/src/util/file-entry-cache.ts
+@@ -36,6 +36,7 @@ export class FileEntryCache<T> {
+   filePath: string;
+   cache = new Map<string, MetaData<T>>();
+   normalizedEntries = new Map<string, FileDescriptor<T>>();
++  private isDirty = false;
+ 
+   constructor(cacheId: string, _path: string) {
+     this.filePath = path.resolve(_path, cacheId);
+@@ -67,12 +68,14 @@ export class FileEntryCache<T> {
+     if (meta) {
+       if (cTime !== meta.mtime || cSize !== meta.size) {
+         changed = true;
++        this.isDirty = true;
+         meta.data = undefined;
+       }
+       meta.mtime = cTime;
+       meta.size = cSize;
+     } else {
+       changed = true;
++      this.isDirty = true;
+       meta = { size: cSize, mtime: cTime };
+       this.cache.set(filePath, meta);
+     }
+@@ -82,17 +85,25 @@ export class FileEntryCache<T> {
+     return fd;
+   }
+ 
++  setData(fd: FileDescriptor<T>, data: T) {
++    if (!fd.meta) return;
++    fd.meta.data = data;
++    this.isDirty = true;
++  }
++
+   removeEntry(entryName: string) {
+     if (!isAbsolute(entryName)) entryName = resolve(entryName);
+     this.normalizedEntries.delete(entryName);
+-    this.cache.delete(entryName);
++    if (this.cache.delete(entryName)) this.isDirty = true;
+   }
+ 
+   reconcile() {
++    if (!this.isDirty) return;
+     try {
+       const dir = path.dirname(this.filePath);
+       if (!isDirectory(dir)) fs.mkdirSync(dir, { recursive: true });
+       fs.writeFileSync(this.filePath, serialize(this.cache));
++      this.isDirty = false;
+     } catch (_err) {
+       debugLog('*', `Error writing cache to ${this.filePath}`);
+     }
+diff --git a/packages/knip/test/infra/cache-warm-run.test.ts b/packages/knip/test/infra/cache-warm-run.test.ts
+new file mode 100644
+index 000000000..6fb58fc5e
+--- /dev/null
++++ b/packages/knip/test/infra/cache-warm-run.test.ts
+@@ -0,0 +1,36 @@
++import assert from 'node:assert/strict';
++import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import { join } from '../../src/util/path.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/workspaces/cross-reference');
++
++test('Warm runs leave the analysis cache untouched', async () => {
++  const cacheLocation = mkdtempSync(join(tmpdir(), 'knip-cache-'));
++  const run = async () => main(await createOptions({ cwd, args: { cache: true, 'cache-location': cacheLocation } }));
++  const read = () => {
++    const analysisCache = join(cacheLocation, readdirSync(cacheLocation).find(name => name.startsWith('root-')) ?? '');
++    return { contents: readFileSync(analysisCache), mtimeMs: statSync(analysisCache).mtimeMs };
++  };
++
++  try {
++    const cold = await run();
++    const first = read();
++
++    const warm = await run();
++    const second = read();
++    assert.deepEqual(warm.counters, cold.counters);
++    assert.equal(second.contents.equals(first.contents), true);
++
++    await run();
++    const third = read();
++    assert.equal(third.contents.equals(second.contents), true);
++    assert.equal(third.mtimeMs, second.mtimeMs);
++  } finally {
++    rmSync(cacheLocation, { recursive: true, force: true });
++  }
++});
+diff --git a/packages/knip/test/util/file-entry-cache.test.ts b/packages/knip/test/util/file-entry-cache.test.ts
+index c345d57ec..a5d004c47 100644
+--- a/packages/knip/test/util/file-entry-cache.test.ts
++++ b/packages/knip/test/util/file-entry-cache.test.ts
+@@ -1,5 +1,5 @@
+ import assert from 'node:assert/strict';
+-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import test from 'node:test';
+ import { FileEntryCache } from '../../src/util/file-entry-cache.ts';
+@@ -50,3 +50,41 @@ test('Recover from a truncated cache file', () => {
+     rmSync(cwd, { recursive: true, force: true });
+   }
+ });
++
++test('Do not rewrite an unchanged cache', () => {
++  const cwd = toPosix(mkdtempSync(join(tmpdir(), 'knip-file-entry-cache-')));
++  const filePath = join(cwd, 'selection.foo');
++  const cacheLocation = join(cwd, 'node_modules/.cache/knip');
++  const cacheFilePath = join(cacheLocation, 'compiler');
++
++  try {
++    writeFileSync(filePath, 'apple\n');
++    const cache = new FileEntryCache<string>('compiler', cacheLocation);
++    cache.setData(cache.getFileDescriptor(filePath), 'compiled apple');
++    cache.reconcile();
++
++    const past = new Date(Date.now() - 60_000);
++    utimesSync(cacheFilePath, past, past);
++
++    const warm = new FileEntryCache<string>('compiler', cacheLocation);
++    assert.equal(warm.getFileDescriptor(filePath).changed, false);
++    warm.reconcile();
++    assert.equal(statSync(cacheFilePath).mtimeMs, past.getTime());
++
++    const descriptor = warm.getFileDescriptor(filePath);
++    warm.setData(descriptor, 'compiled banana');
++    warm.reconcile();
++    assert.ok(statSync(cacheFilePath).mtimeMs > past.getTime());
++
++    const restored = new FileEntryCache<string>('compiler', cacheLocation).getFileDescriptor(filePath);
++    assert.equal(restored.meta?.data, 'compiled banana');
++
++    utimesSync(cacheFilePath, past, past);
++    const removing = new FileEntryCache<string>('compiler', cacheLocation);
++    removing.removeEntry(filePath);
++    removing.reconcile();
++    assert.ok(statSync(cacheFilePath).mtimeMs > past.getTime());
++  } finally {
++    rmSync(cwd, { recursive: true, force: true });
++  }
++});

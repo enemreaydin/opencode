@@ -1,0 +1,327 @@
+diff --git a/packages/knip/src/binaries/bash-parser.ts b/packages/knip/src/binaries/bash-parser.ts
+index 23db84eaf..96d13bafd 100644
+--- a/packages/knip/src/binaries/bash-parser.ts
++++ b/packages/knip/src/binaries/bash-parser.ts
+@@ -1,11 +1,11 @@
+-import { type Command, parse, type Script, type Statement, type Word } from 'unbash';
++import { type Assignment, type Command, parse, type Script, type Statement, type Word } from 'unbash';
+ import type { FromArgs, GetInputsFromScriptsOptions } from '../types/config.ts';
+ import { debugLogObject } from '../util/debug.ts';
+ import type { Input } from '../util/input.ts';
+ import { extractBinary, isValidBinary } from '../util/modules.ts';
+ import { relative } from '../util/path.ts';
+ import { substringBefore, truncate } from '../util/string.ts';
+-import { walkCommands } from '../util/scripts.ts';
++import { toCommandParts, walkCommands } from '../util/scripts.ts';
+ import { getDependenciesFromCommand } from './command.ts';
+ import { toScript } from './util.ts';
+ 
+@@ -22,6 +22,11 @@ const collectExpansionScripts = (word: Word, out: Script[]) => {
+   }
+ };
+ 
++const collectAssignmentScripts = (assignment: Assignment, out: Script[]) => {
++  if (assignment.value.type === 'Word') collectExpansionScripts(assignment.value, out);
++  else for (const element of assignment.value.elements) collectExpansionScripts(element, out);
++};
++
+ export const getDependenciesFromScript = (script: string, options: GetInputsFromScriptsOptions): Input[] => {
+   if (!script) return [];
+ 
+@@ -46,7 +51,7 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
+   };
+ 
+   const definedFunctions = new Set<string>();
+-  const collectFunctionNames = (statements: Statement[]): void => {
++  const collectFunctionNames = (statements: readonly Statement[]): void => {
+     for (const stmt of statements) if (stmt.command.type === 'Function') definedFunctions.add(stmt.command.name.text);
+   };
+ 
+@@ -63,12 +68,15 @@ export const getDependenciesFromScript = (script: string, options: GetInputsFrom
+ 
+   const processCommand = (node: Command, pending: Script[]): Input[] => {
+     if (node.name) collectExpansionScripts(node.name, pending);
+-    for (const prefix of node.prefix) if (prefix.value) collectExpansionScripts(prefix.value, pending);
+-    for (const suffix of node.suffix) collectExpansionScripts(suffix, pending);
++    for (const item of node.prefix) if (item.type === 'Assignment') collectAssignmentScripts(item, pending);
++    for (const arg of node.args) {
++      if (arg.type === 'Word') collectExpansionScripts(arg, pending);
++      else collectAssignmentScripts(arg, pending);
++    }
+ 
+     if (definedFunctions.size && node.name && definedFunctions.has(extractBinary(node.name.value))) return [];
+ 
+-    return getDependenciesFromCommand(node, { ...options, fromArgs }, fromWords);
++    return getDependenciesFromCommand(toCommandParts(node), { ...options, fromArgs }, fromWords);
+   };
+ 
+   try {
+diff --git a/packages/knip/src/binaries/command.ts b/packages/knip/src/binaries/command.ts
+index 92833130a..e45a5e782 100644
+--- a/packages/knip/src/binaries/command.ts
++++ b/packages/knip/src/binaries/command.ts
+@@ -1,8 +1,9 @@
+-import type { Command, Word } from 'unbash';
++import type { Assignment, Word } from 'unbash';
+ import { Plugins, pluginArgsMap } from '../plugins.ts';
+ import type { BinaryResolverOptions, GetInputsFromScriptsOptions } from '../types/config.ts';
+ import { type Input, toDeferResolve } from '../util/input.ts';
+ import { extractBinary, isInNodeModulesBin, isRelativeNodeModulesBin } from '../util/modules.ts';
++import type { CommandParts } from '../util/scripts.ts';
+ import { resolve as fallbackResolve, spawningBinaries } from './fallback.ts';
+ import KnownResolvers, { isPackageManager } from './resolvers/index.ts';
+ import { resolve as resolverFromPlugins } from './plugins.ts';
+@@ -10,17 +11,18 @@ import { parseNodeArgs, toCommandBinary } from './util.ts';
+ 
+ type KnownResolver = keyof typeof KnownResolvers;
+ 
+-export const getInputsFromNodeOptions = (prefix: Command['prefix']): Input[] =>
+-  prefix
+-    .filter(a => a.name === 'NODE_OPTIONS' && a.value)
+-    .map(a => a.value!.value)
+-    .map(arg => parseNodeArgs(arg.split(' ')))
+-    .filter(args => args.require)
+-    .flatMap(arg => arg.require)
+-    .map(id => toDeferResolve(id));
++export const getInputsFromNodeOptions = (prefix: readonly Assignment[]): Input[] => {
++  const inputs: Input[] = [];
++  for (const assignment of prefix) {
++    if (assignment.name !== 'NODE_OPTIONS' || assignment.value.type !== 'Word') continue;
++    const { require } = parseNodeArgs(assignment.value.value.split(' '));
++    if (require) for (const id of [require].flat()) inputs.push(toDeferResolve(id));
++  }
++  return inputs;
++};
+ 
+ export const getDependenciesFromCommand = (
+-  node: Command,
++  node: CommandParts,
+   options: BinaryResolverOptions,
+   fromWords: (words: Word[], options: GetInputsFromScriptsOptions) => Input[] = options.fromArgs
+ ): Input[] => {
+@@ -43,9 +45,9 @@ export const getDependenciesFromCommand = (
+ 
+   const { fromArgs } = options;
+ 
+-  const words = node.suffix;
++  const { words } = node;
+ 
+-  if (binary === '!' || binary === 'test') return fromArgs(words);
++  if (binary === 'test') return fromArgs(words);
+ 
+   const fromNodeOptions = getInputsFromNodeOptions(node.prefix);
+ 
+diff --git a/packages/knip/src/plugins/mise/scripts.ts b/packages/knip/src/plugins/mise/scripts.ts
+index 48fc39ab8..6e658f61c 100644
+--- a/packages/knip/src/plugins/mise/scripts.ts
++++ b/packages/knip/src/plugins/mise/scripts.ts
+@@ -8,7 +8,7 @@ import { SCRIPT_INTERPOLATION } from '../../constants.ts';
+ import type { FromArgs, GetInputsFromScriptsOptions, GetInputsFromScriptsPartial } from '../../types/config.ts';
+ import { type Input, isBinary } from '../../util/input.ts';
+ import { extractBinary, isRelativeNodeModulesBin } from '../../util/modules.ts';
+-import { walkCommands } from '../../util/scripts.ts';
++import { toCommandParts, walkCommands } from '../../util/scripts.ts';
+ 
+ type Options = GetInputsFromScriptsOptions & {
+   getInputsFromScripts: GetInputsFromScriptsPartial;
+@@ -18,7 +18,7 @@ export const getInputsFromMiseScript = (script: string, options: Options, hasLoc
+   const inputs: Input[] = [];
+   const definedFunctions = new Set<string>();
+ 
+-  const readParts = (parts: WordPart[]): { text: string; value: string; hasExpansion: boolean } => {
++  const readParts = (parts: readonly WordPart[]): { text: string; value: string; hasExpansion: boolean } => {
+     let text = '';
+     let value = '';
+     let hasExpansion = false;
+@@ -54,21 +54,23 @@ export const getInputsFromMiseScript = (script: string, options: Options, hasLoc
+ 
+     for (const statement of parsed.commands) {
+       for (const command of walkCommands(statement.command)) {
+-        const name = command.name?.value;
+-        const word = command.name && readWord(command.name);
+-        const prefix = command.prefix.map(assignment => {
+-          const value = assignment.value && readWord(assignment.value);
+-          return value && value !== assignment.value
++        const parts = toCommandParts(command);
++        const name = parts.name?.value;
++        const word = parts.name && readWord(parts.name);
++        const prefix = parts.prefix.map(assignment => {
++          if (assignment.value.type !== 'Word') return assignment;
++          const value = readWord(assignment.value);
++          return value !== assignment.value
+             ? { ...assignment, value, text: `${assignment.name}=${value.text}` }
+             : assignment;
+         });
+-        const words = command.suffix.map(readWord);
++        const words = parts.words.map(readWord);
+         if (!name || !word || definedFunctions.has(name)) continue;
+ 
+         const binary = extractBinary(name);
+         const isPackageCommand = isPackageManager(binary);
+         const isExplicit = isPackageCommand || name.startsWith('./') || isRelativeNodeModulesBin(name);
+-        const isLocal = hasLocalBinPath && !command.prefix.some(assignment => assignment.name === 'PATH');
++        const isLocal = hasLocalBinPath && !parts.prefix.some(assignment => assignment.name === 'PATH');
+         const isWrapperCommand = !isPackageCommand && isWrapper(binary);
+         if (!isExplicit && !isLocal && !isWrapperCommand && binary !== 'node' && binary !== 'find') continue;
+ 
+@@ -79,10 +81,7 @@ export const getInputsFromMiseScript = (script: string, options: Options, hasLoc
+             return [];
+           };
+           const fromArgs: FromArgs = args => fromScript(toScript(args));
+-          commandInputs = getDependenciesFromCommand(
+-            { ...command, name: word, prefix, suffix: words },
+-            { ...options, fromArgs }
+-          );
++          commandInputs = getDependenciesFromCommand({ name: word, prefix, words }, { ...options, fromArgs });
+         } else {
+           commandInputs = options.getInputsFromScripts(
+             [...prefix.map(assignment => assignment.text), word.text, ...words.map(word => word.text)].join(' '),
+diff --git a/packages/knip/src/plugins/sveltejs-package/helpers.ts b/packages/knip/src/plugins/sveltejs-package/helpers.ts
+index c8459bea4..7e3251929 100644
+--- a/packages/knip/src/plugins/sveltejs-package/helpers.ts
++++ b/packages/knip/src/plugins/sveltejs-package/helpers.ts
+@@ -1,5 +1,6 @@
+ import parseArgs from '../../util/parse-args.ts';
+-import { type Node, parse, type Statement } from 'unbash';
++import { parse } from 'unbash';
++import { toCommandParts, walkCommands } from '../../util/scripts.ts';
+ 
+ const BIN = 'svelte-package';
+ export const DEFAULT_INPUT = 'src/lib';
+@@ -15,53 +16,17 @@ const parseCommandIO = (args: string[]): IO => {
+   return { input: parsed.input ?? DEFAULT_INPUT, output: parsed.output ?? DEFAULT_OUTPUT };
+ };
+ 
+-const collectFromCommands = (statements: Statement[], out: IO[]) => {
+-  for (const stmt of statements) visit(stmt.command, out);
+-};
+-
+-const visit = (node: Node, out: IO[]) => {
+-  switch (node.type) {
+-    case 'Command':
+-      if (node.name?.value === BIN) out.push(parseCommandIO(node.suffix.map(w => w.value)));
+-      return;
+-    case 'AndOr':
+-    case 'Pipeline':
+-      for (const n of node.commands) visit(n, out);
+-      return;
+-    case 'If':
+-      collectFromCommands(node.clause.commands, out);
+-      collectFromCommands(node.then.commands, out);
+-      if (node.else) visit(node.else, out);
+-      return;
+-    case 'While':
+-      collectFromCommands(node.clause.commands, out);
+-      collectFromCommands(node.body.commands, out);
+-      return;
+-    case 'For':
+-    case 'Select':
+-    case 'Subshell':
+-    case 'BraceGroup':
+-      collectFromCommands(node.body.commands, out);
+-      return;
+-    case 'CompoundList':
+-      collectFromCommands(node.commands, out);
+-      return;
+-    case 'Function':
+-    case 'Coproc':
+-      visit(node.body, out);
+-      return;
+-    case 'Statement':
+-      visit(node.command, out);
+-  }
+-};
+-
+ export const parseScripts = (scripts: Record<string, string | undefined> | undefined): IO[] => {
+   const out: IO[] = [];
+   for (const script of Object.values(scripts ?? {})) {
+     if (typeof script !== 'string' || !script.includes(BIN)) continue;
+     try {
+       const parsed = parse(script);
+-      if (parsed.commands) collectFromCommands(parsed.commands, out);
++      for (const statement of parsed.commands) {
++        for (const command of walkCommands(statement.command)) {
++          if (command.name?.value === BIN) out.push(parseCommandIO(toCommandParts(command).words.map(w => w.value)));
++        }
++      }
+     } catch {}
+   }
+   return out;
+diff --git a/packages/knip/src/util/scripts.ts b/packages/knip/src/util/scripts.ts
+index 7c7b99ebc..2b9fc4a39 100644
+--- a/packages/knip/src/util/scripts.ts
++++ b/packages/knip/src/util/scripts.ts
+@@ -1,6 +1,12 @@
+-import { type Command, type Node, parse } from 'unbash';
++import { type Assignment, type Command, parse, type SyntaxNode, type Word } from 'unbash';
+ import { extractBinary } from './modules.ts';
+ 
++export interface CommandParts {
++  name: Word | undefined;
++  prefix: Assignment[];
++  words: Word[];
++}
++
+ export interface ScriptCommand {
+   binary: string;
+   args: string[];
+@@ -12,7 +18,15 @@ const spawningBinaries = new Set(['c8', 'cross-env', 'retry-cli']);
+ // spaces or acting on operators, globs and expansions the process would have received literally
+ export const toShellCommand = (argv: string[]) => argv.map(arg => `'${arg.replaceAll("'", `'\\''`)}'`).join(' ');
+ 
+-export function* walkCommands(node: Node): Generator<Command> {
++export const toCommandParts = (command: Command): CommandParts => {
++  const prefix: Assignment[] = [];
++  for (const item of command.prefix) if (item.type === 'Assignment') prefix.push(item);
++  const words: Word[] = [];
++  for (const item of command.args) if (item.type === 'Word') words.push(item);
++  return { name: command.name, prefix, words };
++};
++
++export function* walkCommands(node: SyntaxNode): Generator<Command> {
+   switch (node.type) {
+     case 'Command':
+       yield node;
+@@ -43,6 +57,11 @@ export function* walkCommands(node: Node): Generator<Command> {
+     case 'Coproc':
+       yield* walkCommands(node.body);
+       break;
++    case 'Redirected':
++    case 'Negation':
++    case 'Time':
++      if (node.command) yield* walkCommands(node.command);
++      break;
+     case 'Statement':
+       yield* walkCommands(node.command);
+       break;
+@@ -64,13 +83,14 @@ export const getScriptCommands = (script: string): ScriptCommand[] => {
+       const text = node.name?.value;
+       if (!text) continue;
+       const binary = extractBinary(text);
++      const { words } = toCommandParts(node);
+       if (spawningBinaries.has(binary)) {
+-        const rest = node.suffix
++        const rest = words
+           .filter(word => word.text !== '--')
+           .map(word => word.text)
+           .join(' ');
+         out.push(...getScriptCommands(rest));
+-      } else out.push({ binary, args: node.suffix.map(word => word.value) });
++      } else out.push({ binary, args: words.map(word => word.value) });
+     }
+   }
+   return out;
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index 8bf8faca2..553ef4031 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -443,6 +443,9 @@ test('getInputsFromScripts (advanced bash syntax)', () => {
+   t('coproc eslint .', [toBinary('eslint')]);
+   t('#!/bin/sh\n. "$(dirname "$0")/_/husky.sh"\nnpx lint-staged', [toBinary('lint-staged', opt), toBinary('dirname')]);
+   t(`for S in "s"; do\n\tnpx rc@0.6.0\n\tnpx @scope/rc@0.6.0\ndone`, [toDependency('rc', opt), toDependency('@scope/rc', opt)]);
++  t('time node ./script.js', [toBinary('node'), js]);
++  t('while true; do node ./script.js; done < input.txt', [toBinary('true'), toBinary('node'), js]);
++  t('export VERSION=$(node ./script.js)', [toBinary('export'), toBinary('node'), js]);
+   t('curl', [], forwardedArgs);
+   t('program -- mvn exec:java -Dexec.args="-g -f"', [], forwardedArgs);
+   t('node --maxWorkers="$(node -e \'process.stdout.write(os.cpus().length.toString())\')"', [toBinary('node'), toBinary('node')]);
