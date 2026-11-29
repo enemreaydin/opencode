@@ -22,7 +22,7 @@ import path from "path"
 import { parseArgs } from "util"
 import { checkLeaks, type SessionExport } from "./leak-check"
 import { collectSecrets, findSecrets, maskSecrets } from "./mask-secrets"
-import { git, install, repoNamed, run, runTests, runTestsWithReport } from "./repos"
+import { git, hiddenTestEnvironment, hiddenTestResults, install, repoNamed, run } from "./repos"
 import { endReason } from "./run-status"
 
 const studyDir = path.join(import.meta.dir, "..")
@@ -328,35 +328,21 @@ function agentDiff() {
   return { patch, files }
 }
 
-// Copies the commit's test files and fixtures over the workspace, then runs the hidden tests twice;
-// a test passes only if it passes both times, as in candidate screening.
+// The commit's exact test files and fixtures over the agent's source (repos.ts), then the hidden tests twice.
 function runHiddenTests(changedByAgent: string[]) {
-  const changes = testChanges()
-  for (const change of changes) {
-    const target = path.join(workspace, change.file)
-    if (change.status === "D") {
-      fs.rmSync(target, { force: true })
-      continue
-    }
-    fs.mkdirSync(path.dirname(target), { recursive: true })
-    fs.writeFileSync(target, Bun.spawnSync(["git", "show", `${task.commit}:${change.file}`], { cwd: source }).stdout)
-  }
-  const firstRun = runTestsWithReport(repo, workspace, task.test_files)
-  const first = firstRun.results
-  const second = runTests(repo, workspace, task.test_files)
-  const status = (test: string) => (first.get(test) === "passed" && second.get(test) === "passed" ? "passed" : (first.get(test) ?? "missing"))
-  const failToPass = task.fail_to_pass.map((test) => ({ test, status: status(test) }))
+  const environment = hiddenTestEnvironment(repo, task, source, workspace)
+  const result = hiddenTestResults(repo, workspace, task)
   return {
     summary: {
-      resolved: failToPass.every((item) => item.status === "passed"),
-      fail_to_pass: failToPass,
-      // Other tests in the hidden test files (they passed on the human solution too).
-      other: [...first.keys()].filter((test) => !task.fail_to_pass.includes(test)).map((test) => ({ test, status: status(test) })),
-      // Test files the agent edited itself; the hidden version replaced them (the agent's version is in diff.patch).
-      agent_test_files_replaced: changedByAgent.filter((file) => changes.some((change) => change.file === file)),
+      resolved: result.resolved,
+      fail_to_pass: result.fail_to_pass,
+      other: result.other,
+      // Test and fixture files the agent added or edited itself; the hidden environment replaced or removed them
+      // (the agent's versions are in diff.patch).
+      agent_test_files_replaced: changedByAgent.filter((file) => repo.isTestSupport(file)),
+      hidden_environment: environment,
     },
-    // Raw report of the first run, kept for its stack traces (hunk labels).
-    report: firstRun.report,
+    report: result.report,
   }
 }
 

@@ -143,6 +143,49 @@ export function analysisWorkspace(repo: Repo, task: { parent: string; commit: st
   return dir
 }
 
+// The hidden-test environment, as in candidate screening: the source in `dir` (the agent's, or the human's for the
+// validation) with exactly the commit's test files and fixtures. Every test-support path that the commit or the work
+// in `dir` changed gets the commit's version, or is removed when the commit has none; every other test-support path is
+// the same at the parent and the commit. Before 2026-11-29 only the commit's changed paths were copied, so the agent's
+// own fixtures stayed in place during the hidden tests (knip-381e3e31 failed only because of one).
+export function hiddenTestEnvironment(repo: Repo, task: { parent: string; commit: string }, source: string, dir: string) {
+  const paths = [
+    ...git(source, "diff", "--no-renames", "--name-only", task.parent, task.commit).split("\n"),
+    ...git(dir, "diff", "--no-renames", "--name-only", task.parent).split("\n"),
+    ...git(dir, "ls-files", "--others", "--exclude-standard").split("\n"),
+  ].filter((file, index, all) => file && repo.isTestSupport(file) && all.indexOf(file) === index)
+  const written = paths.filter((file) => {
+    const target = path.join(dir, file)
+    fs.rmSync(target, { force: true, recursive: true })
+    const entry = git(source, "ls-tree", task.commit, "--", file)
+    if (!entry) return false
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    const content = Bun.spawnSync(["git", "show", `${task.commit}:${file}`], { cwd: source }).stdout
+    // Fixtures contain symlinks (mode 120000); their blob is the link target.
+    if (entry.startsWith("120000")) fs.symlinkSync(content.toString(), target)
+    if (!entry.startsWith("120000")) fs.writeFileSync(target, content)
+    return true
+  })
+  return { written: written.length, removed: paths.length - written.length }
+}
+
+// Runs the hidden test files twice; a test passes only if it passes both times, as in candidate screening.
+export function hiddenTestResults(repo: Repo, dir: string, task: { test_files: string[]; fail_to_pass: string[] }) {
+  const firstRun = runTestsWithReport(repo, dir, task.test_files)
+  const first = firstRun.results
+  const second = runTests(repo, dir, task.test_files)
+  const status = (test: string) => (first.get(test) === "passed" && second.get(test) === "passed" ? "passed" : (first.get(test) ?? "missing"))
+  const failToPass = task.fail_to_pass.map((test) => ({ test, status: status(test) }))
+  return {
+    resolved: failToPass.every((item) => item.status === "passed"),
+    fail_to_pass: failToPass,
+    // Other tests in the hidden test files (they passed on the human solution too).
+    other: [...first.keys()].filter((test) => !task.fail_to_pass.includes(test)).map((test) => ({ test, status: status(test) })),
+    // Raw report of the first run, kept for its stack traces (hunk labels).
+    report: firstRun.report,
+  }
+}
+
 export function runTests(repo: Repo, dir: string, files: string[]) {
   return runTestsWithReport(repo, dir, files).results
 }
