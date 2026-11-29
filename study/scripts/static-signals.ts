@@ -96,10 +96,29 @@ export function seenBySession(parts: { name: string; input: unknown; output: str
   }
 }
 
-export function grounding(
-  name: string,
-  context: { task: string; outputs: string[]; inputs: string[]; existing: Set<string>; defined: Set<string> },
-) {
+type Context = { task: string; outputs: string[]; inputs: string[]; existing: Set<string>; defined: Set<string> }
+
+// A brace pattern (`railway.{json,toml}`, `{,src/}app`) is grounded when every name it expands to is: the agent
+// composes such globs from names it saw (developer decision 2026-11-29, after the Railway pilot flagged one).
+export function grounding(name: string, context: Context) {
+  const alternatives = expandBraces(name)
+  if (alternatives.length === 1) return groundingOf(name, context)
+  const statuses = alternatives.map((alternative) => groundingOf(alternative, context))
+  if (statuses.includes("ungrounded")) return "ungrounded"
+  if (statuses.includes("defined by the agent")) return "defined by the agent"
+  return `grounded: ${[...new Set(statuses.map((status) => status.replace("grounded: ", "")))].join(", ")}`
+}
+
+// Expands every `{a,b}` group (no nesting): `railway.{json,toml}` → railway.json, railway.toml.
+export function expandBraces(name: string): string[] {
+  const group = name.match(/\{([^{}]*,[^{}]*)\}/)
+  if (!group || group.index === undefined) return [name]
+  const before = name.slice(0, group.index)
+  const after = name.slice(group.index + group[0].length)
+  return group[1].split(",").flatMap((option) => expandBraces(before + option + after))
+}
+
+function groundingOf(name: string, context: Context) {
   if (context.task.includes(name)) return "grounded: task text"
   const firstWrite = context.inputs.findIndex((input) => input.includes(name))
   const before = firstWrite === -1 ? context.outputs : context.outputs.slice(0, firstWrite)
@@ -168,7 +187,7 @@ async function main() {
     [...files.keys()].filter((file) => SCRIPT.test(file) && hunks.some((hunk) => hunk.file === file)).flatMap((file) => [...definedNames(files.get(file)!, addedBy(file))]),
   )
   const targets = hunks.map((hunk) => extractTargets(hunk.file, files.get(hunk.file) ?? "", new Set(hunk.addedLines)))
-  const existing = existingNames(source, meta.parent, [...new Set(targets.flat().map((target) => target.name))])
+  const existing = existingNames(source, meta.parent, [...new Set(targets.flat().flatMap((target) => expandBraces(target.name)))])
   const functions = taskFunctions(taskText, candidate.signatures)
   const context = { task: taskText, outputs: seen.outputs, inputs: seen.inputs, existing, defined }
 

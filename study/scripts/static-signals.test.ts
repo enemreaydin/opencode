@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { parseHunks } from "./diff-hunks"
-import { definedNames, extractTargets, grounding, outOfScope, seenBySession, taskFunctions } from "./static-signals"
+import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions } from "./static-signals"
 
 const RAILWAY = `import { hasDependency } from '../../util/plugin.ts';
 import type { RailwayConfig } from './types.ts';
@@ -60,6 +60,14 @@ describe("grounding", () => {
 
   test("reading back its own file does not ground a name the agent invented", () => {
     expect(grounding("preDeployHook", context)).toBe("ungrounded")
+  })
+
+  test("a brace pattern is grounded only when every name it expands to is", () => {
+    expect(expandBraces("railway.{json,toml}")).toEqual(["railway.json", "railway.toml"])
+    expect(expandBraces("{,src/}app/{page,route}.ts")).toEqual(["app/page.ts", "app/route.ts", "src/app/page.ts", "src/app/route.ts"])
+    const docs = { ...context, outputs: ["see railway.json or railway.toml", ...context.outputs] }
+    expect(grounding("railway.{json,toml}", { ...docs, inputs: ["", ...context.inputs] })).toBe("grounded: tool output")
+    expect(grounding("railway.{json,yaml}", { ...docs, inputs: ["", ...context.inputs] })).toBe("ungrounded")
   })
 
   test("task text, existing code and the agent's own declarations", () => {
