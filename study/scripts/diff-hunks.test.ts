@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { failures, parseHunks, pointedHunk, sourceFrames } from "./diff-hunks"
+import { failures, isSourceHunk, parseHunks, pointedHunk, sourceFrames } from "./diff-hunks"
+import { repoNamed } from "./repos"
 
 // Shape of a real diff.patch (git diff --cached --binary HEAD).
 const PATCH = `diff --git a/src/compat/array/find.ts b/src/compat/array/find.ts
@@ -78,5 +79,20 @@ describe("failures", () => {
     const found = failures(report)
     expect([...found.keys()]).toEqual(["getInputsFromScripts (sst bind and env)"])
     expect(found.get("getInputsFromScripts (sst bind and env)")).toContain("AssertionError: x\n      at /w/packages/knip/src/a.ts:12:3")
+  })
+})
+
+describe("isSourceHunk", () => {
+  test("everything outside test files and fixtures is source, including workflows, docs and schema.json", () => {
+    const knip = repoNamed("knip")
+    const files = [
+      "packages/knip/src/plugins/next/index.ts",
+      ".github/workflows/ci.yml",
+      "packages/docs/src/content/docs/reference/cli.md",
+      "packages/knip/schema.json",
+      "packages/knip/test/plugins/next.test.ts",
+      "packages/knip/fixtures/plugins/next/next.config.js",
+    ]
+    expect(files.map((file) => isSourceHunk(knip, { file }))).toEqual([true, true, true, true, false, false])
   })
 })

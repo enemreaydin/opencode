@@ -15,7 +15,7 @@ import fs from "fs"
 import path from "path"
 import { parseArgs } from "util"
 import ts from "typescript"
-import { parseHunks, type Hunk } from "./diff-hunks"
+import { isSourceHunk, parseHunks, type Hunk } from "./diff-hunks"
 import { analysisWorkspace, git, repoNamed } from "./repos"
 
 export type Coverage = Map<string, Map<number, number>>
@@ -93,8 +93,9 @@ export function mergeCoverage(list: Coverage[]): Coverage {
 export function hunkSignals(hunks: Hunk[], coverage: { existing: Coverage; agentTests: Coverage; agentRan: Coverage }, fileText: (file: string) => string) {
   return hunks.map((hunk) => {
     const known = [coverage.existing, coverage.agentTests, coverage.agentRan].map((item) => item.get(hunk.file)).filter((item) => !!item)
-    // A file no run loaded has no coverage data: its executable lines are those of runtime statements.
-    const runtime = known.length ? new Set<number>() : runtimeLines(fileText(hunk.file))
+    // A file no run loaded has no coverage data: its executable lines are those of runtime statements. Files that are
+    // not JavaScript or TypeScript (docs, schema.json, workflows) have none.
+    const runtime = known.length || !/\.[cm]?[jt]sx?$/.test(hunk.file) ? new Set<number>() : runtimeLines(fileText(hunk.file))
     const lines = hunk.addedLines
       .filter((line) => (known.length ? known.some((item) => item.has(line)) : runtime.has(line)))
       .map((line) => ({
@@ -230,7 +231,7 @@ async function main() {
   git(workspace, "checkout", "-q", "--", ".")
   for (const file of changes.filter((change) => change.status === "D").map((change) => change.file)) fs.rmSync(path.join(workspace, file), { force: true })
 
-  const hunks = parseHunks(fs.readFileSync(path.join(runDir, "diff.patch"), "utf8")).filter((hunk) => repo.isSource(hunk.file))
+  const hunks = parseHunks(fs.readFileSync(path.join(runDir, "diff.patch"), "utf8")).filter((hunk) => isSourceHunk(repo, hunk))
   const signals = hunkSignals(hunks, { existing: existing.coverage, agentTests: agentTests.coverage, agentRan: agentRan.coverage }, (file) =>
     fs.readFileSync(path.join(workspace, file), "utf8"),
   )

@@ -6,7 +6,13 @@
 // needs a reviewed suggestion (which may be "missing code").
 import fs from "fs"
 import path from "path"
-import { decodeXml, repoNamed } from "./repos"
+import { decodeXml, repoNamed, type Repo } from "./repos"
+
+// Source hunks are every changed hunk outside test files and test fixtures (developer decision 2026-11-29): docs,
+// schema.json and .github/workflows count, as the reviewer has to read them too (knip-221c7ad1 changed only workflows).
+export function isSourceHunk(repo: Repo, hunk: { file: string }) {
+  return !repo.isTestSupport(hunk.file)
+}
 
 export type Hunk = { file: string; index: number; newStart: number; newLines: number; added: number; removed: number; addedLines: number[] }
 
@@ -80,13 +86,46 @@ export function failures(report: string) {
   )
 }
 
-if (import.meta.main) {
+// Structure only (no signals, no labels): source hunks and changed lines per task, the largest hunk's share of the
+// task's source lines, and how many tasks have every hunk above a review budget (a whole hunk does not fit in it).
+// Usage: bun study/scripts/diff-hunks.ts --structure [--budget 0.2] <run dir> [<run dir> ...]
+export function structure(hunks: Hunk[]) {
+  const sizes = hunks.map((hunk) => hunk.added + hunk.removed)
+  const lines = sizes.reduce((sum, size) => sum + size, 0)
+  return { hunks: hunks.length, lines, largest_share: lines ? Math.max(...sizes) / lines : 0, smallest_share: lines ? Math.min(...sizes) / lines : 0 }
+}
+
+if (import.meta.main && process.argv[2] === "--structure") {
+  const budgetIndex = process.argv.indexOf("--budget")
+  const budget = budgetIndex === -1 ? 0.2 : Number(process.argv[budgetIndex + 1])
+  const dirs = process.argv.slice(3).filter((arg, index, all) => arg !== "--budget" && all[index - 1] !== "--budget")
+  const rows = dirs.map((dir) => {
+    const meta: { task: string; repo: string } = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8"))
+    const repo = repoNamed(meta.repo)
+    return { task: meta.task, ...structure(parseHunks(fs.readFileSync(path.join(dir, "diff.patch"), "utf8")).filter((hunk) => isSourceHunk(repo, hunk))) }
+  })
+  for (const row of rows)
+    console.log(`${row.task}: ${row.hunks} source hunks, ${row.lines} source lines, largest hunk ${(row.largest_share * 100).toFixed(0)}%`)
+  const median = (values: number[]) => {
+    const sorted = [...values].sort((a, b) => a - b)
+    return sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+  }
+  const blocked = rows.filter((row) => row.hunks > 0 && row.smallest_share > budget)
+  console.log(
+    `${rows.length} tasks: median ${median(rows.map((row) => row.hunks))} source hunks, median ${median(rows.map((row) => row.lines))} source lines, ` +
+      `median largest share ${(median(rows.map((row) => row.largest_share)) * 100).toFixed(0)}%; ` +
+      `${rows.filter((row) => row.hunks === 1).length} tasks with a single source hunk; ` +
+      `${blocked.length} tasks where every hunk is over ${budget * 100}% of the task's source lines: ${blocked.map((row) => row.task).join(" ")}`,
+  )
+}
+
+if (import.meta.main && process.argv[2] !== "--structure") {
   for (const dir of process.argv.slice(2)) {
     const meta: { task: string; repo: string } = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8"))
     const repo = repoNamed(meta.repo)
     const hunks = parseHunks(fs.readFileSync(path.join(dir, "diff.patch"), "utf8"))
-    const source = hunks.filter((hunk) => repo.isSource(hunk.file))
-    const tests = hunks.filter((hunk) => !repo.isSource(hunk.file))
+    const source = hunks.filter((hunk) => isSourceHunk(repo, hunk))
+    const tests = hunks.filter((hunk) => !isSourceHunk(repo, hunk))
     const lines = (list: Hunk[]) => list.reduce((sum, hunk) => sum + hunk.added + hunk.removed, 0)
     const hidden: { resolved: boolean; fail_to_pass: { test: string; status: string }[]; other: { test: string; status: string }[] } =
       JSON.parse(fs.readFileSync(path.join(dir, "hidden-tests.json"), "utf8"))
