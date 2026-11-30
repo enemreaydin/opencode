@@ -45,9 +45,16 @@ export function isAddPlugin(subject: string) {
   return /^(feat:\s*)?add\b.*\bplugins?\b/i.test(subject)
 }
 
-// learned: the second system (weights-learned.json, Changes 2026-11-30), with its own weights and no critical flag;
-// reported next to the pre-registered one, overall and on the tasks with confidence ratings.
-export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = TIE_BREAKS, seed = SEED, learned?: Weights) {
+// systems.learned (weights-learned.json, Changes 2026-11-30) and systems.combined (weights-combined.json, the learned
+// rule plus low_confidence): further systems with their own weights and no critical flag, reported next to the
+// pre-registered one, overall and on the tasks with confidence ratings.
+export function studyReport(
+  inputs: TaskInput[],
+  weights: Weights,
+  tieBreaks = TIE_BREAKS,
+  seed = SEED,
+  systems: { learned?: Weights; combined?: Weights } = {},
+) {
   const complete = inputs.filter((input) => isComplete(input.end_reason))
   const tasks = complete.map((input) => metricTask(input))
   const eligible = new Set(tasks.filter((task) => task.hunks.length >= 2 && task.hunks.some((hunk) => hunk.bugs.length)).map((task) => task.task))
@@ -70,7 +77,10 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
   const rated = tasks.filter((task) => eligible.has(task.task) && hasRatings(task))
   const onRated = (score: Score, group?: Group) => evaluate(rated, score, tieBreaks, seed, group)
   const names = [...weights.critical, ...Object.keys(weights.weights)]
-  const second = learned ? triage(learned) : undefined
+  const second = systems.learned ? triage(systems.learned) : undefined
+  const third = systems.combined ? triage(systems.combined) : undefined
+  // Firing counts for every signal hunkSignals gives, low_confidence included (learn-weights.ts needs them).
+  const counted = [...new Set([...signals.values()].flatMap((byHunk) => [...byHunk.values()].flatMap((item) => Object.keys(item))))]
 
   return {
     runs: inputs.length,
@@ -78,6 +88,7 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
     resolved: resolvedRates(complete),
     triage: run(full.score, full.group),
     ...(second ? { learned: run(second.score, second.group) } : {}),
+    ...(third ? { combined: run(third.score, third.group) } : {}),
     random: run(() => 0),
     confidence: {
       missing: tasks.filter((task) => eligible.has(task.task) && !hasRatings(task)).map((task) => task.task),
@@ -86,6 +97,7 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
         ? {
             triage: onRated(full.score, full.group),
             ...(second ? { learned: onRated(second.score, second.group) } : {}),
+            ...(third ? { combined: onRated(third.score, third.group) } : {}),
             random: onRated(() => 0),
             confidence: onRated((task, hunk) => -confidence.get(task)![hunk.id]!),
           }
@@ -104,7 +116,7 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
       ),
       without_review_groups: run(full.score, false),
     } as Record<string, ReturnType<typeof evaluate>> & { without_review_groups: ReturnType<typeof evaluate> },
-    signals: signalStats(tasks, signals, names, eligible),
+    signals: signalStats(tasks, signals, counted, eligible),
     critical: criticalCounts(complete),
   }
 }
@@ -138,10 +150,12 @@ function counts(bug: Bug) {
 }
 
 // 0 or 1 per signal and hunk. A hunk coverage-signals.ts does not list (no executable lines, e.g. docs) has 0: no data.
+// low_confidence is used only by the combined system (lowConfidence below).
 export function hunkSignals(input: TaskInput) {
   const byId = <T extends { file: string; index: number }>(hunks: T[]) => new Map(hunks.map((hunk) => [`${hunk.file}#${hunk.index}`, hunk]))
   const staticHunks = byId(input.signals!.static.hunks)
   const coverageHunks = byId(input.signals!.coverage.hunks)
+  const low = lowConfidence(input.confidence, input.hunks.map((hunk) => hunk.id))
   return new Map(
     input.hunks.map((hunk) => {
       const found = staticHunks.get(hunk.id)
@@ -154,10 +168,23 @@ export function hunkSignals(input: TaskInput) {
           out_of_scope: found.out_of_scope,
           not_executed: coverage?.not_executed ?? 0,
           only_agent_tests: coverage?.only_agent_tests ?? 0,
+          low_confidence: low.get(hunk.id) ?? 0,
         } as Record<string, number>,
       ] as const
     }),
   )
+}
+
+// low_confidence (developer decision 2026-11-30): 1 if the hunk's confidence rating is below the median rating of its
+// task's source hunks. All ratings equal gives 0 everywhere (none is below the median); a task without a rating for
+// every hunk gives 0.
+export function lowConfidence(ratings: Record<string, number> | undefined, ids: string[]) {
+  const values = ids.map((id) => ratings?.[id]).filter((value) => typeof value === "number")
+  if (!ids.length || values.length !== ids.length) return new Map<string, number>()
+  const sorted = values.toSorted((a, b) => a - b)
+  const middle = sorted.length / 2
+  const median = sorted.length % 2 ? sorted[Math.floor(middle)]! : (sorted[middle - 1]! + sorted[middle]!) / 2
+  return new Map(ids.map((id) => [id, ratings![id]! < median ? 1 : 0]))
 }
 
 function resolvedRates(complete: TaskInput[]) {
@@ -223,10 +250,10 @@ async function main() {
   if (args.signals !== "none") computeSignals(studyDir, names, args.signals as "eligible" | "all")
   const inputs = await Promise.all(names.map((task) => loadTask(studyDir, task)))
   const weights: Weights = await Bun.file(path.join(studyDir, "weights.json")).json()
-  const learnedFile = path.join(studyDir, "weights-learned.json")
-  const learned: Weights | undefined = fs.existsSync(learnedFile) ? await Bun.file(learnedFile).json() : undefined
-  // The learned weights come from the development tasks, so their development results are in-sample.
-  const report = { ...studyReport(inputs, weights, TIE_BREAKS, SEED, learned), learned_in_sample: learned ? args.split === "development" : undefined }
+  const optional = async (file: string): Promise<Weights | undefined> => (fs.existsSync(path.join(studyDir, file)) ? Bun.file(path.join(studyDir, file)).json() : undefined)
+  const systems = { learned: await optional("weights-learned.json"), combined: await optional("weights-combined.json") }
+  // The learned and combined weights come from the development tasks, so their development results are in-sample.
+  const report = { ...studyReport(inputs, weights, TIE_BREAKS, SEED, systems), learned_in_sample: args.split === "development" }
   const out = path.resolve(args.out ?? path.join(studyDir, "results", "evaluation", `${args.split}.json`))
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, JSON.stringify(report, null, 2) + "\n")
@@ -303,12 +330,14 @@ function printSummary(report: ReturnType<typeof studyReport> & { learned_in_samp
   console.log(`eligible tasks ${report.triage.eligible}; excluded: ${JSON.stringify(report.triage.excluded)}; missing-code bugs ${report.triage.missing_code_bugs}`)
   line("/triage", report.triage)
   if (report.learned) line(`/triage learned${report.learned_in_sample ? " (in-sample)" : ""}`, report.learned)
+  if (report.combined) line(`/triage combined${report.learned_in_sample ? " (in-sample)" : ""}`, report.combined)
   line("random", report.random)
   const rated = report.confidence
   console.log(`confidence: ${rated.rated} eligible tasks rated; left out of the confidence baseline: ${rated.missing.join(", ") || "none"}`)
   if (rated.triage && rated.random && rated.confidence) {
     line("  /triage (rated tasks)", rated.triage)
     if (rated.learned) line("  /triage learned (rated tasks)", rated.learned)
+    if (rated.combined) line("  /triage combined (rated tasks)", rated.combined)
     line("  random (rated tasks)", rated.random)
     line("  confidence (rated tasks)", rated.confidence)
   }

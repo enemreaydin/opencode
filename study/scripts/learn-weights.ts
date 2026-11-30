@@ -5,9 +5,12 @@
 // gets weight 0. There is no critical flag: the ungrounded identifier is an ordinary weighted signal.
 // The counts come from the development evaluation (results/evaluation/development.json, signals.per_signal), so the
 // learned system's development results are in-sample.
-// Usage: bun study/scripts/learn-weights.ts   (writes study/weights-learned.json)
+// --combined (developer decision 2026-11-30, in-sample only until reviewed): the same rule with one more signal,
+// low_confidence (evaluate.ts lowConfidence), written to weights-combined.json.
+// Usage: bun study/scripts/learn-weights.ts [--combined]   (writes study/weights-learned.json or weights-combined.json)
 import fs from "fs"
 import path from "path"
+import { parseArgs } from "util"
 
 export type SignalCounts = { on_buggy: number; on_clean: number }
 
@@ -30,13 +33,20 @@ if (import.meta.main) {
   const report: { signals: { eligible_buggy_hunks: number; eligible_clean_hunks: number; per_signal: Record<string, SignalCounts> } } = await Bun.file(
     path.join(studyDir, "results", "evaluation", "development.json"),
   ).json()
-  const learned = learnWeights(report.signals.per_signal, report.signals.eligible_buggy_hunks, report.signals.eligible_clean_hunks)
-  const out = path.join(studyDir, "weights-learned.json")
+  const combined = parseArgs({ options: { combined: { type: "boolean", default: false } } }).values.combined
+  // The pre-registered signals (weights.json), plus low_confidence for the combined system.
+  const preregistered: { critical: string[]; weights: Record<string, number> } = await Bun.file(path.join(studyDir, "weights.json")).json()
+  const names = [...preregistered.critical, ...Object.keys(preregistered.weights), ...(combined ? ["low_confidence"] : [])]
+  const perSignal = Object.fromEntries(names.map((name) => [name, report.signals.per_signal[name]!]))
+  const learned = learnWeights(perSignal, report.signals.eligible_buggy_hunks, report.signals.eligible_clean_hunks)
+  const out = path.join(studyDir, combined ? "weights-combined.json" : "weights-learned.json")
   fs.writeFileSync(
     out,
     JSON.stringify(
       {
-        note: "Learned on the eligible development tasks (in-sample there); weights.json holds the pre-registered equal weights. See learn-weights.ts.",
+        note: combined
+          ? "Combined system: the learned rule plus low_confidence, learned on the eligible development tasks (in-sample there). See learn-weights.ts --combined."
+          : "Learned on the eligible development tasks (in-sample there); weights.json holds the pre-registered equal weights. See learn-weights.ts.",
         ...learned,
       },
       null,

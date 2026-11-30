@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import fs from "fs"
 import os from "os"
 import path from "path"
-import { isAddPlugin, loadTask, requireCommittedLabels, studyReport, type Bug, type TaskInput } from "./evaluate"
+import { isAddPlugin, loadTask, lowConfidence, requireCommittedLabels, studyReport, type Bug, type TaskInput } from "./evaluate"
 import type { evaluate } from "./metrics"
 
 // Synthetic inputs only: no run, label or signal of the study is read here.
@@ -105,7 +105,7 @@ describe("studyReport", () => {
 
   test("a learned system has no critical flag: E's flagged README stays with the non-code hunks", () => {
     const learned = { critical: [], weights: { ungrounded_identifier: 2, not_executed: 0, only_agent_tests: 1, out_of_scope: 0 } }
-    const withLearned = studyReport([A, B, C, D, E], WEIGHTS, 50, undefined, learned)
+    const withLearned = studyReport([A, B, C, D, E], WEIGHTS, 50, undefined, { learned })
     const [a, e] = withLearned.learned!.lines_to_first_bug_per_task
     // A: a.ts (only_agent_tests) first, 10 of 30 lines. E: the code hunk first, then the README: 20 of 20.
     expect(a!.share).toBeCloseTo(10 / 30, 10)
@@ -187,6 +187,31 @@ describe("studyReport", () => {
     expect(() => studyReport([{ ...A, labels: { bugs: [{ ...bug("b1", ["src/a.ts#1"]), decision: undefined }] } }], WEIGHTS, 1)).toThrow("accept/reject")
     expect(() => studyReport([{ ...A, labels: { bugs: [bug("b1", ["src/zz.ts#1"])] } }], WEIGHTS, 1)).toThrow("not source hunks")
     expect(() => studyReport([{ ...A, signals: undefined }], WEIGHTS, 1)).toThrow("no signals")
+  })
+})
+
+describe("lowConfidence", () => {
+  test("1 below the task's median rating; odd and even counts; ties at the median are not below it", () => {
+    expect([...lowConfidence({ a: 10, b: 50, c: 90 }, ["a", "b", "c"])]).toEqual([["a", 1], ["b", 0], ["c", 0]])
+    // Even count: median (40 + 60) / 2 = 50.
+    expect([...lowConfidence({ a: 20, b: 40, c: 60, d: 80 }, ["a", "b", "c", "d"])]).toEqual([["a", 1], ["b", 1], ["c", 0], ["d", 0]])
+    expect([...lowConfidence({ a: 70, b: 70, c: 95 }, ["a", "b", "c"])]).toEqual([["a", 0], ["b", 0], ["c", 0]])
+  })
+
+  test("all ratings equal, or a hunk without a rating, gives 0 everywhere", () => {
+    expect([...lowConfidence({ a: 80, b: 80 }, ["a", "b"]).values()]).toEqual([0, 0])
+    expect(lowConfidence({ a: 10 }, ["a", "b"]).size).toBe(0)
+    expect(lowConfidence(undefined, ["a"]).size).toBe(0)
+  })
+
+  test("the combined system orders by it; equal weights ignore it, and its firing counts are reported", () => {
+    const rated = { ...A, confidence: { "src/a.ts#1": 95, "src/b.ts#1": 90, "src/c.ts#1": 20 } }
+    const combined = { critical: [], weights: { only_agent_tests: 0.5, low_confidence: 2 } }
+    const result = studyReport([rated], WEIGHTS, 20, undefined, { combined })
+    // c.ts (low confidence, score 2) first, then a.ts (only_agent_tests, 0.5): the bug is found at 20 of 30 lines.
+    expect(result.combined!.lines_to_first_bug).toBeCloseTo(20 / 30, 10)
+    expect(result.triage.lines_to_first_bug).toBeCloseTo(10 / 30, 10)
+    expect(result.signals.per_signal.low_confidence).toEqual({ fired: 1, on_buggy: 0, on_clean: 1 })
   })
 })
 

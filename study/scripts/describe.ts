@@ -1,8 +1,8 @@
 // Descriptive comparisons on top of evaluate.ts (developer request 2026-11-30, made before any result was seen; the
 // learned system and the hunk-based metric were added later the same day, Changes 2026-11-30).
 // They describe the evaluation; the primary metric stays as pre-registered.
-// For each system (/triage with the pre-registered equal weights, and /triage with learned weights when the report
-// has it; the learned system is in-sample on the development tasks):
+// For each system (/triage with the pre-registered equal weights, and the learned and combined systems when the report
+// has them; those are in-sample on the development tasks):
 // - Per eligible task: lines and hunks read to the first bug for the system, random and confidence; how many tasks the
 //   system is better on, equal or worse than each baseline (lower is better; equal = the same average share).
 // - A bootstrap over tasks (10,000 resamples, fixed seed) of the difference system minus baseline, on the primary
@@ -72,18 +72,19 @@ if (import.meta.main) {
   const report: {
     triage: Result
     learned?: Result
+    combined?: Result
     random: Result
     learned_in_sample?: boolean
-    confidence: { triage?: Result; learned?: Result; random?: Result; confidence?: Result }
+    confidence: { triage?: Result; learned?: Result; combined?: Result; random?: Result; confidence?: Result }
   } = await Bun.file(path.join(studyDir, "results", "evaluation", `${split}.json`)).json()
   const equalWeights: Weights = await Bun.file(path.join(studyDir, "weights.json")).json()
-  const learnedFile = path.join(studyDir, "weights-learned.json")
-  const systems = [
-    { name: "equal", weights: equalWeights, all: report.triage, rated: report.confidence.triage },
-    ...(report.learned && fs.existsSync(learnedFile)
-      ? [{ name: "learned", weights: (await Bun.file(learnedFile).json()) as Weights, all: report.learned, rated: report.confidence.learned }]
-      : []),
-  ]
+  const extra = async (name: "learned" | "combined") => {
+    const file = path.join(studyDir, `weights-${name}.json`)
+    const all = report[name]
+    if (!all || !fs.existsSync(file)) return []
+    return [{ name, weights: (await Bun.file(file).json()) as Weights, all, rated: report.confidence[name] }]
+  }
+  const systems = [{ name: "equal", weights: equalWeights, all: report.triage, rated: report.confidence.triage }, ...(await extra("learned")), ...(await extra("combined"))]
   const random = new Map(report.random.lines_to_first_bug_per_task.map((item) => [item.task, item]))
   const confidence = new Map((report.confidence.confidence?.lines_to_first_bug_per_task ?? []).map((item) => [item.task, item]))
   const ratedConfidence = report.confidence.confidence?.lines_to_first_bug_per_task ?? []
@@ -132,7 +133,7 @@ if (import.meta.main) {
   const points = (item: { difference: number; low: number; high: number }) =>
     `${(item.difference * 100).toFixed(1)} pts [${(item.low * 100).toFixed(1)}, ${(item.high * 100).toFixed(1)}]`
   for (const system of result.systems) {
-    const label = `${system.name}${system.name === "learned" && result.learned_in_sample ? " (in-sample)" : ""}`
+    const label = `${system.name}${system.name !== "equal" && result.learned_in_sample ? " (in-sample)" : ""}`
     console.log(`\n${label} vs random: lines ${counts(system.against_random.lines)}; hunks ${counts(system.against_random.hunks)}`)
     console.log(`${label} vs confidence: lines ${counts(system.against_confidence.lines)}; hunks ${counts(system.against_confidence.hunks)}`)
     for (const [name, item] of Object.entries(system.bootstrap))
