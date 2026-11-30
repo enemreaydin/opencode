@@ -58,38 +58,53 @@ describe("evaluate", () => {
 })
 
 describe("review groups", () => {
-  test("Markdown and .github/ are non-code unless critical; everything else, .json included, is code", () => {
-    expect(reviewGroup("packages/docs/src/content/docs/reference/plugins.md", false)).toBe(1)
-    expect(reviewGroup(".github/workflows/ci.yml", false)).toBe(1)
-    expect(reviewGroup("packages/docs/src/content/docs/reference/plugins.md", true)).toBe(0)
-    expect(reviewGroup("packages/knip/schema.json", false)).toBe(0)
-    expect(reviewGroup("packages/knip/src/plugins/next/index.ts", false)).toBe(0)
+  test("Markdown (.md, .mdx) and .github/ are non-code; everything else, .json included, is code", () => {
+    expect(reviewGroup("packages/docs/src/content/docs/reference/plugins.md")).toBe(1)
+    expect(reviewGroup("packages/docs/src/content/docs/explanations/entry-files.mdx")).toBe(1)
+    expect(reviewGroup(".github/workflows/ci.yml")).toBe(1)
+    expect(reviewGroup("packages/knip/schema.json")).toBe(0)
+    expect(reviewGroup("packages/knip/src/plugins/next/index.ts")).toBe(0)
+    expect(reviewGroup("packages/knip/src/plugins/mdx/index.ts")).toBe(0)
   })
 
-  // Code hunk "code" (low score), docs hunk "docs" (high score), critical docs hunk "flagged" (middle score).
+  test("only /triage's critical flag moves a non-code hunk to the code group", () => {
+    expect(reviewGroup("docs/x.md", true)).toBe(0)
+    expect(reviewGroup("docs/x.md", false)).toBe(1)
+  })
+
+  // Code hunk "code" (low score), docs hunk "docs" (high score), docs hunk "flagged" (middle score, critical for /triage).
   const MIXED: Task = {
     task: "m",
     missing_code: 0,
     hunks: [
-      { id: "docs", lines: 10, bugs: [], group: reviewGroup("README.md", false) },
-      { id: "code", lines: 10, bugs: ["b"], group: reviewGroup("src/a.ts", false) },
-      { id: "flagged", lines: 10, bugs: [], group: reviewGroup("docs/x.md", true) },
+      { id: "docs", lines: 10, bugs: [], file: "README.md" },
+      { id: "code", lines: 10, bugs: ["b"], file: "src/a.ts" },
+      { id: "flagged", lines: 10, bugs: [], file: "docs/x.mdx" },
     ],
   }
   const mixed: Record<string, number> = { docs: 3, code: 1, flagged: 2 }
+  const score = (_task: string, hunk: { id: string }) => mixed[hunk.id]
+  const triage = (_task: string, hunk: { id: string; file?: string }) => reviewGroup(hunk.file ?? "", hunk.id === "flagged")
 
-  test("code hunks come first, then the score; without groups only the score counts (ablation)", () => {
-    expect(order(MIXED, (_task, hunk) => mixed[hunk.id], 1).map((hunk) => hunk.id)).toEqual(["flagged", "code", "docs"])
-    expect(order(MIXED, (_task, hunk) => mixed[hunk.id], 1, false).map((hunk) => hunk.id)).toEqual(["docs", "flagged", "code"])
+  test("/triage: code and critical hunks first, then the score", () => {
+    expect(order(MIXED, score, 1, triage).map((hunk) => hunk.id)).toEqual(["flagged", "code", "docs"])
   })
 
-  test("the random baseline orders within the same groups", () => {
+  test("baselines: file type only, so the critical hunk stays with the non-code hunks", () => {
+    expect(order(MIXED, score, 1).map((hunk) => hunk.id)).toEqual(["code", "docs", "flagged"])
+  })
+
+  test("without groups only the score counts (ablation)", () => {
+    expect(order(MIXED, score, 1, false).map((hunk) => hunk.id)).toEqual(["docs", "flagged", "code"])
+  })
+
+  test("the random baseline orders within the file-type groups", () => {
     const two: Task = {
       task: "two",
       missing_code: 0,
       hunks: [
-        { id: "x", lines: 10, bugs: ["b"], group: 0 },
-        { id: "y", lines: 10, bugs: [], group: 1 },
+        { id: "x", lines: 10, bugs: ["b"], file: "src/x.ts" },
+        { id: "y", lines: 10, bugs: [], file: ".github/workflows/ci.yml" },
       ],
     }
     expect(evaluate([two], () => 0, 200).lines_to_first_bug).toBe(0.5)

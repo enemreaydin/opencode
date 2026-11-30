@@ -7,15 +7,18 @@
 // - Secondary: recall at 20% (bugs found / all bugs, summed over tasks; a bug spanning several hunks is found when any
 //   of them is read; hunks are read whole while the lines read stay within the budget), the share of tasks whose
 //   first hunk is buggy, and the full recall curve. Bugs with no hunk (missing code) are left out and counted.
-// Review groups (Changes 2026-11-29): code hunks are read before non-code hunks (Markdown and .github/), unless the
-// critical flag fires on the non-code hunk. The group is part of the hunk, so /triage and both baselines (random =
-// a constant score, confidence) order within the same groups; `grouped: false` is the ablation without groups.
+// Review groups (Changes 2026-11-29, 2026-11-30): code hunks are read before non-code hunks (Markdown, .mdx included,
+// and .github/). The baselines (random = a constant score, confidence) group by file type only; /triage passes a group
+// that also reads a non-code hunk with the code hunks when its critical flag fires. `false` is the ablation without
+// groups.
 import { shuffle } from "./shuffle"
 
-// group: 0 = code, 1 = non-code (reviewGroup); hunks without one count as code.
-export type TaskHunk = { id: string; lines: number; bugs: string[]; group?: number }
+// file: the hunk's path, for its review group; hunks without one count as code.
+export type TaskHunk = { id: string; lines: number; bugs: string[]; file?: string }
 export type Task = { task: string; hunks: TaskHunk[]; missing_code: number }
 export type Score = (task: string, hunk: TaskHunk) => number
+// 0 = code, 1 = non-code (reviewGroup).
+export type Group = (task: string, hunk: TaskHunk) => number
 
 export const TIE_BREAKS = 1000
 export const SEED = 20261202
@@ -25,17 +28,20 @@ export function isEligible(task: Task) {
   return task.hunks.length >= 2 && task.hunks.some((hunk) => hunk.bugs.length > 0)
 }
 
-// Markdown files and files under .github/ are non-code, unless the critical flag fires on the hunk; everything else,
-// .json included, is code.
-export function reviewGroup(file: string, critical: boolean) {
+// Markdown (.md, .mdx) and files under .github/ are non-code; everything else, .json included, is code. Only /triage
+// passes `critical`: a critical hunk is read with the code hunks.
+export function reviewGroup(file: string, critical = false) {
   if (critical) return 0
-  return file.endsWith(".md") || file.startsWith(".github/") ? 1 : 0
+  return /\.mdx?$/.test(file) || file.startsWith(".github/") ? 1 : 0
 }
 
+// The baselines' group: file type only.
+const byFileType: Group = (_task, hunk) => reviewGroup(hunk.file ?? "")
+
 // Code group first, then the highest score; the shuffle before the stable sort breaks ties at random.
-export function order(task: Task, score: Score, seed: number, grouped = true) {
+export function order(task: Task, score: Score, seed: number, group: Group | false = byFileType) {
   return shuffle(task.hunks, seed).toSorted(
-    (a, b) => (grouped ? (a.group ?? 0) - (b.group ?? 0) : 0) || score(task.task, b) - score(task.task, a),
+    (a, b) => (group ? group(task.task, a) - group(task.task, b) : 0) || score(task.task, b) - score(task.task, a),
   )
 }
 
@@ -61,10 +67,10 @@ export function bugsFoundAt(ordered: TaskHunk[], budget: number) {
 }
 
 // Every metric over the eligible tasks, averaged over the tie-breaks.
-export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, seed = SEED, grouped = true) {
+export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, seed = SEED, group: Group | false = byFileType) {
   const eligible = tasks.filter(isEligible)
   const runs = Array.from({ length: tieBreaks }, (_, index) => {
-    const orders = eligible.map((task) => order(task, score, seed + index, grouped))
+    const orders = eligible.map((task) => order(task, score, seed + index, group))
     const shares = orders.map((ordered) => linesToFirstBug(ordered)!)
     const recall = (budget: number) => {
       const counts = orders.map((ordered) => bugsFoundAt(ordered, budget))
