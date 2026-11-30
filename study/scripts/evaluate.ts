@@ -133,7 +133,7 @@ function counts(bug: Bug) {
 }
 
 // 0 or 1 per signal and hunk. A hunk coverage-signals.ts does not list (no executable lines, e.g. docs) has 0: no data.
-function hunkSignals(input: TaskInput) {
+export function hunkSignals(input: TaskInput) {
   const byId = <T extends { file: string; index: number }>(hunks: T[]) => new Map(hunks.map((hunk) => [`${hunk.file}#${hunk.index}`, hunk]))
   const staticHunks = byId(input.signals!.static.hunks)
   const coverageHunks = byId(input.signals!.coverage.hunks)
