@@ -1,9 +1,12 @@
-// Runs the development tasks one after another with run-task.ts. Never in parallel: two OpenCode processes on one
+// Runs the tasks of one split one after another with run-task.ts. Never in parallel: two OpenCode processes on one
 // database fail with "database is locked".
 // Usage: bun study/scripts/run-batch.ts --model <provider/model> --max-cost <usd per task> --max-steps <n> --max-total <usd>
-//          [--timeout-min 45]
-// Takes the development tasks of study/tasks/holdout.json (never the hold-out), skips tasks that already have a run
-// folder, and stops when the batch has spent --max-total or a run fails. Prints one line per task.
+//          [--timeout-min 45] [--split development|holdout|large] [--allow-holdout]
+// Takes the split's tasks from study/tasks/holdout.json: development (default; never a hold-out task), or the hold-out
+// or the large-diff tasks (pre-registered 2026-11-30), which need --allow-holdout and pass it on to run-task.ts.
+// Skips tasks that already have a run folder, and stops when the batch has spent --max-total or a run fails. The cap
+// is checked before each task, so the last task can take the batch past it by at most --max-cost. Prints one line per
+// task.
 import fs from "fs"
 import path from "path"
 import { parseArgs } from "util"
@@ -16,20 +19,24 @@ const args = parseArgs({
     "max-steps": { type: "string" },
     "max-total": { type: "string" },
     "timeout-min": { type: "string", default: "45" },
+    split: { type: "string", default: "development" },
+    "allow-holdout": { type: "boolean", default: false },
   },
 }).values
 if (!args.model || !args["max-cost"] || !args["max-steps"] || !args["max-total"])
   throw new Error("usage: bun study/scripts/run-batch.ts --model <m> --max-cost <usd> --max-steps <n> --max-total <usd>")
 const maxTotal = Number(args["max-total"])
+if (!["development", "holdout", "large"].includes(args.split!)) throw new Error("--split is development, holdout or large")
+if (args.split !== "development" && !args["allow-holdout"]) throw new Error(`--split ${args.split} needs --allow-holdout`)
 
-const split: { holdout: { commit: string }[]; development: { repo: string; commit: string }[] } = await Bun.file(
+const split: { holdout: { repo: string; commit: string }[]; development: { repo: string; commit: string }[]; large?: { repo: string; commit: string }[] } = await Bun.file(
   path.join(studyDir, "tasks", "holdout.json"),
 ).json()
 const runDir = (task: { repo: string; commit: string }) => path.join(studyDir, "runs", `${task.repo}-${task.commit.slice(0, 8)}`)
-const todo = split.development
-  .filter((task) => !split.holdout.some((item) => item.commit === task.commit))
-  .filter((task) => !fs.existsSync(runDir(task)))
-console.log(`batch: ${todo.length} tasks to run (${split.development.length - todo.length} already have a run)`)
+const tasks =
+  args.split === "development" ? split.development.filter((task) => !split.holdout.some((item) => item.commit === task.commit)) : (split[args.split as "holdout" | "large"] ?? [])
+const todo = tasks.filter((task) => !fs.existsSync(runDir(task)))
+console.log(`batch: ${args.split}: ${todo.length} tasks to run (${tasks.length - todo.length} already have a run)`)
 
 const totals = { usd: 0, done: 0, resolved: 0, leaked: 0, blocked: 0 }
 for (const task of todo) {
@@ -51,6 +58,7 @@ for (const task of todo) {
       args["max-steps"],
       "--timeout-min",
       args["timeout-min"],
+      ...(args["allow-holdout"] ? ["--allow-holdout"] : []),
     ],
     { stdin: "ignore", stdout: "inherit", stderr: "inherit" },
   )

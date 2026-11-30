@@ -1,5 +1,5 @@
 // Finds candidate tasks: commits whose own tests fail on the parent and pass on the commit.
-// Usage: bun study/scripts/find-candidates.ts <task-repos dir> [--repo <name>]
+// Usage: bun study/scripts/find-candidates.ts <task-repos dir> [--repo <name>] [--large]
 // Writes study/tasks/candidates.json (the first TARGET[repo] qualifiers per repo, in seeded random order)
 // and study/tasks/screening.json (every commit looked at, with the reason it was kept or rejected).
 // With --repo, only that repo is screened again; the other repos' entries are kept as they are in both files.
@@ -23,6 +23,11 @@ const BUFFER = 5
 const ROUND_2: Record<string, number> = { knip: 60 }
 const MIN_SOURCE_HUNKS = 2
 const MAX_SOURCE_LINES = 200
+// Large-diff stress test (pre-registered 2026-11-30, EVALUATION_PLAN.md Changes), run with --large: knip commits not in
+// any existing pool, in a new order (seed 20261204), with at least 10 source hunks and fewer than 600 changed source
+// lines; every other rule unchanged. The first 10 qualifiers are the tasks; 3 more are kept as spares, in order, in
+// case the developer rejects one by the subject rule. Appended to candidates.json (round 3) and screening.json (round_3).
+const LARGE = { repo: "knip", seed: 20261204, target: 10, spares: 3, minSourceHunks: 10, maxSourceLines: 600 }
 const BOT = /bot|renovate|dependabot|github-actions|semantic-release/i
 const RELEASE = /^(chore\(release\)|release|version packages|v?\d+\.\d+\.\d+|bump version)/i
 // Commits co-authored by an AI model are excluded: their solution and hidden tests may come from a model
@@ -43,62 +48,109 @@ const RETURN_TYPES: Record<string, string> = {
   "0a2f0aab6184fe6de71188924831070e580d5895:parseAndConvertGitignorePatterns": "{ negated: boolean; pattern: string }[]",
 }
 
-const args = parseArgs({ options: { repo: { type: "string" } }, allowPositionals: true })
+const args = parseArgs({ options: { repo: { type: "string" }, large: { type: "boolean", default: false } }, allowPositionals: true })
 const reposDir = path.resolve(args.positionals[0] ?? "")
 if (!args.positionals[0]) throw new Error("usage: bun study/scripts/find-candidates.ts <task-repos dir> [--repo <name>]")
 if (args.values.repo && !repos.some((repo) => repo.name === args.values.repo)) throw new Error(`unknown repo: ${args.values.repo}`)
 const tasksDir = path.join(import.meta.dir, "../tasks")
 
-const previous = args.values.repo
-  ? ((await Bun.file(path.join(tasksDir, "screening.json")).json()) as {
-      commits: { repo: string }[]
-      round_2?: { commits: { repo: string }[] }
-    })
-  : undefined
-const other = (item: { repo: string }) => item.repo !== args.values.repo
-const kept = {
-  candidates: previous ? ((await Bun.file(path.join(tasksDir, "candidates.json")).json()) as { repo: string }[]).filter(other) : [],
-  screened: previous?.commits.filter(other) ?? [],
-  screened2: previous?.round_2?.commits.filter(other) ?? [],
-}
-const results = repos.filter((repo) => !args.values.repo || repo.name === args.values.repo).map(screenRepo)
-// Same order as a full run: repos in the order of repos.ts.
-const byRepo = <T extends { repo?: unknown }>(items: T[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
-await Bun.write(
-  path.join(tasksDir, "candidates.json"),
-  JSON.stringify(
-    byRepo([
-      ...kept.candidates,
-      ...results.flatMap((result) => [
-        ...result.candidates.slice(0, TARGET[result.repo]),
-        ...result.candidates2.slice(0, ROUND_2[result.repo] ?? 0),
+if (!args.values.large) {
+  const previous = args.values.repo
+    ? ((await Bun.file(path.join(tasksDir, "screening.json")).json()) as {
+        commits: { repo: string }[]
+        round_2?: { commits: { repo: string }[] }
+      })
+    : undefined
+  const other = (item: { repo: string }) => item.repo !== args.values.repo
+  const kept = {
+    candidates: previous ? ((await Bun.file(path.join(tasksDir, "candidates.json")).json()) as { repo: string }[]).filter(other) : [],
+    screened: previous?.commits.filter(other) ?? [],
+    screened2: previous?.round_2?.commits.filter(other) ?? [],
+  }
+  const results = repos.filter((repo) => !args.values.repo || repo.name === args.values.repo).map(screenRepo)
+  // Same order as a full run: repos in the order of repos.ts.
+  const byRepo = <T extends { repo?: unknown }>(items: T[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
+  await Bun.write(
+    path.join(tasksDir, "candidates.json"),
+    JSON.stringify(
+      byRepo([
+        ...kept.candidates,
+        ...results.flatMap((result) => [
+          ...result.candidates.slice(0, TARGET[result.repo]),
+          ...result.candidates2.slice(0, ROUND_2[result.repo] ?? 0),
+        ]),
       ]),
-    ]),
-    null,
-    2,
-  ) + "\n",
-)
-await Bun.write(
-  path.join(tasksDir, "screening.json"),
-  JSON.stringify(
-    {
-      since: SINCE,
-      seed: SEED,
-      target: TARGET,
-      buffer: BUFFER,
-      repos: repos.map((repo) => ({ name: repo.name, url: repo.url, head: repo.head })),
-      commits: byRepo([...kept.screened, ...results.flatMap((result) => result.screened)]),
-      round_2: {
-        target: ROUND_2,
+      null,
+      2,
+    ) + "\n",
+  )
+  await Bun.write(
+    path.join(tasksDir, "screening.json"),
+    JSON.stringify(
+      {
+        since: SINCE,
+        seed: SEED,
+        target: TARGET,
         buffer: BUFFER,
-        min_source_hunks: MIN_SOURCE_HUNKS,
-        commits: byRepo([...kept.screened2, ...results.flatMap((result) => result.screened2)]),
+        repos: repos.map((repo) => ({ name: repo.name, url: repo.url, head: repo.head })),
+        commits: byRepo([...kept.screened, ...results.flatMap((result) => result.screened)]),
+        round_2: {
+          target: ROUND_2,
+          buffer: BUFFER,
+          min_source_hunks: MIN_SOURCE_HUNKS,
+          commits: byRepo([...kept.screened2, ...results.flatMap((result) => result.screened2)]),
+        },
       },
-    },
-    null,
-    2,
-  ) + "\n",
-)
+      null,
+      2,
+    ) + "\n",
+  )
+}
+
+if (args.values.large) await screenLarge()
+
+async function screenLarge() {
+  const repo = repos.find((item) => item.name === LARGE.repo)!
+  const dir = path.join(reposDir, repo.name)
+  const candidates: { repo: string; commit: string }[] = await Bun.file(path.join(tasksDir, "candidates.json")).json()
+  const split: Record<string, unknown> = await Bun.file(path.join(tasksDir, "holdout.json")).json()
+  const listed = Object.values(split).flatMap((value) => (Array.isArray(value) ? (value as { commit: string }[]).map((item) => item.commit) : []))
+  // Spares: commits that qualified in rounds 1 and 2 but were never used (screening.json).
+  const earlier: { commits: { commit: string; status: string }[]; round_2?: { commits: { commit: string; status: string }[] } } = await Bun.file(
+    path.join(tasksDir, "screening.json"),
+  ).json()
+  const spares = [...earlier.commits, ...(earlier.round_2?.commits ?? [])].filter((item) => item.status === "qualified").map((item) => item.commit)
+  const pooled = new Set([...candidates.map((item) => item.commit), ...listed, ...spares])
+  const commits = shuffle(git(dir, "log", "--first-parent", "--no-merges", `--since=${SINCE}`, "--format=%H", repo.head).split("\n"), LARGE.seed)
+  const screened: Record<string, unknown>[] = []
+  const qualified: Record<string, unknown>[] = []
+  for (const hash of commits) {
+    if (qualified.length >= LARGE.target + LARGE.spares) break
+    if (pooled.has(hash)) {
+      screened.push({ repo: repo.name, commit: hash, status: "rejected", reason: "already in a pool" })
+      continue
+    }
+    const result = screenCommit(repo, dir, hash, LARGE.minSourceHunks, LARGE.maxSourceLines)
+    screened.push({
+      repo: repo.name,
+      commit: hash,
+      subject: result.subject,
+      status: result.status,
+      reason: result.reason,
+      source_hunks: result.sourceHunks,
+      changed_source_lines: result.candidate?.changed_source_lines,
+      fail_to_pass: result.candidate?.fail_to_pass.length,
+    })
+    if (result.candidate) qualified.push({ ...result.candidate, round: 3, source_hunks: result.sourceHunks, order: qualified.length + 1 })
+    console.log(`large ${hash.slice(0, 8)} ${result.status} ${result.reason ?? ""} ${result.subject.slice(0, 60)}`)
+  }
+  await Bun.write(path.join(tasksDir, "candidates.json"), JSON.stringify([...candidates, ...qualified], null, 2) + "\n")
+  const screening = await Bun.file(path.join(tasksDir, "screening.json")).json()
+  await Bun.write(
+    path.join(tasksDir, "screening.json"),
+    JSON.stringify({ ...screening, round_3: { ...LARGE, since: SINCE, head: repo.head, commits: screened } }, null, 2) + "\n",
+  )
+}
 
 function screenRepo(repo: Repo) {
   const dir = path.join(reposDir, repo.name)
@@ -153,7 +205,7 @@ function screenRepo(repo: Repo) {
   return { repo: repo.name, screened, candidates, screened2, candidates2 }
 }
 
-function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: number) {
+function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: number, maxSourceLines = MAX_SOURCE_LINES) {
   const [parents, date, author, email] = git(dir, "log", "-1", "--format=%P%x09%ad%x09%an%x09%ae", "--date=short", hash).split("\t")
   const parent = parents!.split(" ")[0]!
   const message = git(dir, "log", "-1", "--format=%B", hash)
@@ -178,7 +230,7 @@ function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: num
     .reduce((sum, line) => sum + Number(line[0]) + Number(line[1]), 0)
   if (sourceFiles.length === 0) return reject("no source change")
   if (testFiles.length === 0) return reject("no test change")
-  if (sourceLines >= MAX_SOURCE_LINES) return reject(`source change too big (${sourceLines} lines)`)
+  if (sourceLines >= maxSourceLines) return reject(`source change too big (${sourceLines} lines)`)
   if (changes.some((change) => change.file === repo.lockfile)) return reject("changes lockfile")
   // Counted like the agent's diff.patch (run-task.ts) and the metric (diff-hunks.ts).
   const sourceHunks = parseHunks(git(dir, "diff", "--binary", parent, hash)).filter((hunk) => isSourceHunk(repo, hunk)).length

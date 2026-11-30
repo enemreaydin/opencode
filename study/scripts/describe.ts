@@ -10,7 +10,7 @@
 //   20% (bugs found / all bugs, summed over the resampled tasks, and the same per buggy hunk). Confidence is compared
 //   on the tasks that have ratings, as in evaluate.ts.
 // - The 3 tasks where the system does worst against random: the hunks it reads first and the signals that fired.
-// Usage: bun study/scripts/describe.ts [--split development|holdout]   (reads results/evaluation/<split>.json)
+// Usage: bun study/scripts/describe.ts [--split development|holdout|large]   (reads results/evaluation/<split>.json)
 import fs from "fs"
 import path from "path"
 import { parseArgs } from "util"

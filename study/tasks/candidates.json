@@ -5547,5 +5547,705 @@
     "round": 2,
     "source_hunks": 2,
     "order": 60
+  },
+  {
+    "repo": "knip",
+    "commit": "54af171638db22f5d903faae05c37c2ea6adc869",
+    "parent": "c5bdb69ccbcb7e1056233f346d0ada3495d1013d",
+    "date": "2026-09-18",
+    "task_text": {
+      "text": "Preserve executable references across package manager commands",
+      "subject": "Preserve executable references across package manager commands",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugin-config/npm-exec.test.ts > npm exec references installed providers and permits temporary packages",
+      "test/plugin-config/npm-scripts.test.ts > Unused dependencies in npm scripts",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (.bin)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (npm)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (npx)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pnpm)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pnpm exec child options)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pn/pnx aliases)",
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (\"positionals\")",
+      "test/util/npm-exec.test.ts > npm exec finds custom binaries with optional installation",
+      "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments",
+      "test/util/npm-exec.test.ts > npm exec accepts explicit packages and versioned specifiers",
+      "test/util/npm-exec.test.ts > npm exec preserves explicit module, file and config references",
+      "test/util/npm-exec.test.ts > npm exec call without requested packages executes a project script",
+      "test/util/npm-exec.test.ts > npm exec uses the last call without dropping sibling commands",
+      "test/util/npm-exec.test.ts > npm exec filters invalid binary names while retaining package version requests",
+      "test/util/npm-exec.test.ts > npm exec records packages supplied to a call without guessing binary providers",
+      "test/util/npm-exec.test.ts > npm exec preserves commands returned by package-manager resolvers",
+      "test/util/parse-args.test.ts > parseArgs (positional indices)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugin-config/npm-exec.test.ts",
+      "packages/knip/test/plugin-config/npm-scripts.test.ts",
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts",
+      "packages/knip/test/util/npm-exec.test.ts",
+      "packages/knip/test/util/parse-args.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugin-config/npm-exec/node_modules/custom-provider/package.json",
+      "packages/knip/fixtures/plugin-config/npm-exec/node_modules/unused-provider/package.json",
+      "packages/knip/fixtures/plugin-config/npm-exec/package.json",
+      "packages/knip/fixtures/plugin-config/npm-scripts/package.json",
+      "packages/knip/fixtures/plugins/github-actions-workspaces/.github/workflows/dir.yml",
+      "packages/knip/fixtures/plugins/github-actions-workspaces/node_modules/site-build-tools/package.json",
+      "packages/knip/fixtures/plugins/github-actions-workspaces/packages/lib/package.json",
+      "packages/knip/test/plugin-config/npm-exec.test.ts",
+      "packages/knip/test/plugin-config/npm-scripts.test.ts",
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts",
+      "packages/knip/test/util/npm-exec.test.ts",
+      "packages/knip/test/util/parse-args.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/command.ts",
+      "packages/knip/src/binaries/resolvers/npm.ts",
+      "packages/knip/src/binaries/resolvers/npx.ts",
+      "packages/knip/src/binaries/resolvers/pnpm.ts",
+      "packages/knip/src/types/package-json.ts",
+      "packages/knip/src/util/parse-args.ts"
+    ],
+    "changed_source_lines": 91,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 11,
+    "order": 1
+  },
+  {
+    "repo": "knip",
+    "commit": "9bc17540bcf8eb142474ed84837c1e2cebb7fe73",
+    "parent": "3ceee89228b0173eddc0466bf50e8181286ffebc",
+    "date": "2026-07-08",
+    "task_text": {
+      "text": "Add vite-plugin-pages and unplugin-icons plugins",
+      "subject": "Add vite-plugin-pages and unplugin-icons plugins",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "- vite-plugin-pages: mark src/pages/** as production entries and ignore the\n  ~pages / ~react-pages / ~solid-pages virtual modules (also covers React/Solid).\n- unplugin-icons: ignore ~icons/* imports and credit the @iconify-json/* /\n  @iconify/json icon sets they reference.",
+    "fail_to_pass": [
+      "test/plugins/unplugin-icons.test.ts > Handle virtual icons and iconify sets with the unplugin-icons plugin",
+      "test/plugins/vite-plugin-pages.test.ts > Mark file-based routes as entries with the vite-plugin-pages plugin"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/unplugin-icons.test.ts",
+      "packages/knip/test/plugins/vite-plugin-pages.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/unplugin-icons/index.ts",
+      "packages/knip/fixtures/plugins/unplugin-icons/package.json",
+      "packages/knip/fixtures/plugins/vite-plugin-pages/main.ts",
+      "packages/knip/fixtures/plugins/vite-plugin-pages/package.json",
+      "packages/knip/fixtures/plugins/vite-plugin-pages/src/orphan.vue",
+      "packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/about.vue",
+      "packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/index.vue",
+      "packages/knip/test/plugins/unplugin-icons.test.ts",
+      "packages/knip/test/plugins/vite-plugin-pages.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/plugins/unplugin-icons/index.ts",
+      "packages/knip/src/plugins/vite-plugin-pages/index.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 62,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 14,
+    "order": 2
+  },
+  {
+    "repo": "knip",
+    "commit": "29b84318150d114b03499da85fcf89f246896e53",
+    "parent": "cd1cc4ceb15f16edd92c9c5d784b0352890ee54e",
+    "date": "2026-11-10",
+    "task_text": {
+      "text": "Shadow destructured declarators, nested classes and loop bodies precisely",
+      "subject": "Shadow destructured declarators, nested classes and loop bodies precisely",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/imports/basic.test.ts > Support various ways to import modules"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/imports/basic/for-init-shadow.ts",
+      "packages/knip/fixtures/imports/basic/index.ts",
+      "packages/knip/fixtures/imports/basic/loop-shadow-dynamic.ts",
+      "packages/knip/fixtures/imports/basic/loop-shadow-static.ts",
+      "packages/knip/fixtures/imports/basic/shadow-boundary.ts",
+      "packages/knip/fixtures/imports/basic/shadow-class.ts",
+      "packages/knip/fixtures/imports/basic/shadow-destructured.ts",
+      "packages/knip/fixtures/imports/basic/switch-shadow.ts",
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/visitors/shadow.ts",
+      "packages/knip/src/typescript/visitors/walk.ts"
+    ],
+    "changed_source_lines": 64,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 12,
+    "order": 3
+  },
+  {
+    "repo": "knip",
+    "commit": "44c35c24d8fedce7251daf36fd493a335723ca60",
+    "parent": "000525d2497c1c46791bbc865d3c8393a7ec2bf3",
+    "date": "2026-11-21",
+    "task_text": {
+      "text": "Follow the command wrapped by `env`",
+      "subject": "Follow the command wrapped by `env` (#2434)",
+      "pr": 2434,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (env)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/mise-local-binaries/.mise.toml",
+      "packages/knip/test/util/get-inputs-from-scripts.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/fallback.ts",
+      "packages/knip/src/binaries/plugins.ts",
+      "packages/knip/src/binaries/util.ts",
+      "packages/knip/src/plugins/env/index.ts",
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 58,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 10,
+    "order": 4
+  },
+  {
+    "repo": "knip",
+    "commit": "f1e97b998d80906f0cef3f5e3946833b7166cbdc",
+    "parent": "43b3f9bbd7701ab44fca0554908f7550fbe84649",
+    "date": "2026-09-16",
+    "task_text": {
+      "text": "Show ambiguous, shadowed and converged exports",
+      "subject": "Show ambiguous, shadowed and converged exports",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "Report competing bindings, explicit-export shadowing, and converging paths as distinct sites. Keep legacy descriptor summaries for older clients.",
+    "fail_to_pass": [
+      "test/graph-explorer/contention-demand.test.ts > keeps converging paths when another name creates a re-export cycle",
+      "test/graph-explorer/contention-demand.test.ts > keeps independent paths to one binding inside a same-name cycle",
+      "test/graph-explorer/contention-demand.test.ts > does not count a cycle that only returns a binding to its own source",
+      "test/graph-explorer/contention-demand.test.ts > does not resolve unrelated exports while following a name to its contention site",
+      "test/graph-explorer/contention-demand.test.ts > keeps full-barrel resolution sparse across disjoint export names",
+      "test/graph-explorer/contention.test.ts > reports converged when binding re-exports of one origin meet",
+      "test/graph-explorer/contention.test.ts > should detect conflict (same identifier defined in multiple files)",
+      "test/graph-explorer/contention.test.ts > reports one level of shadowing per file",
+      "test/graph-explorer/contention.test.ts > reports ambiguous when star sources resolve to distinct bindings",
+      "test/graph-explorer/contention.test.ts > reports ambiguous when a binding re-export forwards an ambiguous name",
+      "test/graph-explorer/contention.test.ts > reports shadowed with the explicit winner and the hidden candidate",
+      "test/graph-explorer/contention.test.ts > reports shadowed when a namespace re-export wins",
+      "test/graph-explorer/contention.test.ts > reports converged when two star sources deliver one binding",
+      "test/graph-explorer/contention.test.ts > does not count a star source without a resolvable origin as a converging path",
+      "test/graph-explorer/contention.test.ts > reports the ambiguous consumer site from each origin file",
+      "test/graph-explorer/contention.test.ts > follows alias renames when walking consumers",
+      "test/graph-explorer/contention.test.ts > stops at namespace re-exports",
+      "test/graph-explorer/contention.test.ts > shares export tables across identifiers and describes",
+      "test/graph-explorer/contention.test.ts > reports the same sites on every call when branches meet in a re-export cycle",
+      "test/graph-explorer/contention.test.ts > cuts an asymmetric re-export cycle the same way whichever file is described first",
+      "test/graph-explorer/contention.test.ts > keeps package specifiers out of the legacy conflict summary",
+      "test/graph-explorer/contention.test.ts > keeps the described name first when the walk returns to it under an alias",
+      "test/graph-explorer/contention.test.ts > counts a re-export from a builtin module as a competing binding",
+      "test/graph-explorer/contention.test.ts > falls back to the site path when every origin is a package specifier",
+      "test/graph-explorer/contention.test.ts > reports ambiguous over shadowed when both hold at one site",
+      "test/re-exports/builtin-origins.test.ts > preserves builtin binding identity without introducing dependency references",
+      "test/re-exports/builtin-origins.test.ts > resolves direct and forwarded type-only builtin namespaces to one origin",
+      "test/re-exports/contention-kinds.test.ts > reports competing star sources as ambiguous",
+      "test/re-exports/contention-kinds.test.ts > reports competing type-only star sources as ambiguous",
+      "test/re-exports/contention-kinds.test.ts > names every barrel that contends over the same origin export",
+      "test/re-exports/contention-kinds.test.ts > reports an ambiguous name next to an unrelated local member export",
+      "test/re-exports/contention-kinds.test.ts > reports copied imports of one origin as ambiguous",
+      "test/re-exports/contention-kinds.test.ts > reports copied dynamic imports as ambiguous",
+      "test/re-exports/contention-kinds.test.ts > reports namespace re-exports of different modules as ambiguous",
+      "test/re-exports/contention-kinds.test.ts > reports both entries of an ambiguous re-export cycle",
+      "test/re-exports/contention-kinds.test.ts > reports an explicit re-export over a star candidate as shadowed",
+      "test/re-exports/contention-kinds.test.ts > reports a winning namespace re-export as shadowed",
+      "test/re-exports/contention-kinds.test.ts > separates converged aliases from ambiguous ones",
+      "test/re-exports/contention-kinds.test.ts > reports namespace re-exports of one module as converged without a position",
+      "test/re-exports/contention-kinds.test.ts > reports the ambiguous alias site from the defining module",
+      "test/re-exports/contention-kinds.test.ts > does not converge a name that a cycle relays back to its own barrel",
+      "test/re-exports/contention-kinds.test.ts > reports the same contention for a file whether or not its cone is cached",
+      "test/session/session.contention.test.ts > reports branching contention for all files in chain",
+      "test/session/session.contention.test.ts > identifies shadowed contention with a winner",
+      "test/session/session.contention.test.ts > reports the shadowing site from the shadowed definition",
+      "test/session/session.contention.test.ts > orders the described file own site before the site it shadows in turn",
+      "test/session/session.contention.test.ts > reports the fan-in from the barrel that combines the paths, not from its consumer"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/graph-explorer/contention-demand.test.ts",
+      "packages/knip/test/graph-explorer/contention.test.ts",
+      "packages/knip/test/re-exports/builtin-origins.test.ts",
+      "packages/knip/test/re-exports/contention-kinds.test.ts",
+      "packages/knip/test/session/session.contention.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/graph-explorer/contention-demand.test.ts",
+      "packages/knip/test/graph-explorer/contention.test.ts",
+      "packages/knip/test/re-exports/builtin-origins.test.ts",
+      "packages/knip/test/re-exports/contention-kinds.test.ts",
+      "packages/knip/test/session/session.contention.test.ts",
+      "packages/knip/test/session/util.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph-explorer/operations/get-contention.ts",
+      "packages/knip/src/session/file-descriptor.ts",
+      "packages/knip/src/session/index.ts",
+      "packages/knip/src/session/types.ts"
+    ],
+    "changed_source_lines": 438,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 15,
+    "order": 5
+  },
+  {
+    "repo": "knip",
+    "commit": "52511b59b72220febcbef77c8cc0c23252fd98cb",
+    "parent": "78c2c4330b7144d23ecd4112f1274cbb743e24b1",
+    "date": "2026-11-05",
+    "task_text": {
+      "text": "Make performance measurements reusable and cover analysis phases",
+      "subject": "Make performance measurements reusable and cover analysis phases",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "Honor selective plugin timers and measure configuration loading,\nvalidation, graph building, and analysis, including session re-analysis.\n\nPreserve registered histograms across resets, collect memory samples\nsynchronously, and expose precise statistics without observer delays.\nKeep tests independent of process flags and the shared observer.",
+    "fail_to_pass": [
+      "test/cli/cli-performance.test.ts > Select plugin timings without enabling every performance timer",
+      "test/cli/cli-performance.test.ts > Measure configuration and analysis phases independently",
+      "test/util/performance.test.ts > Make Knip memory samples available immediately and ignore unrelated marks",
+      "test/util/performance.test.ts > Keep existing timer wrappers usable after resetting measurements",
+      "test/util/performance.test.ts > Restart the run clock when resetting measurements",
+      "test/util/performance.test.ts > Separate process time from run time and stop timing before statistics are printed",
+      "test/util/performance.test.ts > Expose precise statistics without tying snapshots to mutable measurements"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/cli/cli-performance.test.ts",
+      "packages/knip/test/util/performance.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/test/cli/cli-performance.test.ts",
+      "packages/knip/test/helpers/exec.ts",
+      "packages/knip/test/util/performance.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/graph/analyze.ts",
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/plugins.ts",
+      "packages/knip/src/util/Performance.ts",
+      "packages/knip/src/util/create-options.ts",
+      "packages/knip/src/util/load-config.ts",
+      "packages/knip/src/util/parse-configuration.ts"
+    ],
+    "changed_source_lines": 128,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 22,
+    "order": 6
+  },
+  {
+    "repo": "knip",
+    "commit": "cd1cc4ceb15f16edd92c9c5d784b0352890ee54e",
+    "parent": "b128d47b10bed02ac640c8161df7166367fa7939",
+    "date": "2026-11-10",
+    "task_text": {
+      "text": "Scope dynamic import namespace bindings to their callback or block",
+      "subject": "Scope dynamic import namespace bindings to their callback or block",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/imports/basic.test.ts > Support various ways to import modules"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/imports/basic/await-var-try.ts",
+      "packages/knip/fixtures/imports/basic/index.ts",
+      "packages/knip/fixtures/imports/basic/scope-nested.ts",
+      "packages/knip/fixtures/imports/basic/scope-shared.ts",
+      "packages/knip/fixtures/imports/basic/scope-static.ts",
+      "packages/knip/fixtures/imports/basic/scope-top-level.ts",
+      "packages/knip/fixtures/imports/basic/then-reject-arg.ts",
+      "packages/knip/fixtures/imports/basic/then-reject-static.ts",
+      "packages/knip/fixtures/imports/basic/var-nested-init.ts",
+      "packages/knip/fixtures/imports/basic/var-then-static.ts",
+      "packages/knip/fixtures/imports/basic/var-then.ts",
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/get-imports-and-exports.ts",
+      "packages/knip/src/typescript/visitors/imports.ts",
+      "packages/knip/src/typescript/visitors/shadow.ts",
+      "packages/knip/src/typescript/visitors/walk.ts"
+    ],
+    "changed_source_lines": 119,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 21,
+    "order": 7
+  },
+  {
+    "repo": "knip",
+    "commit": "9b3ab3778523b52a66021b4f43bda620f0868d5e",
+    "parent": "f0365bae0e40ce402e494f11336fb4ce68d6872a",
+    "date": "2026-07-25",
+    "task_text": {
+      "text": "Track script catalog references across scoped runs",
+      "subject": "Track script catalog references across scoped runs",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/dependencies/catalog.pnpm.test.ts > Should track dependency and script catalog references outside the selected workspaces"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/dependencies/catalog.pnpm.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/consumer/package.json",
+      "packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml",
+      "packages/knip/test/dependencies/catalog.pnpm.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/binaries/create-script-parser-context.ts",
+      "packages/knip/src/graph/build.ts",
+      "packages/knip/src/run.ts"
+    ],
+    "changed_source_lines": 74,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 10,
+    "order": 8
+  },
+  {
+    "repo": "knip",
+    "commit": "ad541764ca7d3c062236661677d1d66d5275122f",
+    "parent": "38071db87e9023e5dd61173ce32f9020a1a5d7ff",
+    "date": "2026-10-08",
+    "task_text": {
+      "text": "Separate Expo Router plugin; remove expo-router entry points from Expo plugin",
+      "subject": "Separate Expo Router plugin; remove expo-router entry points from Expo plugin (#2128)",
+      "pr": 2128,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/expo-router.test.ts > Find route entries with the Expo Router plugin",
+      "test/plugins/expo5.test.ts > Find dependencies with the Expo plugin (5)",
+      "test/plugins/expo6.test.ts > Find dependencies with the Expo plugin (6)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/expo-router.test.ts",
+      "packages/knip/test/plugins/expo3.test.ts",
+      "packages/knip/test/plugins/expo5.test.ts",
+      "packages/knip/test/plugins/expo6.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/expo-router/app.config.json",
+      "packages/knip/fixtures/plugins/expo-router/node_modules/expo/package.json",
+      "packages/knip/fixtures/plugins/expo-router/package.json",
+      "packages/knip/fixtures/plugins/expo-router/src/app/unused.ts",
+      "packages/knip/fixtures/plugins/expo-router/src/screens/index.tsx",
+      "packages/knip/fixtures/plugins/expo3/app/_layout.ts",
+      "packages/knip/fixtures/plugins/expo4/app/index.tsx",
+      "packages/knip/fixtures/plugins/expo4/package.json",
+      "packages/knip/fixtures/plugins/expo5/app/index.tsx",
+      "packages/knip/fixtures/plugins/expo5/index.ts",
+      "packages/knip/fixtures/plugins/expo5/src/app/App.tsx",
+      "packages/knip/fixtures/plugins/expo5/src/app/unused.ts",
+      "packages/knip/fixtures/plugins/expo6/app.json",
+      "packages/knip/fixtures/plugins/expo6/app/_layout.tsx",
+      "packages/knip/fixtures/plugins/expo6/node_modules/expo/package.json",
+      "packages/knip/fixtures/plugins/expo6/package.json",
+      "packages/knip/fixtures/plugins/expo6/src/entry.js",
+      "packages/knip/test/plugins/expo-router.test.ts",
+      "packages/knip/test/plugins/expo3.test.ts",
+      "packages/knip/test/plugins/expo5.test.ts",
+      "packages/knip/test/plugins/expo6.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/expo-router/index.ts",
+      "packages/knip/src/plugins/expo/helpers.ts",
+      "packages/knip/src/plugins/expo/index.ts",
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts"
+    ],
+    "changed_source_lines": 95,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 10,
+    "order": 9
+  },
+  {
+    "repo": "knip",
+    "commit": "d05e775c9a3a5676dc9eadcc1093f7d9983efd06",
+    "parent": "605c9049f73838beb1c6fee83c6a5421ae1a6d07",
+    "date": "2026-07-15",
+    "task_text": {
+      "text": "Attribute imports of aliased packages to the declared dependency",
+      "subject": "Attribute imports of aliased packages to the declared dependency",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/dependencies/aliased-packages-ancestor.test.ts > Prefer the alias declared in the closest workspace over the real package in an ancestor",
+      "test/dependencies/aliased-packages.test.ts > Attribute imports of npm/jsr/catalog aliased packages to the declared alias",
+      "test/dependencies/aliased-packages.test.ts > Report a production import of a dev-only aliased package in strict mode",
+      "test/resolution/tsconfig-types-references.test.ts > Attribute referenced tsconfig.json compilerOptions.types to the owning workspace"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/dependencies/aliased-packages-ancestor.test.ts",
+      "packages/knip/test/dependencies/aliased-packages.test.ts",
+      "packages/knip/test/resolution/tsconfig-types-references.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/index.ts",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/node_modules/.pnpm/@org+styled-lib@1.0.0/node_modules/@org/styled-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/node_modules/.pnpm/@org+styled-lib@1.0.0/node_modules/@org/styled-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/node_modules/@org/styled-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/node_modules/@org/styled-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/node_modules/styled",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/packages/app/index.ts",
+      "packages/knip/fixtures/dependencies/aliased-packages-ancestor/packages/app/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/index.ts",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@jsr+deno__doc@0.1.0/node_modules/@jsr/deno__doc/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@jsr+deno__doc@0.1.0/node_modules/@jsr/deno__doc/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+plotted-lib@1.0.0/node_modules/@org/plotted-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+plotted-lib@1.0.0/node_modules/@org/plotted-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+plotted-lib@2.0.0/node_modules/@org/plotted-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+plotted-lib@2.0.0/node_modules/@org/plotted-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+styled-lib@1.0.0/node_modules/@org/styled-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+styled-lib@1.0.0/node_modules/@org/styled-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+themed-lib@1.0.0/node_modules/@org/themed-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+themed-lib@1.0.0/node_modules/@org/themed-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+tinted-lib@1.0.0/node_modules/@org/tinted-lib/index.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/.pnpm/@org+tinted-lib@1.0.0/node_modules/@org/tinted-lib/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/@deno/doc",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/@org/mirror-target/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/@org/mirror-target/util.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/mirrored/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/mirrored/util.js",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/plotted-v1",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/plotted-v2",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/styled",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/themed",
+      "packages/knip/fixtures/dependencies/aliased-packages/node_modules/tinted",
+      "packages/knip/fixtures/dependencies/aliased-packages/package.json",
+      "packages/knip/fixtures/dependencies/aliased-packages/pnpm-workspace.yaml",
+      "packages/knip/fixtures/dependencies/aliased-packages/tsconfig.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/package.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/node_modules/@types/chrome/index.d.ts",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/node_modules/@types/chrome/package.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/package.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/src/index.ts",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/tsconfig.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/app/tsconfig.test.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/plugin/package.json",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/plugin/src/index.ts",
+      "packages/knip/fixtures/resolution/tsconfig-types-references/packages/plugin/tsconfig.json",
+      "packages/knip/test/dependencies/aliased-packages-ancestor.test.ts",
+      "packages/knip/test/dependencies/aliased-packages.test.ts",
+      "packages/knip/test/resolution/tsconfig-types-references.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/ast-nodes.ts",
+      "packages/knip/src/typescript/get-imports-and-exports.ts",
+      "packages/knip/src/typescript/resolve-module-names.ts",
+      "packages/knip/src/util/create-input-handler.ts"
+    ],
+    "changed_source_lines": 81,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 11,
+    "order": 10
+  },
+  {
+    "repo": "knip",
+    "commit": "86ffab7bcdd095631d6b0b17254e8acd6b5022bc",
+    "parent": "baff301f2dceda97bf8bf73809d811cc44c72c8c",
+    "date": "2026-07-21",
+    "task_text": {
+      "text": "Improve Nuxt and Nitro plugin resolution",
+      "subject": "Improve Nuxt and Nitro plugin resolution",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/nuxt-no-root-tsconfig.test.ts > Resolve nuxt aliases without a root tsconfig.json",
+      "test/plugins/nuxt-no-root-tsconfig.test.ts > Resolve local nuxt modules in production mode",
+      "test/plugins/nuxt-no-root-tsconfig.test.ts > Classify package nuxt modules as production dependencies in strict mode",
+      "test/plugins/nuxt.test.ts > Find dependencies with the Nuxt plugin without a config file"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/nuxt-no-root-tsconfig.test.ts",
+      "packages/knip/test/plugins/nuxt.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/nitro/server/routes/index.ts",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/app.vue",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/modules/default-source-consumer.ts",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/node_modules/nuxt-module/index.js",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/node_modules/nuxt-module/package.json",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/node_modules/nuxt/kit.js",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/node_modules/nuxt/package.json",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/nuxt.config.ts",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/package.json",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/relative-layer/nuxt.config.ts",
+      "packages/knip/fixtures/plugins/nuxt-no-root-tsconfig/relative-layer/src/modules/layer-module.ts",
+      "packages/knip/fixtures/plugins/nuxt/app.vue",
+      "packages/knip/fixtures/plugins/nuxt/nuxt.config.ts",
+      "packages/knip/fixtures/plugins/nuxt/package.json",
+      "packages/knip/test/plugins/nuxt-no-root-tsconfig.test.ts",
+      "packages/knip/test/plugins/nuxt.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/nitro/index.ts",
+      "packages/knip/src/plugins/nuxt/index.ts"
+    ],
+    "changed_source_lines": 35,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 10,
+    "order": 11
+  },
+  {
+    "repo": "knip",
+    "commit": "4f78d162c4f40e7769a296c18bbfe4f342fd211d",
+    "parent": "29b84318150d114b03499da85fcf89f246896e53",
+    "date": "2026-11-10",
+    "task_text": {
+      "text": "Keep the captured import binding in alias and container records",
+      "subject": "Keep the captured import binding in alias and container records",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/imports/basic.test.ts > Support various ways to import modules"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/imports/basic/alias-dynamic.ts",
+      "packages/knip/fixtures/imports/basic/alias-static.ts",
+      "packages/knip/fixtures/imports/basic/container-dynamic.ts",
+      "packages/knip/fixtures/imports/basic/container-shadow.ts",
+      "packages/knip/fixtures/imports/basic/container-static.ts",
+      "packages/knip/fixtures/imports/basic/index.ts",
+      "packages/knip/fixtures/imports/basic/spread-shadow.ts",
+      "packages/knip/test/imports/basic.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/typescript/get-imports-and-exports.ts",
+      "packages/knip/src/typescript/visitors/imports.ts",
+      "packages/knip/src/typescript/visitors/members.ts",
+      "packages/knip/src/typescript/visitors/walk.ts"
+    ],
+    "changed_source_lines": 80,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 15,
+    "order": 12
+  },
+  {
+    "repo": "knip",
+    "commit": "11e94509bd0f350d747facf4003fc5b248d1b02d",
+    "parent": "34dbccf25359f9e9fefe9d0be6ef2ec0252223cc",
+    "date": "2026-09-23",
+    "task_text": {
+      "text": "Refactor and separate concerns w/ new typescript-content-mapper plugin",
+      "subject": "Refactor and separate concerns w/ new typescript-content-mapper plugin",
+      "pr": null,
+      "issues": []
+    },
+    "commit_body": "",
+    "fail_to_pass": [
+      "test/plugins/typescript-content-mapper.test.ts > Find dependencies with the TypeScript Content Mapper plugin",
+      "test/plugins/typescript-content-mapper.test.ts > Find dependencies with the TypeScript Content Mapper plugin (production)"
+    ],
+    "fail_on_commit": [],
+    "missing_on_parent": 0,
+    "test_files": [
+      "packages/knip/test/plugins/typescript-content-mapper.test.ts"
+    ],
+    "test_support_files": [
+      "packages/knip/fixtures/plugins/typescript-content-mapper/package.json",
+      "packages/knip/fixtures/plugins/typescript/tsconfig.content-mapper.json",
+      "packages/knip/test/plugins/typescript-content-mapper.test.ts"
+    ],
+    "changed_source_files": [
+      "packages/knip/src/plugins/index.ts",
+      "packages/knip/src/plugins/mdx/index.ts",
+      "packages/knip/src/plugins/typescript-content-mapper/index.ts",
+      "packages/knip/src/plugins/typescript-content-mapper/types.ts",
+      "packages/knip/src/plugins/typescript/content-mappers.ts",
+      "packages/knip/src/plugins/typescript/index.ts",
+      "packages/knip/src/schema/plugins.ts",
+      "packages/knip/src/types/PluginNames.ts",
+      "packages/knip/src/types/tsconfig-json.ts"
+    ],
+    "changed_source_lines": 127,
+    "signatures": [],
+    "round": 3,
+    "source_hunks": 17,
+    "order": 13
   }
 ]

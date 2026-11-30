@@ -1,6 +1,6 @@
 // End-to-end evaluation (EVALUATION_PLAN.md and its Changes): signals per source hunk, the primary metric, the
 // secondary metrics, the random and confidence baselines, the ablation, critical-flag counts and resolved rates.
-// Usage: bun study/scripts/evaluate.ts [--split development|holdout] [--signals none|eligible|all] [--out <file>]
+// Usage: bun study/scripts/evaluate.ts [--split development|holdout|large] [--signals none|eligible|all] [--out <file>]
 //   --signals computes missing signal files (static-signals.ts, coverage-signals.ts) first: "eligible" for the tasks
 //   that can enter the primary metric, "all" for every complete run. A failed run with at least 2 source hunks is
 //   only touched when its labels are committed (labels first, Changes 2026-11-29).
@@ -243,7 +243,7 @@ async function main() {
       out: { type: "string" },
     },
   }).values
-  if (!["development", "holdout"].includes(args.split!)) throw new Error("--split is development or holdout")
+  if (!["development", "holdout", "large"].includes(args.split!)) throw new Error("--split is development, holdout or large")
   if (!["none", "eligible", "all"].includes(args.signals!)) throw new Error("--signals is none, eligible or all")
   const split: Record<string, { repo: string; commit: string }[]> = await Bun.file(path.join(studyDir, "tasks", "holdout.json")).json()
   const names = split[args.split!]!.map((item) => `${item.repo}-${item.commit.slice(0, 8)}`)

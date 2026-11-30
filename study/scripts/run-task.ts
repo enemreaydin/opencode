@@ -49,7 +49,7 @@ const maxCost = Number(args["max-cost"])
 const maxSteps = Number(args["max-steps"])
 
 const candidates: Candidate[] = await Bun.file(path.join(studyDir, "tasks", "candidates.json")).json()
-const holdout: { holdout: { commit: string }[] } = await Bun.file(path.join(studyDir, "tasks", "holdout.json")).json()
+const holdout: { holdout: { commit: string }[]; large?: { commit: string }[] } = await Bun.file(path.join(studyDir, "tasks", "holdout.json")).json()
 const task = requireTask(args.task)
 const repo = repoNamed(task.repo)
 const id = `${task.repo}-${task.commit.slice(0, 8)}`
@@ -214,8 +214,9 @@ function requireTask(prefix: string) {
   const matches = candidates.filter((candidate) => candidate.commit.startsWith(prefix))
   if (matches.length !== 1) throw new Error(`--task ${prefix} matches ${matches.length} candidates`)
   // Hold-out tasks are used once, at the end (EVALUATION_PLAN.md).
-  if (holdout.holdout.some((item) => item.commit === matches[0]!.commit) && !args["allow-holdout"])
-    throw new Error(`${prefix} is a hold-out task; pass --allow-holdout only for the final run`)
+  // The large-diff tasks (pre-registered 2026-11-30) are run once, like the hold-out.
+  if ([...holdout.holdout, ...(holdout.large ?? [])].some((item) => item.commit === matches[0]!.commit) && !args["allow-holdout"])
+    throw new Error(`${prefix} is a hold-out or large-diff task; pass --allow-holdout only for the final run`)
   return matches[0]!
 }
 
