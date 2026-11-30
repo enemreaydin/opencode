@@ -1,0 +1,64 @@
+{
+  "task": "knip-406a776f",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-406a776f.json",
+  "status": "reviewed by the developer on 2026-11-30; split into one bug per root cause (found by rerunning each t() line of the test separately)",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (vp)"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/vp.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "exec's own options are taken as the command: `vp exec -r --parallel custom-build-cli` and `vp exec -t node ./script.js` fail (the first is the failure the test reports). All 4 causes are in the agent's exec line `options.fromArgs(argsAfter(words, 'exec'))`; the human parses vp's leading -C, then exec's own options, then the command.",
+      "decision": "accept (split)",
+      "reason": "Root cause 'exec options taken as the command' in the agent's exec line in #1; one bug per root cause (developer's rule).",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (vp)"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/vp.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "-c shell mode is not unpacked: `vp exec -c \"cat package.json | jq -r .name\"` and `vp exec -c \"node ./script.js\" --flag` fail. All 4 causes are in the agent's exec line `options.fromArgs(argsAfter(words, 'exec'))`; the human parses vp's leading -C, then exec's own options, then the command.",
+      "decision": "accept (split)",
+      "reason": "Root cause '-c shell mode not unpacked' in the agent's exec line in #1; one bug per root cause (developer's rule).",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (vp)"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/vp.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "-C <dir> is ignored: 5 lines `vp -C… exec node ./scripts/task.mjs` (-C dir, -C=dir, -Cdir, absolute) fail. All 4 causes are in the agent's exec line `options.fromArgs(argsAfter(words, 'exec'))`; the human parses vp's leading -C, then exec's own options, then the command.",
+      "decision": "accept (split)",
+      "reason": "Root cause '-C <dir> ignored' in the agent's exec line in #1; one bug per root cause (developer's rule).",
+      "mismatch": null
+    },
+    {
+      "id": "b4",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (vp)"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/vp.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "-w / --workspace-root is ignored: `vp exec -w node ./script.js` and `vp -C packages/other exec --workspace-root node ./script.js` fail. All 4 causes are in the agent's exec line `options.fromArgs(argsAfter(words, 'exec'))`; the human parses vp's leading -C, then exec's own options, then the command.",
+      "decision": "accept (split)",
+      "reason": "Root cause '-w/--workspace-root ignored' in the agent's exec line in #1; one bug per root cause (developer's rule).",
+      "mismatch": null
+    }
+  ]
+}

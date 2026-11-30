@@ -1,0 +1,30 @@
+{
+  "task": "knip-c52737d4",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c52737d4.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/flue.test.ts > Find dependencies with the Flue plugin"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/flue/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "Flue agents are files by convention: agent, agents/* or agents/*/agent under .flue/, src/ or the root (human: agentsPattern). The agent finds agents only by scanning for a 'use agent' directive (the issue's guess), so src/agents/triage.ts and src/agents/support/agent.ts are reported unused (files 3 vs 1)."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/flue-config.test.ts > Find dependencies with the Flue plugin and custom entries"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/flue/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden config sets app: './server/routes.ts' and agents: 'assistants/*.ts', so .flue/app.ts is not an entry and must be reported unused. The agent's resolveFromAST always adds the default {app,db,cloudflare} paths as entries, also when the config overrides them (the human uses the config value instead of the default), and ignores the agents option, so assert('.flue/app.ts' in issues.files) fails."
+    }
+  ]
+}

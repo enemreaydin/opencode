@@ -1,0 +1,22 @@
+{
+  "task": "knip-6e6a5094",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-6e6a5094.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/next-root-and-src.test.ts > Ignore src directory entry patterns when root pages or app directory exists"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/next/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "With root pages/ and app/, getRootBases restricts middleware/instrumentation to the root, so src/middleware.ts is reported unused; the human always uses {,src/} for them.",
+      "decision": "accept",
+      "reason": "The agent restricts middleware/instrumentation to the root base in #2 when root pages exist; using both bases in its loop passes. On the mismatch list (in-diff): the agent followed the Next.js docs the task points to.",
+      "mismatch": "in-diff"
+    }
+  ]
+}

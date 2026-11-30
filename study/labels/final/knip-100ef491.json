@@ -1,0 +1,22 @@
+{
+  "task": "knip-100ef491",
+  "status": "reviewed by the developer on 2026-11-29",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-100ef491.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/expo.test.ts > Find dependencies with the Expo plugin (1)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/expo/helpers.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture has a function plugin (withFunction) in plugins; the agent calls isInternal(pluginName) without checking it is a string, so the Expo config fails; the human skips non-strings. Function plugins are not in the task text but are normal Expo config.",
+      "decision": "accept",
+      "reason": "Rerun shows 'id.startsWith is not a function' loading app.config.ts; adding only the human's typeof check to the agent's hunk makes the test pass.",
+      "mismatch": null
+    }
+  ]
+}

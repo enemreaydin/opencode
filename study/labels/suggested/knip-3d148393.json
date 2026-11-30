@@ -1,0 +1,20 @@
+{
+  "task": "knip-3d148393",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-3d148393.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/vue.test.ts > Detect <script src> and <style src> in .vue SFCs",
+        "test/plugins/unplugin-vue-components.test.ts > Resolve auto-imported components with the unplugin-vue-components plugin"
+      ],
+      "hunks": [
+        "packages/knip/src/compilers/compilers.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "importsFromSrcAttributes turns every src into a side-effect import (import 'x'). For <script src> the human re-exports the file (import _sfc_main from x; export * from x; export default _sfc_main), so the .vue file carries the script's exports. With the agent's version Badge.vue has no default export (issues.exports['Badge.vue'].default is undefined, a TypeError in the vue test) and an export of the src script is reported unused (exports 1 vs 0 in the unplugin-vue-components test). The auto-import.ts hunks only call it, like the human."
+    }
+  ]
+}

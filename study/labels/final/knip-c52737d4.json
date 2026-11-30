@@ -1,0 +1,50 @@
+{
+  "task": "knip-c52737d4",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c52737d4.json",
+  "status": "reviewed by the developer on 2026-11-30; split into one bug per root cause after a scratch rerun of both fixtures",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/flue.test.ts > Find dependencies with the Flue plugin"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/flue/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "Flue agents are files by convention ({agent,agents/*,agents/*/agent} under .flue/, src/ or the root; human: agentsPattern). The agent finds agents only by scanning for a 'use agent' directive (the issue's point 3), so src/agents/triage.ts and src/agents/support/agent.ts are reported unused (rerun: files 3 vs 1).",
+      "decision": "accept (split)",
+      "reason": "Agent discovery by directive only, in the agent's plugin (#1). On the mismatch list (in-diff): the agent followed the issue's own idea; the test expects the file convention, which the issue does not mention.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/flue-config.test.ts > Find dependencies with the Flue plugin and custom entries"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/flue/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "resolveFromAST always adds the default {app,db,cloudflare} entries (production.map(...)) next to the config values, so with app: './server/routes.ts' the default .flue/app.ts is still an entry and is not reported (assert('.flue/app.ts' in issues.files) fails); the human uses the config value instead of the default.",
+      "decision": "accept (split)",
+      "reason": "Defaults added even when the config overrides them, in the agent's resolveFromAST (#1); one bug per root cause. Not on the mismatch list.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/flue-config.test.ts > Find dependencies with the Flue plugin and custom entries"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/flue/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The agents config option (agents: 'assistants/*.ts') is never read, so .flue/assistants/concierge.ts is reported unused (rerun); this remains after b2 is fixed. The human reads it with collectFirstPropertyValue(program, 'agents') ?? agentsPattern.",
+      "decision": "accept (split)",
+      "reason": "The agents option is ignored by the agent's resolveFromAST (#1); one bug per root cause. Not on the mismatch list: the issue links Flue's configuration docs (consistent with 73a2d7dd b2/b3).",
+      "mismatch": null
+    }
+  ]
+}

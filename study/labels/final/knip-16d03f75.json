@@ -1,0 +1,79 @@
+{
+  "task": "knip-16d03f75",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-16d03f75.json",
+  "note": "15 failed tests are labeled. 5 more hidden tests (package preprocessors, with-args) have status skipped: they are written skipIfBun and are skipped under bun for the human solution too; they are not fail-to-pass and are left out.",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/cli/cli-preprocessor.test.ts > knip --preprocessor ./index.js",
+        "test/cli/cli-preprocessor.test.ts > knip --preprocessor ./index.ts",
+        "test/cli/cli-preprocessor.test.ts > knip --preprocessor {cwd}/index.js",
+        "test/cli/cli-preprocessor.test.ts > knip --preprocessor ./chain-async.js --preprocessor ./chain-sync.js",
+        "test/cli/config-preprocessor.test.ts > knip with preprocessor in config",
+        "test/cli/config-preprocessor.test.ts > knip --strict with preprocessor in config",
+        "test/cli/config-preprocessor.test.ts > knip with preprocessor in a workspace",
+        "test/cli/config-preprocessor.test.ts > knip --strict with preprocessor in a workspace",
+        "test/cli/config-preprocessor.test.ts > knip --preprocessor overrides config preprocessor",
+        "test/cli/config-preprocessor.test.ts > knip with multiple preprocessors in config",
+        "test/cli/config-preprocessor.test.ts > knip exits without error when a preprocessor clears the hints",
+        "test/session/session.preprocessor.test.ts > session preprocessors do not mutate collector state",
+        "test/session/session.preprocessor.test.ts > session does not run preprocessors when they are not configured"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The preprocessor runs (its output line is printed), but the preprocessor file and what it imports are reported unused: knip-preprocessor as an unused devDependency for --preprocessor ./index.js, preprocessor.js / tools/preprocessor.js / override.js / first.js second.js as unused files, preprocessor-helper as an unused devDependency. The human registers every preprocessor specifier in graph/build.ts (a local one as a deferResolveEntry in the workspace that holds it, a package as an optional dependency); the agent's diff does not touch build.ts. Second-cause check (2026-11-30): the registration also blocks 3 more tests: clears the hints (clear-hints.js reported unused), do not mutate collector state (preprocessor.js reported unused), and does not run preprocessors when not configured (a configured preprocessor must stay referenced when --preprocessor overrides it).",
+      "decision": "missing code",
+      "reason": "The registration belongs in graph/build.ts, which the agent never changed.",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/cli/config-preprocessor.test.ts > knip with preprocessorOptions in config",
+        "test/session/session.preprocessor.test.ts > session does not run preprocessors when they are not configured",
+        "test/session/session.preprocessor.test.ts > session runs configured preprocessors for issues and results"
+      ],
+      "hunks": [
+        "packages/knip/src/schema/configuration.ts#1",
+        "packages/knip/src/util/reporter.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixtures set preprocessorOptions in knip.json. The agent's schema adds preprocessor but not preprocessorOptions, so the config is rejected (ZodError unrecognized_keys preprocessorOptions in the session tests; empty output instead of \"hi from config preprocessor, you gave me: cupcake\"). The task text does not name preprocessorOptions: partly a naming/spec gap. Second-cause check (2026-11-30): the schema key alone leaves 'preprocessorOptions in config' failing; the agent's createReporterOptions line in util/reporter.ts#1 reads preprocessorOptions only from the CLI and has to change too.",
+      "decision": "accept",
+      "reason": "The agent wrote the schema block but left out preprocessorOptions; the fix adds a key next to its own line (same as 8dd4fa20).",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/cli/config-preprocessor.test.ts > knip exits without error when a preprocessor clears the hints"
+      ],
+      "hunks": [
+        "packages/knip/src/cli.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "The preprocessor clears the configuration hints, but knip exits with 1 instead of 0. The agent keeps const { configurationHints, tagHints } = results from the unprocessed results (the human removes it and uses the preprocessed data), so hints the preprocessor removed still decide the exit code.",
+      "decision": "accept",
+      "reason": "The agent added the line that reads the hints from the raw results; the fix reads them from the preprocessed data.",
+      "mismatch": null
+    },
+    {
+      "id": "b4",
+      "tests": [
+        "test/session/session.preprocessor.test.ts > session preprocessors do not mutate collector state",
+        "test/session/session.preprocessor.test.ts > session runs configured preprocessors for issues and results"
+      ],
+      "hunks": [
+        "packages/knip/src/session/session.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "The first session.getIssues() is expected to return the preprocessed result (no unused files); the agent's session returns unused.ts and preprocessor.js. preprocessor.js shares b1's cause; unused.ts being listed means the session's issues were not passed through the preprocessor on this path. Less certain than b1-b3: I did not trace the session code path further. Second-cause check (2026-11-30): 'session runs configured preprocessors for issues and results' passes only with b4 fixed as well.",
+      "decision": "accept",
+      "reason": "A bug is in the diff if fixing it requires changing or replacing lines the agent wrote: the agent handled preprocessed issues itself but chose a separate async method and left getIssues raw; the fix undoes that design, so it is in #3.",
+      "mismatch": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "task": "knip-6d44e532",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-6d44e532.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/oxlint-runtime-vite-disabled.test.ts > Resolve Oxlint runtime vite-disabled",
+        "test/plugins/oxlint-runtime-vite-excluded.test.ts > Resolve Oxlint runtime vite-excluded"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/oxlint/index.ts#4"
+      ],
+      "missing_code": false,
+      "evidence": "The agent's oxlint plugin keeps vite.config.* in its own config list and reads lint from it in resolveConfig (#4). The human removes vite.config from the oxlint plugin and reads lint from the config the Vite/Vitest plugin loaded, so it follows that plugin's settings. With \"vite\": false or vite.config: ['custom.config.ts'], the expected result is both eslint plugins unused; the agent's version still credits them from vite.config.ts (actual [] vs expected [react-hooks, regexp])."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/oxlint-runtime-function.test.ts > Resolve Oxlint runtime function"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/oxlint/index.ts#4"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden vite.config.ts exports an async function of { command, mode, ssrBuild }. The agent calls config() with no argument, so the destructuring fails and nothing is credited (eslint-plugin-regexp and eslint-plugin-react-hooks reported unused). The human gets the lint config through the Vitest plugin's getConfigs, which calls the function for each command and mode."
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/oxlint-runtime-settings.test.ts > Resolve Oxlint runtime settings"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "eslint-plugin-react-hooks is named only in overrides[].settings of the lint config. The human adds getInputsFromSettings(override.settings) to the overrides loop of resolveExtendedConfig (and settings to the Override type); the agent leaves resolveExtendedConfig unchanged, so react-hooks is reported unused. The top-level settings (eslint-plugin-regexp, from an imported settings.ts) are credited."
+    }
+  ]
+}

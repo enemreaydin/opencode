@@ -1,0 +1,22 @@
+{
+  "task": "knip-a75309ed",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-a75309ed.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/workspaces/tsconfig-package-extends.test.ts > Include transitive workspace dependencies of the selected workspace"
+      ],
+      "hunks": [
+        "packages/knip/src/ConfigurationChief.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "Scratch run of knip on the hidden fixture with the agent's code: includedWorkspaceDirs contains the root and packages/ignored, which the test excludes. The human skips directories that are not workspaces (!graph.has(dir)). Fixture root has ignoreWorkspaces: [packages/ignored]. Scratch check: adding `|| !graph.has(d)` to the agent's skip condition makes the test pass. (The task has 2 source hunks, the docs hunk counts.)",
+      "decision": "accept",
+      "reason": "The agent's addDependencies loop in #1 adds every dependency dir, including non-workspaces and the ignored workspace. Not on the mismatch list.",
+      "mismatch": null
+    }
+  ]
+}

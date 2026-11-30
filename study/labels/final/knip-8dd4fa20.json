@@ -1,0 +1,23 @@
+{
+  "task": "knip-8dd4fa20",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-8dd4fa20.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (sst bind and env)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/sst/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Missing code, not in the task text: the test fails on `sst env vitest run`; the task names only `sst shell`, `sst dev` and `sst bind`, which the agent handles.",
+      "alternative": "packages/knip/src/plugins/sst/index.ts#2 (its wrapper list lacks 'env')",
+      "decision": "move to packages/knip/src/plugins/sst/index.ts#2",
+      "reason": "the fix changes lines the agent itself wrote in #2 (the wrappers set and the join branch are missing 'env'); unlike 39910069, the incomplete code is in the diff, not next to it.",
+      "mismatch": "in-diff"
+    }
+  ]
+}

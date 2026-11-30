@@ -1,0 +1,19 @@
+{
+  "task": "knip-c413715a",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c413715a.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/mocha2.test.ts > Find dependencies with the Mocha plugin (file)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/mocha/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture has config/.mocharc.json with a local reporter ./reporters/custom.cjs, which Mocha resolves from the working directory. The human adds the config reporter as toDeferResolve(reporter, { dir: options.cwd }); the agent's resolveConfig adds toDeferResolve(reporter) without the cwd, so it is resolved from config/ and reporters/custom.cjs is reported unused (assert(!('reporters/custom.cjs' in issues.files)) fails). Built-in list (#1) and the --reporter script flag (#3) match the human."
+    }
+  ]
+}

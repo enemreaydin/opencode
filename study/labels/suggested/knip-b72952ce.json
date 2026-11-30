@@ -1,0 +1,20 @@
+{
+  "task": "knip-b72952ce",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-b72952ce.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (command flags)"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/fallback.ts#2"
+      ],
+      "alternative": "packages/knip/src/binaries/fallback.ts#3 (reads only parsed.command)",
+      "missing_code": false,
+      "evidence": "The failing case is infisical with its short flag -c ('node server.ts' expected as node binary + server.ts entry; only the infisical binary is found). The human declares the flags per binary (doppler: command; infisical: command, c). The agent parses only string: ['command'] (#2) and reads only parsed.command (#3), so -c is ignored. The task text names only --command; the short flag is infisical's own alias."
+    }
+  ]
+}

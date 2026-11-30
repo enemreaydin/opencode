@@ -1,0 +1,49 @@
+{
+  "task": "knip-3c2c1a53",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-3c2c1a53.json",
+  "reproduction": "scratch run (parent + diff.patch + the commit's test tree, as in the recheck) to read the CLI output diffs, which the junit report does not contain",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export explains ambiguous barrel value exports",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export explains ambiguous barrel type exports",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export reports collisions in both namespaces",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export limits export type star collisions to the type namespace",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export reports cross-namespace competitors",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps expression defaults distinct from their referenced binding",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export distinguishes bindings from the same defining module",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export distinguishes namespace exports of different modules",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export prioritizes exact ambiguous exports over matching enum members",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export still traces a collision origin"
+      ],
+      "hunks": [
+        "packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts#1"
+      ],
+      "alternative": "packages/knip/src/graph-explorer/operations/build-exports-tree.ts#4 (calls it for reExportStar children)",
+      "missing_code": false,
+      "evidence": "Real ambiguities are not explained. For a plain barrel (export * from fruits.ts and vegetables.ts, both exporting foo) the expected trace is `barrel.ts:foo` + `└── ambiguous star export: [fruits.ts, vegetables.ts]`; the agent prints knip's existing `barrel.ts:foo [ambiguous]` tree with one child per origin. The agent's formatter prints exactly the expected line when getAmbiguousStarExport returns a result, so the detection in get-ambiguous-star-export.ts returns nothing in these cases (value, type and both-namespace collisions, cross-namespace competitors, expression defaults, two bindings of one module, namespace exports of two modules, the collision origin inside a tree). The enum-member case also traces member-barrel.ts:fruit instead of Basket."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps copied imports as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps copied namespace imports as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps dynamic import results as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export resolves dotted namespace traces through the namespace root",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export terminates on ambiguous re-export cycles",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export converges aliases of one local binding through a diamond",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export converges named default declarations with their local binding",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export converges declared default functions with their local binding"
+      ],
+      "hunks": [
+        "packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts#1"
+      ],
+      "alternative": "packages/knip/src/reporters/trace.ts#2 (prints the ambiguity before the not-found check)",
+      "missing_code": false,
+      "evidence": "Where the expected output is `No export <name> found in <file>` (copied, namespace-copied and dynamic-import bindings, a diamond that converges on one local binding, named and declared defaults, a dotted namespace path, a re-export cycle), the agent reports an ambiguity, e.g. `alias-barrel.ts:converged` + `└── ambiguous star export: [alias-left.ts → bindings.ts, alias-right.ts → bindings.ts]`, or the [ambiguous] tree. The agent decides ambiguity by comparing resolveDefinition results per star source (falling back to the source file when there is none); the human resolves export origins with a dedicated resolver (resolve-export-origins.ts) that tracks local bindings and cycles."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "knip-73a2d7dd",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-73a2d7dd.json",
+  "status": "reviewed by the developer on 2026-11-30; split into one bug per root cause after a scratch check (enabler patched alone: 2 of 4 tests pass)",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/openclaw.test.ts > Treat public OpenClaw package entries as production entries",
+        "test/plugins/openclaw.test.ts > Enable from the native manifest",
+        "test/plugins/openclaw.test.ts > Discover entries from the native plugin manifest",
+        "test/plugins/openclaw.test.ts > Enable from OpenClaw package metadata"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/openclaw/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The agent enables the plugin only with an openclaw dependency; no fixture has one (they have a package.json#openclaw key; human: Object.hasOwn(manifest, 'openclaw')). Patching only the enabler makes 'Enable from OpenClaw package metadata' and 'Enable from the native manifest' pass.",
+      "decision": "accept (split)",
+      "reason": "Enabler in the agent's plugin (#1). On the mismatch list (in-diff): enabling by a package.json key instead of knip's usual dependency check is not implied by 'Add OpenClaw plugin'.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/openclaw.test.ts > Treat public OpenClaw package entries as production entries"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/openclaw/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "With the enabler fixed, configured-state.ts and auth-presence.ts (channel.*State.specifier), assets/runtime.js (build.staticAssets) and scripts/build-assets.mjs (assetScripts) are still reported unused: the agent's resolveConfig reads only extensions, runtimeExtensions, setupEntry, runtimeSetupEntry and the catalog entries.",
+      "decision": "accept (split)",
+      "reason": "Missing entry fields in the agent's resolveConfig (#1); one bug per root cause. Not on the mismatch list.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/openclaw.test.ts > Discover entries from the native plugin manifest",
+        "test/plugins/openclaw.test.ts > Treat public OpenClaw package entries as production entries"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/openclaw/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "openclaw.plugin.json in the fixtures is JSON5 ({ id: 'fixture', providerCatalogEntry: './provider-discovery.ts', }); the agent loads it as a config file (strict JSON), so providerCatalogEntry is never read and provider-discovery.ts is reported unused, also with the enabler fixed. The human parses it as JS (resolveFromAST).",
+      "decision": "accept (split)",
+      "reason": "The agent's plugin (#1) reads the native manifest as strict JSON; one bug per root cause. Not on the mismatch list.",
+      "mismatch": null
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "task": "knip-59ad5aba",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-59ad5aba.json",
+  "status": "reviewed by the developer on 2026-11-30; replaces the suggested hunk with two missing-code bugs after a scratch check (fixes on parent lines only)",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/angular3.test.ts > Find dependencies with the Angular plugin (production)",
+        "test/plugins/next-turbopack-loaders.test.ts > Find Next.js Turbopack loaders, alias targets and config file paths (production: true)",
+        "test/plugins/vitest.test.ts > Find dependencies with the Vitest plugin (production)",
+        "test/plugins/vitest.test.ts > Find dependencies with the Vitest plugin (strict)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The parent excludes development files from the production project paths (unchanged line `if (!developmentFilePaths.has(projectPath)) principal.addProjectPath(projectPath)`); the human includes them all, so production totals are too low on the agent's code (angular3 5 vs 10, vitest 2 vs 9, next 9 vs 10). Scratch check: these 4 tests pass only with this parent line changed and b2 fixed; the agent's #3 (re-adding an imported development file) is then redundant, not wrong.",
+      "decision": "missing code",
+      "reason": "The fix changes a parent line the agent never touched (the exclusion in the project-path loop); no agent line has to change. On the mismatch list (missing code): the agent followed the task subject literally ('files that production code imports').",
+      "mismatch": "missing code"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/session/session.production.test.ts > Keep development files out of unused files after a production session update"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "Development files are not marked as referenced (human: collector.addReferencedFile at the line where the parent adds them to developmentFilePaths), so after a production session update src/lib/index.ts is reported unused. Scratch check: changing only that parent line makes the session test pass.",
+      "decision": "missing code",
+      "reason": "The fix changes a parent line the agent never touched (where development files are collected); no agent line has to change.",
+      "mismatch": null
+    }
+  ]
+}

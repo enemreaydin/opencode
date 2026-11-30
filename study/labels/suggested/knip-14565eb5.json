@@ -1,0 +1,19 @@
+{
+  "task": "knip-14565eb5",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-14565eb5.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/imports/loaders.test.ts > Inline dynamic import loaders consume only the default export of modules that have one"
+      ],
+      "hunks": [
+        "packages/knip/src/typescript/visitors/imports.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Fixture loader: import('./pages/terms.js').then(m => ({ default: m.TermsPanel })). Expected 4 unused exports, with terms.ts's default export counted as used (a loader consumes the default). The human handles an identifier .then() parameter like an awaited import: a 'default' import plus a namespace for member access. The agent's handleImportThen adds only a side-effect import plus member tracking, so TermsPanel is used and clause unused as expected, but terms.ts's default export is also reported (exports 5 vs 4). The commit changed only this test (3 → 4 exports, adding clause); the fixture existed at the parent."
+    }
+  ]
+}

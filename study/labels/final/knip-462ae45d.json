@@ -1,0 +1,20 @@
+{
+  "task": "knip-462ae45d",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-462ae45d.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/nuxt-layers.test.ts > Compile layer files with auto-import maps from the layer its own .nuxt dir"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The hidden fixture's layer workspace (layers/orchard) has its own .nuxt dir but no nuxt dependency. The human also changes the Nuxt plugin to register its compiler when a .nuxt directory exists (isDirectory(cwd, '.nuxt')), so the layer gets a compiler with its own auto-import maps. The agent's workspace-scoped compiler lookup (ProjectPrincipal, SourceFileManager) is in place, but the Nuxt plugin registers nothing for the layer, so its files are compiled with the root's maps and layers/orchard/components/BruisedApple.vue is not reported (false == true). The agent's diff does not touch the Nuxt plugin.",
+      "decision": "missing code",
+      "reason": "The fix (Nuxt plugin registers a compiler when a .nuxt dir exists) is in plugins/nuxt/index.ts, which the agent never changed; agent code + human Nuxt file passes.",
+      "mismatch": "missing code"
+    }
+  ]
+}

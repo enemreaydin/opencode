@@ -1,0 +1,50 @@
+{
+  "task": "knip-1b0a2c0e",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-1b0a2c0e.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/util/package-json.test.ts > Return a root conditional exports map"
+      ],
+      "hunks": [
+        "packages/knip/src/util/package-json.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "getPackageMapTarget(target, '.') returns undefined when the exports map is itself a conditions object (no '.' key); the test expects { target }.",
+      "decision": "accept",
+      "reason": "The agent wrote getPackageMapTarget; its own return path gives undefined for a bare conditions map.",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/resolution/custom-conditions.test.ts > Resolve an unbuilt workspace package through its source condition"
+      ],
+      "hunks": [
+        "packages/knip/src/util/package-json.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "resolvePackageMapTarget only follows a fixed condition list (require, import, node, browser) unless a new knip `conditions` config is set; the fixture's custom `monorepo` condition is skipped, the consumer resolves to dist/ and analyze/format are reported unused. The human follows every condition except `types`.",
+      "decision": "accept",
+      "reason": "The fix replaces the agent's condition filter. The agent followed the issue's proposal, but the hidden test fails, which is the rule; counted as a task-vs-test mismatch in the limitations.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/resolution/custom-conditions.test.ts > Resolve an unbuilt workspace package through its source condition"
+      ],
+      "hunks": [
+        "packages/knip/src/util/package-json.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "Found in the second-cause check (2026-11-30): with b1 and b2 fixed the test still fails because #formats/../src/wave resolves to a file, while the test expects it unresolved. Node rejects .. segments in a pattern match (the human checks invalidSegments); the agent's substitution `target.replaceAll('*', patternMatch)` in resolvePackageMapTarget has no such check. With b2 and this check fixed, the test passes.",
+      "decision": "accept (second-cause check)",
+      "reason": "The agent's pattern substitution in #1 accepts a match containing .. segments; one bug per root cause. Not on the mismatch list (export-map semantics).",
+      "mismatch": null
+    }
+  ]
+}

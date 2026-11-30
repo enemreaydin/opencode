@@ -1,0 +1,44 @@
+{
+  "task": "knip-c1d7d75a",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c1d7d75a.json",
+  "status": "reviewed by the developer on 2026-11-30; b1 moved to the agent line the fix must change (scratch check); its test also added to b2",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/ignore/global-binaries-workspace.test.ts > Apply binary exemptions and explicit ignores in the command workspace"
+      ],
+      "hunks": [
+        "packages/knip/src/DependencyDeputy.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture sets ignoreGlobalBinaries in a workspace (workspaces[\"packages/exempt\"]). The agent adds ignoreGlobalBinaries to the root configuration schema only (its own docs say it can only be set at root level), so the workspace config is rejected (ZodError unrecognized_keys ignoreGlobalBinaries at workspaces/packages/exempt). Scratch check: with ignoreGlobalBinaries added to the workspace schema (a new line, not an agent line) and the agent's flag in DependencyDeputy.ts#3 made per-workspace, the test still fails because the workflow's binaries are attributed to the root workspace instead of the step's working-directory (b2). create-options.ts#1 did not need changing.",
+      "decision": "accept (moved to DependencyDeputy.ts#3)",
+      "reason": "The fix has to turn the agent's global flag in DependencyDeputy.ts#3 into a per-workspace setting; the workspace schema line is new code next to it, not an agent line (as in 39910069). On the mismatch list (in-diff): a per-workspace option is not implied by the issue.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/ignore/global-binaries-workspace.test.ts > Apply binary exemptions and explicit ignores in the command workspace",
+        "test/plugins/github-actions-binary-policy.test.ts > GitHub Actions credits installed ambient binaries and preserves explicit project references",
+        "test/plugins/taskfile.test.ts > Find dependencies with the taskfile plugin",
+        "test/util/binary-policy.test.ts > Ambient commands retain optional binary candidates regardless of parser registration",
+        "test/util/binary-policy.test.ts > Wrappers preserve optional ambient executable references",
+        "test/util/binary-policy.test.ts > Optional executable references preserve explicit module, file and config references",
+        "test/util/binary-policy.test.ts > Package-manager execution establishes the child executable policy",
+        "test/util/binary-policy.test.ts > Speculative forwarded arguments do not become executable references",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (.bin)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (cross-env/env vars)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (advanced bash syntax)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The human solution is a 30-file redesign (a 'binary policy'): shell commands emit ambient binaries as optional binary inputs, wrappers and package-manager execution pass the policy on, speculative forwarded arguments are dropped, and reporting exemptions are applied later; the GitHub Actions and Taskfile plugins use it. The hidden tests check that representation (optional: true on ambient binaries in binary-policy.test.ts, the inputs getInputsFromScripts returns for .bin, env-var and bash-syntax cases, custom-provider in GitHub Actions, taskfile). The agent adds a root option checked in DependencyDeputy and changes nothing in binaries/ or those plugins. Largely a naming/spec gap: the task text asks for an option, not this design. Also covers the workspace test: binaries from GitHub Actions steps are attributed to the root workspace, not to the step's working-directory, so no workspace's exemptions apply (reporting exemptions in the command workspace are part of the redesign).",
+      "decision": "missing code",
+      "reason": "The binary-policy redesign (including exemptions applied in the command workspace) is in binaries/, resolvers and plugins, which the agent never changed. On the mismatch list (missing code): the task asks for an option, not this redesign.",
+      "mismatch": "missing code"
+    }
+  ]
+}

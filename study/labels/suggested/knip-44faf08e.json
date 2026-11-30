@@ -1,0 +1,19 @@
+{
+  "task": "knip-44faf08e",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-44faf08e.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/imports/node-fs-promises-glob.test.ts > Resolve statically analyzable node:fs/promises glob patterns as entry files"
+      ],
+      "hunks": [
+        "packages/knip/src/typescript/visitors/calls.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture lists 'Not supported' calls whose files must stay unused (7 unused files expected, 3 reported). The human gives up on a call as soon as anything is not statically known: a non-literal array element, a ! pattern, options that are not an object literal with only a literal cwd. The agent's handleFsGlob drops non-literal elements and keeps the rest (glob([dynamicPattern, 'dynamic/*.ts'])), and ignores every option except cwd, including spread elements (exclude, followSymlinks: false, ...spreadOptions). So dynamic/, extra-options/, no-follow/ and spread-options/ are credited: 4 extra files."
+    }
+  ]
+}

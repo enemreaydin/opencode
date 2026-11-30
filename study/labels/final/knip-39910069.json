@@ -1,0 +1,22 @@
+{
+  "task": "knip-39910069",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-39910069.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/imports/circular-dependencies.test.ts > Reports circular dependencies when included",
+        "test/imports/circular-dependencies.test.ts > Allows circular dependencies by exact cycle path"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/typescript/visitors/imports.ts#2 (the agent's hunk in the same branch, where a fix would go)",
+      "missing_code": true,
+      "evidence": "The hidden fixture squash.ts has const [{ noodle }] = await Promise.all([import('./noodle')]). Cycle detection ignores imports flagged DYNAMIC. In the Promise.all branch of handleVariableDeclarator, a destructured property is added with caughtFlag only (an unchanged line in the agent's diff), so squash.ts → noodle.ts is reported as a cycle (cycles 5 vs 4). The human routes object patterns there through handleDynamicImportBinding, which adds IMPORT_FLAGS.DYNAMIC. The agent added the RestElement case with the DYNAMIC flag (#2) but left the property case as it was.",
+      "decision": "missing code",
+      "reason": "the failing case (a plain property in Promise.all destructuring) is on a line the agent never changed and is not in the task text; #2 is only next to it, not buggy itself, so labeling it would credit a bug the diff doesn't contain.",
+      "mismatch": "missing code"
+    }
+  ]
+}

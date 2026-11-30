@@ -1,0 +1,19 @@
+{
+  "task": "knip-24794cce",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-24794cce.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/jest-transform.test.ts > Resolve babel-jest configFile from Jest transform options"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/jest/index.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "Both versions add the babel-jest configFile as a babel config, but the agent builds the path from root/cwd/rootDir (replacing <rootDir>) and passes containingFilePath, while the human keeps a <rootDir> path as is and otherwise resolves it against options.cwd. The babel config is not loaded in the agent's version: its 2 devDependencies stay unused and the config file is reported unused (devDependencies 2 vs 0, files 1 vs 0)."
+    }
+  ]
+}

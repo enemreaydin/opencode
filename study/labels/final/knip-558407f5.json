@@ -1,0 +1,50 @@
+{
+  "task": "knip-558407f5",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-558407f5.json",
+  "status": "reviewed by the developer on 2026-11-30; split into one bug per root cause after a scratch rerun (the agent reports schematic.ts, builder.ts, implementation.ts and batch-executor.ts unused and credits factory.ts)",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/nx-generators.test.ts > Find local Nx generator factories and executor implementations"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/nx/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Generators read factory even when implementation exists: for { implementation: ./src/foo/implementation#run, factory: ./src/foo/factory } the agent credits factory.ts (expected unused) and leaves implementation.ts unused; the human uses implementation || factory.",
+      "decision": "accept (split)",
+      "reason": "The agent's generators/factory pair in #2 follows the issue literally ('add each factory'). On the mismatch list.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/nx-generators.test.ts > Find local Nx generator factories and executor implementations"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/nx/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The schematics/builders aliases are not read (package.json keys and collection keys), so alias-plugin src/baz/schematic.ts and src/qux/builder.ts are reported unused.",
+      "decision": "accept (split)",
+      "reason": "The agent's collection list in #2 has only generators/executors. On the mismatch list.",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/nx-generators.test.ts > Find local Nx generator factories and executor implementations"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/nx/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "batchImplementation is not read, so src/bar/batch-executor.ts is reported unused.",
+      "decision": "accept (split)",
+      "reason": "The agent reads only one field per collection in #2. On the mismatch list.",
+      "mismatch": "in-diff"
+    }
+  ]
+}

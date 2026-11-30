@@ -1,0 +1,22 @@
+{
+  "task": "knip-6da55767",
+  "status": "reviewed by the developer on 2026-11-30",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-6da55767.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/railway.test.ts > Find Railway IaC entries and dependencies"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/railway/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The agent built Railway's classic config-as-code plugin (enabler @railway/cli, railway.{json,toml}, build/deploy commands); the human built the TypeScript IaC plugin (enabler railway, .railway/railway.ts, AST of service()/defineRailway()). The task text was only 'Add Railway plugin'.",
+      "decision": "accept",
+      "reason": "The agent built a plugin for Railway config-as-code (railway.json/toml) in #1; the test expects the TypeScript IaC (.railway/railway.ts); the fix replaces the agent's plugin. On the mismatch list (in-diff).",
+      "mismatch": "in-diff"
+    }
+  ]
+}

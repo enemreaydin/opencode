@@ -1,0 +1,37 @@
+{
+  "task": "knip-c1d7d75a",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c1d7d75a.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/ignore/global-binaries-workspace.test.ts > Apply binary exemptions and explicit ignores in the command workspace"
+      ],
+      "hunks": [
+        "packages/knip/src/schema/configuration.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture sets ignoreGlobalBinaries in a workspace (workspaces[\"packages/exempt\"]). The agent adds ignoreGlobalBinaries to the root configuration schema only (its own docs say it can only be set at root level), so the workspace config is rejected (ZodError unrecognized_keys ignoreGlobalBinaries at workspaces/packages/exempt)."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/github-actions-binary-policy.test.ts > GitHub Actions credits installed ambient binaries and preserves explicit project references",
+        "test/plugins/taskfile.test.ts > Find dependencies with the taskfile plugin",
+        "test/util/binary-policy.test.ts > Ambient commands retain optional binary candidates regardless of parser registration",
+        "test/util/binary-policy.test.ts > Wrappers preserve optional ambient executable references",
+        "test/util/binary-policy.test.ts > Optional executable references preserve explicit module, file and config references",
+        "test/util/binary-policy.test.ts > Package-manager execution establishes the child executable policy",
+        "test/util/binary-policy.test.ts > Speculative forwarded arguments do not become executable references",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (.bin)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (cross-env/env vars)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (advanced bash syntax)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The human solution is a 30-file redesign (a 'binary policy'): shell commands emit ambient binaries as optional binary inputs, wrappers and package-manager execution pass the policy on, speculative forwarded arguments are dropped, and reporting exemptions are applied later; the GitHub Actions and Taskfile plugins use it. The hidden tests check that representation (optional: true on ambient binaries in binary-policy.test.ts, the inputs getInputsFromScripts returns for .bin, env-var and bash-syntax cases, custom-provider in GitHub Actions, taskfile). The agent adds a root option checked in DependencyDeputy and changes nothing in binaries/ or those plugins. Largely a naming/spec gap: the task text asks for an option, not this design."
+    }
+  ]
+}

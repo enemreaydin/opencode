@@ -1,0 +1,30 @@
+{
+  "task": "knip-5bd46260",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-5bd46260.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/entry/package-entry-points-null-subpath.test.ts > Keep manifest entries that a null package entry point would hide"
+      ],
+      "hunks": [
+        "packages/knip/src/util/package-json.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "Fixture: bin ./src/internal/cli.ts, \"./*\": \"./src/*.ts\", \"./internal/*\": null; no unused file expected. The human adds the negation of a hidden target only when no manifest entry matches it (the bin entry lies in src/internal/, so nothing is negated and src/internal/orphan.ts stays an entry). The agent always puts !./src/internal/**/*.ts into the \"./*\" group, so orphan.ts is reported unused. This test is not fail-to-pass: it passes at the parent (the old rule negated only the key path ./internal/**), so the agent's change is a regression here."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/entry/package-entry-points-gitignored.test.ts > Exclude gitignored package entries without removing exported aliases"
+      ],
+      "hunks": [
+        "packages/knip/src/util/package-json.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "Fixture: \"./aliased\": \"./hidden.js\" and \"./hidden.js\": null; hidden.js must stay an entry (exported through the alias). The human drops the old rule that negates a null key as a file path; the agent's group builder still adds !<key> for every null key to every group (last loop of #3), so hidden.js is excluded and reported (assert(!('hidden.js' in issues.files)) fails). The commit changed this test; it is one of the task's fail-to-pass tests."
+    }
+  ]
+}

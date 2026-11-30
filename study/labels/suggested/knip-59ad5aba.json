@@ -1,0 +1,24 @@
+{
+  "task": "knip-59ad5aba",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-59ad5aba.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/angular3.test.ts > Find dependencies with the Angular plugin (production)",
+        "test/plugins/next-turbopack-loaders.test.ts > Find Next.js Turbopack loaders, alias targets and config file paths (production: true)",
+        "test/plugins/vitest.test.ts > Find dependencies with the Vitest plugin (production)",
+        "test/plugins/vitest.test.ts > Find dependencies with the Vitest plugin (strict)",
+        "test/session/session.production.test.ts > Keep development files out of unused files after a production session update"
+      ],
+      "hunks": [
+        "packages/knip/src/graph/build.ts#3"
+      ],
+      "alternative": "packages/knip/src/graph/build.ts#1 (moves developmentFilePaths out of the workspace loop for #3)",
+      "missing_code": false,
+      "evidence": "The human removes the exclusion of developmentFilePaths from the production project paths and marks those files as referenced (collector.addReferencedFile), so they are in the graph and never reported unused. The agent keeps the exclusion (unchanged loop) and only adds a development file back as a project path when an import of it is followed (#3). Development files that production code does not import stay out of the graph, so the production totals are too low (angular3 5 vs 10, vitest 2 vs 9, next 9 vs 10), and after a production session update src/lib/index.ts is still reported unused."
+    }
+  ]
+}

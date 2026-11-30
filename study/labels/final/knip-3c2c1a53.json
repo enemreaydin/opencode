@@ -1,0 +1,74 @@
+{
+  "task": "knip-3c2c1a53",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-3c2c1a53.json",
+  "status": "reviewed by the developer on 2026-11-30; re-split from the suggestion (whose b1 evidence had actual and expected swapped); non-fail-to-pass tests left out (rule (b))",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export explains ambiguous barrel value exports",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export explains ambiguous barrel type exports",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export reports collisions in both namespaces",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export limits export type star collisions to the type namespace",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export reports cross-namespace competitors",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps expression defaults distinct from their referenced binding",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export distinguishes bindings from the same defining module",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export distinguishes namespace exports of different modules"
+      ],
+      "hunks": [
+        "packages/knip/src/reporters/trace.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The ambiguity is detected, but the agent prints `<file>:<name>` + `└── ambiguous star export: [<sources>]`; the tests expect `<file>:<name> [ambiguous]` with one ├──/└── line per origin `<file>:<identifier>`. Checked by rerunning every failing trace on the agent's code.",
+      "decision": "accept (re-split)",
+      "reason": "Output format: the agent prints its own ambiguity line in #2; the fix replaces its console.log lines. On the mismatch list (format not in the task text).",
+      "mismatch": "in-diff"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps copied imports as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps copied namespace imports as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export keeps dynamic import results as distinct local bindings",
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export terminates on ambiguous re-export cycles"
+      ],
+      "hunks": [
+        "packages/knip/src/graph-explorer/operations/get-ambiguous-star-export.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The agent prints `No export <name> found`: its detection (resolveDefinition per star source) does not follow copied, namespace-copied or dynamic-import local bindings, nor re-export cycles; the human resolves origins with resolve-export-origins.ts.",
+      "decision": "accept (re-split)",
+      "reason": "Detection misses: getAmbiguousStarExport, which the agent wrote in #1, returns nothing for these bindings and cycles.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export prioritizes exact ambiguous exports over matching enum members"
+      ],
+      "hunks": [
+        "packages/knip/src/reporters/trace.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent checks for an ambiguity only when no trace nodes are found (inside `if (nodes.length === 0)`), so the enum-member match wins and it traces member-barrel.ts:Basket; the human checks the collision first.",
+      "decision": "accept (re-split)",
+      "reason": "Lookup order: the agent placed its ambiguity check inside the no-nodes branch in #2; one bug per root cause.",
+      "mismatch": null
+    },
+    {
+      "id": "b4",
+      "tests": [
+        "test/cli/cli-trace-ambiguous.test.ts > knip --trace-export resolves dotted namespace traces through the namespace root"
+      ],
+      "hunks": [
+        "packages/knip/src/reporters/trace.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent passes `Produce.vegetable` unchanged to getAmbiguousStarExport and prints `No export Produce.vegetable found`; the human looks up the part before the dot.",
+      "decision": "accept (re-split)",
+      "reason": "Dotted name: the agent's lookup call in #2 passes the full dotted export name; one bug per root cause.",
+      "mismatch": null
+    }
+  ]
+}
