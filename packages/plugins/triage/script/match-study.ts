@@ -1,10 +1,18 @@
 // Matching check: does /triage compute the same signals as the study's scripts for the same run?
-// Usage: bun run script/match-study.ts <triage.json> <study signals dir with coverage.json and static.json>
+// Usage: bun run script/match-study.ts --run <study run dir> --project <dir> --study <signals dir> [--out triage.json]
+// <dir> is the project to replay in: the run's parent commit with its diff.patch applied and not committed, deps
+// installed. The report is built as /triage builds it (buildReport, knip rule, coverage on, base HEAD) from the run's
+// saved session. The agent worked in another folder (meta.json workspace.during_run) and some commands name it, for
+// example `cd <that folder>/packages/knip && bun test`, so that path is rewritten to <dir> first; otherwise the tests
+// the agent ran resolve outside the project. Live /triage needs no rewrite: the agent works in the project.
 // Compares, per source hunk: the four signals, the out-of-scope reason, every target name with its grounding, the
 // executable added lines with their hit counts in the three runs, and the test runs found in the session. Prints
 // every difference and exits 1 if there is any. Nothing is adjusted to make the two agree.
 import path from "path"
+import { parseArgs } from "util"
+import { buildReport, testRule } from "../src/build.ts"
 import { decodeReport } from "../src/report.ts"
+import type { Message } from "../src/session.ts"
 
 type CoverageHunk = {
   file: string
@@ -24,13 +32,34 @@ type StaticHunk = {
   targets: { name: string; line: number; kind: string; status: string }[]
 }
 
-const [reportFile, studyDir] = Bun.argv.slice(2)
-if (!reportFile || !studyDir) throw new Error("usage: bun run script/match-study.ts <triage.json> <study signals dir>")
-const report = decodeReport(await Bun.file(path.resolve(reportFile)).json())
+const args = parseArgs({ options: { run: { type: "string" }, project: { type: "string" }, study: { type: "string" }, out: { type: "string" } } }).values
+if (!args.run || !args.project || !args.study)
+  throw new Error("usage: bun run script/match-study.ts --run <study run dir> --project <dir> --study <signals dir> [--out triage.json]")
+const runDir = path.resolve(args.run)
+const project = path.resolve(args.project)
+const studyDir = path.resolve(args.study)
+
+const meta: { repo: string; workspace: { during_run: string } } = await Bun.file(path.join(runDir, "meta.json")).json()
+const saved = await Bun.file(path.join(runDir, "session.json")).text()
+const rewritten = saved.split(meta.workspace.during_run).length - 1
+console.log(`rewrote ${rewritten} occurrences of ${meta.workspace.during_run} to ${project}`)
+const exported: { info: { id: string; title?: string }; messages: Message[] }[] = JSON.parse(saved.replaceAll(meta.workspace.during_run, project))
+const report = decodeReport(
+  await buildReport({
+    directory: project,
+    base: "HEAD",
+    session: { id: exported[0].info.id, title: exported[0].info.title ?? exported[0].info.id, model: null },
+    sessions: exported.map((session) => ({ id: session.info.id, messages: session.messages })),
+    rule: testRule(meta.repo),
+    coverage: { shards: 6 },
+  }),
+)
+if (args.out) await Bun.write(path.resolve(args.out), JSON.stringify(report, null, 2) + "\n")
+
 const coverage: { tests_the_agent_ran: { command: string; cwd: string; files: string[] }[]; hunks: CoverageHunk[] } = await Bun.file(
-  path.resolve(studyDir, "coverage.json"),
+  path.join(studyDir, "coverage.json"),
 ).json()
-const statics: { hunks: StaticHunk[] } = await Bun.file(path.resolve(studyDir, "static.json")).json()
+const statics: { hunks: StaticHunk[] } = await Bun.file(path.join(studyDir, "static.json")).json()
 
 const differences: string[] = []
 const same = (what: string, ours: unknown, theirs: unknown) => {
