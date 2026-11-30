@@ -128,9 +128,10 @@ export function analysisWorkspace(repo: Repo, task: { parent: string; commit: st
     git(dir, "fetch", "-q", "--no-tags", source, task.parent)
     git(dir, "checkout", "-q", "-b", "main", "FETCH_HEAD")
     fs.appendFileSync(path.join(dir, ".git", "info", "exclude"), "bun.lock\n")
-    git(dir, "apply", "--binary", patch)
+    // An empty diff (the agent changed nothing, knip-97afba1e) has nothing to apply; its commit is empty.
+    if (fs.statSync(patch).size > 0) git(dir, "apply", "--binary", patch)
     git(dir, "add", "-A")
-    git(dir, "-c", "user.name=analysis", "-c", "user.email=analysis@localhost", "commit", "-q", "-m", "agent diff")
+    git(dir, "-c", "user.name=analysis", "-c", "user.email=analysis@localhost", "commit", "-q", "--allow-empty", "-m", "agent diff")
     install(repo, dir)
   }
   git(dir, "checkout", "-q", "--", ".")

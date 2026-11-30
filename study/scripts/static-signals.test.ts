@@ -155,4 +155,38 @@ describe("finalFiles", () => {
     ])
     fs.rmSync(dir, { recursive: true, force: true })
   })
+
+  test("a new file with brackets in its path is read from the patch, not written empty from the parent", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-files-"))
+    const source = path.join(dir, "source")
+    const git = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, stdout: "pipe", stderr: "pipe" })
+    fs.mkdirSync(path.join(source, "pages", "blog"), { recursive: true })
+    fs.writeFileSync(path.join(source, "pages", "[slug].tsx"), "export default 1\n")
+    git(source, "init", "-q")
+    git(source, "add", ".")
+    git(source, "commit", "-q", "-m", "parent")
+    const parent = git(source, "rev-parse", "HEAD").stdout.toString().trim()
+    // Missing at the parent, git show exits 0 for this path; it must still come from the patch.
+    expect(git(source, "show", `${parent}:pages/blog/[id].tsx`).exitCode).toBe(0)
+    fs.writeFileSync(path.join(source, "pages", "blog", "[id].tsx"), "export const id = 1\n")
+    fs.writeFileSync(path.join(source, "pages", "[slug].tsx"), "export default 2\n")
+    git(source, "add", "-A")
+    const patch = path.join(dir, "diff.patch")
+    fs.writeFileSync(patch, git(source, "diff", "--binary", "--cached", parent).stdout)
+    const files = finalFiles(source, parent, patch, ["pages/[slug].tsx", "pages/blog/[id].tsx"])
+    expect([...files.entries()]).toEqual([
+      ["pages/[slug].tsx", "export default 2\n"],
+      ["pages/blog/[id].tsx", "export const id = 1\n"],
+    ])
+    fs.rmSync(dir, { recursive: true, force: true })
+  })
+
+  test("an empty diff gives no files", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-files-"))
+    Bun.spawnSync(["git", "init", "-q"], { cwd: dir })
+    const patch = path.join(dir, "diff.patch")
+    fs.writeFileSync(patch, "")
+    expect(finalFiles(dir, "HEAD", patch, []).size).toBe(0)
+    fs.rmSync(dir, { recursive: true, force: true })
+  })
 })

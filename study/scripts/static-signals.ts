@@ -236,12 +236,15 @@ export function finalFiles(source: string, parent: string, patch: string, files:
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "static-signals-"))
   git(dir, "init", "-q")
   for (const file of files) {
-    const content = Bun.spawnSync(["git", "show", `${parent}:${file}`], { cwd: source })
+    // cat-file, not show: for a missing path with brackets ("[id].tsx", knip-1abd9e18) git show prints nothing and
+    // exits 0, so a file the agent added would be written empty here and its patch would not apply.
+    const content = Bun.spawnSync(["git", "cat-file", "blob", `${parent}:${file}`], { cwd: source })
     if (!content.success) continue
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
     fs.writeFileSync(path.join(dir, file), content.stdout)
   }
-  git(dir, "apply", "--binary", patch)
+  // An empty diff (the agent changed nothing, knip-97afba1e) has nothing to apply.
+  if (fs.statSync(patch).size > 0) git(dir, "apply", "--binary", patch)
   const result = new Map(
     files.filter((file) => fs.lstatSync(path.join(dir, file), { throwIfNoEntry: false })?.isFile()).map((file) => [file, fs.readFileSync(path.join(dir, file), "utf8")]),
   )
