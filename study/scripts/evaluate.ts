@@ -80,10 +80,11 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
         ? {
             triage: onRated(full.score, full.group),
             random: onRated(() => 0),
-            confidence: onRated((task, hunk) => -confidence.get(task)![hunk.id]),
+            confidence: onRated((task, hunk) => -confidence.get(task)![hunk.id]!),
           }
         : {}),
     },
+    // Keyed "without_<signal>" for each signal in weights.json, and "without_review_groups".
     ablation: {
       ...Object.fromEntries(
         names.map((name) => {
@@ -95,7 +96,7 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
         }),
       ),
       without_review_groups: run(full.score, false),
-    },
+    } as Record<string, ReturnType<typeof evaluate>> & { without_review_groups: ReturnType<typeof evaluate> },
     signals: signalStats(tasks, signals, names, eligible),
     critical: criticalCounts(complete),
   }
@@ -203,7 +204,7 @@ async function main() {
   if (!["development", "holdout"].includes(args.split!)) throw new Error("--split is development or holdout")
   if (!["none", "eligible", "all"].includes(args.signals!)) throw new Error("--signals is none, eligible or all")
   const split: Record<string, { repo: string; commit: string }[]> = await Bun.file(path.join(studyDir, "tasks", "holdout.json")).json()
-  const names = split[args.split!].map((item) => `${item.repo}-${item.commit.slice(0, 8)}`)
+  const names = split[args.split!]!.map((item) => `${item.repo}-${item.commit.slice(0, 8)}`)
   if (args.signals !== "none") computeSignals(studyDir, names, args.signals as "eligible" | "all")
   const inputs = await Promise.all(names.map((task) => loadTask(studyDir, task)))
   const weights: Weights = await Bun.file(path.join(studyDir, "weights.json")).json()

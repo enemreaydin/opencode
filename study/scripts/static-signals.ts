@@ -29,10 +29,10 @@ export function extractTargets(file: string, text: string, lines: Set<number>): 
   return text.split("\n").flatMap((content, index) => {
     if (!lines.has(index + 1)) return []
     const line = index + 1
-    if (file.endsWith(".md")) return [...content.matchAll(/`([^`\s]+)`/g)].map((match) => ({ name: match[1], line, kind: "string" as const }))
+    if (file.endsWith(".md")) return [...content.matchAll(/`([^`\s]+)`/g)].map((match) => ({ name: match[1]!, line, kind: "string" as const }))
     return [
-      ...[...content.matchAll(/["']?([\w@./-]+)["']?\s*:(?:\s|$)/g)].map((match) => ({ name: match[1], line, kind: "key" as const })),
-      ...[...content.matchAll(/"([^"\s]+)"|'([^'\s]+)'/g)].map((match) => ({ name: match[1] ?? match[2], line, kind: "string" as const })),
+      ...[...content.matchAll(/["']?([\w@./-]+)["']?\s*:(?:\s|$)/g)].map((match) => ({ name: match[1]!, line, kind: "key" as const })),
+      ...[...content.matchAll(/"([^"\s]+)"|'([^'\s]+)'/g)].map((match) => ({ name: match[1] ?? match[2]!, line, kind: "string" as const })),
     ]
   }).filter(isTarget)
 }
@@ -129,7 +129,7 @@ export function expandBraces(name: string): string[] {
   if (!group || group.index === undefined) return [name]
   const before = name.slice(0, group.index)
   const after = name.slice(group.index + group[0].length)
-  return group[1].split(",").flatMap((option) => expandBraces(before + option + after))
+  return group[1]!.split(",").flatMap((option) => expandBraces(before + option + after))
 }
 
 function groundingOf(name: string, context: Context) {
@@ -157,7 +157,7 @@ export function outOfScope(hunk: Hunk, fileText: string, taskText: string, taskF
 }
 
 export function taskFunctions(taskText: string, signatures: { name: string }[]) {
-  const backticked = [...taskText.matchAll(/`([A-Za-z_$][\w$]*)(?:\(\))?`/g)].map((match) => match[1])
+  const backticked = [...taskText.matchAll(/`([A-Za-z_$][\w$]*)(?:\(\))?`/g)].map((match) => match[1]!)
   return [...new Set([...signatures.map((item) => item.name), ...backticked])]
 }
 
@@ -202,7 +202,7 @@ async function main() {
     task: meta.task,
     task_functions: functions,
     hunks: hunks.map((hunk, index) => {
-      const named = targets[index].map((target) => ({ ...target, status: grounding(target.name, context) }))
+      const named = targets[index]!.map((target) => ({ ...target, status: grounding(target.name, context) }))
       const scope = outOfScope(hunk, files.get(hunk.file) ?? "", taskText, functions)
       return {
         file: hunk.file,

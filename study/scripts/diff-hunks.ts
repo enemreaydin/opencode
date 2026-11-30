@@ -59,7 +59,7 @@ export function hunkBlocks(patch: string) {
 // Source frames `<file>:<line>:<col>` inside the workspace, in stack order.
 export function sourceFrames(stack: string, workspaceMarker: RegExp) {
   return [...stack.matchAll(/((?:\/[^\s():]+)+\.[cm]?[jt]sx?):(\d+):\d+/g)]
-    .map((match) => ({ file: match[1].replace(workspaceMarker, ""), line: Number(match[2]) }))
+    .map((match) => ({ file: match[1]!.replace(workspaceMarker, ""), line: Number(match[2]) }))
     .filter((frame) => !frame.file.startsWith("/") && !frame.file.includes("node_modules"))
 }
 
@@ -81,7 +81,7 @@ export function failures(report: string) {
     return new Map(
       [...report.matchAll(/<testcase ([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)]
         .filter((match) => /<(failure|error)/.test(match[2] ?? ""))
-        .map((match) => [decodeXml(match[1].match(/\bname="([^"]*)"/)?.[1] ?? ""), decodeXml(match[2])] as const),
+        .map((match) => [decodeXml(match[1]!.match(/\bname="([^"]*)"/)?.[1] ?? ""), decodeXml(match[2]!)] as const),
     )
   const parsed: { testResults: { assertionResults: { fullName: string; status: string; failureMessages: string[] }[] }[] } =
     JSON.parse(report)
@@ -115,7 +115,7 @@ if (import.meta.main && process.argv[2] === "--structure") {
     console.log(`${row.task}: ${row.hunks} source hunks, ${row.lines} source lines, largest hunk ${(row.largest_share * 100).toFixed(0)}%`)
   const median = (values: number[]) => {
     const sorted = [...values].sort((a, b) => a - b)
-    return sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+    return sorted.length % 2 ? sorted[(sorted.length - 1) / 2]! : (sorted[sorted.length / 2 - 1]! + sorted[sorted.length / 2]!) / 2
   }
   const blocked = rows.filter((row) => row.hunks > 0 && row.smallest_share > budget)
   console.log(

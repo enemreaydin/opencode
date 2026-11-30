@@ -89,7 +89,7 @@ describe("checkLeaks", () => {
       FIX,
     )
     expect(result.status).toBe("leaked")
-    expect(result.evidence[0].session).toBe("ses_child")
+    expect(result.evidence[0]!.session).toBe("ses_child")
   })
 
   test("any tool that names the private study folder is leaked, in any case", () => {

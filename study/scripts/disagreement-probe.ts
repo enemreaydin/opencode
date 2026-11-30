@@ -58,7 +58,7 @@ export function findFunctions(text: string) {
     })
     if (ts.isFunctionDeclaration(statement) && statement.name && statement.body) return [info("function", statement.name, statement.body)]
     if (!ts.isVariableStatement(statement) || statement.declarationList.declarations.length !== 1) return []
-    const declaration = statement.declarationList.declarations[0]
+    const declaration = statement.declarationList.declarations[0]!
     const init = declaration.initializer
     if (!ts.isIdentifier(declaration.name) || !init || !(ts.isArrowFunction(init) || ts.isFunctionExpression(init))) return []
     return [info("variable", declaration.name, init.body)]
@@ -67,7 +67,7 @@ export function findFunctions(text: string) {
 
 export function changedFunctions(parentText: string, agentText: string) {
   const parent = new Map(findFunctions(parentText).map((item) => [item.name, item]))
-  return findFunctions(agentText).flatMap((item) => {
+  return findFunctions(agentText).flatMap((item): (FunctionInfo & { change: "added" | "changed"; parentText: string | undefined })[] => {
     const before = parent.get(item.name)
     if (!before) return [{ ...item, change: "added" as const, parentText: undefined }]
     if (before.text !== item.text) return [{ ...item, change: "changed" as const, parentText: before.text }]
@@ -219,7 +219,7 @@ function changesFiles(command: string) {
 
 export function extractCode(response: string, name: string) {
   return [...response.matchAll(/```(?:ts|typescript|tsx)?\n([\s\S]*?)```/g)]
-    .map((match) => match[1])
+    .map((match) => match[1]!)
     .find((code) => findFunctions(code).some((item) => item.name === name))
 }
 
@@ -227,7 +227,7 @@ export function replaceRanges(text: string, edits: { start: number; end: number;
   return [...edits].sort((a, b) => b.start - a.start).reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text)
 }
 
-if (import.meta.main && process.argv[2] === "replay") await replay(process.argv[3], process.argv[4], process.argv[5])
+if (import.meta.main && process.argv[2] === "replay") await replay(process.argv[3]!, process.argv[4]!, process.argv[5]!)
 if (import.meta.main && process.argv[2] !== "replay") await probe()
 
 // Child process: imports one version of the file and replays the recorded calls on its __probeTarget export.
@@ -344,7 +344,7 @@ async function probe() {
   const sessions: { messages: { content?: { type: string; name: string; state?: { input: unknown; content: unknown } }[] }[] }[] =
     await Bun.file(path.join(runDir, "session.json")).json()
   const seen = callsBeforeFirstChange(
-    sessions[0].messages
+    sessions[0]!.messages
       .flatMap((message) => message.content ?? [])
       .filter((part) => part.type === "tool")
       .map((part) => ({ name: part.name, input: part.state?.input, output: outputText(part.state?.content) })),
@@ -394,12 +394,12 @@ async function probe() {
       return { outcomes: fs.readFileSync(out, "utf8").split("\n").filter(Boolean).map((line) => probeDecode(line) as Outcome) }
     }
     const agentRuns = [replayVersion("agent-1", agentText), replayVersion("agent-2", agentText)]
-    const agentA = agentRuns[0].outcomes
-    const agentB = agentRuns[1].outcomes
-    if (!agentA || !agentB) throw new Error(`agent replay failed for ${target.name}: ${agentRuns[0].error ?? agentRuns[1].error}`)
+    const agentA = agentRuns[0]!.outcomes
+    const agentB = agentRuns[1]!.outcomes
+    if (!agentA || !agentB) throw new Error(`agent replay failed for ${target.name}: ${agentRuns[0]!.error ?? agentRuns[1]!.error}`)
     const recordedOutcomes = calls.map((item) => probeDecode(JSON.stringify(item.call.outcome)) as Outcome)
-    const nondeterministic = agentA.some((outcome, index) => !sameOutcome(outcome, agentB[index]))
-    const replayMatchesRecording = agentA.filter((outcome, index) => sameOutcome(outcome, recordedOutcomes[index])).length
+    const nondeterministic = agentA.some((outcome, index) => !sameOutcome(outcome, agentB[index]!))
+    const replayMatchesRecording = agentA.filter((outcome, index) => sameOutcome(outcome, recordedOutcomes[index]!)).length
 
     const instruction =
       `File ${args.file} (current content):\n\n\`\`\`ts\n${shownFile}\n\`\`\`\n\n` +
@@ -468,7 +468,7 @@ async function probe() {
 
 function compare(calls: { call: { test: string; args: unknown } }[], agent: Outcome[], version: Outcome[]) {
   const differing = agent
-    .map((outcome, index) => ({ index, agent: outcome, version: version[index] }))
+    .map((outcome, index) => ({ index, agent: outcome, version: version[index]! }))
     .filter((item) => !sameOutcome(item.agent, item.version))
   const orderOnly = differing.filter((item) => sameIgnoringOrder(item.agent, item.version))
   return {
@@ -480,8 +480,8 @@ function compare(calls: { call: { test: string; args: unknown } }[], agent: Outc
       .slice(0, 8)
       .map((item) => ({
         call: item.index,
-        test: calls[item.index].call.test,
-        input: inputHint(calls[item.index].call.args),
+        test: calls[item.index]!.call.test,
+        input: inputHint(calls[item.index]!.call.args),
         ...outcomeDiff(item.agent, item.version),
       })),
   }
@@ -540,7 +540,12 @@ async function generate(model: string, context: string, instruction: string) {
     stop_reason?: string
     usage?: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number }
     error?: { message: string }
-  } = await response.json()
+  } = (await response.json()) as {
+    content?: { type: string; text?: string }[]
+    stop_reason?: string
+    usage?: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number }
+    error?: { message: string }
+  }
   if (!response.ok || !body.usage) throw new Error(`Messages API ${response.status}: ${body.error?.message}`)
   const usage = body.usage
   const cost =

@@ -50,7 +50,7 @@ describe("changedFunctions", () => {
       ["resolve", "changed"],
       ["added", "added"],
     ])
-    expect(changed[0].header).toBe("const resolve: Resolve = (program, { dir }) =>")
+    expect(changed[0]!.header).toBe("const resolve: Resolve = (program, { dir }) =>")
   })
 })
 
@@ -133,7 +133,7 @@ describe("callsBeforeFirstChange", () => {
       { name: "edit", input: {}, output: "" },
     ]
     expect(callsBeforeFirstChange(calls).length).toBe(2)
-    expect(callsBeforeFirstChange([calls[0], calls[3]]).length).toBe(1)
+    expect(callsBeforeFirstChange([calls[0]!, calls[3]!]).length).toBe(1)
   })
 })
 

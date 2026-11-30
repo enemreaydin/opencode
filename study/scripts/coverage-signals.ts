@@ -110,7 +110,7 @@ function testRun(words: string[]): { matches: (relative: string) => boolean; pro
   return {
     matches: (relative) => !filters.length || filters.some((filter) => relative.includes(filter.replace(/^\.\//, ""))),
     // knip's root test script calls pnpm, so a missing pnpm also stops `npm test` there.
-    programs: runner ? ["bun"] : [words[0], "pnpm", "corepack"],
+    programs: runner ? ["bun"] : [words[0]!, "pnpm", "corepack"],
   }
 }
 
@@ -176,7 +176,7 @@ function runnerMissing(output: string, programs: string[]) {
 }
 
 function tokens(segment: string) {
-  return [...segment.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3])
+  return [...segment.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3]!)
 }
 
 // lcov from bun: SF paths relative to the directory the tests ran in; DA lines are the executable lines.
@@ -293,7 +293,7 @@ async function main() {
   const changes = git(workspace, "diff", "--no-renames", "--name-status", "HEAD~1", "HEAD")
     .split("\n")
     .map((line) => line.split("\t"))
-    .map(([status, file]) => ({ status, file }))
+    .map(([status, file]) => ({ status: status!, file: file! }))
     .filter((change) => repo.isTestSupport(change.file))
   const agentTestFiles = changes.filter((change) => change.status !== "D" && repo.isTestFile(change.file)).map((change) => change.file)
   const headTestFiles = git(workspace, "ls-files").split("\n").filter((file) => repo.isTestFile(file))

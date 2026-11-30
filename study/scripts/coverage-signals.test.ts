@@ -63,16 +63,16 @@ describe("testsTheAgentRan: node and failed commands", () => {
 
   test("node --test with files, shell globs and quoted globs, relative to its directory", () => {
     expect(ran("node --test test/plugins/jest.test.ts 2>&1 | tail -20")).toEqual([{ files: ["test/plugins/jest.test.ts"], unclear: undefined }])
-    expect(ran("node --test test/plugins/*.test.ts test/workspaces/a.test.ts")[0].files).toEqual([
+    expect(ran("node --test test/plugins/*.test.ts test/workspaces/a.test.ts")[0]!.files).toEqual([
       "test/plugins/jest.test.ts",
       "test/plugins/vitest.test.ts",
       "test/workspaces/a.test.ts",
     ])
-    expect(ran("node --test 'test/**/*.test.ts'")[0].files).toEqual(files.map((file) => file.replace("packages/knip/", "")))
-    expect(ran("cd packages/knip && node --test --test-name-pattern jest ./test/plugins/jest.test.ts", "", ROOT)[0].files).toEqual([
+    expect(ran("node --test 'test/**/*.test.ts'")[0]!.files).toEqual(files.map((file) => file.replace("packages/knip/", "")))
+    expect(ran("cd packages/knip && node --test --test-name-pattern jest ./test/plugins/jest.test.ts", "", ROOT)[0]!.files).toEqual([
       "test/plugins/jest.test.ts",
     ])
-    expect(ran("node --test packages/knip/test/plugins/vitest*.test.ts", "", ROOT)[0].files).toEqual(["test/plugins/vitest.test.ts"])
+    expect(ran("node --test packages/knip/test/plugins/vitest*.test.ts", "", ROOT)[0]!.files).toEqual(["test/plugins/vitest.test.ts"])
   })
 
   test("a subshell's cd applies until its closing parenthesis", () => {
@@ -95,14 +95,14 @@ describe("testsTheAgentRan: node and failed commands", () => {
   })
 
   test("knip's run-test.js: whole suite, --smoke and --e2e", () => {
-    expect(ran("node scripts/run-test.js")[0].files).toHaveLength(6)
-    expect(ran("node scripts/run-test.js --runtime bun --smoke")[0].files).toEqual([
+    expect(ran("node scripts/run-test.js")[0]!.files).toHaveLength(6)
+    expect(ran("node scripts/run-test.js --runtime bun --smoke")[0]!.files).toEqual([
       "test/index.test.ts",
       "test/plugins/jest.test.ts",
       "test/plugins/vitest.test.ts",
       "test/workspaces/a.test.ts",
     ])
-    expect(ran("node scripts/run-test.js --e2e")[0].files).toEqual(["test/e2e/run.test.ts"])
+    expect(ran("node scripts/run-test.js --e2e")[0]!.files).toEqual(["test/e2e/run.test.ts"])
   })
 
   test("cases the command alone cannot settle keep no files and say why", () => {
@@ -113,9 +113,9 @@ describe("testsTheAgentRan: node and failed commands", () => {
   test("a runner that was not found ran nothing", () => {
     expect(ran("pnpm test --runtime bun --smoke", "zsh: command not found: pnpm")).toEqual([])
     expect(ran("cd ../.. && npm test", "sh: pnpm: command not found")).toEqual([])
-    expect(ran("bun test test/plugins/jest.test.ts", "1 pass\n0 fail")[0].files).toEqual(["test/plugins/jest.test.ts"])
+    expect(ran("bun test test/plugins/jest.test.ts", "1 pass\n0 fail")[0]!.files).toEqual(["test/plugins/jest.test.ts"])
     // A missing tool elsewhere in the command does not cancel the test run.
-    expect(ran("which corepack; node --test test/plugins/jest.test.ts", "corepack not found\n✔ jest")[0].files).toEqual([
+    expect(ran("which corepack; node --test test/plugins/jest.test.ts", "corepack not found\n✔ jest")[0]!.files).toEqual([
       "test/plugins/jest.test.ts",
     ])
   })

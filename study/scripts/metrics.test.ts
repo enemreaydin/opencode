@@ -16,7 +16,7 @@ const scores: Record<string, number> = { a: 3, b: 0, c: 2, d: 1 }
 
 describe("linesToFirstBug", () => {
   test("lines read in order up to and including the first buggy hunk, as a share of the task", () => {
-    const ordered = order(TASK, (_task, hunk) => scores[hunk.id], 1)
+    const ordered = order(TASK, (_task, hunk) => scores[hunk.id]!, 1)
     expect(ordered.map((hunk) => hunk.id)).toEqual(["a", "c", "d", "b"])
     // a (10) + c (30) = 40 of 100.
     expect(linesToFirstBug(ordered)).toBe(0.4)
@@ -25,7 +25,7 @@ describe("linesToFirstBug", () => {
 
 describe("bugsFoundAt", () => {
   test("hunks are read whole while within the budget; a bug spanning hunks counts once", () => {
-    const ordered = order(TASK, (_task, hunk) => scores[hunk.id], 1)
+    const ordered = order(TASK, (_task, hunk) => scores[hunk.id]!, 1)
     expect(bugsFoundAt(ordered, 0.2)).toEqual({ found: 0, bugs: 2 })
     expect(bugsFoundAt(ordered, 0.4)).toEqual({ found: 1, bugs: 2 })
     expect(bugsFoundAt(ordered, 0.8)).toEqual({ found: 2, bugs: 2 })
@@ -83,7 +83,7 @@ describe("review groups", () => {
     ],
   }
   const mixed: Record<string, number> = { docs: 3, code: 1, flagged: 2 }
-  const score = (_task: string, hunk: { id: string }) => mixed[hunk.id]
+  const score = (_task: string, hunk: { id: string }) => mixed[hunk.id]!
   const triage = (_task: string, hunk: { id: string; file?: string }) => reviewGroup(hunk.file ?? "", hunk.id === "flagged")
 
   test("/triage: code and critical hunks first, then the score", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { parseHunks } from "./diff-hunks"
+import { parseHunks, type Hunk } from "./diff-hunks"
 import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions, toolCalls } from "./static-signals"
 
 const RAILWAY = `import { hasDependency } from '../../util/plugin.ts';
@@ -89,7 +89,7 @@ describe("outOfScope", () => {
  const b = 1;
 +const c = 2;
 `
-  const [changed, added] = parseHunks(patch)
+  const [changed, added] = parseHunks(patch) as [Hunk, Hunk]
 
   test("only changed existing lines in a file the task neither names nor touches through its functions", () => {
     expect(outOfScope(changed, "export const a = 2;\n", "Fix the vite plugin", []).value).toBe(1)

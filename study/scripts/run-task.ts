@@ -87,7 +87,7 @@ const baseConfig: { permissions: { action: string; resource: string; effect: str
 // Built here, not in the committed config, because the home path names the developer's account.
 const home = os.homedir()
 const opencodeData = path.join(process.env.XDG_DATA_HOME ?? path.join(home, ".local", "share"), "opencode")
-const projectID = git(workspace, "rev-list", "--max-parents=0", "HEAD").split("\n")[0]
+const projectID = git(workspace, "rev-list", "--max-parents=0", "HEAD").split("\n")[0]!
 const allowedOutside = [path.join(opencodeData, "shell", projectID), path.join(opencodeData, "tool-output")]
 const config = {
   ...baseConfig,
@@ -168,7 +168,7 @@ const meta = {
   sessions: sessions.map((item) => item.info.id),
   isolation: {
     ...isolation,
-    session_in_workspace: sessions[0].info.location?.directory === workspace,
+    session_in_workspace: sessions[0]!.info.location?.directory === workspace,
     instruction_files: instructions,
   },
   workspace: { during_run: workspace, after_run: path.relative(outside, finalWorkspace) },
@@ -214,9 +214,9 @@ function requireTask(prefix: string) {
   const matches = candidates.filter((candidate) => candidate.commit.startsWith(prefix))
   if (matches.length !== 1) throw new Error(`--task ${prefix} matches ${matches.length} candidates`)
   // Hold-out tasks are used once, at the end (EVALUATION_PLAN.md).
-  if (holdout.holdout.some((item) => item.commit === matches[0].commit) && !args["allow-holdout"])
+  if (holdout.holdout.some((item) => item.commit === matches[0]!.commit) && !args["allow-holdout"])
     throw new Error(`${prefix} is a hold-out task; pass --allow-holdout only for the final run`)
-  return matches[0]
+  return matches[0]!
 }
 
 // History up to the parent only (developer decision 2026-11-28): fetching just the parent commit brings its
@@ -255,7 +255,7 @@ function testChanges() {
   return git(source, "diff", "--no-renames", "--name-status", task.parent, task.commit)
     .split("\n")
     .map((line) => line.split("\t"))
-    .map(([status, file]) => ({ status, file }))
+    .map(([status, file]) => ({ status: status!, file: file! }))
     .filter((change) => repo.isTestSupport(change.file))
 }
 
@@ -365,8 +365,8 @@ function loadedInstructions() {
     ...new Set(
       states.flatMap((state) =>
         [state.initial_values, state.current_values].flatMap((values) => {
-          const text = blobs.get(JSON.parse(values)["core/instructions"]) ?? ""
-          return [...text.matchAll(/"path":"([^"]+)"/g)].map((match) => match[1])
+          const text = blobs.get(JSON.parse(values!)["core/instructions"]) ?? ""
+          return [...text.matchAll(/"path":"([^"]+)"/g)].map((match) => match[1]!)
         }),
       ),
     ),

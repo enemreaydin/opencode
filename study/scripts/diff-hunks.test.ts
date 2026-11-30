@@ -41,8 +41,8 @@ describe("parseHunks", () => {
       ["src/compat/array/find.ts", 2, 115, 1, 0],
       ["src/compat/array/new.ts", 1, 1, 2, 0],
     ])
-    expect(hunks[1].addedLines).toEqual([118])
-    expect(hunks[2].addedLines).toEqual([1, 2])
+    expect(hunks[1]!.addedLines).toEqual([118])
+    expect(hunks[2]!.addedLines).toEqual([1, 2])
   })
 })
 

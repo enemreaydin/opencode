@@ -63,7 +63,7 @@ const kept = {
 }
 const results = repos.filter((repo) => !args.values.repo || repo.name === args.values.repo).map(screenRepo)
 // Same order as a full run: repos in the order of repos.ts.
-const byRepo = (items: { repo: string }[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
+const byRepo = <T extends { repo?: unknown }>(items: T[]) => repos.flatMap((repo) => items.filter((item) => item.repo === repo.name))
 await Bun.write(
   path.join(tasksDir, "candidates.json"),
   JSON.stringify(
@@ -113,12 +113,12 @@ function screenRepo(repo: Repo) {
   const candidates2: Record<string, unknown>[] = []
   const target2 = ROUND_2[repo.name] ?? 0
   for (const hash of commits) {
-    const full = candidates.length >= TARGET[repo.name] + BUFFER
+    const full = candidates.length >= TARGET[repo.name]! + BUFFER
     const full2 = !target2 || candidates2.length >= target2 + BUFFER
     if (full && full2) break
     // Once round 1 is full, a commit with too few source hunks is rejected before its tests run.
     const result = screenCommit(repo, dir, hash, full ? MIN_SOURCE_HUNKS : 0)
-    const roundOne = !full && Boolean(result.candidate) && candidates.length < TARGET[repo.name]
+    const roundOne = !full && Boolean(result.candidate) && candidates.length < TARGET[repo.name]!
     if (!full) {
       screened.push({
         repo: repo.name,
@@ -155,18 +155,18 @@ function screenRepo(repo: Repo) {
 
 function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: number) {
   const [parents, date, author, email] = git(dir, "log", "-1", "--format=%P%x09%ad%x09%an%x09%ae", "--date=short", hash).split("\t")
-  const parent = parents.split(" ")[0]
+  const parent = parents!.split(" ")[0]!
   const message = git(dir, "log", "-1", "--format=%B", hash)
-  const subject = message.split("\n")[0]
+  const subject = message.split("\n")[0]!
   const reject = (reason: string, sourceHunks?: number) => ({ subject, status: "rejected", reason, sourceHunks, candidate: undefined })
-  if (BOT.test(author) || BOT.test(email)) return reject("bot author")
+  if (BOT.test(author!) || BOT.test(email!)) return reject("bot author")
   if (RELEASE.test(subject)) return reject("release commit")
   if (EXCLUDED[hash]) return reject(`excluded by developer: ${EXCLUDED[hash]}`)
   if (AI_COAUTHOR.test(message)) return reject("AI co-author")
   const changes = git(dir, "diff", "--no-renames", "--name-status", parent, hash)
     .split("\n")
     .map((line) => line.split("\t"))
-    .map(([status, file]) => ({ status, file }))
+    .map(([status, file]) => ({ status: status!, file: file! }))
   const numstat = git(dir, "diff", "--no-renames", "--numstat", parent, hash)
     .split("\n")
     .map((line) => line.split("\t"))
@@ -174,7 +174,7 @@ function screenCommit(repo: Repo, dir: string, hash: string, minSourceHunks: num
   const testSupport = changes.filter((change) => repo.isTestSupport(change.file))
   const testFiles = testSupport.filter((change) => change.status !== "D" && repo.isTestFile(change.file)).map((change) => change.file)
   const sourceLines = numstat
-    .filter((line) => repo.isSource(line[2]) && line[0] !== "-")
+    .filter((line) => repo.isSource(line[2]!) && line[0] !== "-")
     .reduce((sum, line) => sum + Number(line[0]) + Number(line[1]), 0)
   if (sourceFiles.length === 0) return reject("no source change")
   if (testFiles.length === 0) return reject("no test change")
@@ -262,7 +262,7 @@ function checkout(repo: Repo, dir: string, hash: string) {
 }
 
 function linkedIssues(repo: Repo, message: string) {
-  const subjectPr = message.split("\n")[0].match(/\(#(\d+)\)\s*$/)?.[1]
+  const subjectPr = message.split("\n")[0]!.match(/\(#(\d+)\)\s*$/)?.[1]
   const pr = subjectPr ? Number(subjectPr) : null
   const fromPr = pr
     ? JSON.parse(run(["gh", "pr", "view", String(pr), "-R", repo.github, "--json", "closingIssuesReferences"], reposDir).stdout || "{}")
@@ -301,7 +301,7 @@ function changedSignatures(dir: string, parent: string, hash: string, changes: {
 function exportedSignatures(source: string) {
   return [...source.matchAll(/^export (?:default )?(?:async )?function\*? ?(\w+)|^export const (\w+)\s*=\s*(?:async\s*)?(?=[(<])/gm)].reduce(
     (map, match) => {
-      const name = match[1] ?? match[2]
+      const name = match[1] ?? match[2]!
       const signature = (match[0] + readSignature(source, match.index + match[0].length, !match[1])).replace(/\s+/g, " ").trim()
       return map.set(name, [...(map.get(name) ?? []), signature])
     },
@@ -314,7 +314,7 @@ function exportedSignatures(source: string) {
 function readSignature(source: string, start: number, arrow: boolean) {
   let depth = 0
   for (let index = start; index < source.length; index++) {
-    const char = source[index]
+    const char = source[index]!
     const previous = source.slice(start, index).trimEnd().at(-1) ?? ""
     if (depth === 0 && char === ";") return source.slice(start, index)
     if (depth === 0 && arrow && char === "=" && source[index + 1] === ">") return source.slice(start, index)

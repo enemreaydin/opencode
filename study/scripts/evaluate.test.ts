@@ -9,7 +9,7 @@ const WEIGHTS = { critical: ["ungrounded_identifier"], weights: { not_executed: 
 type Signals = { u?: number; o?: number; ne?: number; oat?: number; targets?: { name: string; kind: string; status: string }[] }
 
 function input(task: string, subject: string, hunks: [string, number, Signals][], extra: Partial<TaskInput> = {}): TaskInput {
-  const split = (id: string) => ({ file: id.split("#")[0], index: Number(id.split("#")[1]) })
+  const split = (id: string) => ({ file: id.split("#")[0]!, index: Number(id.split("#")[1]) })
   return {
     task,
     subject,
@@ -28,6 +28,7 @@ function input(task: string, subject: string, hunks: [string, number, Signals][]
     ...extra,
   }
 }
+type Share = { task: string; share: number }
 const bug = (id: string, hunks: string[], decision = "accept", missing_code = false): Bug => ({ id, hunks, decision, missing_code })
 
 // A: the bug sits in the only hunk with a signal. E: the bug sits in a Markdown hunk with the critical flag; a code
@@ -62,7 +63,7 @@ describe("studyReport", () => {
 
   test("/triage reads the signalled hunk first and the critical Markdown hunk with the code hunks", () => {
     // A: 10 of 30 lines; E: the critical README hunk first, 5 of 20 lines.
-    const [a, e] = report.triage.lines_to_first_bug_per_task
+    const [a, e] = report.triage.lines_to_first_bug_per_task as [Share, Share]
     expect([a.task, e.task]).toEqual(["knip-a", "knip-e"])
     expect(a.share).toBeCloseTo(10 / 30, 10)
     expect(e.share).toBeCloseTo(5 / 20, 10)
@@ -70,16 +71,16 @@ describe("studyReport", () => {
   })
 
   test("random baseline: averaged tie-breaks, grouped by file type only (README after the code hunk)", () => {
-    const [a, e] = report.random.lines_to_first_bug_per_task
+    const [a, e] = report.random.lines_to_first_bug_per_task as [Share, Share]
     expect(a.share).toBeGreaterThan(0.6)
     expect(a.share).toBeLessThan(0.73)
     expect(e.share).toBe(1)
   })
 
   test("ablation: without the critical signal the README falls back to its group; without a weight its hunk ties", () => {
-    expect(report.ablation.without_ungrounded_identifier.lines_to_first_bug_per_task[1].share).toBe(1)
-    expect(report.ablation.without_ungrounded_identifier.lines_to_first_bug_per_task[0].share).toBeCloseTo(10 / 30, 10)
-    expect(report.ablation.without_only_agent_tests.lines_to_first_bug_per_task[0].share).toBeGreaterThan(0.6)
+    expect(report.ablation.without_ungrounded_identifier!.lines_to_first_bug_per_task[1]!.share).toBe(1)
+    expect(report.ablation.without_ungrounded_identifier!.lines_to_first_bug_per_task[0]!.share).toBeCloseTo(10 / 30, 10)
+    expect(report.ablation.without_only_agent_tests!.lines_to_first_bug_per_task[0]!.share).toBeGreaterThan(0.6)
     expect(Object.keys(report.ablation)).toEqual([
       "without_ungrounded_identifier",
       "without_not_executed",

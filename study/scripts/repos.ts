@@ -214,7 +214,7 @@ function parseVitest(text: string, dir: string) {
 function parseJunit(text: string) {
   return new Map(
     [...text.matchAll(/<testcase ([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)].map((match) => {
-      const attribute = (name: string) => decodeXml(match[1].match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? "")
+      const attribute = (name: string) => decodeXml(match[1]!.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? "")
       const body = match[2] ?? ""
       const status = body.includes("<failure") || body.includes("<error") ? "failed" : body.includes("<skipped") ? "skipped" : "passed"
       return [[attribute("file"), attribute("classname"), attribute("name")].filter(Boolean).join(" > "), status] as const

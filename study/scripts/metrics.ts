@@ -79,7 +79,7 @@ export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, se
     return {
       lines_to_first_bug: mean(shares),
       per_task: shares,
-      first_hunk_buggy: orders.filter((ordered) => ordered[0].bugs.length > 0).length / orders.length,
+      first_hunk_buggy: orders.filter((ordered) => ordered[0]!.bugs.length > 0).length / orders.length,
       curve: BUDGETS.map(recall),
     }
   })
@@ -92,10 +92,10 @@ export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, se
     },
     missing_code_bugs: tasks.reduce((sum, task) => sum + task.missing_code, 0),
     lines_to_first_bug: mean(runs.map((run) => run.lines_to_first_bug)),
-    lines_to_first_bug_per_task: eligible.map((task, index) => ({ task: task.task, share: mean(runs.map((run) => run.per_task[index])) })),
-    recall_at_20: mean(runs.map((run) => run.curve[BUDGETS.indexOf(0.2)])),
+    lines_to_first_bug_per_task: eligible.map((task, index) => ({ task: task.task, share: mean(runs.map((run) => run.per_task[index]!)) })),
+    recall_at_20: mean(runs.map((run) => run.curve[BUDGETS.indexOf(0.2)]!)),
     first_hunk_buggy: mean(runs.map((run) => run.first_hunk_buggy)),
-    recall_curve: BUDGETS.map((budget, index) => ({ budget, recall: mean(runs.map((run) => run.curve[index])) })),
+    recall_curve: BUDGETS.map((budget, index) => ({ budget, recall: mean(runs.map((run) => run.curve[index]!)) })),
   }
 }
 
