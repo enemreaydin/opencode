@@ -1,0 +1,36 @@
+{
+  "task": "knip-c4ed619d",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd2257248ffe4VEtarLDCjQ3PF",
+  "fork_session": "ses_dd1f7ae05ffevR9mQFYeg3904e",
+  "started": "2026-11-30T19:57:06.551Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/rsbuild/index.ts#1",
+    "packages/knip/src/plugins/rsbuild/index.ts#2",
+    "packages/knip/src/plugins/rsbuild/index.ts#3",
+    "packages/knip/src/plugins/rsbuild/types.ts#1"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/rsbuild/index.ts#1: packages/knip/src/plugins/rsbuild/index.ts, lines 1–8 (+2 −0)\n```diff\n@@ -1,6 +1,8 @@\n import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n+import type { Input } from '../../util/input.ts';\n import { toProductionEntry } from '../../util/input.ts';\n import { hasDependency } from '../../util/plugin.ts';\n+import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';\n import type { RsbuildConfig } from './types.ts';\n \n // https://rsbuild.rs/config/\n```\n\nHunk packages/knip/src/plugins/rsbuild/index.ts#2: packages/knip/src/plugins/rsbuild/index.ts, lines 15–21 (+1 −1)\n```diff\n@@ -13,7 +15,7 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc\n \n const config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];\n \n-const resolveConfig: ResolveConfig<RsbuildConfig> = async config => {\n+const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {\n   const entries = new Set<string>();\n \n   const checkSource = (source: RsbuildConfig['source']) => {\n```\n\nHunk packages/knip/src/plugins/rsbuild/index.ts#3: packages/knip/src/plugins/rsbuild/index.ts, lines 45–61 (+11 −1)\n```diff\n@@ -43,7 +45,17 @@ const resolveConfig: ResolveConfig<RsbuildConfig> = async config => {\n     }\n   }\n \n-  return Array.from(entries).map(input => toProductionEntry(input));\n+  const inputs: Input[] = Array.from(entries).map(input => toProductionEntry(input));\n+\n+  const rspack = config.tools?.rspack;\n+\n+  if (rspack && typeof rspack !== 'function') {\n+    for (const input of await findWebpackDependenciesFromConfig(rspack, options)) {\n+      if (!input.specifier.startsWith('builtin:')) inputs.push(input);\n+    }\n+  }\n+\n+  return inputs;\n };\n \n const plugin: Plugin = {\n```\n\nHunk packages/knip/src/plugins/rsbuild/types.ts#1: packages/knip/src/plugins/rsbuild/types.ts, lines 1–12 (+3 −0)\n```diff\n@@ -1,9 +1,12 @@\n+import type { WebpackConfig } from '../webpack/types.ts';\n+\n type EntryDescription = Record<string, unknown>;\n \n type Entry = Record<string, string | string[] | (EntryDescription & { html?: boolean })>;\n \n export type RsbuildConfig = {\n   plugins?: unknown[];\n+  tools?: { rspack?: WebpackConfig | ((...args: unknown[]) => unknown) };\n   source?: { entry?: Entry; preEntry?: string | string[] };\n   environments?: {\n     [k: string]: Pick<RsbuildConfig, 'plugins' | 'source'>;\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/rsbuild/index.ts#1\": 90, \"packages/knip/src/plugins/rsbuild/index.ts#2\": 93, \"packages/knip/src/plugins/rsbuild/index.ts#3\": 66, \"packages/knip/src/plugins/rsbuild/types.ts#1\": 72}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.0567842,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/rsbuild/index.ts#1": 90,
+    "packages/knip/src/plugins/rsbuild/index.ts#2": 93,
+    "packages/knip/src/plugins/rsbuild/index.ts#3": 66,
+    "packages/knip/src/plugins/rsbuild/types.ts#1": 72
+  },
+  "cost_usd": 0.0567842,
+  "leak": "clean"
+}

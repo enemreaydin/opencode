@@ -1,0 +1,1346 @@
+[
+  {
+    "info": {
+      "id": "ses_dd231af27ffeGql543VRWhj3gw",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.18385580000000004,
+      "tokens": {
+        "input": 36,
+        "output": 5113,
+        "reasoning": 954,
+        "cache": {
+          "read": 466688,
+          "write": 30578
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796064825638,
+        "updated": 1796065434046,
+        "busy": 1796064825790,
+        "idle": 1796065434050
+      },
+      "title": "knip-a113a5f4",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-a113a5f4"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_22dce5140001WIdmLj92rLfrSg",
+        "time": {
+          "created": 1796064825801
+        },
+        "text": "Report unused re-exports when ignoreExportsUsedInFile is set\n\nIssue: 🐛 --fix strips source export but leaves re-export when ignoreExportsUsedInFile is set\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/mlm20/knip-fix-dangling-reexport\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWith `ignoreExportsUsedInFile` enabled, `--fix` removes the `export` keyword at the declaration site but leaves the matching re-export in place. The result does not compile.\n\nRunning `knip --fix` on the reproduction:\n\n```\nUnused exported types (1)\nDead  type  schemas.ts:2:13  (removed)\n```\n\n`schemas.ts` after the fix:\n\n```ts\nexport type Used = { a: number };\ntype Dead = { b: number };\n```\n\n`barrel.ts` is untouched:\n\n```ts\nexport type { Used, Dead } from \"./schemas\";\n```\n\n```\nbarrel.ts(1,21): error TS2459: Module './schemas' declares 'Dead' locally, but it is not exported.\n```\n\nRemoving `ignoreExportsUsedInFile` from `knip.json` avoids it. Knip then reports both sites and fixes both, giving `export type { Used,  } from \"./schemas\";`, which compiles.\n\nExpected: `--fix` leaves the code in a working state in both cases, as documented in the auto-fix guide.\n\nThe same thing happens when only some names in a re-export statement are unused.\n\nknip 6.27.0, TypeScript 5.9.3, Node 24.3.0.",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22dce51d9001s66lKRwNjzjEnN",
+        "time": {
+          "created": 1796064825822,
+          "firstToken": 1796064827164,
+          "streamed": 1796064828216,
+          "completed": 1796064828368
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01W69s5yFRu6YvDfw8mSA1PH",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "ignoreExportsUsedInFile",
+                "path": "/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 31 matches\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/ConfigurationChief.ts:\n  Line 62:   ignoreExportsUsedInFile: false,\n\n  Line 148:     const ignoreExportsUsedInFile = rawConfig.ignoreExportsUsedInFile ?? false;\n\n  Line 172:       ignoreExportsUsedInFile,\n\n  Line 441:     const ignoreExportsUsedInFile = workspaceConfig.ignoreExportsUsedInFile ?? this.config.ignoreExportsUsedInFile;\n\n  Line 456:     return { entry, project, paths, ignore, ignoreFiles, ignoreExportsUsedInFile, isIncludeEntryExports, ...plugins };\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/types/config.ts:\n  Line 74:   ignoreExportsUsedInFile: IgnoreExportsUsedInFile;\n\n  Line 101:   ignoreExportsUsedInFile: IgnoreExportsUsedInFile;\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/graph/build.ts:\n  Line 427:         workspace.config.ignoreExportsUsedInFile,\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/graph/analyze.ts:\n  Line 74:     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n\n  Line 85:         !shouldCountRefs(ignoreExportsUsedInFile, inExport.type)\n\n  Line 95:           if (isReferencedInUsedExport(inExport, filePath, includeEntryExports, ignoreExportsUsedInFile, v))\n\n  Line 115:           const { isIncludeEntryExports, ignoreExportsUsedInFile } = workspace.config;\n\n  Line 141:                   isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile))\n\n  Line 227:               isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile) ||\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/schema/configuration.ts:\n  Line 38: const ignoreExportsUsedInFileObjectSchema = z.strictObject(\n\n  Line 42: const ignoreExportsUsedInFileSchema = z.union([z.boolean(), ignoreExportsUsedInFileObjectSchema]);\n\n  Line 238:    * these exports should not be reported, there is a `ignoreExportsUsedInFile`\n\n  Line 247:    *   \"ignoreExportsUsedInFile\": true\n\n  Line 256:    *   \"ignoreExportsUsedInFile\": {\n\n  Line 267:   ignoreExportsUsedInFile: z.optional(ignoreExportsUsedInFileSchema),\n\n  Line 447:   ignoreExportsUsedInFile: z.optional(ignoreExportsUsedInFileSchema),\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/typescript/get-imports-and-exports.ts:\n  Line 49:   ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n\n  Line 402:     skipBareExprRefs: !!ignoreExportsUsedInFile,\n\n  Line 403:     localRefs: ignoreExportsUsedInFile ? new Set() : undefined,\n\n  Line 425:     if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && (localRefs.has(id) || item.isReExport)) {\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/typescript/ast-nodes.ts:\n  Line 119: export const shouldCountRefs = (ignoreExportsUsedInFile: IgnoreExportsUsedInFile, type: SymbolType) =>\n\n  Line 120:   ignoreExportsUsedInFile === true ||\n\n  Line 121:   (typeof ignoreExportsUsedInFile === 'object' && type !== 'unknown' && ignoreExportsUsedInFile[type]);\n\n\n/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/ProjectPrincipal.ts:\n  Line 269:     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n\n  Line 290:     const visitor = ignoreExportsUsedInFile\n\n  Line 299:       ignoreExportsUsedInFile,\n"
+                }
+              ],
+              "metadata": {
+                "matches": 31,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064827165,
+              "ran": 1796064828209,
+              "completed": 1796064828269
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01K8oKa5aoH95ZrySJ5jiH4t",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a113a5f4/.agents/EXPORTS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-a113a5f4/.agents/EXPORTS.md, lines 1-247\n1: # Resolving export usage\n2: \n3: How knip answers \"is this export used?\" across an AST. Matching is name-based, with no type checker.\n4: \n5: ## DTS correctness\n6: \n7: For libraries that emit `.d.ts` (`declaration: true`), removing an `export`\n8: keyword is only safe when tsc/tsgo can still produce a valid declaration.\n9: Knip's chain-ref machinery approximates the rules `isolatedDeclarations`\n10: enforces (TS 5.5+): types referenced from exported value signatures must be\n11: nameable in the emitted `.d.ts`, else `tsc --declaration` errors. The\n12: diagnostic varies by shape: TS4023 (cross-module, the common case),\n13: TS4081/TS4082 (same-module private names), TS4060/TS4063 (return/parameter\n14: positions). All trace to one problem: a type isn't nameable where the\n15: declaration needs it. Unlike `isolatedDeclarations`, which requires explicit\n16: annotations and rejects implicit forms, knip handles the implicit forms by\n17: walking the chain name-based, without a type checker.\n18: \n19: See:\n20: \n21: - [`isolatedDeclarations` TSConfig reference][1]\n22: - [TS 5.5 release notes: Isolated Declarations][2]\n23: - [microsoft/TypeScript#5711][3] (TS4023 origin)\n24: \n25: Operating model:\n26: \n27: - Correctness floor: never strip an export tsc still needs. FNs (knip kept a\n28:   type alive that could have been removed) are a reportable miss; FPs (knip\n29:   removed an export tsc still needs) are a broken build.\n30: - Approximate, don't infer. Chains follow what is _structurally_ visible.\n31:   Don't capture from positions that demonstrably don't flow (e.g. `as` casts\n32:   in body context).\n33: - Escape hatch: when the heuristic is wrong, an explicit return type or value\n34:   type annotation always wins.\n35: \n36: The rest is the mechanical detail of how knip approximates this.\n37: \n38: ## Shadow detection\n39: \n40: A local binding can shadow an exported name, producing false negatives.\n41: `isShadowed(name, pos)` returns true if the reference at `pos` falls inside a\n42: scope that shadows `name`. Shadows registered via:\n43: \n44: - `_addShadow`: block-scoped variables and nested function declarations (uses\n45:   current `scopeDepth` range from `BlockStatement`)\n46: - `_addParamShadows`: function/arrow/method parameters (uses function body\n47:   range directly, since params are visited before the body's `BlockStatement`)\n48: - `CatchClause` handler: catch binding (uses catch body range)\n49: - `ForInStatement`/`ForOfStatement` handlers: loop variable (uses loop body\n50:   range, since the `VariableDeclaration` fires before the body's `BlockStatement`)\n51: \n52: `_collectBindingNames` recurses into destructuring patterns (ObjectPattern,\n53: ArrayPattern, AssignmentPattern, RestElement) to extract bound Identifiers.\n54: \n55: ## `ignoreExportsUsedInFile`\n56: \n57: Opt-in config (default `false`).\n58: \n59: By default, an export only referenced in its own file is reported as unused,\n60: matching what `tsc` would tolerate (structural inlining of type aliases,\n61: `typeof X` in type aliases). Opting `true` is a code-organization preference,\n62: not a correctness concern. Either way, types reachable from exported value\n63: signatures stay alive unconditionally regardless of this config. That's the\n64: DTS-correctness path covered above.\n65: \n66: With the config on: `localRefsVisitorObject` populates `localRefs` during AST\n67: traversal. Exports present in `localRefs` get `hasRefsInFile = true`.\n68: `shouldCountRefs` gates eligible types. Computed member access\n69: (`obj[EXPORTED_KEY]`) is handled.\n70: \n71: `analyze.ts` reads this via `isReferencedInUsedExport` for exports not directly\n72: imported: returns true when a containing export has `hasRefsInFile` and is a\n73: type/interface (recursively checked). Alive-ness does not cascade through\n74: external imports; chains stay in-file.\n75: \n76: ## Chain refs (`referencedInExport` + `_collectRefsInType`)\n77: \n78: Maps exported identifier to set of export names whose declarations reference\n79: it. Walked by `_collectRefsInType(node, exportName, signatureOnly, seen, inBody)`.\n80: \n81: ### Where chains are seeded\n82: \n83: - **Type aliases** (`TSTypeAliasDeclaration.typeAnnotation`): full walk.\n84: - **Interfaces** (`TSInterfaceDeclaration.body` plus `extends`): full walk;\n85:   `extends` clauses captured via `addRefInExport`.\n86: - **Variable export with type annotation**: walks `id.typeAnnotation` only. The\n87:   annotation already names everything visible to declaration emit; the init's\n88:   signature is dead work.\n89: - **Variable export without type annotation**: walks the init.\n90:   `signatureOnly = hasExplicitFunctionReturnType(init)`.\n91: - **Function declarations** (named, default, declare): walks the function node\n92:   with `signatureOnly = hasExplicitFunctionReturnType(decl)`.\n93: - **Class declarations** (named, default): walks with `signatureOnly = true`\n94:   (param types of methods captured; method bodies skipped).\n95: - **Destructured exports** (`export const { a } = factory()`): walks the init\n96:   with `signatureOnly = false` so types inside the factory's return shape are\n97:   captured.\n98: \n99: ### `signatureOnly` semantics\n100: \n101: - `true`: skip `BlockStatement` / `FunctionBody`. Walk only signature-shaped\n102:   nodes (params, return types, type parameters, type annotations, type\n103:   references, type queries).\n104: - `false`: enter blocks. Used for inferred-return functions where the body\n105:   itself defines the inferred shape (and for type alias / interface bodies,\n106:   which never contain blocks anyway).\n107: \n108: ### Helper-call following (deferred resolution)\n109: \n110: When the walker sees a `CallExpression` it does not resolve the helper inline.\n111: Source order is unreliable: a helper declared after an export wouldn't yet be\n112: in `localDeclarations` at the call site. Instead, three queues collect\n113: references and are drained after the visitor pass:\n114: \n115: - `pendingCallRefs`: `callee` is an `Identifier` (always), or an argument is an\n116:   `Identifier` _and_ `inBody` is false. The body restriction prevents the\n117:   `useReducer(localReducer, …)` over-capture: a helper passed as an argument\n118:   inside a body usually has its signature types consumed locally, not surfaced\n119:   in the outer inferred return. Top-level `wrap(inner)` and expression-body\n120:   `() => wrap(inner)` still follow (`inBody` stays false).\n121: - `pendingMemberCallRefs`: `callee` is a non-computed `MemberExpression` whose\n122:   object is an `Identifier` resolving to a local `const`-initialized\n123:   `ObjectExpression` and whose property name maps to a function-typed value.\n124:   Covers the `helpers.recurse()` / handler-bag pattern, one level deep.\n125: \n126: Drain logic walks the resolved decl with `signatureOnly = true` (helper's\n127: public surface is the signature, never the body). The `seen` set is per-chain\n128: and prevents cycles. New entries pushed during drain are processed in the\n129: same loop until both queues are empty.\n130: \n131: This deferred pattern mirrors `memberRefsInFile`.\n132: \n133: ### `inBody` flag (cast-skip heuristic)\n134: \n135: Tracks whether the walker is currently descending through a function body.\n136: Set to `true` when entering a non-skipped `BlockStatement` / `FunctionBody`;\n137: propagates to children.\n138: \n139: When `inBody` is true:\n140: \n141: - `TSAsExpression` / `TSTypeAssertion` / `TSSatisfiesExpression` are walked\n142:   through their `expression` only. The type annotation is treated as a local\n143:   hint that doesn't flow into declaration emit. `JSON.parse('{}') as T` is the\n144:   motivating case.\n145: - `VariableDeclarator` is walked through its `init` only. A body-local binding's\n146:   own annotation (`let x: T`) is a local hint that doesn't flow into the inferred\n147:   return.\n148: \n149: When `inBody` is false (signature mode, top-level inits, type alias targets):\n150: \n151: - The same nodes are walked normally; their type annotations are captured.\n152:   `export const x = parse() as T` and similar top-level cast inits keep T\n153:   alive correctly.\n154: \n155: Edge case: `() => { return x as T; }` (block body, cast as return value, no\n156: explicit return type) loses T. Mitigation: add an explicit return type. The\n157: trade prefers fixing the common FN (internal-hint casts) over preserving an\n158: uncommon shape that has a clean user-visible workaround.\n159: \n160: ### Chain consumption\n161: \n162: `isReferencedInUsedExport` walks the chain from a non-imported export upward,\n163: classifying each hop:\n164: \n165: - **Type→type hop** (containing export is `type` / `interface` / `enum`):\n166:   propagates only when `ignoreExportsUsedInFile` is on. Otherwise the chain\n167:   breaks here, since tsc structurally inlines the inner type and its export\n168:   is removable.\n169: - **Type→value hop** (containing export is a function/class/variable):\n170:   propagates unconditionally. Needed for `tsc --declaration`; removing the\n171:   inner type's export would error in declaration emit (TS4023 / TS4081 / etc.).\n172: \n173: ## Namespace/enum member `hasRefsInFile`\n174: \n175: `ExportMember.hasRefsInFile` (separate from export-level `Export.hasRefsInFile`)\n176: is set via deferred resolution. During the walk, same-file member references\n177: (e.g. `Bar.value`) are pushed as interleaved pairs to a flat\n178: `memberRefsInFile: string[]` on `WalkState`. After the walk, pairs are resolved\n179: against the final `exports` map.\n180: \n181: Deferred because the AST visitor walks source-order; forward references to\n182: namespace members defined later in the file would miss inline resolution.\n183: Same pattern as `pendingCallRefs` and `bareExprRefs`.\n184: \n185: Collection: `handleMemberExpression` (3 depth levels) and\n186: `coreVisitorObject.TSQualifiedName` push pairs to `memberRefsInFile`.\n187: `localRefsVisitorObject.TSQualifiedName` only adds the namespace name to\n188: `localRefs` (no member push, core handler covers it). Resolution happens in\n189: `walkAST` post-walk.\n190: \n191: In `analyze.ts`: for referenced namespace/enum exports, members without\n192: `hasRefsInFile` are checked via `explorer.isReferenced(filePath, \"Ns.member\")`.\n193: If neither, reported as unused.\n194: \n195: `isReferenced` returns reference usage and entry exposure independently. If the\n196: namespace/enum is exposed by an entry and `includeEntryExports` is off, all of\n197: its members stay public even when other workspace files reference only some of\n198: them. Imports used by an entry without a re-export do not qualify. `nsExports`\n199: and `nsTypes` refine namespace analysis after this public-entry boundary and do\n200: not override it.\n201: \n202: **Edge case:** when a namespace/enum has export-level `hasRefsInFile = true`\n203: but is NOT externally imported, `analyze.ts` skips the member check entirely.\n204: Unused members silently pass. By design: the export itself is considered \"used\".\n205: \n206: ## E2E\n207: \n208: `packages/knip/test/e2e/fix-tsgo.test.ts` covers the resolution paths above.\n209: Each fixture builds clean under tsgo, gets `knip --fix`, then must build clean\n210: again. A failing post-fix build means knip removed something tsc/tsgo still\n211: needs: a false positive in one of these mechanisms.\n212: \n213: `e2e-lib-*` fixtures extend the round-trip to a consumer with\n214: `declaration: true` so type-visibility regressions (any TS4xxx code) also fail.\n215: FP-direction (knip must NOT strip a name tsc still needs) is caught by the\n216: post-fix tsgo emit on `pkg/`. FN-direction (knip must FLAG a name tsc\n217: doesn't need) is caught by per-fixture `remove` regexes in\n218: `libFixtureRemovals`. The two checks are orthogonal; neither is redundant.\n219: \n220: FP-direction:\n221: \n222: - `e2e-lib-typed-exports`: explicit return-type annotations on exported values\n223: - `e2e-lib-export-star-as`: `export * as Ns from '…'` namespace re-export\n224: - `e2e-lib-arrow-inferred-return`: arrow with block body, no return type;\n225:   body walked for chain refs (the `createHandler` shape)\n226: - `e2e-lib-call-forward-decl`: Identifier callee resolving to a forward-declared\n227:   local (deferred-resolution path)\n228: - `e2e-lib-member-call`: `obj.method()` MemberExpression callee\n229: - `e2e-lib-call-arg`: Identifier as call argument at top level (`wrap(inner)`)\n230: \n231: FN-direction:\n232: \n233: - `e2e-lib-as-cast-in-body`: `as T` cast inside a function body must NOT\n234:   keep T alive (inBody cast-skip)\n235: - `e2e-lib-call-arg-in-body`: Identifier as call argument inside a body must\n236:   NOT keep the helper's signature types alive (the `useReducer(reducer, …)`\n237:   case; `pendingCallRefs` arg-follow is gated on `!inBody`)\n238: \n239: When adding a value-to-type-visibility fixture, don't also re-export the\n240: type explicitly from the public entry. That masks type-chain bugs because\n241: the type stays alive via the re-export regardless of whether knip tracks\n242: the value's signature. Test the implicit case so the chain is the only\n243: thing keeping the export alive.\n244: \n245: [1]: https://www.typescriptlang.org/tsconfig#isolatedDeclarations\n246: [2]: https://devblogs.microsoft.com/typescript/announcing-typescript-5-5/#isolated-declarations\n247: [3]: https://github.com/microsoft/TypeScript/issues/5711"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064828210,
+              "ran": 1796064828215,
+              "completed": 1796064828223
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0198601,
+        "tokens": {
+          "input": 4,
+          "output": 192,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6955
+          }
+        }
+      },
+      {
+        "id": "msg_22dce5bd7001v8v88o4hGTjg4R",
+        "time": {
+          "created": 1796064828377,
+          "firstToken": 1796064829573,
+          "streamed": 1796064830672,
+          "completed": 1796064830773
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01SuKcsCGGodDQc3Xik5aAw8",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/typescript/get-imports-and-exports.ts",
+                "offset": 380,
+                "limit": 120
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/typescript/get-imports-and-exports.ts, lines 380-441\n380:       addImport(spec, undefined, undefined, undefined, pos, mod);\n381:     pluginCtx.addImportGlob = (patterns, opts) =>\n382:       importGlobs.push({ patterns, base: opts?.base, filter: opts?.filter });\n383:     pluginCtx.markExportRegistered = (name: string) => registeredCustomElements.add(name);\n384:   }\n385: \n386:   const localRefs = _walkAST(result.program, sourceText, filePath, result.module.hasModuleSyntax, {\n387:     lineStarts,\n388:     skipExports,\n389:     options,\n390:     exports,\n391:     aliasedExports,\n392:     specifierExportNames,\n393:     scripts,\n394:     addImport,\n395:     addNsMemberRefs,\n396:     addImportAlias,\n397:     internal,\n398:     localImportMap,\n399:     localDeclarationTypes,\n400:     importAliases,\n401:     referencedInExport,\n402:     skipBareExprRefs: !!ignoreExportsUsedInFile,\n403:     localRefs: ignoreExportsUsedInFile ? new Set() : undefined,\n404:     destructuredExports,\n405:     hasNodeModuleImport,\n406:     hasWorkerThreadsImport,\n407:     hasChildProcessImport,\n408:     childProcessNamespaces: childProcessNamespaces ?? EMPTY_CHILD_PROCESS_NAMES,\n409:     childProcessMethods: childProcessMethods ?? EMPTY_CHILD_PROCESS_METHODS,\n410:     registeredCustomElements,\n411:     hasPathJoinImport,\n412:     hasPathResolveImport,\n413:     resolveModule,\n414:     programFiles,\n415:     entryFiles,\n416:     visitor,\n417:     getJSDocTags,\n418:   });\n419: \n420:   const firstStmtStart = result.program.body[0]?.start ?? Number.POSITIVE_INFINITY;\n421:   extractImportsFromComments(result.comments, firstStmtStart, addImport);\n422: \n423:   for (const [id, item] of exports) {\n424:     item.referencedIn = referencedInExport.get(id);\n425:     if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && (localRefs.has(id) || item.isReExport)) {\n426:       item.hasRefsInFile = true;\n427:     }\n428:   }\n429: \n430:   return {\n431:     imports: { internal, external, externalRefs: new Set(), programFiles, entryFiles, imports, unresolved },\n432:     exports,\n433:     duplicates: [...aliasedExports.values()],\n434:     scripts,\n435:     importGlobs,\n436:     importedBy: undefined,\n437:     internalImportCache: undefined,\n438:   };\n439: };\n440: \n441: export const _getImportsAndExports = timerify(getImportsAndExports);"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064829573,
+              "ran": 1796064830218,
+              "completed": 1796064830222
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ULYotu47KWY4V3CNQ7kQQA",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/graph/analyze.ts",
+                "offset": 60,
+                "limit": 230
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/graph/analyze.ts, lines 60-289\n60:   graph,\n61:   streamer,\n62:   unreferencedFiles,\n63:   options,\n64: }: AnalyzeOptions) => {\n65:   const shouldIgnore = getShouldIgnoreHandler(options.isProduction);\n66:   const shouldIgnoreTags = getShouldIgnoreTagHandler(options.tags);\n67: \n68:   const explorer = createGraphExplorer(graph, entryPaths);\n69: \n70:   const isReferencedInUsedExport = (\n71:     exportedItem: Export,\n72:     filePath: string,\n73:     includeEntryExports: boolean,\n74:     ignoreExportsUsedInFile: IgnoreExportsUsedInFile,\n75:     visited?: Set<string>\n76:   ) => {\n77:     if (!exportedItem.referencedIn) return false;\n78:     const file = graph.get(filePath);\n79:     if (!file) return false;\n80:     for (const containingExport of exportedItem.referencedIn) {\n81:       const inExport = file.exports.get(containingExport);\n82:       if (!inExport) continue;\n83:       if (\n84:         (inExport.type === 'type' || inExport.type === 'interface' || inExport.type === 'enum') &&\n85:         !shouldCountRefs(ignoreExportsUsedInFile, inExport.type)\n86:       ) {\n87:         continue;\n88:       }\n89:       if (inExport.hasRefsInFile || inExport.isRegistered) return true;\n90:       if (explorer.isReferenced(filePath, containingExport, { traverseEntries: includeEntryExports })[0]) return true;\n91:       if (inExport.referencedIn) {\n92:         const v = visited ?? new Set();\n93:         if (!v.has(containingExport)) {\n94:           v.add(containingExport);\n95:           if (isReferencedInUsedExport(inExport, filePath, includeEntryExports, ignoreExportsUsedInFile, v))\n96:             return true;\n97:         }\n98:       }\n99:     }\n100:     return false;\n101:   };\n102: \n103:   const analyzeGraph = async () => {\n104:     if (options.isReportValues || options.isReportTypes) {\n105:       streamer.cast('Connecting the dots');\n106: \n107:       for (const [filePath, file] of graph) {\n108:         const exportItems = file.exports;\n109: \n110:         if (!exportItems || exportItems.size === 0) continue;\n111: \n112:         const workspace = chief.findWorkspaceByFilePath(filePath);\n113: \n114:         if (workspace) {\n115:           const { isIncludeEntryExports, ignoreExportsUsedInFile } = workspace.config;\n116: \n117:           const isEntry = entryPaths.has(filePath);\n118: \n119:           // Bail out when in entry file (unless `isIncludeEntryExports`)\n120:           if (!isIncludeEntryExports && isEntry) {\n121:             continue;\n122:           }\n123: \n124:           const importsForExport = file.importedBy;\n125: \n126:           for (const [identifier, exportedItem] of exportItems) {\n127:             // Skip exports tagged @public/@beta/@alias entirely (no refs check)\n128:             if (isAlwaysIgnored(exportedItem.jsDocTags)) continue;\n129: \n130:             const isInternalProd = options.isProduction && exportedItem.jsDocTags.has(INTERNAL_TAG);\n131:             const isIgnored = shouldIgnoreTags(exportedItem.jsDocTags) || isInternalProd;\n132: \n133:             if (importsForExport) {\n134:               const [isReferenced, reExportingEntryFile] = explorer.isReferenced(filePath, identifier, {\n135:                 traverseEntries: isIncludeEntryExports,\n136:               });\n137: \n138:               if (\n139:                 isIgnored &&\n140:                 (isReferenced ||\n141:                   isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile))\n142:               ) {\n143:                 for (const tagName of exportedItem.jsDocTags) {\n144:                   if (options.tags[1].includes(tagName) || (isInternalProd && tagName === INTERNAL_TAG)) {\n145:                     collector.addTagHint({ type: 'tag', filePath, identifier, tagName });\n146:                   }\n147:                 }\n148:               }\n149: \n150:               if (isIgnored) continue;\n151: \n152:               if (reExportingEntryFile) {\n153:                 if (!isIncludeEntryExports) {\n154:                   continue;\n155:                 }\n156:                 // Skip exports if re-exported from entry file and tagged\n157:                 if (!isReferenced) {\n158:                   const reExportedItem = graph.get(reExportingEntryFile)?.exports.get(identifier);\n159:                   if (reExportedItem && shouldIgnore(reExportedItem.jsDocTags)) continue;\n160:                 }\n161:               }\n162: \n163:               if (isReferenced) {\n164:                 const isEnumMembers = options.includedIssueTypes.enumMembers && exportedItem.type === 'enum';\n165:                 const isNsMembers =\n166:                   options.includedIssueTypes.namespaceMembers &&\n167:                   exportedItem.members.length > 0 &&\n168:                   exportedItem.type !== 'enum';\n169: \n170:                 if ((isEnumMembers || isNsMembers) && exportedItem.members.length > 0) {\n171:                   if (importsForExport.enumerated?.has(identifier)) continue;\n172:                   if (!options.includedIssueTypes.nsTypes && importsForExport.refs.has(identifier)) continue;\n173:                   if (isEnumMembers && hasStrictlyEnumReferences(importsForExport, identifier)) continue;\n174: \n175:                   const issueType = isEnumMembers ? 'enumMembers' : 'namespaceMembers';\n176: \n177:                   for (const member of exportedItem.members) {\n178:                     if (findMatch(workspace.ignoreMembers, member.identifier)) continue;\n179:                     if (shouldIgnore(member.jsDocTags)) continue;\n180: \n181:                     if (!member.hasRefsInFile) {\n182:                       const id = `${identifier}.${member.identifier}`;\n183:                       const [isMemberReferenced] = explorer.isReferenced(filePath, id, {\n184:                         traverseEntries: true,\n185:                         treatStarAtEntryAsReferenced: true,\n186:                       });\n187:                       const isIgnored = shouldIgnoreTags(member.jsDocTags);\n188: \n189:                       if (!isMemberReferenced) {\n190:                         if (isIgnored) continue;\n191: \n192:                         collector.addIssue({\n193:                           type: issueType,\n194:                           filePath,\n195:                           workspace: workspace.name,\n196:                           symbol: member.identifier,\n197:                           parentSymbol: identifier,\n198:                           pos: member.pos,\n199:                           line: member.line,\n200:                           col: member.col,\n201:                           fixes: member.fix ? [member.fix] : [],\n202:                         });\n203:                       } else if (isIgnored) {\n204:                         for (const tagName of exportedItem.jsDocTags) {\n205:                           if (options.tags[1].includes(tagName)) {\n206:                             collector.addTagHint({ type: 'tag', filePath, identifier: id, tagName });\n207:                           }\n208:                         }\n209:                       }\n210:                     }\n211:                   }\n212:                 }\n213: \n214:                 // This id was imported, so we bail out early\n215:                 continue;\n216:               }\n217:             }\n218: \n219:             const [hasStrictlyNsRefs, namespace] = explorer.hasStrictlyNsReferences(filePath, identifier);\n220: \n221:             const isType = ['enum', 'type', 'interface'].includes(exportedItem.type);\n222: \n223:             if (\n224:               isIgnored ||\n225:               exportedItem.hasRefsInFile ||\n226:               exportedItem.isRegistered ||\n227:               isReferencedInUsedExport(exportedItem, filePath, isIncludeEntryExports, ignoreExportsUsedInFile) ||\n228:               (hasStrictlyNsRefs &&\n229:                 ((!options.includedIssueTypes.nsTypes && isType) || !(options.includedIssueTypes.nsExports || isType)))\n230:             ) {\n231:               continue;\n232:             }\n233: \n234:             const type = getIssueType(hasStrictlyNsRefs, isType);\n235:             collector.addIssue({\n236:               type,\n237:               filePath,\n238:               workspace: workspace.name,\n239:               symbol: identifier,\n240:               symbolType: exportedItem.type,\n241:               parentSymbol: namespace,\n242:               pos: exportedItem.pos,\n243:               line: exportedItem.line,\n244:               col: exportedItem.col,\n245:               fixes: exportedItem.fixes,\n246:             });\n247:           }\n248:         }\n249:       }\n250:     }\n251: \n252:     for (const [filePath, file] of graph) {\n253:       const ws = chief.findWorkspaceByFilePath(filePath);\n254: \n255:       if (ws) {\n256:         if (file.duplicates && options.includedIssueTypes.duplicates) {\n257:           for (const symbols of file.duplicates) {\n258:             if (symbols.length > 1) {\n259:               const symbol = symbols.map(s => s.symbol).join('|');\n260:               collector.addIssue({ type: 'duplicates', filePath, workspace: ws.name, symbol, symbols, fixes: [] });\n261:             }\n262:           }\n263:         }\n264: \n265:         if (file.imports?.external) {\n266:           for (const extImport of file.imports.external) {\n267:             const packageName = getPackageNameFromModuleSpecifier(extImport.specifier);\n268:             const isHandled =\n269:               packageName &&\n270:               deputy.maybeAddReferencedExternalDependency(\n271:                 ws,\n272:                 packageName,\n273:                 undefined,\n274:                 extImport.isTypeOnly,\n275:                 extImport.filePath !== undefined\n276:               );\n277:             if (!isHandled)\n278:               collector.addIssue({\n279:                 type: 'unlisted',\n280:                 filePath,\n281:                 workspace: ws.name,\n282:                 symbol: packageName ?? extImport.specifier,\n283:                 specifier: extImport.specifier,\n284:                 pos: extImport.pos,\n285:                 line: extImport.line,\n286:                 col: extImport.col,\n287:                 fixes: [],\n288:               });\n289:           }\n[Output truncated. Continue reading with offset: 290]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064830219,
+              "ran": 1796064830671,
+              "completed": 1796064830675
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.021891599999999997,
+        "tokens": {
+          "input": 2,
+          "output": 266,
+          "reasoning": 0,
+          "cache": {
+            "read": 12401,
+            "write": 7195
+          }
+        }
+      },
+      {
+        "id": "msg_22dce653b001fyq6qT46Lv35HT",
+        "time": {
+          "created": 1796064830782,
+          "firstToken": 1796064832217,
+          "streamed": 1796064833999,
+          "completed": 1796064834822
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS/QcKEAgUGAI4AUIIdGhpbmtpbmcSDLBNEENwyBuVrrKUqRoMZnM5PyhHmP1NgqpyIjDZJn8KMEPPO5PSf0wCSTb5tSidMMtcWeNPA9lsaKetsZSIyyySA32i/Lf5CeO1uhEqmgcnzhEln3IO2tpFEwysQ35uXklD2JNJ2PY3iZVbnyD8jrM2q7OZqvCKEnPWmbGXlbomzQFdbT1y7MpZUZWEUE096DnS+dEPWf9bowXXwAXEEurSy0UckNjHZidRuLf2lZ7eMt+YtIaPEuVlvBSFlZdtUt35bCkaADleM49b2O7tnbamTI9b+8l2L9WwPuBCK2/raFleaf8MS2G+iCq44AG/74j5h7SnlvMBMrwD75Oy+x5XBRNc55W7Rgf0HxvoqtzOWfdSMS6kx9SrEwTpq9ckjB7/FIPiMHCHbwKkmWSSBVScD8ANAFjbxacBBNE4f/SO06UwBPA1GHYQAZkN5DYNZmlwLDG+/m7Wpl858e1xkLuE6s340QIbMiyyfYcn/lvwU1TlfAYhMME5nvUQ29T4r9gPsmNavV+rvMf/64W0ctPIE/l1gOXXXqlY16B9VBTiINrPw8xJxTJKLG87PGb4wKimheUBaJT102JX/lPsTozfDyZIFZ6SfkpgQAHPjHeaWE58kmVYj3bpM0BZf8cmLkBED+Vd2nDiBQWSmbxK0vPjDuMZvJZAkXGklXLOLpUU/4xpU00t95dSQ7CqhDvPZMznzQbdDw5vQpqWNrSi9XXSs4sx8evwH+4qjilWMoxn42gYc8kIodx4UduN4AMEqdEC+YVZP/CWX+krh5SOthbYA3b49pk42dJPgrV1VoR4PGpprYh/CFDGsONKi+p142uDAhn9Crazg5tbRCSWSOlrFqj4sDPFzO1u2h/HLeWSidPpeCEWReeN2aT9HDy6Y0VHyuPktMm9Uaeb8f9f2LhscqAPVNw2YEQ7y0VSJ0Uq6JP2frEuDRGBudwHctkYo37Twmk8e7z/BrXLCxiyl8uSXHievNfSKgn2E06vpAO9JsPI/4K3cRnG9BzMuUTM6u1D3e4gqZuAbnC98pDkENU5csNauI+rSUtqTyRySqONDyBktN/5QFrRPC452vjPbl2285s3kLepf+dHNK+4hjMDR4CvB05m7NpCu8GAPr0szm4ej5ZimhdOl81jCg+TcBbngTjmpOMDSVZLybXGQD7Fs/5cysR9u2N0JnI1MZB3EruL9PiJxHvOywFHTRD6QNWKKlFlGh3eiQbagx/HfqKvQYAarj168r+HlAEB9djI4BNx9AFvP//wN9+Gd5mLQbUDcSIGr22/srkhX1fiU65+sOrLiNOU1aH+wzMV/EPgJRlVxWmV5QN5GAE="
+            },
+            "time": {
+              "created": 1796064832218,
+              "completed": 1796064833335
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MhByB2DHPozivcPFJsYivD",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4 && git log -S\"item.isReExport\" --oneline -- packages/knip/src/typescript/get-imports-and-exports.ts | head; grep -rn \"isReExport\" packages/knip/src | head -20; grep -rln \"ignoreExportsUsedInFile\" packages/knip/test packages/knip/fixtures --include=*.ts --include=*.json | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "7fa943bf Replace TS backend with oxc-parser\npackages/knip/src/types/module-graph.ts:66:  isReExport: boolean;\npackages/knip/src/graph-explorer/walk-up.ts:29:  if (nodeExport && !nodeExport.isReExport) {\npackages/knip/src/graph-explorer/operations/get-contention.ts:103:  if (exp && !exp.isReExport) {\npackages/knip/src/graph-explorer/operations/get-contention.ts:149:    if (consumerExport && !consumerExport.isReExport) network.definitions.add(consumerPath);\npackages/knip/src/typescript/visitors/walk.ts:123:    isReExport: boolean,\npackages/knip/src/typescript/visitors/walk.ts:147:  isReExport: boolean,\npackages/knip/src/typescript/visitors/walk.ts:161:    item.isReExport = isReExport;\npackages/knip/src/typescript/visitors/walk.ts:176:      isReExport,\npackages/knip/src/typescript/visitors/exports.ts:118:          let isReExport = false;\npackages/knip/src/typescript/visitors/exports.ts:122:              isReExport = true;\npackages/knip/src/typescript/visitors/exports.ts:142:                    isReExport = true;\npackages/knip/src/typescript/visitors/exports.ts:161:          s.addExport(name, SYMBOL_TYPE.UNKNOWN, declarator.id.start, [], fix, isReExport, jsDocTags);\npackages/knip/src/typescript/visitors/exports.ts:172:            if (existingExport && !existingExport.isReExport) {\npackages/knip/src/typescript/visitors/exports.ts:229:      const isReExport = !!_import;\npackages/knip/src/typescript/visitors/exports.ts:250:        isReExport,\npackages/knip/src/typescript/visitors/exports.ts:382:      let isReExport = false;\npackages/knip/src/typescript/visitors/exports.ts:398:          isReExport = true;\npackages/knip/src/typescript/visitors/exports.ts:404:        s.addExport(exportName, SYMBOL_TYPE.UNKNOWN, left.property.start, [], fix, isReExport, EMPTY_TAGS);\npackages/knip/src/typescript/get-imports-and-exports.ts:425:    if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && (localRefs.has(id) || item.isReExport)) {\npackages/knip/test/ignore-exports-used-in-file/shorthand.test.ts\npackages/knip/test/ignore-exports-used-in-file/id-chars.test.ts\npackages/knip/test/ignore-exports-used-in-file/alias-exclude.test.ts\npackages/knip/test/ignore-exports-used-in-file/re-export.test.ts\npackages/knip/test/ignore-exports-used-in-file/types-and-interfaces.test.ts\npackages/knip/test/ignore-exports-used-in-file/false.test.ts\npackages/knip/test/ignore-exports-used-in-file/basic.test.ts\npackages/knip/test/plugin-config/cache-cycle.test.ts\npackages/knip/test/workspaces/ignore-exports-used-in-file-inherit.test.ts\npackages/knip/test/workspaces/ignore-exports-used-in-file.test.ts\npackages/knip/test/namespaces/shadow-false-negative.test.ts\npackages/knip/test/re-exports/ignore-exports-used-in-file.test.ts\npackages/knip/fixtures/ignore-exports-used-in-file/types-and-interfaces/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/alias-exclude/package.json\npackages/knip/fixtures/ignore-exports-used-in-file/id-chars/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/shorthand/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/re-export/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/basic/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/id-underscores/knip.json\npackages/knip/fixtures/ignore-exports-used-in-file/typeof-class/knip.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064833336,
+              "ran": 1796064833998,
+              "completed": 1796064834730
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.018346099999999997,
+        "tokens": {
+          "input": 2,
+          "output": 197,
+          "reasoning": 141,
+          "cache": {
+            "read": 19596,
+            "write": 5201
+          }
+        }
+      },
+      {
+        "id": "msg_22dce750e001QXaFovcGSLkEjM",
+        "time": {
+          "created": 1796064834833,
+          "firstToken": 1796064836129,
+          "streamed": 1796064837140,
+          "completed": 1796064837256
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_018bofjX24MTB2Jf23A9f5Ez",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && cat test/ignore-exports-used-in-file/re-export.test.ts test/re-exports/ignore-exports-used-in-file.test.ts; find fixtures/ignore-exports-used-in-file/re-export fixtures/re-exports* -path '*node_modules*' -prune -o -type f -print | head -30; cat fixtures/ignore-exports-used-in-file/re-export/*.ts fixtures/ignore-exports-used-in-file/re-export/knip.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/ignore-exports-used-in-file/re-export');\n\ntest('Find unused exports respecting an ignoreExportsUsedInFile (re-export)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 3,\n    total: 3,\n  });\n});\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/re-exports/ignore-exports-used-in-file');\n\ntest('Find unused export through re-export in entry file (includeEntryExports/ignoreExportsUsedInFile)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 1,\n    processed: 3,\n    total: 3,\n  });\n});\nfixtures/ignore-exports-used-in-file/re-export/component.ts\nfixtures/ignore-exports-used-in-file/re-export/knip.json\nfixtures/ignore-exports-used-in-file/re-export/package.json\nfixtures/ignore-exports-used-in-file/re-export/interface.ts\nfixtures/ignore-exports-used-in-file/re-export/index.ts\nfixtures/re-exports/export-ns/4-leaf-B.ts\nfixtures/re-exports/export-ns/2-psuedo-re-exporter.ts\nfixtures/re-exports/export-ns/4-leaf-C.ts\nfixtures/re-exports/export-ns/1-root.ts\nfixtures/re-exports/export-ns/3-branch.ts\nfixtures/re-exports/export-ns/package.json\nfixtures/re-exports/export-ns/index.ts\nfixtures/re-exports/export-ns/4-leaf-A.ts\nfixtures/re-exports/destructure-spread/animals.ts\nfixtures/re-exports/destructure-spread/animal.ts\nfixtures/re-exports/destructure-spread/package.json\nfixtures/re-exports/destructure-spread/farm.ts\nfixtures/re-exports/destructure-spread/index.ts\nfixtures/re-exports/enum-unused/mid.ts\nfixtures/re-exports/enum-unused/package.json\nfixtures/re-exports/enum-unused/index.ts\nfixtures/re-exports/enum-unused/myEnum.ts\nfixtures/re-exports/ignore-exports-used-in-file/reexport.ts\nfixtures/re-exports/ignore-exports-used-in-file/export.ts\nfixtures/re-exports/ignore-exports-used-in-file/package.json\nfixtures/re-exports/ignore-exports-used-in-file/index.ts\nfixtures/re-exports/enum/mid.ts\nfixtures/re-exports/enum/myNextEnum.ts\nfixtures/re-exports/enum/package.json\nfixtures/re-exports/enum/index.ts\nimport type { ComponentProps } from './interface';\n\nexport type { ComponentProps };\n\nexport default function Wrapper(props: ComponentProps) {\n  return props;\n}\nimport Component from './component';\n\nComponent;\nexport interface ComponentProps {\n  n: number;\n}\n{\n  \"ignoreExportsUsedInFile\": true\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064836129,
+              "ran": 1796064837139,
+              "completed": 1796064837161
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0095362,
+        "tokens": {
+          "input": 2,
+          "output": 240,
+          "reasoning": 0,
+          "cache": {
+            "read": 24797,
+            "write": 1861
+          }
+        }
+      },
+      {
+        "id": "msg_22dce7e8f001ND3yCIiPpiQhbu",
+        "time": {
+          "created": 1796064837265,
+          "firstToken": 1796064838499,
+          "streamed": 1796064842067,
+          "completed": 1796064842332
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796064838500,
+              "completed": 1796064841090
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01K8rqsYijHXPLJkMg64Fse9",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && cat fixtures/re-exports/ignore-exports-used-in-file/*.ts fixtures/re-exports/ignore-exports-used-in-file/package.json; ls fixtures/re-exports/ignore-exports-used-in-file -a; git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "export const cherry = 1;\nexport * from './reexport';\nexport { cherry } from './export';\n{\n  \"name\": \"@fixtures/re-exports-ignore-exports-used-in-file\",\n  \"knip\": {\n    \"ignoreExportsUsedInFile\": true,\n    \"includeEntryExports\": true\n  }\n}\nls: -a: No such file or directory\nfixtures/re-exports/ignore-exports-used-in-file:\nexport.ts\nindex.ts\npackage.json\nreexport.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064841092,
+              "ran": 1796064842066,
+              "completed": 1796064842248
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011719799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 167,
+          "reasoning": 342,
+          "cache": {
+            "read": 26658,
+            "write": 1584
+          }
+        }
+      },
+      {
+        "id": "msg_22dce9262001TyfZR0qwjdp2YZ",
+        "time": {
+          "created": 1796064842341,
+          "firstToken": 1796064843632,
+          "streamed": 1796064845581,
+          "completed": 1796064845700
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Add a fixture reproducing the issue, test first."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PXS9n6zf6vAqsKbiX6pcDd",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && d=fixtures/ignore-exports-used-in-file/re-export-unused && mkdir -p $d && cd $d\ncat > package.json <<'E'\n{\n  \"name\": \"@fixtures/ignore-exports-used-in-file-re-export-unused\",\n  \"main\": \"index.ts\",\n  \"knip\": {\n    \"ignoreExportsUsedInFile\": true\n  }\n}\nE\ncat > index.ts <<'E'\nimport type { Apple } from './barrel';\n\nexport const apple: Apple = { weight: 1 };\nE\ncat > barrel.ts <<'E'\nexport type { Apple, Pear } from './fruits';\nE\ncat > fruits.ts <<'E'\nexport type Apple = { weight: number };\nexport type Pear = { weight: number };\nE\ncd ../../.. && node ../../node_modules/.bin/tsx --version >/dev/null 2>&1; cd $d && node ../../../src/cli.ts"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796064843635,
+              "ran": 1796064845579,
+              "completed": 1796064845589
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008590700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 407,
+          "reasoning": 0,
+          "cache": {
+            "read": 28242,
+            "write": 677
+          }
+        }
+      },
+      {
+        "id": "msg_22dce9f940018OnTB8sRp0kUVK",
+        "time": {
+          "created": 1796064845719,
+          "firstToken": 1796064846803,
+          "streamed": 1796064847396,
+          "completed": 1796064847512
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01HmPLVJbqWRgwwjyyFJPn77",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused && ls && node ../../../src/cli.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:cd:1: no such file or directory: /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064846804,
+              "ran": 1796064847395,
+              "completed": 1796064847406
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0052234,
+        "tokens": {
+          "input": 2,
+          "output": 119,
+          "reasoning": 0,
+          "cache": {
+            "read": 28919,
+            "write": 455
+          }
+        }
+      },
+      {
+        "id": "msg_22dcea6a0001itAnopFYvXvY17",
+        "time": {
+          "created": 1796064847522,
+          "firstToken": 1796064849288,
+          "streamed": 1796064850803,
+          "completed": 1796064852130
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSwAYKEAgUGAI4AUIIdGhpbmtpbmcSDOa9Z6b8qiyPnDPesRoMYZjfmpKXd2oY8GlDIjDhSEuQVqNenpdtC/alVLkpbNZTUEamtEKxjmCoESa1kEiK9pRhuO0wm+lsWs5YxNoq3QWiD0nMK61dsmpLmkaTQya3KBOBPZ+pkb/Nhj33InLAEeTGE4lvRK8vzKK9NP0ZEHqi/UpWBVY0oBbcLPe6dmAWsW6OhfgGw+XSqnyKQ3g3O8dXCaPdQsnaY4Oxq4AYiqLtR1NkgXrYz9L8SKJrVUKXhuzuztvxwZW06UvyWvNqaRGSYnfJNTCtnIx1TFM+xtSJ1Dks28M36plaffor9SpaEwojtBoUGXVeHzIazIiAbb+eoDZ5sP3tZY37oI0nDB2Q49Re1NF8NCQX8jC7NPgQnRKb9cbWyHoOunEpfByJSqwRaqSa6oL7+pG1majzcUkKXrMpVDbBOy6cWKRRZuVvdppcyr3l8IhQ4n85rX1+QGdDRclsFCeXnvoP9A3RG5YDr0MvFDrJoKnX23yK/cQADGwzWxAQL6jsenOyCo1Rix8G1381+UBU34E7vCQF30E4Vw2dK/SY1xXqqIPjRaj6dfV+jnqV0uW65NjqAT+7hIYhzgqepuoU4XAGoPMBJ3PT1Aede/4DStyIOna6BOazbVsW1eQ05X7DfaXwjUazTW9AynI8uW7lyfQBUzwEMyH69pjchNIjs0/oATL8fR92cQiywMIdJ7+eCZ7Kh5smWkdLL1+ZcmFI6bm0/cORhLqzGGpFYDLYb2xs6533bOz44km5w+NeRAkFOB2BUM0/FzZ7gtRbEvsEqTTxFF8I6godPYL1ihNEQdc2s2eTSZFfQg2sQLasPcYviPqGPTYTjKJlGvfUToDJJoC8XXtNLOrNgnOueezGi4SFshiaeJuIGEe0RoPHZR6CPf/pMImbojWj69h6aROF5yT3nU56SkMTIhhwmzl3zIgBLOfN1ZasignehiNN0CheYEdjMdWWYaJnS7RRMQUYKgnWFUvZ9xdbEZgMkoJIez8joivWZgKXAzw3PbRydY3YG72EQdWory3MPswhwXmOHnlG+P+/Lh7ecOC/aUh8We6JmuS8GAE="
+            },
+            "time": {
+              "created": 1796064849289,
+              "completed": 1796064849381
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CdtwnKLCksYfwEGsM4hU4r",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && d=fixtures/ignore-exports-used-in-file/re-export-unused && mkdir -p $d && cd $d\ncat > package.json <<'E'\n{\n  \"name\": \"@fixtures/ignore-exports-used-in-file-re-export-unused\",\n  \"main\": \"index.ts\",\n  \"knip\": {\n    \"ignoreExportsUsedInFile\": true\n  }\n}\nE\ncat > index.ts <<'E'\nimport type { Apple } from './barrel';\n\nexport const apple: Apple = { weight: 1 };\nE\ncat > barrel.ts <<'E'\nexport type { Apple, Pear } from './fruits';\nE\ncat > fruits.ts <<'E'\nexport type Apple = { weight: number };\nexport type Pear = { weight: number };\nE\nnode ../../../src/cli.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exported types (1)\nPear  type  fruits.ts:2:13\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064849382,
+              "ran": 1796064850801,
+              "completed": 1796064851931
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "be3074e7b0209ab4f3fd437bfb3947c1dd97a0f1",
+          "end": "69de3b43680c6d372ae20cf891e522578af4ab95",
+          "files": [
+            "packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused/barrel.ts",
+            "packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused/fruits.ts",
+            "packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused/index.ts",
+            "packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused/package.json"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071313999999999995,
+        "tokens": {
+          "input": 2,
+          "output": 347,
+          "reasoning": 21,
+          "cache": {
+            "read": 29374,
+            "write": 204
+          }
+        }
+      },
+      {
+        "id": "msg_22dceb8b3001j6MbV7rP6rLeBB",
+        "time": {
+          "created": 1796064852150,
+          "firstToken": 1796064853580,
+          "streamed": 1796064854931,
+          "completed": 1796064855527
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0QYKEAgUGAI4AUIIdGhpbmtpbmcSDMQvrtk9HeCCZgK8ZxoM9iXcJV9/9KvJFPXhIjDTWNyxvltfxASt+CUWiVM3HhH1cnjGyET7g9tWNsgN7U698JuB0Zkute0rvpV8vXQq7gUIGKN9Bi5H4ArjUO/5X3dol6qijsnAcRRNYWWZpU08kfUq97CDVUk4uR17YrsGn4DA7wyceG1zzGuLwJIi2eIEZ+uNdYikpJ0wrA6oNzb9i3JJ1OZYEOuoX6wh7UlUgVjRSi0uM9YWeJcTkdg91UoTEbxiRYe4bAFqlGeLmv7rRqbK2hxAfZ4hbsaEVanvRF1nHboPwT8Xe/FIZxIBZw5fAWarC8X5eZ2wxtwChOL7DYt9flNiLt//3xUJy8Fpzen+9PBZiks7u/p73iyWE1Inh9tJC440uZqZckVI6cTiA7kqlZdzNcPYJ6rkwVM20Bb91YsMzm6xh7221ApFOZu04g/Qc3q/UxIwM1rk1Lh7cPT8/+gnkdvYBX2lQCvQEV1CC7E88HdalRh2SKXvRj9n+9tMUK8v+V/lu4Wf9WT9ba64SAXCPsUDTlv4jL2kGc8V4O7SGuAwivfo115zY0ROZ7pnsGsaLsb6Ee3RfCxvurbi1wWFwzXCKjR72sGTOVy1n98oQebHNglUzhd2r8Odq2w3KpmINZl9AtHvzqSss5QMT1WiJKqNTvaRbis0fZ9rx3IprZzfvUJXAB1HGRZc4kzYLCx9+aNeZcpewH/qj2zhLLKrf23ZrRPTJI9o2enM8iJftZgtpNMQGpDjkAkVwKMs/Rv/CTg9AM7E3U05OshYVOcDO06Qhvg6fbBidBafkvmX2b9WnA5BAnSTidoEWv64BS0AHfid/FyX9Szo5r5fTbgTqHMHGcNiXj56c+cT+x88SDMKnL5YU1gu6GjR/8vz/pa8MDEcede/4jiUGhfVkE9phQDBr6NjAqQAWgOoRNILe928a28z4UWKcqL74Ax8VRlZwSOvgZebgFgpIOmHfiM46wMohJAbEzCL5EsOVjGp2B97arfJn9JilNG/83Iu4QUMuyaOtYH7Izy7pwD4pwzoyKMiGpxpHjb26VAGYvbPC2oGn0DwVDPVsLvVex9xSLmlX/Inea8X6WcYAQ=="
+            },
+            "time": {
+              "created": 1796064853580,
+              "completed": 1796064853651
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QhrprS1bUHxAFeFR4MpnyH",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/typescript/get-imports-and-exports.ts",
+                "oldString": "(localRefs.has(id) || item.isReExport)) {",
+                "newString": "localRefs.has(id)) {"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/get-imports-and-exports.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/get-imports-and-exports.ts",
+                    "patch": "Index: packages/knip/src/typescript/get-imports-and-exports.ts\n===================================================================\n--- packages/knip/src/typescript/get-imports-and-exports.ts\n+++ packages/knip/src/typescript/get-imports-and-exports.ts\n@@ -421,9 +421,9 @@\n   extractImportsFromComments(result.comments, firstStmtStart, addImport);\n \n   for (const [id, item] of exports) {\n     item.referencedIn = referencedInExport.get(id);\n-    if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && (localRefs.has(id) || item.isReExport)) {\n+    if (localRefs && shouldCountRefs(ignoreExportsUsedInFile, item.type) && localRefs.has(id)) {\n       item.hasRefsInFile = true;\n     }\n   }\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064853653,
+              "ran": 1796064854608,
+              "completed": 1796064854612
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Dvh7arFDDW9Hyhh8rhWT7c",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/fixtures/ignore-exports-used-in-file/re-export-unused && node ../../../src/cli.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exported types (2)\nPear  type  barrel.ts:1:22\nPear  type  fruits.ts:2:13\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064854609,
+              "ran": 1796064854929,
+              "completed": 1796064855320
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "69de3b43680c6d372ae20cf891e522578af4ab95",
+          "end": "b44f073d2e13796bd6b5f8e36fe9e06be4d68512",
+          "files": [
+            "packages/knip/src/typescript/get-imports-and-exports.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071793000000000004,
+        "tokens": {
+          "input": 2,
+          "output": 283,
+          "reasoning": 37,
+          "cache": {
+            "read": 29578,
+            "write": 407
+          }
+        }
+      },
+      {
+        "id": "msg_22dcec5ef0017ucLYlq1B7LPQh",
+        "time": {
+          "created": 1796064855537,
+          "firstToken": 1796064856904,
+          "streamed": 1796064859437,
+          "completed": 1796064876011
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now the test, then run related tests."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HqQKpAYUMbc8tFqsM3tGEA",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && cat > test/ignore-exports-used-in-file/re-export-unused.test.ts <<'E'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/ignore-exports-used-in-file/re-export-unused');\n\ntest('Report unused re-exports with ignoreExportsUsedInFile', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(issues.types['barrel.ts']?.Pear);\n  assert(issues.types['fruits.ts']?.Pear);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    types: 2,\n    processed: 3,\n    total: 3,\n  });\n});\nE\nfor f in test/ignore-exports-used-in-file/*.test.ts test/re-exports/*.test.ts test/workspaces/ignore-exports-used-in-file*.test.ts test/namespaces/shadow-false-negative.test.ts test/plugin-config/cache-cycle.test.ts; do echo $f; node --test $f 2>&1 | grep -E \"^# (pass|fail)\"; done",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "test/ignore-exports-used-in-file/alias-exclude.test.ts\ntest/ignore-exports-used-in-file/basic.test.ts\ntest/ignore-exports-used-in-file/false.test.ts\ntest/ignore-exports-used-in-file/id-chars.test.ts\ntest/ignore-exports-used-in-file/id-underscores.test.ts\ntest/ignore-exports-used-in-file/re-export-unused.test.ts\ntest/ignore-exports-used-in-file/re-export.test.ts\ntest/ignore-exports-used-in-file/shorthand.test.ts\ntest/ignore-exports-used-in-file/typeof-class.test.ts\ntest/ignore-exports-used-in-file/types-and-interfaces-typeof.test.ts\ntest/ignore-exports-used-in-file/types-and-interfaces.test.ts\ntest/re-exports/aliased-ns.test.ts\ntest/re-exports/basic.test.ts\ntest/re-exports/cjs.test.ts\ntest/re-exports/deep.test.ts\ntest/re-exports/default-renamed-deep.test.ts\ntest/re-exports/default-renamed.test.ts\ntest/re-exports/destructure-spread.test.ts\ntest/re-exports/enum-members-workspace.test.ts\ntest/re-exports/enum-unused.test.ts\ntest/re-exports/enum.test.ts\ntest/re-exports/export-declaration.test.ts\ntest/re-exports/export-ns.test.ts\ntest/re-exports/ignore-exports-used-in-file.test.ts\ntest/re-exports/ns-member.test.ts\ntest/re-exports/pseudo.test.ts\ntest/re-exports/public.test.ts\ntest/re-exports/recursive.test.ts\ntest/re-exports/renamed.test.ts\ntest/re-exports/spread.test.ts\ntest/re-exports/twice.test.ts\ntest/re-exports/with-decorator.test.ts\ntest/workspaces/ignore-exports-used-in-file-inherit.test.ts\ntest/workspaces/ignore-exports-used-in-file.test.ts\ntest/namespaces/shadow-false-negative.test.ts\ntest/plugin-config/cache-cycle.test.ts\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064856906,
+              "ran": 1796064859435,
+              "completed": 1796064875835
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b44f073d2e13796bd6b5f8e36fe9e06be4d68512",
+          "end": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "files": [
+            "packages/knip/test/ignore-exports-used-in-file/re-export-unused.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0100775,
+        "tokens": {
+          "input": 2,
+          "output": 591,
+          "reasoning": 0,
+          "cache": {
+            "read": 29985,
+            "write": 466
+          }
+        }
+      },
+      {
+        "id": "msg_22dcf15f60015Gc6iSSPM344By",
+        "time": {
+          "created": 1796064876025,
+          "firstToken": 1796064877395,
+          "streamed": 1796064878268,
+          "completed": 1796064884886
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "My grep matched nothing (output format differs). Re-run showing the summary."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RwVNLzSfiZbhXvVcqsRpj7",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && node --test test/ignore-exports-used-in-file/*.test.ts test/re-exports/*.test.ts test/workspaces/ignore-exports-used-in-file*.test.ts test/namespaces/shadow-false-negative.test.ts test/plugin-config/cache-cycle.test.ts 2>&1 | tail -15",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "      namespaceMembers: 0,\n      nsExports: 0,\n      nsTypes: 0,\n      optionalPeerDependencies: 0,\n  \n      at TestContext.<anonymous> (file:///Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/test/re-exports/ignore-exports-used-in-file.test.ts:14:10)\n      at async Test.run (node:internal/test_runner/test:1208:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { files: 0, dependencies: 0, devDependencies: 0, optionalPeerDependencies: 0, unlisted: 0, binaries: 0, unresolved: 0, exports: 2, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, cycles: 0, processed: 3, total: 3 },\n    expected: { files: 0, dependencies: 0, devDependencies: 0, optionalPeerDependencies: 0, unlisted: 0, binaries: 0, unresolved: 0, exports: 1, nsExports: 0, types: 0, nsTypes: 0, enumMembers: 0, namespaceMembers: 0, duplicates: 0, catalog: 0, cycles: 0, processed: 3, total: 3 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064877397,
+              "ran": 1796064878266,
+              "completed": 1796064884706
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "end": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0088241,
+        "tokens": {
+          "input": 2,
+          "output": 240,
+          "reasoning": 0,
+          "cache": {
+            "read": 30451,
+            "write": 1350
+          }
+        }
+      },
+      {
+        "id": "msg_22dcf38a30017EhuqacE8oHj55",
+        "time": {
+          "created": 1796064884902,
+          "firstToken": 1796064886098,
+          "streamed": 1796064887335,
+          "completed": 1796064895051
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01EGDnUEr2HhQjFwPsDNPUft",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && node --test test/ignore-exports-used-in-file/*.test.ts test/re-exports/*.test.ts test/workspaces/ignore-exports-used-in-file*.test.ts test/namespaces/shadow-false-negative.test.ts test/plugin-config/cache-cycle.test.ts 2>&1 | grep -E \"^# |^not ok\"; cd fixtures/re-exports/ignore-exports-used-in-file && node ../../../src/cli.ts; git stash -q; node ../../../src/cli.ts; git stash pop -q",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exports (2)\ncherry  export.ts:1:14  \ncherry  reexport.ts:1:10\nUnused exports (1)\ncherry  export.ts:1:14\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064886098,
+              "ran": 1796064887331,
+              "completed": 1796064894861
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "end": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0080441,
+        "tokens": {
+          "input": 2,
+          "output": 289,
+          "reasoning": 0,
+          "cache": {
+            "read": 31801,
+            "write": 788
+          }
+        }
+      },
+      {
+        "id": "msg_22dcf60570018OM5wfs9PDhniZ",
+        "time": {
+          "created": 1796064895066,
+          "firstToken": 1796064896845,
+          "streamed": 1796064900035,
+          "completed": 1796064906790
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796064896846,
+              "completed": 1796064899065
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Rqr9psunh56nbWKx1kHHoM",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && sed -i '' 's/    exports: 1,/    exports: 2,/' test/re-exports/ignore-exports-used-in-file.test.ts && node --test test/ignore-exports-used-in-file/*.test.ts test/re-exports/*.test.ts test/workspaces/ignore-exports-used-in-file*.test.ts test/namespaces/shadow-false-negative.test.ts test/plugin-config/cache-cycle.test.ts 2>&1 | grep -E \"^ℹ (pass|fail)\"",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 40\nℹ fail 0\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064899067,
+              "ran": 1796064900034,
+              "completed": 1796064906569
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "053b7dbc820127174c5ea4f278941c1aa27bc712",
+          "end": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "files": [
+            "packages/knip/test/re-exports/ignore-exports-used-in-file.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0095879,
+        "tokens": {
+          "input": 2,
+          "output": 281,
+          "reasoning": 263,
+          "cache": {
+            "read": 32589,
+            "write": 354
+          }
+        }
+      },
+      {
+        "id": "msg_22dcf8e33001rXul155gQx9tnE",
+        "time": {
+          "created": 1796064906806,
+          "firstToken": 1796064908173,
+          "streamed": 1796064910522,
+          "completed": 1796065037640
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS0gcKEAgUGAI4AUIIdGhpbmtpbmcSDLoMNhGI4Pble40j7xoMhxoG+JnDiA3DBIN8IjCkz62Y5bhgunMOLIyX6VJXK4qDyGzEpigzGW/aRskgJhRaAECRdtDLlOZcZIk0Xuwq7waKMHiCKhj74pCXyLAfv6pMfpGXUOFkoyj38qc83XN6IQbiRUoE1oQggM31lM9Lg+Zu8m/ZJ3dJfhOsbswxvUb1LT7v2Ym+w+hhyiidpqMruUHlbGOSvJ8neRe0hjTwVYNLEzp3/tvDM58DGm30fTPfCA0G4wUQOQ1KquKv1OVxLvJL9aoh1YJBGcn1Z3FhNU3JG3YevaOLV+fZRxD2eRD9jLsJ82HIvlJtt+/HeT8SXECbQ/Nb62KU9JjzPvW36JwV9wsq88NETFLY4scVa7ZOe0X198Rf47G6jtwKD9H4/NzMoI+LRkLhJeXvPKN1Bkgxo7LqEcr1gsBQ2tdhrIeQ32YN+dfE3R1MJez+wb6sXyYII25q5BW854prCP0ym7pLnZn/CIG1nAJBf4DUrenqZWqNkx/9koGCgMFOeOM+W8G5UhC/8/COZNWLk+baTzLdjQXy0ksSYDBIxx5y+yqbfWRWWhmTHbbqwh9GfHJ614seQEbkCQLByRxOfpK1uJ9r6xvdLcHJwZkjlrvid02lN2Q/fkn+JqeVj6dPiRN2EGxVA7Tdt1wL5jjgDnQ7TbYj1uueQtYwoIap6B2XiydcjyRe8BeRyjOzNUTgWMB+2+rc1Wp503syQwn70O9YCYaa1H7SETQjBm3UiFa1TdUGiQ8xffqyzA8ldLEB1RTJiVoUcvm9VclkNxeveRcXrguNrjRwUzeL4jLmqBdQywaRRH4ZJwvrcKrsNkXFEJI1oAS0GNy8SM8+/KKbhFlIiHodLzghPJK+/gD4C3JcRkPpu6PoEZP7OFDB2xDylvB5AVLDY/CCoXo1cyFvzv1mPCzKfC8v0slqTMNLEzzVe5KFI/FkDbxmufnQED3ENZR6x4VV4HPqJzr4BhnyHMlkWwAgn/QTETRhDWHQ/6ifodDRP5j7LjKgze7B9mP++ZHKgThZX+yWa0OYwboH6zgZ0B+7kvUlYG1PVp/GEHrxdJ3YmZqvzCLxshZbpyBKZrqpvHwptl5yx2d5OHt1zWKyguDbm3fMfujOwe3jLDr7KuVwcyGautlQ5VKOUYTnB0w0eOdaAWPm0QWAAH/dN+9aSr+QXgX6RXxPLuJb2cJHOenRBLJV6QMR4YrXZaSBL5zkrCh5pu6zMGzEPOUBW0/bBq0AtM1byTId5hD9RtIyiGUYAQ=="
+            },
+            "time": {
+              "created": 1796064908174,
+              "completed": 1796064908947
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01FiRaLZqrR9PnQ62LjvDhMG",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && t=/private/var/folders/gj/b76h_x6j05qbzqzqj6_p1lvm0000gn/T/opencode/fix-check && rm -rf $t && cp -r fixtures/ignore-exports-used-in-file/re-export-unused $t && cd $t && node /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip/src/cli.ts --fix; cat barrel.ts fruits.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused exported types (2)\nPear  type  barrel.ts:1:22  (removed)\nPear  type  fruits.ts:2:13  (removed)\nexport type { Apple,  } from './fruits';\nexport type Apple = { weight: number };\ntype Pear = { weight: number };\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064908949,
+              "ran": 1796064910161,
+              "completed": 1796064910581
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017fjmYqP7GvZRkk2tz41tXg",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && node --test 'test/**/*.test.ts' 2>&1 | grep -E \"^ℹ (pass|fail)|^not ok|✖\" | head -20",
+                "timeout": 900000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "✖ knip --include files,dependencies (141.609583ms)\n✖ knip --include files --include dependencies (133.4275ms)\n✖ knip --include file,dep (220.249167ms)\n✖ knip --include files --include deps (137.13125ms)\n✖ knip --preprocessor ./index.js (183.232709ms)\n✖ knip --preprocessor ./index.ts (194.787291ms)\n✖ knip --preprocessor knip-preprocessor (179.166125ms)\n✖ knip --preprocessor @org/preprocessor (167.276625ms)\n✖ knip --preprocessor with-args --preprocessor-options {\"food\":\"cupcake\"} (126.577291ms)\n✖ knip --preprocessor {cwd}/index.js (139.780291ms)\n✖ knip --preprocessor ./chain-async.js --preprocessor ./chain-sync.js (145.810416ms)\n✖ knip --reporter codeclimate (exports & types) (201.192791ms)\n✖ knip --reporter codeclimate (files, unlisted & unresolved) (222.4965ms)\n✖ knip --reporter codeclimate (enum members) (163.8525ms)\n✖ knip --reporter codeclimate (dependencies) (167.094917ms)\n✖ knip --reporter compact (with empty issue records after ignore) (157.165875ms)\n✖ knip --reporter compact (single included issue type) (228.371958ms)\n✖ knip --cycles --reporter cycles (tree output) (134.853542ms)\n✖ knip --reporter github-actions (files, unlisted & unresolved) (139.255542ms)\n✖ knip --reporter github-actions (rules: unused export, unused dep, unresolved) (140.327916ms)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064910162,
+              "ran": 1796064910515,
+              "completed": 1796065037448
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "end": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0093058,
+        "tokens": {
+          "input": 2,
+          "output": 386,
+          "reasoning": 73,
+          "cache": {
+            "read": 32943,
+            "write": 567
+          }
+        }
+      },
+      {
+        "id": "msg_22dd18d61001AvTYQLf1tiYGN5",
+        "time": {
+          "created": 1796065037670,
+          "firstToken": 1796065039316,
+          "streamed": 1796065040362,
+          "completed": 1796065296771
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS6AYKEAgUGAI4AUIIdGhpbmtpbmcSDGUFNuioUqVeDCWxMxoMbS4t9YyF52UFk+SoIjCsogXOeNKQRnDQ+FxCvrw/6h6G+tRwN1bwBEm8+dLjBPAdjgIGiSR210gkwI3GnW0qhQa6XU6lurwLbCBYmDWQjcKQ8zl0qI1HF5azuMyjcRPejr4ttrPmvuPmtOjnITOJ6fN10IQaBXA+puDkST4lZxt8n/ofmaWexa1Oz2tKAuR4BS1/dBph15KmyziG/SfQEsg/DcGdpbiDhAEDt9mchbUg2QELJUHpKv9p10bP3CeIMDhfcXwf3HbnZDB1kgpteLY8M6ifmvfufWp/hitmpByq5JYLo6gjLTC3sdd+jloiMP2GbzggSLnnW+VHyUvcjxgbH8Ox99TMFb/z47coi1dQrs8/ERmk8hk3E9KCo/krlXJLeiL3uy8P6OFNl2/x5a+1XKiGYrqPJICCVuKmKXZTe1hp8Ep9Zaar6Fydw8+I7xPHVsPalEbFjx4YXKTSb3Rq9+uAD5Ijpx58SgNIMO4SLzJyvdGtXc+XX5YEoJyV0CntRledZlK1f0QZ8QACHj+8d4st34RnhnV3CR/pH7+/Busp5r/CqS/BLWmOjyzmaC4KfnlhkjWkUu36sHRaozGY380OBVffTjgo+emgZ3HDkTj9m4C8U4PHy9H98ZtGc6BIJKK1ZwIzCktMclncxhd0OJC8VWMOUsN9RwHf9rrVtFGd6uk4bTKQTm3eXYZnihikIwgskfitO/d8U0RGz8mPKOv6Eaag5Cecr5O7CqEUE9N23Xh0S2llcA5Eb6MGkKuT5oQT+isJzZeKbthUwm31t5M2FfRl2ZzmVns6g+NrH2la6kZxx4ZhI3Jj399dIyhOdp4fUKcfvM0ReK0ckOHYruS8QvGQ40cv/CmC1msR9cbkOwS+TsVu5a5SwGvrND2hZxz/iCkJtti3iRJdwlE5NV6upiXvCbELwT7NKtVfZWnM+3VXTxb7k2P4b8U/mTFsLpi+cv6IRexDsCw54kxEdfKPe/AIt9Efu6vi7MrL6x+SK4Zcfrage/kELy8VeUGJ720A1BhJ4008lARAEKdQnhT3Q0+V6d9Lb5auvnVtmCKOOHXF6WePtiGBElRNMElin4kVvzPrWsjoJtJxZuTMDtc/9hgB"
+            },
+            "time": {
+              "created": 1796065039316,
+              "completed": 1796065039417
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014EFoTaJkLAbXsJszqjvo9Q",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && node --test 'test/**/*.test.ts' 2>&1 | grep -E \"^# (pass|fail)|^ℹ (pass|fail)\" ; node --test 'test/**/*.test.ts' 2>&1 | grep -E \"^✖\" | grep -v \"^✖ knip \" | head -20",
+                "timeout": 900000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 913\nℹ fail 98\n✖ trace resolves a bare namespace-member name to its enclosing namespace (168.381791ms)\n✖ trace resolves a nested namespace-member name to its enclosing namespace (172.287583ms)\n✖ trace marks an entry-reexported (public) export as referenced, not unused (204.190417ms)\n✖ trace marks a reported namespace-export as unused (149.051292ms)\n✖ trace member markers match the report (whole-enum reference keeps members used) (177.817542ms)\n✖ trace marks re-export leaves and distinguishes unused from @knipignore-tagged (163.922917ms)\n✖ tsgo clean before and after knip --fix: namespaces/barrel-namespace-chain (1224.512792ms)\n✖ tsgo clean before and after knip --fix: entry/js (873.411375ms)\n✖ tsgo clean before and after knip --fix: types/typeof-class-in-type-alias (689.051333ms)\n✖ tsgo clean before and after knip --fix: fix (796.986666ms)\n✖ tsgo clean before and after knip --fix: fix-members (779.566917ms)\n✖ tsgo clean before and after knip --fix: namespaces/ns-spread-reexport (890.571125ms)\n✖ tsgo clean before and after knip --fix: entry/package-entry-bare (959.75825ms)\n✖ tsgo clean before and after knip --fix: re-exports/aliased-ns (1012.151708ms)\n✖ tsgo clean before and after knip --fix: re-exports/destructure-spread (755.079875ms)\n✖ tsgo clean before and after knip --fix: re-exports/recursive (839.944042ms)\n✖ tsgo clean before and after knip --fix: re-exports/spread (851.495ms)\n✖ tsgo clean before and after knip --fix: resolution/tsc-files-mode (926.697583ms)\n✖ tsgo clean before and after knip --fix: types/type-in-type (781.957166ms)\n✖ tsgo clean before and after knip --fix: types/type-in-value-export (731.196291ms)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065039418,
+              "ran": 1796065040360,
+              "completed": 1796065296607
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "end": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0087575,
+        "tokens": {
+          "input": 2,
+          "output": 206,
+          "reasoning": 34,
+          "cache": {
+            "read": 33510,
+            "write": 1201
+          }
+        }
+      },
+      {
+        "id": "msg_22dd58196001nsoiDWpGDwPGzc",
+        "time": {
+          "created": 1796065296793,
+          "firstToken": 1796065298448,
+          "streamed": 1796065299332,
+          "completed": 1796065428166
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS9gYKEAgUGAI4AUIIdGhpbmtpbmcSDFnpuYF5bhpM7xyQZBoMTAlUpfqss28WS1UGIjC72BVjGUebiRawWIkhxJBeNWI+wTB4nI/iKIhXGlzjPDUr04/rRup/xyjvTK71PJYqkwaZVOTaHlIfhgy92QBGJm4xBnsz3SSJwAjBN6MQWgkTt8VJCtwqb/JAImLUSiByOajEbOp3T08f1er+hlavPAKgIZxmleHQoOnlqAdNRAe9I8YoaXQtD1Yx3802Om/SABOlCYTczbx16dUQVjGcA+vk8HXGncgKG1aZCltdCXZUhU2RKpG3fbIklTJAk35VoKuFy6W8UitXiPP1TOpjM75YZJNExIVnCRbdE5sEP8AnTPSxhfQ+plGpZ12/sbQk7fNIoExuXhEsaewU4pr+YQC/25ClfSPEHE0izpR93H/FTOKCPc+uHs65QWlVS1rF3mTbQKzomr9djk/TDd5u8I14P1QT1NwgxL8TDVauXsPCSXY7KK7MF2viI/ax9xscdYUFeSGMI6boP1ijgqYbS4wl+QOnhqnjIL2NSMsuU9QAv1B+8zp681y23YMnAj7HMYxCdUAi0Yr+pkMmXgYRLP92intsZF/zITQv96Bexwt9tDsdL+yvyIgf4dn9gNz39SQffJUt3thMxvLFR2FCxqxI1Pvyffxi76VMsJAS/ny3pxpZv3BK9sOyqEd1t+aKiBAYmJrfvl7aCyHpMUcvBriYd7YSHAvygaLaeBK4cB6KfOxyRLfSZJ3YXrFwc1GUC7BbBSd0f+mRFmeM36hzfrhdQW/mtJ0RMLWl/8U5QZyTMirUURMU8rTSYL9Cq7MKfbddYS2saK6GfZ2QRdpw8El4n0cb2RllkihsEu15k8U2PVRUBe8Dp4zVu1IjSk7ga10PGFvAw7frWnb+SZt6b1rawXKL8uf6YSpmXtMrbMyHBJr2Sc1H/eMEHWR2LLe4cjZTTXKWdggTOzcJgmbjTcGFBMfPRo8mzr27c0nTNMB/Kg+CGMQbzuBhIHkThmc1EEBB9gFJxEVSQ8ThMHmS5EHS6QiF+77c4zIC62HjOk4sWaZ9hJgukfEefwTeYG/hOyUEw8UMOjaWvLWtPdBpLXZ+NnXIRlBx9SHR6Uy3TtazauILS0LW+SjsPbsiLL//VI0Coxvc2bvNRk8g+mYNwabJa2yKGAE="
+            },
+            "time": {
+              "created": 1796065298449,
+              "completed": 1796065299127
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JzrQQPWawaBksodfqzYB2L",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-a113a5f4/packages/knip && git stash -q -u && node --test 'test/**/*.test.ts' 2>&1 | grep -E \"^ℹ (pass|fail)\"; git stash pop -q && git status --short",
+                "timeout": 900000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ℹ pass 912\nℹ fail 98\n M src/typescript/get-imports-and-exports.ts\n M test/re-exports/ignore-exports-used-in-file.test.ts\n?? fixtures/ignore-exports-used-in-file/re-export-unused/\n?? test/ignore-exports-used-in-file/re-export-unused.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065299128,
+              "ran": 1796065299331,
+              "completed": 1796065428030
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "end": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008005100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 166,
+          "reasoning": 43,
+          "cache": {
+            "read": 34711,
+            "write": 976
+          }
+        }
+      },
+      {
+        "id": "msg_22dd782d8001t67GERy2gJgzR8",
+        "time": {
+          "created": 1796065428188,
+          "firstToken": 1796065433933,
+          "streamed": 1796065433944,
+          "completed": 1796065434046
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "With `ignoreExportsUsedInFile` set, Knip now reports unused re-exports, so `--fix` removes them along with the source export.\n\n**Cause:** In `packages/knip/src/typescript/get-imports-and-exports.ts`, every re-export was marked as \"used in file\" when `ignoreExportsUsedInFile` was on. The re-export in `barrel.ts` was therefore never reported. `--fix` still stripped `export` from the source declaration, so the barrel pointed at a name that was no longer exported. I removed the `|| item.isReExport` condition, so a re-export now counts as used only when something in the file actually references it.\n\n**Check on your reproduction:** I rebuilt the issue's shape as a new fixture, `fixtures/ignore-exports-used-in-file/re-export-unused`. It reports `Pear` at both `barrel.ts` and `fruits.ts`. Running `--fix` on a copy gives `export type { Apple,  } from './fruits';` with `type Pear = ...` left in `fruits.ts`. That is the same result you get without `ignoreExportsUsedInFile`. It also covers the \"only some names in a re-export are unused\" case. I didn't run it through `tsc`.\n\n**Tests:**\n- Added `test/ignore-exports-used-in-file/re-export-unused.test.ts` for the new fixture.\n- Changed one existing expectation in `test/re-exports/ignore-exports-used-in-file.test.ts` from 1 unused export to 2. In that fixture `index.ts` declares its own `cherry` and also does `export * from './reexport'`. The star-exported `cherry` is shadowed, so the `cherry` re-export in `reexport.ts` is genuinely unused and is now reported too.\n- All 40 tests under `ignore-exports-used-in-file`, `re-exports`, the related workspace tests, `shadow-false-negative` and `cache-cycle` pass.\n- The full suite has 98 failures, in the CLI, trace and tsgo e2e tests. The count is the same without my change (the baseline run had 912 passes to 913 with it, the extra one being the new test), so they aren't caused by it. I didn't investigate why they fail here."
+          }
+        ],
+        "snapshot": {
+          "start": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "end": "352cd51f2b88cd9322b5c66a45673ac406080236",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.011775200000000001,
+        "tokens": {
+          "input": 2,
+          "output": 736,
+          "reasoning": 0,
+          "cache": {
+            "read": 35687,
+            "write": 337
+          }
+        }
+      },
+      {
+        "id": "msg_22dd799c2001H6clDk6uAKypEL",
+        "time": {
+          "created": 1796065434050
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

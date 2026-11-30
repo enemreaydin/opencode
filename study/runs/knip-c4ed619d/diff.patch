@@ -1,0 +1,89 @@
+diff --git a/packages/knip/fixtures/plugins/rsbuild/package.json b/packages/knip/fixtures/plugins/rsbuild/package.json
+index 0a533b02c..331b6ef23 100644
+--- a/packages/knip/fixtures/plugins/rsbuild/package.json
++++ b/packages/knip/fixtures/plugins/rsbuild/package.json
+@@ -7,6 +7,7 @@
+   },
+   "devDependencies": {
+     "@rsbuild/core": "*",
+-    "@rsbuild/plugin-react": "*"
++    "@rsbuild/plugin-react": "*",
++    "raw-loader": "*"
+   }
+ }
+diff --git a/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts b/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
+index 424afbaab..d74bf201e 100644
+--- a/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
++++ b/packages/knip/fixtures/plugins/rsbuild/rsbuild.config.ts
+@@ -3,6 +3,13 @@ import { pluginReact } from '@rsbuild/plugin-react';
+ 
+ export default defineConfig({
+   plugins: [pluginReact()],
++  tools: {
++    rspack: {
++      module: {
++        rules: [{ test: /\.txt$/, loader: 'raw-loader' }],
++      },
++    },
++  },
+   source: {
+     entry: {
+       entry1: 'entry-1.ts',
+diff --git a/packages/knip/src/plugins/rsbuild/index.ts b/packages/knip/src/plugins/rsbuild/index.ts
+index 532a7b82a..0e34905f1 100644
+--- a/packages/knip/src/plugins/rsbuild/index.ts
++++ b/packages/knip/src/plugins/rsbuild/index.ts
+@@ -1,6 +1,8 @@
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
++import type { Input } from '../../util/input.ts';
+ import { toProductionEntry } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
++import { findWebpackDependenciesFromConfig } from '../webpack/index.ts';
+ import type { RsbuildConfig } from './types.ts';
+ 
+ // https://rsbuild.rs/config/
+@@ -13,7 +15,7 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['rsbuild*.config.{mjs,ts,js,cjs,mts,cts}'];
+ 
+-const resolveConfig: ResolveConfig<RsbuildConfig> = async config => {
++const resolveConfig: ResolveConfig<RsbuildConfig> = async (config, options) => {
+   const entries = new Set<string>();
+ 
+   const checkSource = (source: RsbuildConfig['source']) => {
+@@ -43,7 +45,17 @@ const resolveConfig: ResolveConfig<RsbuildConfig> = async config => {
+     }
+   }
+ 
+-  return Array.from(entries).map(input => toProductionEntry(input));
++  const inputs: Input[] = Array.from(entries).map(input => toProductionEntry(input));
++
++  const rspack = config.tools?.rspack;
++
++  if (rspack && typeof rspack !== 'function') {
++    for (const input of await findWebpackDependenciesFromConfig(rspack, options)) {
++      if (!input.specifier.startsWith('builtin:')) inputs.push(input);
++    }
++  }
++
++  return inputs;
+ };
+ 
+ const plugin: Plugin = {
+diff --git a/packages/knip/src/plugins/rsbuild/types.ts b/packages/knip/src/plugins/rsbuild/types.ts
+index 70b810ae0..a0f7cb019 100644
+--- a/packages/knip/src/plugins/rsbuild/types.ts
++++ b/packages/knip/src/plugins/rsbuild/types.ts
+@@ -1,9 +1,12 @@
++import type { WebpackConfig } from '../webpack/types.ts';
++
+ type EntryDescription = Record<string, unknown>;
+ 
+ type Entry = Record<string, string | string[] | (EntryDescription & { html?: boolean })>;
+ 
+ export type RsbuildConfig = {
+   plugins?: unknown[];
++  tools?: { rspack?: WebpackConfig | ((...args: unknown[]) => unknown) };
+   source?: { entry?: Entry; preEntry?: string | string[] };
+   environments?: {
+     [k: string]: Pick<RsbuildConfig, 'plugins' | 'source'>;

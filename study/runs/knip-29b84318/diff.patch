@@ -1,0 +1,281 @@
+diff --git a/.agents/EXPORTS.md b/.agents/EXPORTS.md
+index 8f3900143..b61ecc159 100644
+--- a/.agents/EXPORTS.md
++++ b/.agents/EXPORTS.md
+@@ -224,16 +224,24 @@ whether `pos` falls inside a shadow range for `name`.
+ 
+ Ranges come from:
+ 
+-- `_addShadow` for block-scoped variables and nested functions, using the
+-  current `scopeDepth` range from `BlockStatement`
++- `_addShadow` for block-scoped variables, nested functions and nested class
++  declarations, using the current `scopeDepth` range from `BlockStatement`.
++  Destructured declarators bind every name in the pattern, not only plain
++  identifiers.
++- `ClassExpression` names, scoped to the class expression itself
+ - `_addParamShadows` for function, arrow, and method parameters, using the
+   function body because parameters are visited before its `BlockStatement`
+ - `CatchClause` bindings
+-- `ForInStatement` and `ForOfStatement` bindings, using the loop body because
+-  its `VariableDeclaration` is visited before the body block
++- `_addLoopShadows` for `let`/`const` heads of `for`, `for..in` and `for..of`,
++  using the whole loop statement (header and body, braced or not). It sets
++  `loopDeclStart` so the head's `VariableDeclaration` doesn't also shadow the
++  enclosing block or register as a top-level declaration. `var` heads are
++  function-scoped and keep the block-level handling.
+ 
+ `_collectBindingNames` handles object and array destructuring, assignment
+-patterns, and rest elements.
++patterns, and rest elements. A nested class declaration is not recorded in
++`localDeclarations` or `localDeclarationTypes`; those describe top-level
++bindings.
+ 
+ Dynamic import bindings (`import().then(m => ...)`, `const m = await import()`
+ in a block, `Promise.all` destructuring) are local bindings themselves. Their
+diff --git a/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/index.ts b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/index.ts
+new file mode 100644
+index 000000000..278acdcc3
+--- /dev/null
++++ b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/index.ts
+@@ -0,0 +1,3 @@
++import { run } from './module';
++
++run();
+diff --git a/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/knip.json b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/knip.json
+new file mode 100644
+index 000000000..6e52bc04c
+--- /dev/null
++++ b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/knip.json
+@@ -0,0 +1,3 @@
++{
++  "ignoreExportsUsedInFile": true
++}
+diff --git a/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/module.ts b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/module.ts
+new file mode 100644
+index 000000000..6589edc7d
+--- /dev/null
++++ b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/module.ts
+@@ -0,0 +1,74 @@
++export const parseItem = (value: string) => value.trim();
++export const fallback = 0;
++export const tail = [0];
++export const label = 'label';
++
++export class Registry {}
++export class Counter {}
++export class Archive {}
++export class Ledger {}
++
++export const index = 0;
++export const pair = 'pair';
++export const total = 0;
++export const entry = 'entry';
++
++const consume = (value: unknown) => value;
++
++function readSource(source: Record<string, any>) {
++  const { parseItem, fallback = 1 } = source;
++  const [, ...tail] = source.list;
++  const { label: title } = source;
++  return [parseItem('x'), fallback, tail, title, label];
++}
++
++function createRegistry() {
++  class Registry {}
++  return new Registry();
++}
++
++const Tally = class Counter {
++  static make() {
++    return new Counter();
++  }
++};
++
++function createArchive(isEnabled: boolean) {
++  if (isEnabled) {
++    class Archive {}
++    consume(new Archive());
++  }
++  return new Archive();
++}
++
++const Book = class Ledger {
++  static make() {
++    return new Ledger();
++  }
++};
++
++new Ledger();
++
++for (let index = 0; index < 3; index++) {
++  consume(index);
++}
++
++for (const { pair } of [{ pair: 1 }]) consume(pair);
++
++function sum(values: number[]) {
++  for (let total = 0; total < values.length; total++) {
++    consume(total);
++  }
++  return total;
++}
++
++function last(items: string[]) {
++  for (const entry of items) {
++    consume(entry);
++  }
++  return entry;
++}
++
++export function run() {
++  return [readSource({}), createRegistry(), Tally, createArchive(true), Book, sum([]), last([])];
++}
+diff --git a/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/package.json b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/package.json
+new file mode 100644
+index 000000000..ee4256ba5
+--- /dev/null
++++ b/packages/knip/fixtures/ignore-exports-used-in-file/shadow-scopes/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@fixtures/ignore-exports-used-in-file-shadow-scopes"
++}
+diff --git a/packages/knip/src/typescript/visitors/walk.ts b/packages/knip/src/typescript/visitors/walk.ts
+index 7336ad8b7..5fb419441 100644
+--- a/packages/knip/src/typescript/visitors/walk.ts
++++ b/packages/knip/src/typescript/visitors/walk.ts
+@@ -2,6 +2,8 @@ import {
+   Visitor,
+   visitorKeys,
+   type Class,
++  type ForInStatement,
++  type ForStatement,
+   type Function as FunctionNode,
+   type Program,
+   type Span,
+@@ -114,6 +116,7 @@ export interface WalkState extends WalkContext {
+   accessedNsContainers: Set<string>;
+   chainedMemberExprs: WeakSet<object>;
+   currentVarDeclStart: number;
++  loopDeclStart: number;
+   nsRanges: [number, number][];
+   memberRefsInFile: string[];
+   importedRefs: Set<string> | undefined;
+@@ -416,6 +419,13 @@ const _addParamShadows = (params: any, body: any) => {
+   for (const param of items) _collectBindingNames(param, range);
+ };
+ 
++const _addLoopShadows = (node: Span, head: ForStatement['init'] | ForInStatement['left']) => {
++  if (head?.type !== 'VariableDeclaration' || head.kind === 'var') return;
++  state.loopDeclStart = head.start;
++  const range: [number, number] = [node.start, node.end];
++  for (const decl of head.declarations) _collectBindingNames(decl.id, range);
++};
++
+ const _restoreScopedImports = (end: number) => {
+   const stack = state.scopedImports;
+   while (stack.length > 0 && stack[stack.length - 1].end <= end) {
+@@ -478,8 +488,12 @@ const coreVisitorObject: VisitorObject = {
+   ClassDeclaration(node) {
+     state.classNameStack.push(node.id?.name ?? '');
+     if (node.id?.name) {
+-      state.localDeclarationTypes.set(node.id.name, SYMBOL_TYPE.CLASS);
+-      state.localDeclarations.set(node.id.name, node);
++      if (state.scopeDepth > 0) {
++        _addShadow(node.id.name);
++      } else {
++        state.localDeclarationTypes.set(node.id.name, SYMBOL_TYPE.CLASS);
++        state.localDeclarations.set(node.id.name, node);
++      }
+     }
+   },
+   'ClassDeclaration:exit'() {
+@@ -487,6 +501,7 @@ const coreVisitorObject: VisitorObject = {
+   },
+   ClassExpression(node) {
+     state.classNameStack.push(node.id?.name ?? '');
++    if (node.id?.name) _addShadowRange(node.id.name, [node.start, node.end]);
+   },
+   'ClassExpression:exit'() {
+     state.classNameStack.pop();
+@@ -535,12 +550,13 @@ const coreVisitorObject: VisitorObject = {
+   VariableDeclaration(node) {
+     state.currentVarDeclStart = node.start;
+     for (const decl of node.declarations) handleVariableDeclarator(decl, node.kind === 'var', state);
++    if (node.start === state.loopDeclStart) return;
+     if (state.scopeDepth > 0) {
++      const i = state.scopeDepth - 1;
++      const range: [number, number] = [state.scopeStarts[i], state.scopeEnds[i]];
+       for (const decl of node.declarations) {
+-        if (decl.id.type === 'Identifier') {
+-          state.localDeclarationTypes.set(decl.id.name, SYMBOL_TYPE.VARIABLE);
+-          _addShadow(decl.id.name);
+-        }
++        if (decl.id.type === 'Identifier') state.localDeclarationTypes.set(decl.id.name, SYMBOL_TYPE.VARIABLE);
++        _collectBindingNames(decl.id, range);
+       }
+     } else {
+       for (const decl of node.declarations) {
+@@ -602,10 +618,11 @@ const coreVisitorObject: VisitorObject = {
+   JSXMemberExpression(node) {
+     handleJSXMemberExpression(node, state);
+   },
++  ForStatement(node) {
++    _addLoopShadows(node, node.init);
++  },
+   ForInStatement(node) {
+-    if (node.left.type === 'VariableDeclaration' && node.body) {
+-      for (const decl of node.left.declarations) _collectBindingNames(decl.id, [node.body.start, node.body.end]);
+-    }
++    _addLoopShadows(node, node.left);
+     if (node.right.type === 'Identifier' && !isShadowed(node.right.name, node.right.start)) {
+       const _import = state.localImportMap.get(node.right.name);
+       if (_import?.isNamespace) {
+@@ -615,9 +632,7 @@ const coreVisitorObject: VisitorObject = {
+     }
+   },
+   ForOfStatement(node) {
+-    if (node.left.type === 'VariableDeclaration' && node.body) {
+-      for (const decl of node.left.declarations) _collectBindingNames(decl.id, [node.body.start, node.body.end]);
+-    }
++    _addLoopShadows(node, node.left);
+     if (node.right.type === 'Identifier' && !isShadowed(node.right.name, node.right.start)) {
+       const _import = state.localImportMap.get(node.right.name);
+       if (_import?.isNamespace) {
+@@ -978,6 +993,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
+     accessedNsContainers: new Set(),
+     chainedMemberExprs: new WeakSet(),
+     currentVarDeclStart: -1,
++    loopDeclStart: -1,
+     nsRanges: [],
+     memberRefsInFile: [],
+     importedRefs: undefined,
+diff --git a/packages/knip/test/ignore-exports-used-in-file/shadow-scopes.test.ts b/packages/knip/test/ignore-exports-used-in-file/shadow-scopes.test.ts
+new file mode 100644
+index 000000000..148c20267
+--- /dev/null
++++ b/packages/knip/test/ignore-exports-used-in-file/shadow-scopes.test.ts
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/ignore-exports-used-in-file/shadow-scopes');
++
++test('Shadow destructured declarators, nested classes and loop bodies precisely', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  const unused = Object.keys(issues.exports['module.ts'] ?? {}).sort();
++
++  assert.deepEqual(unused, ['Counter', 'Registry', 'fallback', 'index', 'pair', 'parseItem', 'tail']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 7,
++    processed: 2,
++    total: 2,
++  });
++});

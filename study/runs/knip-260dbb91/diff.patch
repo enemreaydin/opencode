@@ -1,0 +1,94 @@
+diff --git a/packages/knip/fixtures/plugins/eve/agent/extensions/audit.ts b/packages/knip/fixtures/plugins/eve/agent/extensions/audit.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/instrumentation/tracing.ts b/packages/knip/fixtures/plugins/eve/agent/instrumentation/tracing.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/memory/notes.ts b/packages/knip/fixtures/plugins/eve/agent/memory/notes.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/subagents/researcher/extensions/audit.ts b/packages/knip/fixtures/plugins/eve/agent/subagents/researcher/extensions/audit.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/subagents/researcher/memory.ts b/packages/knip/fixtures/plugins/eve/agent/subagents/researcher/memory.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/tools/__tests__/helpers.ts b/packages/knip/fixtures/plugins/eve/agent/tools/__tests__/helpers.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/fixtures/plugins/eve/agent/tools/get_weather.test.ts b/packages/knip/fixtures/plugins/eve/agent/tools/get_weather.test.ts
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/src/plugins/eve/index.ts b/packages/knip/src/plugins/eve/index.ts
+index e8eebb3b..43af0081 100644
+--- a/packages/knip/src/plugins/eve/index.ts
++++ b/packages/knip/src/plugins/eve/index.ts
+@@ -1,7 +1,7 @@
+ import type { IsPluginEnabled, Plugin } from '../../types/config.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ 
+-// https://eve.dev/docs/reference/project-layout
++// https://eve.dev/docs/reference/agent-files
+ 
+ const title = 'eve';
+ 
+@@ -11,17 +11,21 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const extensions = '{js,jsx,ts,tsx,mjs,cjs,mts,cts}';
+ 
+-const rootAgentFileNames = '{agent,instructions,instrumentation,sandbox}';
++const root = '{,agent/,agents/*/,agents/*/agent/}';
+ 
+-const subagentFileNames = '{agent,instructions,sandbox}';
++const rootFileNames = '{agent,instructions,instrumentation,memory,sandbox}';
++
++const subagentFileNames = '{agent,instructions,memory,sandbox}';
+ 
+ const production = [
+-  `{,agent/}${rootAgentFileNames}.${extensions}`,
+-  `{,agent/}sandbox/sandbox.${extensions}`,
+-  `{,agent/}{channels,connections,hooks,skills,tools,schedules}/**/*.${extensions}`,
+-  `{,agent/}subagents/**/${subagentFileNames}.${extensions}`,
+-  `{,agent/}subagents/**/sandbox/sandbox.${extensions}`,
+-  `{,agent/}subagents/**/{connections,hooks,skills,tools}/**/*.${extensions}`,
++  `${root}${rootFileNames}.${extensions}`,
++  `${root}sandbox/sandbox.${extensions}`,
++  `${root}{channels,connections,extensions,hooks,instructions,instrumentation,memory,schedules,skills,tools}/**/*.${extensions}`,
++  `${root}subagents/**/${subagentFileNames}.${extensions}`,
++  `${root}subagents/**/sandbox/sandbox.${extensions}`,
++  `${root}subagents/**/{connections,extensions,hooks,instructions,memory,skills,tools}/**/*.${extensions}`,
++  '!**/*.{test,spec}.*',
++  '!**/__tests__/**',
+ ];
+ 
+ const plugin: Plugin = {
+diff --git a/packages/knip/test/plugins/eve.test.ts b/packages/knip/test/plugins/eve.test.ts
+index 95845642..08c1c0c0 100644
+--- a/packages/knip/test/plugins/eve.test.ts
++++ b/packages/knip/test/plugins/eve.test.ts
+@@ -15,6 +15,13 @@ test('Find dependencies with the eve plugin', async () => {
+   assert('agent/subagents/researcher/channels/slack.ts' in issues.files);
+   assert('agent/subagents/researcher/instrumentation.ts' in issues.files);
+   assert('agent/subagents/researcher/schedules/daily.ts' in issues.files);
++  assert('agent/tools/get_weather.test.ts' in issues.files);
++  assert('agent/tools/__tests__/helpers.ts' in issues.files);
++  assert(!('agent/extensions/audit.ts' in issues.files));
++  assert(!('agent/instrumentation/tracing.ts' in issues.files));
++  assert(!('agent/memory/notes.ts' in issues.files));
++  assert(!('agent/subagents/researcher/extensions/audit.ts' in issues.files));
++  assert(!('agent/subagents/researcher/memory.ts' in issues.files));
+   assert(!('agent/instructions.ts' in issues.files));
+   assert(!('agent/instrumentation.ts' in issues.files));
+   assert(!('agent/skills/summarize.ts' in issues.files));
+@@ -34,8 +41,8 @@ test('Find dependencies with the eve plugin', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    files: 4,
+-    processed: 22,
+-    total: 22,
++    files: 6,
++    processed: 29,
++    total: 29,
+   });
+ });

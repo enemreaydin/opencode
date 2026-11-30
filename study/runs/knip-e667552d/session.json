@@ -1,0 +1,1352 @@
+[
+  {
+    "info": {
+      "id": "ses_dd2248855ffeyL4lF6gsIyxDZo",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.1386448,
+      "tokens": {
+        "input": 36,
+        "output": 4340,
+        "reasoning": 1029,
+        "cache": {
+          "read": 327203,
+          "write": 20865
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796065687687,
+        "updated": 1796065732086,
+        "busy": 1796065687930,
+        "idle": 1796065732090
+      },
+      "title": "knip-e667552d",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-e667552d"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_22ddb78de001ztM7B4Ok2iH6G2",
+        "time": {
+          "created": 1796065687938
+        },
+        "text": "Resolve local and scope-only extends in commitlint plugin",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22ddb7987001CCWfoBd0Q7kSWT",
+        "time": {
+          "created": 1796065687946,
+          "firstToken": 1796065689083,
+          "streamed": 1796065689516,
+          "completed": 1796065689631
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01CiRmVqW33eUv87fwAaRL5C",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "**/commitlint*/**",
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip",
+                "limit": 50
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/src/plugins/commitlint/index.ts\n/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/src/plugins/commitlint/types.ts\n/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/fixtures/plugins/commitlint/commitlint.config.js\n/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/fixtures/plugins/commitlint/package.json"
+                }
+              ],
+              "metadata": {
+                "count": 4,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065689085,
+              "ran": 1796065689162,
+              "completed": 1796065689242
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GdFLSWmSZRztbppXe2j8H4",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/src/plugins/commitlint/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-e667552d/packages/knip/src/plugins/commitlint/index.ts, lines 1-50\n1: import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n2: import { toDependency } from '../../util/input.ts';\n3: import { hasDependency } from '../../util/plugin.ts';\n4: import { toCosmiconfig } from '../../util/plugin-config.ts';\n5: import type { CommitLintConfig } from './types.ts';\n6: \n7: // https://commitlint.js.org\n8: // https://github.com/conventional-changelog/commitlint#config\n9: // https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/load/src/utils/load-config.ts\n10: \n11: const title = 'commitlint';\n12: \n13: const enablers = ['@commitlint/cli'];\n14: \n15: const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n16: \n17: const config = [\n18:   'package.json',\n19:   'package.yaml',\n20:   ...toCosmiconfig('commitlint', { additionalExtensions: ['cts', 'mts'] }),\n21: ];\n22: \n23: const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {\n24:   const extendsConfigs = config.extends\n25:     ? [config.extends]\n26:         .flat()\n27:         .map(id => (id.startsWith('@') || id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`))\n28:     : [];\n29:   const plugins = config.plugins ? [config.plugins].flat().filter(s => typeof s === 'string') : [];\n30:   const formatter = config.formatter ? [config.formatter] : [];\n31:   const parserPreset = await config.parserPreset;\n32:   const parserPresetPaths: string[] = parserPreset\n33:     ? typeof parserPreset === 'string'\n34:       ? [parserPreset]\n35:       : parserPreset.path\n36:         ? [parserPreset.path ?? parserPreset]\n37:         : []\n38:     : [];\n39:   return [...extendsConfigs, ...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id));\n40: };\n41: \n42: const plugin: Plugin = {\n43:   title,\n44:   enablers,\n45:   isEnabled,\n46:   config,\n47:   resolveConfig,\n48: };\n49: \n50: export default plugin;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065689163,
+              "ran": 1796065689514,
+              "completed": 1796065689518
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0184826,
+        "tokens": {
+          "input": 4,
+          "output": 213,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6320
+          }
+        }
+      },
+      {
+        "id": "msg_22ddb8027001rz6hzfjZbxz2TG",
+        "time": {
+          "created": 1796065689641,
+          "firstToken": 1796065690473,
+          "streamed": 1796065693050,
+          "completed": 1796065693275
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSvgoKEAgUGAI4AUIIdGhpbmtpbmcSDEht/Z8eLTVuIbU29BoM6aDLmPUzZIMkMre1IjCjcdquzXjRfKa1Kvb/oPK177BeCyHbjavFHR5RWtyrgTVjS5FOh1NQRaDf1KeoTGcq2wlMKESKSDetU6L70wEija+2RVZNDPTKMSqk7wzIjhaR2DeJuqh4D9PjOzRwKBQ0aCdYcg9Z4A8HMUGa5vs7I4EKcf9wd6r/RQgykgAGkI/Z8jNrxgTuoSF0w4ZTDDiL5ufNDqDyN44TARqEDh4At2J/SemTVmdfxG7icYxlNVWVH+oWFe0TkqKAD8/HWRCPi7oTWciaaClitgYL8hGUeeLtaENHBT1R6svEePRiHJhQNrUtdVVFsPPbTWoQso8er86azYfEHHO2bmvQBhO3t7Bmje65JF5aWeL1UxL4BoPPLShpPb39tswE8lsUmm64Rf7T5/FqXJygEM3YlNWInE0ebMFBDgtcBT4i2DWR4dXQTOwQA7R8qpvf5fN8r/1EQuFR70a1sXShkxjGhCRQk/G/7z/Bmk7wRjszSvENkCZDoekgU6ul2XKUGUr+Awus1YrnTSjiurno94ZUR21O5jUiONWSe8l3Clj05qxifcFne/+SNHvf63HrRniSZwbtRJ3qQPnd7GaWZ9iDZxhBtAtnLL7kBQMqB28YDlonR29wE6AbjpWWTX6H8L1wcZ9QUhHgWAUeWbJ+Mp77fchsESMUs99uNNk7PS2E/ohAQbuSFzhb07HRVXpaqNN/0UKAVleIczcQQ1rYNcY+XOC55vwEwBEjIvZwlcTYe95kO6sTNsKyxlDASCgcnimyttGDrD9AOSSW3zHhCqzfEtXvwvx9B60zE8zlpEOxBEmkDdofa8+qPOW7wspg1z1Gj+nYfZQak0pfbnKxql67eXq3bj/IJEFY+nTGPXh2/KbM1lgGKKCXII3ezDkt6HoXRoaZGIhAFXINi3KbbmDhTwHkCwDZdm7llMr6cTVYBf5ugAXZLJDVcKMfZnoUhKEw4fH4sktcRl/rfe1SCPPse6nREFZ+rwF5RA9xAVXTCFY+Xh9UODQ+9qazC+YdOuFhI7ZdUl0Wr7euJitHKh2Hj3B7+6bjoidnNUy41uLAOc1vWhwLvlttokAIebDHYOXTZK0t2ChioYTC8ozNOB+GfayMGV4AUYQrw86+ggjBxnbs0asz90SKSw1KPKUT8kArqELvs8RgA7+50ZN3txL/cmvA0icTlTcYsZi2tYKyMboikdwXIJrW627ZDJMYGJnigE52sCbOWVa2a28yByOyjp7uBVweHAvZUy9HJGXOET0kwg5n59sJJrrlsXDJTcYGgZ9rNYiRqtGOzTucg3BkAqfkAY1PyBCEFX1t8ZX1+j8pnSqeHRfSioB3YEq4YBKSw/Sve1CD4/B4wKcLwahS2vlfh5AzFlf10oGqemuN9c2cZNNa9CF3wVnXjTDkgT8Lxhe2T/X8l4MDpS7NT8fAjHYjZUhFQjZLVon+XQ7ESq0V5L7FzPMuTiK2YWCHoymtFSjZahKvRFmtWgt58U7m3HaDCplK0PMpEY/3ZXm5He+b/3wo1SbPk9urdASKhrPMnL+ONzw+eMShTmNFEy9tNygFKU8WpTZ6aCRbpjGSM24MnShRgOXGe/4QY4XcOQYAFfA3fY6Q2IQIWijLigDi4TsWGsTTISRqAdxEBUsCFe64TcFcfRgJAT3ZVREolS/brb2a8oebPXi3eILvdcJoWg34+Bjp+iRnKteRIdKdqm6UX5Nt4FtguXWt8TD0MHmwGAE="
+            },
+            "time": {
+              "created": 1796065690475,
+              "completed": 1796065692370
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HtCmXWCwB7TpbNQnSRJnPp",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; cat fixtures/plugins/commitlint/*; cat test/plugins/commitlint.test.ts; grep -n \"toDeferResolve\\|toEntry\\|export const toDependency\" src/util/input.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "module.exports = {\n  extends: ['lerna', '@commitlint/config-conventional'],\n  parserPreset: {\n    parserOpts: {\n      headerPattern: /^(\\w*)(?:\\((.*)\\))?!?: (.*)$/u,\n    },\n  },\n  formatter: '@commitlint/format',\n  plugins: [\n    {\n      rules: {\n        'contains-issue': () => {},\n        'dollar-sign': () => {},\n      },\n    },\n    'commitlint-plugin-tense',\n  ],\n  rules: {\n    'type-enum': [2, 'always', ['oh-no']],\n  },\n};\n{\n  \"name\": \"@plugins/commitlint\",\n  \"devDependencies\": {\n    \"@commitlint/cli\": \"*\"\n  },\n  \"commitlint\": {\n    \"extends\": [\n      \"@commitlint/config-conventional\"\n    ],\n    \"plugins\": [\n      \"commitlint-plugin-tense\"\n    ]\n  }\n}\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/commitlint');\n\ntest('Find dependencies with the Commitizen plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(issues.unlisted['.commitlintrc.json']['@commitlint/config-conventional']);\n  assert(issues.unlisted['.commitlintrc.json']['commitlint-plugin-tense']);\n  assert(issues.unlisted['.commitlintrc.json']['conventional-changelog-atom']);\n\n  assert(issues.unlisted['commitlint.config.js']['@commitlint/config-conventional']);\n  assert(issues.unlisted['commitlint.config.js']['commitlint-plugin-tense']);\n  assert(issues.unlisted['commitlint.config.js']['commitlint-config-lerna']);\n  assert(issues.unlisted['commitlint.config.js']['@commitlint/format']);\n\n  assert(issues.unlisted['package.json']['@commitlint/config-conventional']);\n  assert(issues.unlisted['package.json']['commitlint-plugin-tense']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    devDependencies: 1,\n    unlisted: 9,\n    processed: 1,\n    total: 1,\n  });\n});\n77:export const toEntry = (specifier: string): Input => ({ type: 'entry', specifier });\n103:export const toDependency = (specifier: string, options: Options = {}): Input => ({\n117:export const toDeferResolve = (specifier: string, options: Options = {}): Input => ({\n125:export const toDeferResolveProductionEntry = (specifier: string, options: Options = {}): Input => ({\n135:export const toDeferResolveEntry = (specifier: string, options: Options = {}): Input => ({\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065692372,
+              "ran": 1796065693049,
+              "completed": 1796065693128
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0089281,
+        "tokens": {
+          "input": 2,
+          "output": 127,
+          "reasoning": 307,
+          "cache": {
+            "read": 11766,
+            "write": 1363
+          }
+        }
+      },
+      {
+        "id": "msg_22ddb8e62001GD0r0dykgnG52P",
+        "time": {
+          "created": 1796065693284,
+          "firstToken": 1796065694121,
+          "streamed": 1796065695320,
+          "completed": 1796065695478
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSjwcKEAgUGAI4AUIIdGhpbmtpbmcSDCYf2M6EUuVkWExqgxoM/fS2yODFqocki1zxIjDwOsejfRLSBO/idvM3dpuu+Vjdp7SIKRtyUkSbxAVavSGjs00mWOdNDAJmAIQ8jDsqrAbh5nqx7gV8ag7VMsxzDFOuO7nZeD2+TdtDwV4HvFyrxK6zeokJbrwIebBk6/+sL4cya83Acw54WvVb6d6p8DcZIGY73qYZsuUdIXk5fpzPH9MS9VSph0bB4ILwST95fcO+ez7uVy/YZjaQ46QFoUfGxvbAOacwvIwf3jSl/DtMiweAfQ42Ghew/T393ULwdmytZLDCQ5gm0e62YL83Gd/IZjlgHPGACrCwJ7pvqZaG5BsuptMO2bxAzaA/V1iB4R0rtDQzPpTr10zcKBJCBe+J2hFeFn9Yc1/IZEB7udEiimU0GupouN/niyvWvRxqTaENTjNqrdVblmjk7/vhloV76IuqZR1tv2QcO68urHDF5lkliJ1N5BSC+e8lB/g7aLPYH3FJJHkpUFL5xhFiNA3opD3cq20KtxJp2/E4WzsGJanvq9esqZXxmRLZg1ywcpsl37l8Ri2zkBvFVlhp53Rtzkp/131bu10p7LMYL/W734IQyZTjBrmOozguy4ovfFZVgSFIojZ+m7nAku3idDsvkYZsw9pLsvURqA07136WOrPDhA0XxZt9rSkYihYuh97MEnGVmSvBQzMzVRC5lsnH5eDtV0fLxNMqpV0GUG/P9WHLJnGjr2vhUHv3dfpcPcAq1P+1iVd3kZJUjqy/yDavwRek8EkuqHP8BnSvtojpfEEVdPa8ZP0gqgw98DhooHOMTG6LbYHvLLO6KWNVoAf0HOkK2+NkzhwkJ1Z2rN0uY7sYiXz8TRXS0U7yuZ+UA8Dhs/s9uj4kDH/TmCTwv1O04rwuTqbfU+fRhllidL2QkvenzzgJD/Z0STl9sLB1rngab1wYvDbZtvsQJLggza4V311k82RCAKW/1bJAHR89qEg/jg5F0BO2rhYslsSC5P1aTFARRZKtIYtHa8xGDIPeAxTho4tZjKaXaQxlRjPnxQfRD2pN5yLdHXGKG+VbzAo87ZuCtGcOWF0ty+0VCf+dqUCEO2OWfiMYhIi/aZaIELKTU1vcnjyCBSWJ79Lb5aH3wV01REwGCzlbmUfI8hXe06jI+VHJ5HRk5nL0cubRu147diMTDv7ZFCcnxxgB"
+            },
+            "time": {
+              "created": 1796065694121,
+              "completed": 1796065694686
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01PkDgKZrt57vBppKbGrjx9A",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; sed -n 95,145p src/util/input.ts; cat fixtures/plugins/commitlint/.commitlintrc.json; ls -a fixtures/plugins/commitlint; grep -rn \"startsWith('\\.')\\|isInternal\" src/plugins/*/index.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  type: 'config',\n  specifier,\n  pluginName,\n  ...options,\n});\n\nexport const isConfig = (input: Input): input is ConfigInput => input.type === 'config';\n\nexport const toDependency = (specifier: string, options: Options = {}): Input => ({\n  type: 'dependency',\n  specifier,\n  ...options,\n});\n\nexport const isDependency = (input: Input) => input.type === 'dependency';\n\nexport const toProductionDependency = (specifier: string): Input => ({\n  type: 'dependency',\n  specifier,\n  production: true,\n});\n\nexport const toDeferResolve = (specifier: string, options: Options = {}): Input => ({\n  type: 'deferResolve',\n  specifier,\n  ...options,\n});\n\nexport const isDeferResolve = (input: Input) => input.type === 'deferResolve';\n\nexport const toDeferResolveProductionEntry = (specifier: string, options: Options = {}): Input => ({\n  type: 'deferResolveEntry',\n  specifier,\n  production: true,\n  ...options,\n});\n\nexport const isDeferResolveProductionEntry = (input: Input) =>\n  input.type === 'deferResolveEntry' && input.production === true;\n\nexport const toDeferResolveEntry = (specifier: string, options: Options = {}): Input => ({\n  type: 'deferResolveEntry',\n  specifier,\n  ...options,\n});\n\nexport const isDeferResolveEntry = (input: Input) => input.type === 'deferResolveEntry';\n\nexport const toAlias = (specifier: string, prefix: string | string[], options: Options = {}): AliasInput => ({\n  type: 'alias',\n  specifier,\n{\n  \"extends\": [\"@commitlint/config-conventional\"],\n  \"plugins\": [\"commitlint-plugin-tense\"],\n  \"parserPreset\": \"conventional-changelog-atom\"\n}\n.\n..\n.commitlintrc.json\ncommitlint.config.js\npackage.json\nsrc/plugins/angular/index.ts:4:import { isInternal, join } from '../../util/path.ts';\nsrc/plugins/angular/index.ts:50:        // 👇 `isInternal` will report `false` for specifiers not starting with `.`\nsrc/plugins/angular/index.ts:53:        if (opts.maybeExternal && !isInternal(specifier) && !existsSync(normalizedPath)) {\nsrc/plugins/graphql-codegen/index.ts:4:import { isInternal, join, normalize } from '../../util/path.ts';\nsrc/plugins/graphql-codegen/index.ts:117:      if (isInternal(plugin)) return [toEntry(plugin)];\nsrc/plugins/jest/index.ts:5:import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';\nsrc/plugins/jest/index.ts:41:    if (isInternal(preset)) {\nsrc/plugins/jest/index.ts:49:    isInternal(preset) ? preset : join(preset, 'jest-preset')\nsrc/plugins/mdx/index.ts:3:import { isInternal } from '../../util/path.ts';\nsrc/plugins/mdx/index.ts:33:  if (typeof provider === 'string' && isInternal(provider)) inputs.push(toDeferResolveProductionEntry(provider));\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065694687,
+              "ran": 1796065695319,
+              "completed": 1796065695354
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0072919,
+        "tokens": {
+          "input": 2,
+          "output": 151,
+          "reasoning": 72,
+          "cache": {
+            "read": 13129,
+            "write": 1498
+          }
+        }
+      },
+      {
+        "id": "msg_22ddb96fc001BFF1mLOyYk65K7",
+        "time": {
+          "created": 1796065695487,
+          "firstToken": 1796065696165,
+          "streamed": 1796065697025,
+          "completed": 1796065697174
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_016A5BZFyAgczmJbCR2ZAxxK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; sed -n 30,60p src/plugins/jest/index.ts; grep -n \"isInternal\" -B1 -A4 src/util/path.ts; grep -n \"configFileDir\\|containingFilePath\" src/plugins/jest/index.ts | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  transformer[0] === 'babel-jest';\n\nconst resolveDependencies = async (\n  config: JestInitialOptions,\n  rootDir: string,\n  options: PluginOptions\n): Promise<Input[]> => {\n  const { configFileDir } = options;\n\n  if (config?.preset) {\n    const { preset } = config;\n    if (isInternal(preset)) {\n      const presetConfigPath = toAbsolute(preset, configFileDir);\n      const presetConfig = await resolveExtensibleConfig(presetConfigPath);\n      config = Object.assign({}, presetConfig, config);\n    }\n  }\n\n  const presets = (config.preset ? [config.preset] : []).map(preset =>\n    isInternal(preset) ? preset : join(preset, 'jest-preset')\n  );\n\n  const projects: (string | Input)[] = [];\n  for (const project of config.projects ?? []) {\n    if (typeof project === 'string') {\n      // Special case: Most Jest config settings can resolve <rootDir> later,\n      // but projects support wildcard expansion so should be expanded now.\n      //\n      // Jest projects may be directories or Jest config paths.\n      //\n      // Jest uses glob's `{ windowsPathsNoEscape: true }`, which we don't\n35-\n36:export const isInternal = (id: string) => (id.startsWith('.') || isAbsolute(id)) && !isInNodeModules(id);\n37-\n38-export const normalize = path.posix.normalize;\n37:  const { configFileDir } = options;\n42:      const presetConfigPath = toAbsolute(preset, configFileDir);\n139:  const { configFileDir } = options;\n141:  const rootDir = localConfig.rootDir ?? configFileDir;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065696165,
+              "ran": 1796065697024,
+              "completed": 1796065697039
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0061442,
+        "tokens": {
+          "input": 2,
+          "output": 137,
+          "reasoning": 0,
+          "cache": {
+            "read": 14627,
+            "write": 1323
+          }
+        }
+      },
+      {
+        "id": "msg_22ddb9d9d001Aj8MbNpaLurOlL",
+        "time": {
+          "created": 1796065697183,
+          "firstToken": 1796065698008,
+          "streamed": 1796065699033,
+          "completed": 1796065699225
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS+wcKEAgUGAI4AUIIdGhpbmtpbmcSDJlQ+J0hC3cSDVscRhoMiYh5P3opG/ne3GQrIjDn0CRN+NIICpRwvuym/ecdzyoNce+27ve9mvMzhIZm8opFwVk/9FtI8cOJZ59AWJsqmAflaUDObhD6Gvg2BkQXnTwqym+NINuRNVgK/E4rYCt9wK/VoMOwM5ig6NtRy+OjdpT9wy+NjcHqft+CNoH9H//EQQV89VNHgOqhX44i+5Ir11Yc0hMTp2oPDg/CnJsZ5Bhfzc5jV/YuGbbSIwUPk5ltKEUH7eYKUQ58sw+O+03R5HMd+9kzGpKgEMjW/FkHsTvfj+OLJ5FwmcjxtZSI3es7FfngIOwe8R6+v8zDGuoomoxo3V1zly3gsYeeKUoj3Q/3yxNeWW3rgRQQLAF9zMWWx8EXtiCJc2mjJh+sCIkKnSZ8I5/pdHENz520v4kWkPgu/ppkC4J6kymk0BneIZa3u9P0aQTF3850J30M81xLl4ScUFf0RtoTLz4E/BmMBZEksUTLMB7Dp45Y6tKIPeov9LKh4F924wpc1iRK9Bb5IZSD8muz/4ewc8K4J3Tz5BGR8t4L2H9nu136CfWsGIgVoZiHDmRL5NIhxBvnEENCtruQQmlYfcdVir533R5g3dAMfls1Jf9vbJ4z0PstXZxsxk7eQQjtCcfxnQGpUoDTxVgYLGXBMiMIQhp003z3o7bcC4rHaGS47zlAz3+wNEKrb8feHEZyMsxkSb7n8hhG5bNb+646yqXt0m9rIjsorP6CmrG01et2TQQn5IYpqlfP018o+YHODnwKMo3llc+6aHkkpKpDBOLMQEO1LJw0CGCrpLDDGuF0Vr/X0WlAaCctkMBPtPva2AMy3/TqLZKW+S6G7+PoP72mK9QAt+HrMtmlKnJEF96UGkoWKTaQtb8DaWi9kutzacKbozRbtw1/Cr+B1kg0oMZ6y/JFFybxRJUXKLAzhT7EKJy+ZN+zFKAoMRjLhgddl4LkKP284YDno2ha3kJAYjVg/xHmvy6ZhHyAKG7Hmbfs1Uz42yGbS6SVuDGIPnPockseAGJtpQ/LIi/GWeg3Ql4750a/XUYjNPu5kYhJ1tXIPfaqS0ME4S5imdkiyjeBVpdsvMNVLSce4KxW0u1STTb/yP++3BrUhSiI39P+LnBjVQEcIz3I8iIptSWBadUYEuQEOFsmEjUxCHv61pl6sTH1WpPnNP7jOGhVu+fAqG0lD9JONTdg0g/BztkyAou95SGhCnNRr5ASBOQ9id50QvbIofu9DIMjSN/AMEGMML/uyN3q+gY559ldrDp2xyWXl5rIXcmUqoBgNa2vRlpz/nsyFNDU8UJW21/htV6lqoNlmBgB"
+            },
+            "time": {
+              "created": 1796065698009,
+              "completed": 1796065698523
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RVurV4AYhWyH15gHtLL22u",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; grep -rn \"deferResolveEntry\\|isDeferResolveEntry\" src --include=*.ts | grep -v \"plugins/\" | head; sed -n 20,45p src/plugins/mdx/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/util/input.ts:13:  | 'deferResolveEntry'\nsrc/util/input.ts:126:  type: 'deferResolveEntry',\nsrc/util/input.ts:133:  input.type === 'deferResolveEntry' && input.production === true;\nsrc/util/input.ts:136:  type: 'deferResolveEntry',\nsrc/util/input.ts:141:export const isDeferResolveEntry = (input: Input) => input.type === 'deferResolveEntry';\nsrc/util/create-input-handler.ts:14:  isDeferResolveEntry,\nsrc/util/create-input-handler.ts:91:        (isDeferResolveEntry(input) && isInNodeModules(specifier)) ||\nsrc/util/create-input-handler.ts:171:      if (!isDeferResolveEntry(input) && !isConfig(input)) {\nsrc/graph/build.ts:29:  isDeferResolveEntry,\nsrc/graph/build.ts:322:          if (isDeferResolveEntry(input) && options.isProduction && !isDeferResolveProductionEntry(input)) {\n      else if (Array.isArray(plugin) && typeof plugin[0] === 'string') inputs.push(toDependency(plugin[0]));\n    }\n  }\n  return inputs;\n};\n\nexport const contentMappers = ['mdx-content-mapper', '@mdx-js/content-mapper'];\n\nconst bundledPlugins = ['remark-mdx-frontmatter'];\n\nexport const resolveContentMapperOptions = (options: Record<string, unknown>) => {\n  const inputs = takeDependencies(options.remarkPlugins).filter(input => !bundledPlugins.includes(input.specifier));\n  const provider = options.providerImportSource;\n  if (typeof provider === 'string' && isInternal(provider)) inputs.push(toDeferResolveProductionEntry(provider));\n  return inputs;\n};\n\nconst resolveConfig: ResolveConfig<MdxConfig | { mdx: MdxConfig }> = async (config, options) => {\n  const { configFileName } = options;\n\n  // read by @mdx-js/typescript-plugin (https://github.com/mdx-js/mdx-analyzer#plugins)\n  if (configFileName === 'tsconfig.json' && 'mdx' in config) return takeDependencies(config.mdx.plugins);\n\n  return [];\n};\n\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065698524,
+              "ran": 1796065699030,
+              "completed": 1796065699101
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0057265,
+        "tokens": {
+          "input": 2,
+          "output": 126,
+          "reasoning": 106,
+          "cache": {
+            "read": 15950,
+            "write": 723
+          }
+        }
+      },
+      {
+        "id": "msg_22ddba5ae001uJUdNcxaHvlyay",
+        "time": {
+          "created": 1796065699248,
+          "firstToken": 1796065699861,
+          "streamed": 1796065700462,
+          "completed": 1796065700618
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01HM8CRhBvbwnmk3NJ2ojdyK",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; sed -n 300,350p src/graph/build.ts; sed -n 1,35p src/types/config.ts | head -5; grep -n \"toDeferResolve\\b\" -r src/plugins | head -5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "      } else if (isEntry(input)) {\n        const targetMap = input.skipExportsAnalysis ? entryPatternsSkipExports : entryPatterns;\n        addPattern(targetMap, input, toWorkspaceRelative(specifier));\n      } else if (isProductionEntry(input)) {\n        const targetMap = input.skipExportsAnalysis ? productionPatternsSkipExports : productionPatterns;\n        addPattern(targetMap, input, toWorkspaceRelative(specifier));\n      } else if (isProject(input)) {\n        projectFilePatterns.add(toWorkspaceRelative(specifier));\n      } else if (isAlias(input)) {\n        principal.addPaths({ [input.specifier]: input.prefixes }, input.dir ?? dir, dir);\n      } else if (isIgnore(input)) {\n        if (input.issueType === 'dependencies' || input.issueType === 'unlisted') {\n          deputy.addIgnoredDependencies(name, input.specifier);\n        } else if (input.issueType === 'binaries') {\n          deputy.addIgnoredBinaries(name, input.specifier);\n        } else if (input.issueType === 'unresolved') {\n          deputy.addIgnoredUnresolved(name, input.specifier);\n        }\n      } else if (!isConfig(input)) {\n        const ws = (input.containingFilePath && chief.findWorkspaceByFilePath(input.containingFilePath)) || workspace;\n        const resolvedFilePath = handleInput(input, ws);\n        if (resolvedFilePath) {\n          if (isDeferResolveEntry(input) && options.isProduction && !isDeferResolveProductionEntry(input)) {\n            if (!input.optional) addPattern(entryPatternsSkipExports, input, resolvedFilePath);\n          } else {\n            principal.addEntryPath(resolvedFilePath, { skipExportsAnalysis: true });\n          }\n        }\n      }\n    }\n\n    const negatedEntryPatterns: string[] = [];\n    if (options.isProduction) {\n      for (const map of [entryPatterns, entryPatternsSkipExports]) {\n        for (const patterns of map.values()) for (const pattern of patterns) negatedEntryPatterns.push(negate(pattern));\n      }\n    }\n\n    const userEntryPatterns = options.isProduction\n      ? worker.getProductionEntryFilePatterns(negatedEntryPatterns)\n      : worker.getEntryFilePatterns();\n    const userEntryPaths = await _glob({\n      ...sharedGlobOptions,\n      patterns: userEntryPatterns,\n      gitignore: false,\n      label: 'entry paths',\n    });\n\n    for (const group of groups) {\n      {\n        const patterns = worker.getPluginEntryFilePatterns([\nimport type { Program, VisitorObject } from 'oxc-parser';\nimport type { Word } from 'unbash';\nimport type { z } from 'zod/mini';\nimport type { Compiler, HasDependency, RawCompilers } from '../compilers/types.ts';\nimport type { knipConfigurationSchema, workspaceConfigurationSchema } from '../schema/configuration.ts';\nsrc/plugins/next/index.ts:7:import { toConfig, toDeferResolve, toProductionEntry } from '../../util/input.ts';\nsrc/plugins/next/index.ts:86:  for (const loader of loaders) inputs.push(toDeferResolve(loader));\nsrc/plugins/borp/index.ts:3:import { toDeferResolve, toEntry } from '../../util/input.ts';\nsrc/plugins/borp/index.ts:26:  return toDeferResolve(name);\nsrc/plugins/storybook/index.ts:3:import { type Input, toConfig, toDeferResolve, toDependency, toEntry } from '../../util/input.ts';\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065699862,
+              "ran": 1796065700461,
+              "completed": 1796065700502
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0054463,
+        "tokens": {
+          "input": 2,
+          "output": 120,
+          "reasoning": 0,
+          "cache": {
+            "read": 16673,
+            "write": 1030
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbab10001qQGQ79sLP3WEPc",
+        "time": {
+          "created": 1796065700626,
+          "firstToken": 1796065701490,
+          "streamed": 1796065702277,
+          "completed": 1796065702435
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2QcKEAgUGAI4AUIIdGhpbmtpbmcSDF4Ovt3AZbNxApPptBoM3rh3CLfouNGa0bd/IjBHd+ZTrG927lzSintCKwhAiA/YMWrOXCQ0ir0XmhZjwmyaAvNH2O45TGj6u1wGhj0q9gbyrUNPc8V8wXdOJBgYTHCu0ju6kIxIjkRiAwLdc/I0N04LYtR8PHYPO7eEdQROmJ4JtiOUYyCdHsT2UJIdDELSK1yE69SRj3K11NiRk+Qo6tWuWLN/nBNWVYip3I4p8hyx2U1tXdHN7Tb06KY19TwfvPwVGeOpB5mBNQ5FwldTYl0nKxvd3MXI2JYDUpH9R9ZTtzyoQWVcD8nZ9LPauOQA4IooWKKrBkLXA9joR6j6tnOAHpDP2MHme5z22LDABL+oahStuEcAFVpMOy99xVnZZs0U0/k6++t8zNyvhZ4F+t7r0BXxgi79tGKeSpq8UlD0By3uP7OquIl309+Krtkm31jE3wXc3C741tZ1JrdfvBrxbXSI3adbUvQUTNfpE6Vn+BIRlqTVaacw+3knLHytdzlc6D/Q8MTyS5THWxOZRfCHuWLnbo99ceRqkf5VNLmA7qr8jYSBKnCBHymKCBuLvr74MY2wxH8TslfStyoNm3IUnEtafN9dKAfCIKpxTwK3UoWA0ukLH6Lfjnbr9pdRck03NlsjNwLutHkP+FnEjalyHoMyXA3SNbbebuzJjOQdBsfGTsE+YNA+GSGw3FF/iigHTRNPT8msLvpsKjF+c7ri0W3Lew/RVrA05JdwNunyFoVlvHflMe4aNQFMPnKaGihAuWjiZjEP9IWOcII20WmzLoHrsgJrDk7OIYjv2jHXDl7amPbIQyLAYj5EM3zNdo2KqJWIvE4HYXUnFZ/lJ2XEq5yEOZ6uFsrZKsS1Xvl3+26z3csz3ugkRLm4yaKoR8D5m6jTkGCMnz/1ekKNuhPF649MBwFVSfpF205tJ/TdT9xXghpA/HUxhR0yFfn9MuBLIM4h1bERyqgJskgggbwgDS5mDG0nG0Rj/3YwkU8qLt7L7BTpmAvWPYiI2gY+jZIcsQ99hAwJO8/BY8Xzu/1hWrQSdqKzMwjd63vxYwI1/BPKBpmQCWNxEZHfb3zWJqPpjvMIAKBcVe4VvJct0XTxFophHo75fEl3fZdBotoBd9fYILPa2U5SX2v+bpwu0FBHAomQD8VLD8/7O19tzbwFKEnYMR12EQQooWgwyhoBNjfvra2XfJvsbVakiJ8kkKnH+6DSBEh4ZkvXfeRgRphZu0RC/g8jfP+PU4PUwFnuCpQj6mP22I/F6ACzmOK4f+ZsE1z9GAE="
+            },
+            "time": {
+              "created": 1796065701491,
+              "completed": 1796065701882
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SnCTt9xYMvM63SSoFDYLAQ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; grep -rn \"containingFilePath\" src/plugins | head -5; sed -n 60,130p src/util/create-input-handler.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/plugins/storybook/index.ts:59:    ? [toConfig('vite', viteConfigPath, { dir: cwd, containingFilePath: configFilePath })]\nsrc/plugins/taskfile/index.ts:105:          toConfig('taskfile', relative(configFileDir, resolvedPath), { containingFilePath: configFilePath })\nsrc/plugins/taskfile/index.ts:116:          containingFilePath: configFilePath,\nsrc/plugins/mise/index.ts:69:      containingFilePath: options.configFilePath,\nsrc/plugins/rstest/index.ts:126:        inputs.push(toConfig('rstest', filePath, { containingFilePath: configFilePath }));\n        if (externalRefs) {\n          for (const dependency of dependencies) {\n            addExternalRef(externalRefs, containingFilePath, { specifier: dependency, identifier: binaryName });\n          }\n        }\n        return;\n      }\n\n      if (input.optional || (inputWorkspace.config.ignoreGlobalBinaries && IGNORED_GLOBAL_BINARIES.has(binaryName)))\n        return;\n\n      addIssue({\n        type: 'binaries',\n        filePath: containingFilePath,\n        workspace: inputWorkspace.name,\n        symbol: binaryName,\n        specifier,\n        fixes: [],\n      });\n\n      return;\n    }\n\n    if (IGNORED_RUNTIME_DEPENDENCIES.has(specifier)) return;\n\n    const packageName = getPackageNameFromSpecifier(specifier);\n\n    if (\n      packageName &&\n      (isDependency(input) ||\n        isDeferResolve(input) ||\n        (isDeferResolveEntry(input) && isInNodeModules(specifier)) ||\n        isConfig(input))\n    ) {\n      // Attempt fast path first for external dependencies (including internal workspaces)\n      const isWorkspace = chief.workspacesByPkgName.has(packageName);\n      const inputWorkspace = getWorkspaceFor(input, chief, workspace);\n\n      if (inputWorkspace) {\n        let isHandled = deputy.maybeAddReferencedExternalDependency(inputWorkspace, packageName, {\n          specifier,\n          isDevOnly: isConfig(input),\n          isTypeOnly: input.isTypeOnly,\n        });\n\n        if (input.isTypeOnly && input.containingFilePath) {\n          const owningWorkspace = chief.findWorkspaceByFilePath(input.containingFilePath);\n          if (owningWorkspace && owningWorkspace !== inputWorkspace) {\n            const isOwnerHandled = deputy.maybeAddReferencedExternalDependency(owningWorkspace, packageName, {\n              specifier,\n              isDevOnly: isConfig(input),\n              isTypeOnly: input.isTypeOnly,\n            });\n            isHandled = isHandled || isOwnerHandled;\n          }\n        }\n\n        if (externalRefs && !isWorkspace) {\n          addExternalRef(externalRefs, containingFilePath, { specifier: packageName, identifier: undefined });\n        }\n\n        if (isWorkspace || isDependency(input)) {\n          if (!isHandled) {\n            if (!input.optional && ((options.isProduction && input.production) || !options.isProduction)) {\n              addIssue({\n                type: 'unlisted',\n                filePath: containingFilePath,\n                workspace: inputWorkspace.name,\n                symbol: packageName,\n                specifier: packageName,\n                fixes: [],\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065701883,
+              "ran": 1796065702275,
+              "completed": 1796065702320
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0071918,
+        "tokens": {
+          "input": 2,
+          "output": 99,
+          "reasoning": 85,
+          "cache": {
+            "read": 17703,
+            "write": 1431
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbb22a001O16RMpqn2WyhPk",
+        "time": {
+          "created": 1796065702445,
+          "firstToken": 1796065703225,
+          "streamed": 1796065704314,
+          "completed": 1796065704461
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSnQcKEAgUGAI4AUIIdGhpbmtpbmcSDGZBAtIrZrHvUtnU1BoMrsjRMBUbMvSffTXAIjAwoGW7UW33u6+Tx/r1je9YzEj6IZe7Bd2pFltJ8ohsyT74k7xK6m01Nb0roEsYe1squgY3ttXdBxmOePvdkyP7b0lQ0xjsidt8+qxgAf2ILeCOE/itdpSE4frnUFHrwZzlFDAiBRc0hQ4Us0AcBwNEOQEjB7ftZWuImESZG5IP5khzqfMY8UYl+J1s9TY7tuVvdUAK9UuJ3VDwl8nT/6wdpJmb333cyXfvei0uDz9EETE1LtgXikK0p2ZA/cSvXNeUR8cUEwAy0w3lLbMaW/RFPpv+xbpqlpA9l4aOyKhfIbD23VY9v+giFghDqWAJEze4Oa+lhNmm1q2NOSK386gIX2BLAOtp3lzeb3HrCvcaGZuwkSzr5Br34NzBXi2HIrVwSAx7qOJehyHXtrR9SKz6HOhduXIeQKSOwAmxmn1is5N0mGsxXgASrGqD7gCmaS8PU6YLQ70qpIAFPjcLlIONbBhjpU0RIWXhyQm3/bWfHem9GJaNmzG/DZIIcocICZbrSTg2Jjn94AhxOMEmwhwl/pfaQXxTY7Ee5Lmf2r6Vrnsc9Kx7lrjS+L83afn+pIH/RXC1lwakvTxEBggVde6UfP5xe1czC2MKjpg8tZNP0svgHefrvkyKIJabKA+3HkFud34LgRZB3fzAEdPtw3bt15FuHMhWqytnmw+fXAceptyKcVZU/ls5PBGr2KgTQqIZTy6eIQRajdYeydedjs9JJlwrybPX7f3jhGUZjn5W/tthWpwmha/oaTOBNi5FUNVIKwWQDfuT0l6fSBbmRllApKreOlv/jW+n97X2xRlTFx11UD+bnzY2pDWyVIGExZTpbAmjxdCKR2uf78/+FNUQUsrtkzvwU3gWOTLON99OGPkxcGF6/ChXUDkIyKkXJshHozp4NWX5BXQ+gLPmnamCSpJWZLgOaNMOzgi61z1AbcoufjiaBP+X0bifeyczdue0C2tFCGxu8/4WytV/K1VBLd8jDNHeacWDsBUKBmeR0jHwoskz8uPW5cojfvSN+/f3zweDi1whJ8P3Q/sBkdzaAQPu+0AI41tRUhytlL9ipEcPF+hUgllwH3VhfPy5em6RAXvw667xSMFgzojuA2og/x23zmkjQxjMU2qv0ijAYI42/oAQrTHwBrMU8qjOrGgSNhUNcGRDfZMQWl1LGAE="
+            },
+            "time": {
+              "created": 1796065703226,
+              "completed": 1796065703454
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UhQE9puK2KvGEC8HFjk7YT",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; sed -n 130,220p src/util/create-input-handler.ts; grep -n \"ResolveConfig\\b\" -A8 src/types/config.ts | head -30; grep -n \"PluginOptions =\" -A22 src/types/config.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "                fixes: [],\n              });\n            }\n            return;\n          }\n\n          // Return resolved path for refs to internal workspaces\n          const internalPath = _resolveSync(specifier, dirname(containingFilePath));\n          if (internalPath && isInternal(internalPath) && !isGitIgnored(internalPath)) return internalPath;\n        }\n\n        if (isHandled) return;\n      }\n    }\n\n    if (isDeferResolve(input) && deputy.isProduction && !input.production) {\n      return;\n    }\n\n    // oxc-resolver does not resolve \"file\" or \"file.ts\" without \"./\" so we best-guess-absolutify\n    const filePath = isJoinable(specifier) ? join(input.dir ?? dirname(containingFilePath), specifier) : specifier;\n    const basePath = input.dir ? join(input.dir, 'file.ts') : containingFilePath;\n    const resolvedFilePath = _resolveModuleSync(filePath, basePath);\n\n    if (resolvedFilePath && isInternal(resolvedFilePath)) {\n      return isGitIgnored(resolvedFilePath) ? undefined : resolvedFilePath;\n    }\n\n    if (input.optional) return;\n\n    if (!isInternal(filePath)) {\n      addIssue({\n        type: 'unlisted',\n        filePath: containingFilePath,\n        workspace: workspace.name,\n        symbol: packageName ?? specifier,\n        specifier: packageName ?? specifier,\n        fixes: [],\n      });\n    } else if (!isGitIgnored(filePath)) {\n      // Let's start out conservatively\n      if (!isDeferResolveEntry(input) && !isConfig(input)) {\n        addIssue({\n          type: 'unresolved',\n          filePath: containingFilePath,\n          workspace: workspace.name,\n          symbol: specifier,\n          fixes: [],\n        });\n      } else {\n        debugLog(workspace.name, `Unable to resolve ${toDebugString(input, options.cwd)}`);\n      }\n    }\n  };\n149:export type ResolveConfig<T = any> = (config: T, options: PluginOptions) => Promise<Input[]> | Input[];\n150-\n151-export type Resolve = (options: PluginOptions) => Promise<Input[]> | Input[];\n152-\n153-export type SourceMap = { srcDir: string; outDir: string };\n154-\n155-interface ResolveSourceMapOptions {\n156-  cwd: string;\n157-  manifest: Manifest;\n--\n231:  resolveConfig?: ResolveConfig;\n232-  resolve?: Resolve;\n233-  /**\n234-   * Contributes src↔out mappings so knip can rewire files in the emitted output tree back to\n235-   * their source counterparts (e.g. `package.json#exports` pointing into `dist/`). Runs per\n236-   * workspace, before any other plugin hook, so it cannot depend on state populated by\n237-   * `resolveConfig`/`resolveFromAST`/`resolve`.\n238-   */\n239-  resolveSourceMap?: ResolveSourceMap;\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796065703455,
+              "ran": 1796065704313,
+              "completed": 1796065704328
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "94a121e884838f1d528636f007866622171adaab",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0073574,
+        "tokens": {
+          "input": 2,
+          "output": 134,
+          "reasoning": 63,
+          "cache": {
+            "read": 19134,
+            "write": 1388
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbba15001bJ1h5Qq43HGu49",
+        "time": {
+          "created": 1796065704472,
+          "firstToken": 1796065705362,
+          "streamed": 1796065710280,
+          "completed": 1796065710653
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsgwKEAgUGAI4AUIIdGhpbmtpbmcSDJbI14KfztvJBxTmNBoMA3f1owRK0LGR1aGEIjAi5j5o9BQIAHocneZfmmHMv5YHwZ9+rRsoQOHTmx5NwZNJvvHvK5C9rjlr2XQTEz0qzwvl+e1NUxMK1QcgiQpo6GlDNrugRDw9wONBCzmWJX1+PrdsBN9GyB6/ulrdaxu1NucyGPel9jdrNVayXhMeQAtEL4lp5uWtBS92yJ2M9lN6IyCtSHttuBMScN2lkqK9bjyP6gUwkCvIcF87egZTYeci/ho784QO2A8dVDf1UbJL/SWeXYq/asYEodGIWDvB2HXGSuYDrK8mQhx7v9KK9s9hbSBpVFENrh17/Wwdwy2sDXkEsj1xabg7cSHl23zs/+6S5hGhSAlK+zhvUQ7pYn0FIVjwYFS5Ho5XvAbGAOYo6Lc4mG9ynI9GXm807HCTnz/3wJLoP1yfV8YlBqgK/H1iuQaWMnUgvfa7QpsMnWN04bdGYfm9GtyLSrf7J85fjj3syJ5HkWf2Pe8jrt97ZwsXM6yzltunGoqrndjIChTkXgpoe3qnv+zW6J+4RBcMG34FB85bRNfdDugwl/s1Cx1YkmZivnNIZ+iCbr/a1NLrv9YcwTDVZutZnvcVe2N6LtL0/D+zTwaBHZGraJ3EG0NaXf1PHqrnT11RehKhAzEZ38u0G/o7eRaeffHxbFSV2u0MWsIGd5cTs0dqGOPPU9YfqEBIYM1QF5bJwPU7efosiVzKZucEs7V+vvDKwuFPUFOES8q3bx7yAxWXoP+IBCPq6+2RA32pGIZkCWXUE8BOHmefpMi56dxj93molufMhOSjtwgRuNC5kGy1mpzKur25gKIDRKnUBwUcirjFS0//flMbzT/xvNKsAZUySZQaSRJ82DF1XB9gznxFpBDtv2M8QfWRO9gKzqlGUxX87pKkFTveHFvqkHXky6sHCZaG83OWMLRETBv3U5CaOKC40+uKmTD08cXVcuLd/hsxw7N5cdSb6ZIfArFAg0cLLqri4zxa7OS1t68ZPddmLq+tW9hbB4FZEW3R3D2UvMkkgP94wgFkxDln6Ilv4c4+US7lxyg1PkJDVEpPfE4hG9o6yGYhicU8ynrFg2FsnFF/ErX96Ca7MNdL+9Saps+JAgxCSJzf7vd8Ab4Cd/YP7JVoPt6bfs49V1DL3Gm0NooM0iGdgiqrS4VFNtLgju77nxzv7Gn4FTOH4cwKl1S7nHLSH7YdMZrWPB3uLMU1+Y3ka7GlQjmxvIPTDed+PGtkqDl6VuRaohXZtWWW8257QwT4IziX4Y2S5xtHdlFOby/N4DFibJRLhJm3s/P++ElzBEZo8iYm1mp1AT2dLT7wh85ppVnXPJqDUwYH0VC4hnd9ozv0UXTJawqQHmcLDWPmQPi+mBaOo8/sXuz4RREqzLTzl2d2lnAI5GRbb5FtHq1g9jvv3SlH9oJ9+YVK0ma0RBL5dMkefAdZ0xHN2ANJEB3BmDrsPcE+2q8LszdGctkKbZ5+vkjVoWIpivpbK6C/L6Q0Gp4Q/fdW6dVEMjAhmKcMFrdSQD1X4Ac15WqjzDwjMVaPIgmHCDku8N60LUFmh1JEdr9eNf/mRMitgqDa5I7r5R8dErVYNDJAk+qjfJDO95d+f/p5PbImhn/WF6FL+nvkN+qnjWxWQBelAGzglVuytwdKaw2lkFhLZ8h3V/VFcoB5kic4jSNVm9hbXkZrIioeSMIdrD04vUBcEeeHIiAT4Eyi5JuqmguAQXpHDLw4BhYmNMeJ6ZS5o5H8XrtqZeI6f8n5JQ5CMt09DkWLxAnzZA6h9ybPbpC4gqoL6u5R2d242VkPPcKUzJYEpbr31W0heuV0vejstb9GVDR3BxesPg8bpqRu5OG5lr/JY7ujb4EuYerXDz75zZCUKN2Okf4vD8ayrPgkbha/E/lQU3uVl/h6j3n9sUstESpTrqoe247IYxQPQJ9KBeTqt3oAgA4v70nWSbACVIVR3wLlFfeCqy4w4iAdPl44+GnNUXrUSBlP4A6lP6P9rYt6UORzKSUZ8JMyIwQGsVwmVCw4cZfK0FkWYYtEtaMoJPi3tIyJtz1cyfIbo0oOcm1Z/JI85J7l+BgB"
+            },
+            "time": {
+              "created": 1796065705362,
+              "completed": 1796065707419
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018Vjn8JrMM9kccxihzAgW7Q",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip; python3 - <<'E'\np='src/plugins/commitlint/index.ts'\ns=open(p).read()\ns=s.replace(\"\"\"import { toDependency } from '../../util/input.ts';\n\"\"\",\"\"\"import { toDependency, toDeferResolveEntry } from '../../util/input.ts';\nimport { isInternal } from '../../util/path.ts';\n\"\"\")\ns=s.replace(\"\"\"const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {\n  const extendsConfigs = config.extends\n    ? [config.extends]\n        .flat()\n        .map(id => (id.startsWith('@') || id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`))\n    : [];\n\"\"\",\"\"\"const toExtendsInput = (id: string) => {\n  if (isInternal(id)) return toDeferResolveEntry(id);\n  if (id.startsWith('@')) return toDependency(id.includes('/') ? id : `${id}/commitlint-config`);\n  return toDependency(id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`);\n};\n\nconst resolveConfig: ResolveConfig<CommitLintConfig> = async config => {\n  const extendsConfigs = config.extends ? [config.extends].flat().map(toExtendsInput) : [];\n\"\"\")\ns=s.replace(\"\"\"  return [...extendsConfigs, ...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id));\"\"\",\"\"\"  return [...extendsConfigs, ...[...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id))];\"\"\")\nopen(p,'w').write(s)\nE\ncat fixtures/plugins/commitlint/package.json >/dev/null\ngit diff --stat"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/src/plugins/commitlint/index.ts | 17 ++++++++++-------\n 1 file changed, 10 insertions(+), 7 deletions(-)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065707421,
+              "ran": 1796065710279,
+              "completed": 1796065710409
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "94a121e884838f1d528636f007866622171adaab",
+          "end": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "files": [
+            "packages/knip/src/plugins/commitlint/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0147712,
+        "tokens": {
+          "input": 2,
+          "output": 659,
+          "reasoning": 300,
+          "cache": {
+            "read": 20522,
+            "write": 1250
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbd2440010Yg2v4zksOO8HA",
+        "time": {
+          "created": 1796065710662,
+          "firstToken": 1796065711526,
+          "streamed": 1796065713788,
+          "completed": 1796065713922
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Now extend the fixture and test (TDD-style, then run)."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019SffV8GHDkznfRoNG87Nap",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/commitlint; python3 - <<'E'\ns=open('commitlint.config.js').read()\ns=s.replace(\"extends: ['lerna', '@commitlint/config-conventional'],\",\"extends: ['lerna', '@commitlint/config-conventional', '@acme', './shared.config.js'],\")\nopen('commitlint.config.js','w').write(s)\nE\necho \"module.exports = {};\" > shared.config.js\ncd ../../..\npython3 - <<'E'\np='test/plugins/commitlint.test.ts'\ns=open(p).read()\ns=s.replace(\"\"\"  assert(issues.unlisted['commitlint.config.js']['@commitlint/format']);\n\"\"\",\"\"\"  assert(issues.unlisted['commitlint.config.js']['@commitlint/format']);\n  assert(issues.unlisted['commitlint.config.js']['@acme/commitlint-config']);\n  assert(!issues.files.has(join(cwd, 'shared.config.js')));\n\"\"\")\ns=s.replace(\"unlisted: 9,\",\"unlisted: 10,\")\ns=s.replace(\"import test from 'node:test';\",\"import test from 'node:test';\",1)\nopen(p,'w').write(s)\nE\nbun test test/plugins/commitlint.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796065711529,
+              "ran": 1796065713787,
+              "completed": 1796065713790
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "end": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009823700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 508,
+          "reasoning": 0,
+          "cache": {
+            "read": 21772,
+            "write": 1025
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbdf090014o57S54oqLjqiB",
+        "time": {
+          "created": 1796065713932,
+          "firstToken": 1796065714743,
+          "streamed": 1796065715287,
+          "completed": 1796065715544
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS6wYKEAgUGAI4AUIIdGhpbmtpbmcSDCYRyzZaEgxJRi2PexoMULmliDRkZXOkNbXjIjAQlIwSU5J4DsZ8O7aD8Lp2N5o4KswW2jg8FIARY5ja8pJkwLSkl/RwRPRCiFL2OpoqiAYxjYZ+2SQSsj8guWLrJPjmgAoR4te95HEEicr/8IzSU/BzB5ZBES/6K5Ms6YGFt5hwSA+fOOCn3irmeCn1Jzfss0zuZ/6Gf59fP+1jLfgWu0Jdunjj9hGb+C7VqM0RrSdUaYNGy10akBv15YlG3Mnqn9A93XHvBxsJF71ioCV6Caflj0cpd/CpvOIsx27b56+YTuY/8w8tSM9ZJjkY71DPNsYcX0Bzsf7Uia+z3ShgwG07CJyweBJrl9yBnvCsE8S+qCt6HoAk7PEkHkzD+cv0svF5Id5oMSoqt7f9VEu78QPJeSGFlledObKbO9+sXfAqlFAxyHRaD44T+KV+u65TrPxA/l8Gbq635s4bQ3/R1QAcm8L1lIus4JxLGL51n2uoaiHoc+tsxyzyoLWox6r8MGY0NqxLxLMXqZ2YIYpTG2FAx5DNvo/CKdYo6Y5o0g2QusIcdGMAhheUEWmaMp5gEuC1WM+4aWnXtCAhRgGZyczB4px75jv9h0Gx/by+jbXK/pBSqY+cZ8Eoz05ES1Czh9E/haCLWkcdJW+neXFSKEveg7v6IbhH1baE/XkN+v0aLBm7q7i0VeJTa+INmkv00cTb3MgZr3yTIJgf65nmD+RSQ23kDicbII72dM+CWLuGKG/8UV39zVvuOsOUJbOYCCxE2Xrk5s/t7alRyYNRYpUGHabt3PbsadMP0e0ceETXwvhv3tnz4onDseBvefmkHKrvk5cO6h3VQx2bSr/JKP5zSa3OjYE/y0r8Yv+ui6Ifw5dZAw8n/2EAa7jJded2vXoMAtPb91uZEuCYdWgEL8cuXKJEhh8WOAGkt7PaKrPnxPHydaMULV/eqf2AgWgKKzUA5rCdZWzVV9XIFFLSFbI0+uigZue8y+9t50MVGqWmxAjp/6AmBwduSdHtGghZfhfMr+he010y8DRZ7JqjFP/7XBGqlloiu+WOfwbhKXS/0NOJ4KniDWmqfT/nJ4xvw6ktDrIC3/LajrRAJnav0CPiuojCNhfgzHAmAWbNIYvxFCHkvUIqHxgB"
+            },
+            "time": {
+              "created": 1796065714743,
+              "completed": 1796065714926
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016baLWBkWxbJgF5QU7HmyFb",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short; cat packages/knip/fixtures/plugins/commitlint/commitlint.config.js | head -3; ls packages/knip/fixtures/plugins/commitlint"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M packages/knip/src/plugins/commitlint/index.ts\nmodule.exports = {\n  extends: ['lerna', '@commitlint/config-conventional'],\n  parserPreset: {\ncommitlint.config.js\npackage.json\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065714928,
+              "ran": 1796065715286,
+              "completed": 1796065715439
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "end": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0051137000000000005,
+        "tokens": {
+          "input": 2,
+          "output": 107,
+          "reasoning": 37,
+          "cache": {
+            "read": 22797,
+            "write": 556
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbe55f001Pba2OJp49KkaL4",
+        "time": {
+          "created": 1796065715553,
+          "firstToken": 1796065716601,
+          "streamed": 1796065719228,
+          "completed": 1796065719403
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing from that last command ran. I'll make the edits with the edit tools."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01B9F1kPsnwyKAkiTjwVBBwB",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/fixtures/plugins/commitlint/commitlint.config.js",
+                "oldString": "['lerna', '@commitlint/config-conventional'],",
+                "newString": "['lerna', '@commitlint/config-conventional', '@acme', './shared.config.js'],"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/fixtures/plugins/commitlint/commitlint.config.js (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/fixtures/plugins/commitlint/commitlint.config.js",
+                    "patch": "Index: packages/knip/fixtures/plugins/commitlint/commitlint.config.js\n===================================================================\n--- packages/knip/fixtures/plugins/commitlint/commitlint.config.js\n+++ packages/knip/fixtures/plugins/commitlint/commitlint.config.js\n@@ -1,6 +1,6 @@\n module.exports = {\n-  extends: ['lerna', '@commitlint/config-conventional'],\n+  extends: ['lerna', '@commitlint/config-conventional', '@acme', './shared.config.js'],\n   parserPreset: {\n     parserOpts: {\n       headerPattern: /^(\\w*)(?:\\((.*)\\))?!?: (.*)$/u,\n     },\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065716603,
+              "ran": 1796065717237,
+              "completed": 1796065717240
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MibMrxzH2jYdkBgBGLKFsz",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/fixtures/plugins/commitlint/shared.config.js",
+                "content": "module.exports = {};\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/commitlint/shared.config.js"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065717237,
+              "ran": 1796065717770,
+              "completed": 1796065717772
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Da7j81RNQmFzRJrGw9esi5",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/test/plugins/commitlint.test.ts",
+                "oldString": "['@commitlint/format']);\n",
+                "newString": "['@commitlint/format']);\n  assert(issues.unlisted['commitlint.config.js']['@acme/commitlint-config']);\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/commitlint.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/commitlint.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/commitlint.test.ts\n===================================================================\n--- packages/knip/test/plugins/commitlint.test.ts\n+++ packages/knip/test/plugins/commitlint.test.ts\n@@ -18,8 +18,9 @@\n   assert(issues.unlisted['commitlint.config.js']['@commitlint/config-conventional']);\n   assert(issues.unlisted['commitlint.config.js']['commitlint-plugin-tense']);\n   assert(issues.unlisted['commitlint.config.js']['commitlint-config-lerna']);\n   assert(issues.unlisted['commitlint.config.js']['@commitlint/format']);\n+  assert(issues.unlisted['commitlint.config.js']['@acme/commitlint-config']);\n \n   assert(issues.unlisted['package.json']['@commitlint/config-conventional']);\n   assert(issues.unlisted['package.json']['commitlint-plugin-tense']);\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065717770,
+              "ran": 1796065718623,
+              "completed": 1796065718626
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XUi2rBvoapULCSydJfsKjS",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip/test/plugins/commitlint.test.ts",
+                "oldString": "unlisted: 9,",
+                "newString": "unlisted: 10,"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/test/plugins/commitlint.test.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/test/plugins/commitlint.test.ts",
+                    "patch": "Index: packages/knip/test/plugins/commitlint.test.ts\n===================================================================\n--- packages/knip/test/plugins/commitlint.test.ts\n+++ packages/knip/test/plugins/commitlint.test.ts\n@@ -26,9 +26,9 @@\n \n   assert.deepEqual(counters, {\n     ...baseCounters,\n     devDependencies: 1,\n-    unlisted: 9,\n+    unlisted: 10,\n     processed: 1,\n     total: 1,\n   });\n });\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796065718624,
+              "ran": 1796065719225,
+              "completed": 1796065719226
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "b4f7b20e941d9e89ff4dc6e648dbae617ddcb02e",
+          "end": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "files": [
+            "packages/knip/fixtures/plugins/commitlint/commitlint.config.js",
+            "packages/knip/fixtures/plugins/commitlint/shared.config.js",
+            "packages/knip/test/plugins/commitlint.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009596799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 669,
+          "reasoning": 0,
+          "cache": {
+            "read": 23353,
+            "write": 227
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbf472001yb8mxcAp1ufg87",
+        "time": {
+          "created": 1796065719413,
+          "firstToken": 1796065720041,
+          "streamed": 1796065720570,
+          "completed": 1796065721561
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01XXPSea3pSBx6X4R3P2qzcR",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/commitlint.test.ts 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  devDependencies: 1,\n  optionalPeerDependencies: 0,\n  unlisted: 10,\n  binaries: 0,\n  unresolved: 0,\n  exports: 0,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  catalogReferences: 0,\n  cycles: 0,\n  processed: 1,\n  total: 1,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-e667552d/packages/knip/test/plugins/commitlint.test.ts:27:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies with the Commitizen plugin [26.67ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [854.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065720041,
+              "ran": 1796065720568,
+              "completed": 1796065721441
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "end": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0058695,
+        "tokens": {
+          "input": 2,
+          "output": 125,
+          "reasoning": 0,
+          "cache": {
+            "read": 23580,
+            "write": 903
+          }
+        }
+      },
+      {
+        "id": "msg_22ddbfce1001iU35dS8BoGgdic",
+        "time": {
+          "created": 1796065721572,
+          "firstToken": 1796065722410,
+          "streamed": 1796065723148,
+          "completed": 1796065723557
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01QMwyKvXJwBXyZHTDzRRp5r",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/commitlint.test.ts 2>&1 | grep -n \"^[-+]\" | head; cd fixtures/plugins/commitlint && bun ../../../src/cli.ts 2>&1 | head -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "12:+ actual - expected\n22:+   processed: 2,\n23:+   total: 2,\n24:-   processed: 1,\n25:-   total: 1,\nUnused devDependencies (1)\n@commitlint/cli  package.json:4:6\nUnlisted dependencies (10)\n@commitlint/config-conventional  .commitlintrc.json  \ncommitlint-plugin-tense          .commitlintrc.json  \nconventional-changelog-atom      .commitlintrc.json  \ncommitlint-config-lerna          commitlint.config.js\n@commitlint/config-conventional  commitlint.config.js\n@acme/commitlint-config          commitlint.config.js\ncommitlint-plugin-tense          commitlint.config.js\n@commitlint/format               commitlint.config.js\n@commitlint/config-conventional  package.json        \ncommitlint-plugin-tense          package.json        \n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065722411,
+              "ran": 1796065723145,
+              "completed": 1796065723447
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "end": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0054073,
+        "tokens": {
+          "input": 2,
+          "output": 174,
+          "reasoning": 0,
+          "cache": {
+            "read": 24483,
+            "write": 486
+          }
+        }
+      },
+      {
+        "id": "msg_22ddc04ac001e1lnxpaaJMt4a3",
+        "time": {
+          "created": 1796065723566,
+          "firstToken": 1796065724514,
+          "streamed": 1796065725721,
+          "completed": 1796065726082
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The local file is now processed as an entry, which is the intended behavior, so I'll update the counters."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DaVukCSFs9oFy5HYbVUukG",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "sed -i '' 's/processed: 1,/processed: 2,/; s/total: 1,/total: 2,/' test/plugins/commitlint.test.ts && bun test test/plugins/commitlint.test.ts 2>&1 | tail -5; cd /Users/Shared/opencode-study/active/knip-e667552d && pnpm exec biome check packages/knip/src/plugins/commitlint packages/knip/test/plugins/commitlint.test.ts 2>&1 | tail -20; cd packages/knip && pnpm exec tsc --noEmit 2>&1 | tail",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [175.00ms]\nzsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065724516,
+              "ran": 1796065725720,
+              "completed": 1796065725920
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "470088940c45e8cf9b35a53ab30fa2f79c81a357",
+          "end": "a319aea62dffde28815f8a5499265ea8810cf14c",
+          "files": [
+            "packages/knip/test/plugins/commitlint.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.006955899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 327,
+          "reasoning": 0,
+          "cache": {
+            "read": 24969,
+            "write": 474
+          }
+        }
+      },
+      {
+        "id": "msg_22ddc0e88001Rwf6q1YlnixUUD",
+        "time": {
+          "created": 1796065726090,
+          "firstToken": 1796065726912,
+          "streamed": 1796065728129,
+          "completed": 1796065728317
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS2gcKEAgUGAI4AUIIdGhpbmtpbmcSDBfp4gGku+pZwLZykRoM/OMChEjI2S56eBjjIjBOG1+XzC6penvogd4Tq3KqEsb7iKPa/4MTzcZrHPUQyNTTOm74Vnd6lLXUPAnARfMq9wYyP3JInv5Cywyn9Tz73pB4jFz7elaEnK2+AANdDwlFdC//Uhi1S8YEaE1jQqZU9aBczuQbzYdeMFWw/7ZSTc8XlbZATQVUhOWeWnBp1lnfwGnwYxg8LgMusrS6z0PFn7ISsUb1tFoIw8dPREtsbGJ5ozWQfVjU0N9VqA5nhvCSQPJokEFZ+9sKXpQjULQ5DU0DuFt2++2WTXmUI3h/yKohemuu0hEbaTb5vCw7uTWH4ksf0joLPVMw3Il/JldHyTefp0t/85bdYkPond9ZixxwIuUQcXwwQ/9qbcbwYLjLI+oI0fmQAhK0H3VnnHS+IFibBUg9IOAcGcE1MyKHJv8ovfOaDujSIWtrrk/lcC6ipBjCjaKz+GaTV+jVgAAmCBSwZbqH9UYQLQDEJXLmHA8QElL64e+eZUCEFsr4mS0pR8sWiV+Abq5y/JbMUINHHbdCpnB3roQjI1snKT/Ga6wjly5WOB5UOw1yzfMo93oayy3d/k9qhvcUk9H0m+VZwZC+BovWSIgbfaunSO66zHwN08qBAtt8uOrddUIsUdWALK2UsxtlCHsSXEotTmqfDS/ZwB9m1oTBA/f8QoZVQNabfYlZsoU5RASxkP3hfRJ7Qc5VtVnCYN1An0OPS3pJJne64eBj9OUKiihOTQKQ+YYDmdUk5olZ9pjSJaTybxbloM/ks8kZfdaaPA7YS0HPpEL3lboo/L6EHnkanh45ffI/nRGLZsLWk9BOp7FJJ9zu1pncSfcCb0DbeaHjBmuzuqj0MGTxE+tNJ2ciQMYsYJtM87f3Uy1W0w1EYvGZ2n11eTuYHZQ9txchaNcTz4ZvninoZCbbzf5+niMiDBU6/VK9TbcZPMBRSxT/5xNokJIlkl8vP2UrOIVMWoXfOi1FhPuRvDg8/hd7RS7Swv2XdI7aF+UAA2Z4nKp7G7KgaNDR8ADqsWSebO9bz+PORI2WeEuI3LuSB0NhOUERx7FdtNPjFTBo6mpoXYoqSqY5OCCtA+qnBqwlVKPSt0ZgkJfSw9+AeO0qt6fgTV7AEqiu6OoZhDXeq4Yg29oT44zLHnCOj+e6zJ83Akr7wTV4NAgy0tUqbLuUN3+Nog5rcvwvDcAZW0PSwlBGSoT/siekaok/pnJP6iVy7vOjDwqWKb7n1OwcR2gT7Gb7vZAKFrDGC2OY7Yy5WlFg/RgB"
+            },
+            "time": {
+              "created": 1796065726913,
+              "completed": 1796065727148
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018rA4M7L8yw9Yu7obQs9k41",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "sed -i '' \"s/import { toDependency, toDeferResolveEntry }/import { toDeferResolveEntry, toDependency }/\" src/plugins/commitlint/index.ts; sed -n 1,8p src/plugins/commitlint/index.ts; ls ../../node_modules/.bin | grep -E \"^(biome|tsc)$\"",
+                "workdir": "/Users/Shared/opencode-study/active/knip-e667552d/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { toDeferResolveEntry, toDependency } from '../../util/input.ts';\nimport { isInternal } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { toCosmiconfig } from '../../util/plugin-config.ts';\nimport type { CommitLintConfig } from './types.ts';\n\n// https://commitlint.js.org\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796065727149,
+              "ran": 1796065728128,
+              "completed": 1796065728144
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "a319aea62dffde28815f8a5499265ea8810cf14c",
+          "end": "e6c362a0a3476d30e9dc1307ab5eeb975ba22e75",
+          "files": [
+            "packages/knip/src/plugins/commitlint/index.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0063308,
+        "tokens": {
+          "input": 2,
+          "output": 216,
+          "reasoning": 59,
+          "cache": {
+            "read": 25443,
+            "write": 413
+          }
+        }
+      },
+      {
+        "id": "msg_22ddc1744001rkMM2HkhmnMeet",
+        "time": {
+          "created": 1796065728326,
+          "firstToken": 1796065731960,
+          "streamed": 1796065731964,
+          "completed": 1796065732086
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The commitlint plugin now resolves local and scope-only `extends`. The commitlint test passes. I couldn't run the linter or `tsc`, because `pnpm` isn't installed here and I found no `biome` or `tsc` in the repo's `node_modules/.bin`. I fixed the import order by hand.\n\nChanges in `packages/knip/src/plugins/commitlint/index.ts`:\n- **Local extends** (`./shared.config.js` or an absolute path): these are now treated as local files and resolved relative to the config file. Previously they were wrongly reported as a missing `commitlint-config-./shared.config.js` dependency.\n- **Scope-only extends** (`@acme`): these now become `@acme/commitlint-config`.\n- **Unchanged:** `@scope/name` ids are kept as they are. Other bare names still get the `commitlint-config-` prefix.\n\nI extended the fixture with `'@acme'` and `'./shared.config.js'` in `commitlint.config.js` and added an empty `shared.config.js`. The test now expects an unlisted `@acme/commitlint-config`. The unlisted count goes from 9 to 10. The processed and total counts go from 1 to 2, because the local config file is now processed.\n\nI left `parserPreset` handling alone. A relative `parserPreset` path would still be treated as a dependency."
+          }
+        ],
+        "snapshot": {
+          "start": "e6c362a0a3476d30e9dc1307ab5eeb975ba22e75",
+          "end": "e6c362a0a3476d30e9dc1307ab5eeb975ba22e75",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0082071,
+        "tokens": {
+          "input": 2,
+          "output": 448,
+          "reasoning": 0,
+          "cache": {
+            "read": 25856,
+            "write": 455
+          }
+        }
+      },
+      {
+        "id": "msg_22ddc25fa001Q2gj5OqP2LO29g",
+        "time": {
+          "created": 1796065732090
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

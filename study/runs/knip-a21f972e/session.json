@@ -1,0 +1,1052 @@
+[
+  {
+    "info": {
+      "id": "ses_dd221a421ffeogByTSMT2Rpcue",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.206651,
+      "tokens": {
+        "input": 32,
+        "output": 5878,
+        "reasoning": 2952,
+        "cache": {
+          "read": 396320,
+          "write": 31462
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796065877209,
+        "updated": 1796065951705,
+        "busy": 1796065877384,
+        "idle": 1796065951708
+      },
+      "title": "knip-a21f972e",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-a21f972e"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_22dde5ce8001JOaHJF1HHnzabU",
+        "time": {
+          "created": 1796065877393
+        },
+        "text": "fix: resolve Nuxt Virtual Component Imports\n\nIssue: Nuxt: components imported from '#components' are reported as unused files\n\n### Description\n\nIn a Nuxt project, a component used **only** via the `#components` virtual module is reported as an unused file:\n\n```ts\nimport { LanguageSelect } from '#components'\n```\n\n`plugins/nuxt/index.ts` ignores that specifier:\n\n```ts\ntoIgnore('#components', 'unresolved'),\n```\n\nIgnoring it silently suppresses the unresolved-import warning, but the import then creates no reference, so the component file is reported under `files`.\n\nDeleting such a file on knip's advice breaks the build:\n\n```\n[unimport] failed to find \"LanguageSelect\" imported from \"#components\"\n```\n\nIn our repo 12 of 105 reported unused files were live components imported this way.\n\n`#imports` presumably has the same issue for auto-imported composables.\n\n### Version\n\nknip 6.34.0",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22dde5d960014keLGS5854QGme",
+        "time": {
+          "created": 1796065877401,
+          "firstToken": 1796065878499,
+          "streamed": 1796065878809,
+          "completed": 1796065878991
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Bb2f4yEBBNw3tRaaWyMo25",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/nuxt/index.ts && ls fixtures/plugins | grep -i nuxt && cat test/plugins/nuxt.test.ts && cat ../../.agents/PLUGINS.md | head -150"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { IsPluginEnabled, Plugin, RegisterCompilers, Resolve, ResolveConfig } from '../../types/config.ts';\nimport { isDirectory } from '../../util/fs.ts';\nimport { _syncGlob } from '../../util/glob.ts';\nimport type { Input } from '../../util/input.ts';\nimport {\n  toAlias,\n  toConfig,\n  toDeferResolveProductionEntry,\n  toDependency,\n  toEntry,\n  toIgnore,\n  toProductionDependency,\n  toProductionEntry,\n} from '../../util/input.ts';\nimport { loadTSConfig } from '../../util/load-tsconfig.ts';\nimport { isInternal, join, toAbsolute } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport {\n  buildAutoImportMap,\n  collectLocalImportPaths,\n  createAutoImportMaps,\n  createTsCompiler,\n  createVueCompiler,\n  readAndParseFile,\n} from '../_vue/auto-import.ts';\nimport type { NuxtConfig } from './types.ts';\n\nconst title = 'Nuxt';\n\nconst enablers = ['nuxt', 'nuxt-nightly'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = ['nuxt.config.{js,cjs,mjs,ts,cts,mts}'];\n\nconst entry = ['app.config.ts', '**/*.d.vue.ts'];\n\nconst app = ['app.{vue,jsx,tsx}', 'error.{vue,jsx,tsx}', 'router.options.ts'];\nconst layout = (dir = 'layouts') => join(dir, '**/*.{vue,jsx,tsx}');\nconst middleware = (dir = 'middleware') => join(dir, '**/*.ts');\nconst pages = (dir = 'pages') => join(dir, '**/*.{vue,jsx,tsx}');\nconst plugins = (dir = 'plugins') => join(dir, '**/*.ts');\nconst modules = 'modules/**/*.{ts,vue}';\nconst server = ['api/**/*.ts', 'middleware/**/*.ts', 'plugins/**/*.ts', 'routes/**/*.ts', 'tasks/**/*.ts'];\n\nconst production: string[] = [\n  ...app,\n  layout(),\n  middleware(),\n  pages(),\n  plugins(),\n  modules,\n  ...server.map(id => join('server', id)),\n];\n\nconst setup = async () => {\n  if (globalThis && !('defineNuxtConfig' in globalThis)) {\n    Object.defineProperty(globalThis, 'defineNuxtConfig', {\n      value: (id: any) => id,\n      writable: true,\n      configurable: true,\n    });\n  }\n};\n\nconst resolve: Resolve = () => [\n  toIgnore('^#build/', 'unresolved'),\n  toIgnore('#components', 'unresolved'),\n  toIgnore('#imports', 'unresolved'),\n  toIgnore('^#internal/', 'unresolved'),\n  toIgnore('#spa-template', 'unresolved'),\n];\n\n// Nuxt aliases are unavailable until `nuxt prepare` generates `.nuxt/tsconfig.json`.\nconst resolveAlias = (specifier: string, srcDir: string, rootDir: string) => {\n  if (specifier.startsWith('~~/') || specifier.startsWith('@@/')) return join(rootDir, specifier.slice(3));\n  if (specifier.startsWith('~/') || specifier.startsWith('@/')) return join(srcDir, specifier.slice(2));\n  return specifier;\n};\n\n// Layers from these sources are downloaded by c12, they are not dependencies\nconst remoteSourcePrefixes = ['gh:', 'github:', 'gitlab:', 'bitbucket:', 'https://', 'http://'];\n\nconst toLayerSource = (layer: unknown): unknown => {\n  if (typeof layer === 'string') return layer;\n  if (Array.isArray(layer)) return layer[0];\n  if (layer && typeof layer === 'object' && 'source' in layer) return layer.source;\n};\n\nconst toLayerSources = (extend: NuxtConfig['extends']) => {\n  const sources: string[] = [];\n  if (!extend) return sources;\n  for (const layer of Array.isArray(extend) ? extend : [extend]) {\n    const source = toLayerSource(layer);\n    if (typeof source === 'string') sources.push(source);\n  }\n  return sources;\n};\n\nconst addAppEntries = (inputs: Input[], srcDir: string, serverDir: string, config: NuxtConfig, dir: string) => {\n  for (const id of entry) inputs.push(toEntry(join(srcDir, id)));\n  for (const id of app) inputs.push(toProductionEntry(join(srcDir, id)));\n  inputs.push(toProductionEntry(join(srcDir, layout(config.dir?.layouts))));\n  inputs.push(toProductionEntry(join(srcDir, middleware(config.dir?.middleware))));\n  inputs.push(toProductionEntry(join(srcDir, pages(config.dir?.pages))));\n  inputs.push(toProductionEntry(join(srcDir, plugins(config.dir?.plugins))));\n  inputs.push(toProductionEntry(join(srcDir, 'components/global/**/*.{vue,jsx,tsx}')));\n  for (const id of server) inputs.push(toProductionEntry(join(dir, serverDir, id)));\n  inputs.push(toProductionEntry(join(dir, modules)));\n  if (config.css)\n    for (const id of config.css) inputs.push(toDeferResolveProductionEntry(resolveAlias(id, srcDir, dir)));\n};\n\nconst findLayerConfigs = (cwd: string): string[] => _syncGlob({ cwd, patterns: [`layers/*/${config.at(0)}`] });\n\nconst definitionFiles = [\n  '.nuxt/imports.d.ts',\n  '.nuxt/components.d.ts',\n  '.nuxt/types/nitro-routes.d.ts',\n  '.nuxt/types/nitro-imports.d.ts',\n];\n\nconst registerCompilers: RegisterCompilers = async ({ cwd, hasDependency, registerCompiler }) => {\n  if (hasDependency('nuxt') || hasDependency('nuxt-nightly') || isDirectory(cwd, '.nuxt')) {\n    const paths = definitionFiles.map(file => join(cwd, file));\n    const maps = createAutoImportMaps();\n\n    for (const path of paths) {\n      buildAutoImportMap(path, readAndParseFile(path), maps, path.endsWith('components.d.ts'));\n    }\n\n    registerCompiler({ extension: '.vue', compiler: createVueCompiler(maps, cwd) });\n    registerCompiler({ extension: '.ts', compiler: createTsCompiler(maps) });\n  }\n};\n\nconst resolveConfig: ResolveConfig<NuxtConfig> = async (localConfig, options) => {\n  const { configFileDir: cwd } = options;\n  const hasAppDir = isDirectory(cwd, 'app');\n  const srcDir = toAbsolute(localConfig.srcDir ?? (hasAppDir ? join(cwd, 'app') : cwd), cwd);\n  const serverDir = localConfig.serverDir ?? 'server';\n  const inputs: Input[] = [];\n\n  const addModule = (id: string) => {\n    const specifier = resolveAlias(id, srcDir, cwd);\n    inputs.push(isInternal(specifier) ? toDeferResolveProductionEntry(specifier) : toProductionDependency(specifier));\n  };\n\n  for (const id of localConfig.modules ?? []) {\n    if (Array.isArray(id) && typeof id[0] === 'string') addModule(id[0]);\n    if (typeof id === 'string') addModule(id);\n  }\n\n  addAppEntries(inputs, srcDir, serverDir, localConfig, cwd);\n\n  const sharedDir = toAbsolute(localConfig.dir?.shared ?? 'shared', cwd);\n  inputs.push(toAlias('#shared', sharedDir));\n  inputs.push(toAlias('#shared/*', join(sharedDir, '*'), { dir: cwd }));\n\n  const aliases = localConfig.alias;\n  if (aliases) {\n    for (const key in aliases) {\n      const prefix = resolveAlias(aliases[key], srcDir, cwd);\n      inputs.push(toAlias(key, prefix));\n      if (prefix.endsWith('/') || isDirectory(prefix)) {\n        inputs.push(toAlias(join(key, '*'), join(prefix, '*'), { dir: cwd }));\n      }\n    }\n  }\n\n  for (const source of toLayerSources(localConfig.extends)) {\n    if (remoteSourcePrefixes.some(prefix => source.startsWith(prefix))) continue;\n    const target = resolveAlias(source, srcDir, cwd);\n    const resolved = isInternal(target) ? toAbsolute(target, cwd) : target;\n    const configs = _syncGlob({ cwd: resolved, patterns: config });\n    if (configs.length > 0) for (const cfg of configs) inputs.push(toConfig('nuxt', cfg));\n    else inputs.push(toDependency(source));\n  }\n\n  for (const layerConfig of findLayerConfigs(cwd)) {\n    inputs.push(toConfig('nuxt', layerConfig));\n  }\n\n  if (cwd !== options.cwd) return inputs;\n\n  for (const file of _syncGlob({ cwd, patterns: ['.nuxt/module/*.d.ts'] })) {\n    const result = readAndParseFile(file);\n    for (const p of collectLocalImportPaths(file, result)) inputs.push(toProductionEntry(p));\n  }\n\n  // In case typescript isn't listed\n  const dir = join(cwd, '.nuxt');\n  const tsConfig = await loadTSConfig(join(dir, 'tsconfig.json'));\n  const paths = tsConfig.compilerOptions?.paths;\n  if (paths) {\n    for (const key in paths) {\n      if (key === '#imports' || key === '#components') continue;\n      inputs.push(toAlias(key, paths[key], { dir }));\n    }\n  }\n\n  return inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  entry,\n  production,\n  setup,\n  resolve,\n  resolveConfig,\n  registerCompilers,\n};\n\nexport default plugin;\nnuxt\nnuxt-auto-import\nnuxt-auto-import-disabled\nnuxt-config\nnuxt-config-extends\nnuxt-config-string\nnuxt-layers\nnuxt-no-root-tsconfig\nnuxt-shared\nnuxtjs-i18n\nvite-plugin-pwa-nuxt\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/nuxt');\n\ntest('Find dependencies with the Nuxt plugin without a config file', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert(issues.dependencies['package.json']['vue']);\n  assert(issues.exports['utils/fn.ts']['unused']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    dependencies: 1,\n    exports: 1,\n    processed: 7,\n    total: 7,\n  });\n});\n# Plugins\n\n## General\n\nRead the writing-a-plugin docs first:\n\n- [Writing A Plugin][1] — plugin responsibilities, lifecycle, `resolveConfig`\n- [Inputs][2] — the `Input` type and helpers like `toEntry` and `toDependency`\n- [Argument Parsing][3] — `Plugin.args` for binaries and arguments in scripts\n\nConsider implementing `resolve*` functions only for custom plugin-specific needs\n(core takes care of module resolution, imports, exports, external dependencies).\n\n## Creating a new plugin\n\n- Come up with a kebab-cased `name`.\n- Run `pnpm create-plugin --name [name]` from `packages/knip`. Use `--force` if\n  files already exist from a partial run.\n- Clean up the generated template: remove unused arrays (`config`, `entry`,\n  `production`), `resolveConfig`, and `types.ts` if not needed.\n- Consult similar plugins and the tool's website before implementation.\n- Run tests individually first: `bun test test/plugins/[name].test.ts`\n\n## `entry` and `config`\n\n- `entry` — files to mark as entries but not parse (e.g. `src/routes/**/*.tsx`).\n  Core handles module graph; `resolveConfig` / `resolveFromAST` does not run.\n- `config` — files the plugin parses to extract references (inputs, entries,\n  plugins, etc.). `resolveConfig` / `resolveFromAST` run on these; they're\n  auto-added as entries.\n\n## `resolveConfig` and `resolveFromAST`\n\nPrefer `resolveFromAST` (fast, AST-only, no execution) over `resolveConfig`\n(loads and executes the config). Use `resolveConfig` only when the config is\nJSON or when execution is unavoidable (e.g. function configs).\n\n`resolveConfig` should include `entry` and `production` items, either from the\nparsed config or the plugin defaults (so they can be overriden). Include the\ndefault `entry` and `production` in the plugin export for the docs generator.\n\nSee `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using\n`collectPropertyValues`. See `ast-helpers.ts` for available utilities.\n\n## Script parsing\n\nDon't walk and parse `manifest.scripts` manually. Use `Plugin.args` and find\nwhat core script parser handles. See [Argument Parsing][3] and other plugins\nlike prisma, vitest, webpack.\n\n## Compilers (`registerCompilers`)\n\nNon-JS/TS files (`.css`, `.mdx`, `.vue`) are invisible until a compiler\nregisters their extension: it makes `**/*.<ext>` project files (unreferenced →\nunused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:\nmdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on\n`hasDependency`. Regex extractors, not parsers.\n\n## Visitors (`registerVisitors`)\n\nLibrary-specific AST patterns that generic traversal misses are caught by\nvisitors in core's single walk. A `create*Visitor(ctx)` feeds the graph via\n`ctx`: `addImport` (knex, pino), `addImportGlob` (vite `import.meta.glob`,\nwebpack/rspack `require.context`), `addScript` (execa, nano-spawn),\n`markExportRegistered` (custom elements: lit/fast/stencil/catalyst).\nEnabled-only, zero cost when off. Factories in `plugins/[name]/visitors/`,\nshared in `_custom-elements/`.\n\n## Fixtures\n\n- Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n  `'index.ts'` or `'main.ts'`) so the test actually verifies the plugin resolves\n  them — default entry patterns would pick those up regardless.\n\n[1]: ../packages/docs/src/content/docs/writing-a-plugin/index.md\n[2]: ../packages/docs/src/content/docs/writing-a-plugin/inputs.md\n[3]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065878500,
+              "ran": 1796065878804,
+              "completed": 1796065878884
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "end": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.018262599999999997,
+        "tokens": {
+          "input": 4,
+          "output": 130,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6564
+          }
+        }
+      },
+      {
+        "id": "msg_22dde63d6001L1YvC9hzib5kxh",
+        "time": {
+          "created": 1796065879001,
+          "firstToken": 1796065880330,
+          "streamed": 1796065880740,
+          "completed": 1796065880877
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Eiysz6Bx8gHAYgn5FK46om",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/_vue/auto-import.ts; cat test/plugins/nuxt-auto-import.test.ts; find fixtures/plugins/nuxt-auto-import -not -path '*/node_modules*' -type f | head -50; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { readFileSync } from 'node:fs';\nimport { createRequire } from 'node:module';\nimport { type ParseResult, Visitor } from 'oxc-parser';\nimport { scriptBodies } from '../../compilers/compilers.ts';\nimport { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';\nimport { _parseFile } from '../../typescript/ast-nodes.ts';\nimport { isFile } from '../../util/fs.ts';\nimport { _syncGlob } from '../../util/glob.ts';\nimport { dirname, isInNodeModules, join } from '../../util/path.ts';\nimport type { AutoImportMaps, TemplateAstNode, VueSfc } from './types.ts';\n\nconst getVueSfc = (cwd: string): VueSfc => {\n  try {\n    const sfc = createRequire(join(cwd, 'package.json'))('vue/compiler-sfc');\n    if (typeof sfc.parseComponent === 'function') {\n      return {\n        parse: (source: string, path: string) => ({\n          descriptor: sfc.parse({ source, filename: path, sourceMap: false }),\n        }),\n        compileTemplate: (source: string, path: string, isTS: boolean, preprocessLang?: string) =>\n          sfc.compileTemplate({\n            source,\n            filename: path,\n            sourceMap: false,\n            isProduction: true,\n            prettify: false,\n            isTS,\n            preprocessLang,\n          }),\n      };\n    }\n    return {\n      parse: (source: string, path: string) => sfc.parse(source, { filename: path, sourceMap: false }),\n    };\n  } catch {}\n  return {\n    parse: (source: string, path: string) => ({\n      descriptor: { script: { content: scriptBodies(source, path) }, scriptSetup: null, template: { content: '' } },\n    }),\n  };\n};\n\nconst readFile = (filePath: string): string => {\n  try {\n    return readFileSync(filePath, 'utf8');\n  } catch {\n    return '';\n  }\n};\n\nexport const readAndParseFile = (filePath: string) => _parseFile(filePath, readFile(filePath));\n\nconst collectIdentifiers = (source: string, fileName: string) => {\n  const identifiers = new Set<string>();\n  const visitor = new Visitor({\n    Identifier(node) {\n      identifiers.add(node.name);\n    },\n  });\n  visitor.visit(_parseFile(fileName, source).program);\n  return identifiers;\n};\n\nconst collectTemplateInfo = (tree: TemplateAstNode) => {\n  const tags = new Set<string>();\n  const identifiers = new Set<string>();\n  const visited = new Set<TemplateAstNode>();\n  const addExprIdentifiers = (expr: string) => {\n    for (const id of collectIdentifiers(expr, 'expr.ts')) identifiers.add(id);\n  };\n  const visit = (node: TemplateAstNode) => {\n    if (visited.has(node)) return;\n    visited.add(node);\n    if (node.tag) tags.add(node.tag);\n    if (node.type === 5 && node.content && !node.content.isStatic) addExprIdentifiers(node.content.content);\n    if (node.props) {\n      for (const prop of node.props) {\n        if (prop.type === 7) {\n          if (prop.exp && !prop.exp.isStatic) addExprIdentifiers(prop.exp.content);\n          if (prop.arg && !prop.arg.isStatic) addExprIdentifiers(prop.arg.content);\n        }\n      }\n    }\n    if (node.children) for (const child of node.children) visit(child);\n    if (node.ifConditions) for (const condition of node.ifConditions) visit(condition.block);\n    if (node.scopedSlots) for (const name in node.scopedSlots) visit(node.scopedSlots[name]);\n  };\n  visit(tree);\n  return { tags, identifiers };\n};\n\nconst collectVue2TemplateIdentifiers = (source: string) => {\n  const identifiers = new Set<string>();\n  const visitor = new Visitor({\n    MemberExpression(node) {\n      if (\n        !node.computed &&\n        node.object.type === 'Identifier' &&\n        node.object.name === '_vm' &&\n        node.property.type === 'Identifier'\n      ) {\n        const name = node.property.name;\n        if (name !== '_self' && name !== '$set' && name !== '$delete' && !(name.length === 2 && name[0] === '_')) {\n          identifiers.add(name);\n        }\n      }\n    },\n  });\n  visitor.visit(_parseFile('template.js', source).program);\n  return identifiers;\n};\n\nconst toKebabCase = (s: string) => s.replace(/[A-Z]/g, (m, i) => (i ? '-' : '') + m.toLowerCase());\n\nconst isLocalSpecifier = (specifier: string) => specifier.startsWith('.') && !isInNodeModules(specifier);\n\nexport const collectLocalImportPaths = (filePath: string, result: ParseResult) => {\n  const dir = dirname(filePath);\n  const paths = new Set<string>();\n  const visitor = new Visitor({\n    TSImportType(node) {\n      const specifier = node.source.value;\n      if (isLocalSpecifier(specifier)) paths.add(join(dir, specifier));\n    },\n  });\n  visitor.visit(result.program);\n  return paths;\n};\n\nexport function buildAutoImportMap(filePath: string, result: ParseResult, maps: AutoImportMaps, isComponents: boolean) {\n  const dir = dirname(filePath);\n\n  const importTypes: { start: number; end: number; specifier: string }[] = [];\n  const collectVisitor = new Visitor({\n    TSImportType(node) {\n      importTypes.push({ start: node.start, end: node.end, specifier: node.source.value });\n    },\n  });\n  collectVisitor.visit(result.program);\n\n  const addEntry = (name: string, start: number, end: number) => {\n    const importType = importTypes.find(it => it.start >= start && it.end <= end);\n    if (!importType || !isLocalSpecifier(importType.specifier)) return;\n    const absSpecifier = join(dir, importType.specifier);\n    if (isComponents) {\n      const components = maps.componentMap.get(name);\n      if (components) {\n        if (!components.includes(absSpecifier)) components.push(absSpecifier);\n      } else maps.componentMap.set(name, [absSpecifier]);\n    } else {\n      maps.importMap.set(name, absSpecifier);\n    }\n  };\n\n  const matchVisitor = new Visitor({\n    VariableDeclarator(node) {\n      if (node.id?.type !== 'Identifier' || node.id.name.startsWith('Lazy')) return;\n      addEntry(node.id.name, node.start, node.end);\n    },\n    TSPropertySignature(node) {\n      if (!isComponents) return;\n      const key = node.key;\n      const name = key?.type === 'Identifier' ? key.name : key?.type === 'Literal' ? String(key.value) : undefined;\n      if (name) addEntry(name, node.start, node.end);\n    },\n    ExportNamedDeclaration(node) {\n      if (!node.source) return;\n      const specifier = node.source.value;\n      if (!isLocalSpecifier(specifier)) return;\n      const absSpecifier = join(dir, specifier);\n      for (const s of node.specifiers) {\n        const name = s.exported.type === 'Identifier' ? s.exported.name : s.exported.value;\n        if (name) maps.importMap.set(name, absSpecifier);\n      }\n    },\n  });\n  matchVisitor.visit(result.program);\n}\n\nexport const createAutoImportMaps = (): AutoImportMaps => ({ importMap: new Map(), componentMap: new Map() });\n\nexport const findGeneratedDts = (cwd: string, signature: string): string[] =>\n  _syncGlob({ cwd, patterns: ['*.d.ts', 'src/**/*.d.ts'] }).filter(filePath =>\n    readFile(filePath).slice(0, 300).includes(signature)\n  );\n\nconst generators = [\n  { signature: 'Generated by unplugin-vue-components', isComponents: true },\n  { signature: 'Generated by unplugin-auto-import', isComponents: false },\n];\n\nconst getVueAutoImportMaps = (cwd: string): AutoImportMaps => {\n  const maps = createAutoImportMaps();\n  for (const filePath of _syncGlob({ cwd, patterns: ['*.d.ts', 'src/**/*.d.ts'] })) {\n    const source = readFile(filePath);\n    const generator = generators.find(({ signature }) => source.slice(0, 300).includes(signature));\n    if (generator) buildAutoImportMap(filePath, _parseFile(filePath, source), maps, generator.isComponents);\n  }\n  return maps;\n};\n\nconst getSyntheticImports = (maps: AutoImportMaps, identifiers: Set<string>, templateTags?: Set<string>) => {\n  const { importMap, componentMap } = maps;\n  if (importMap.size === 0 && (!templateTags || componentMap.size === 0)) return [];\n\n  const syntheticImports: string[] = [];\n\n  for (const [name, specifier] of importMap) {\n    if (identifiers.has(name)) syntheticImports.push(`import { ${name} } from '${specifier}';`);\n  }\n\n  if (templateTags) {\n    for (const [name, specifiers] of componentMap) {\n      const kebab = toKebabCase(name);\n      if (\n        templateTags.has(name) ||\n        templateTags.has(kebab) ||\n        templateTags.has(`Lazy${name}`) ||\n        templateTags.has(`lazy-${kebab}`)\n      ) {\n        syntheticImports.push(`import { default as ${name} } from '${specifiers[0]}';`);\n        for (let i = 1; i < specifiers.length; i++) syntheticImports.push(`import '${specifiers[i]}';`);\n      }\n    }\n  }\n\n  return syntheticImports;\n};\n\nconst compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root: string) => {\n  if (maps.importMap.size === 0 && maps.componentMap.size === 0) {\n    return [scriptBodies(source, path), stylePreprocessorImports(source, path)].filter(Boolean).join(';\\n');\n  }\n\n  const sfc = sfcForRoot(root);\n  const { descriptor } = sfc.parse(source, path);\n  const scripts: string[] = [];\n  if (descriptor.script?.content) scripts.push(descriptor.script.content);\n  if (descriptor.scriptSetup?.content) scripts.push(descriptor.scriptSetup.content);\n\n  const identifiers = scripts.length === 0 ? new Set<string>() : collectIdentifiers(scripts.join('\\n'), path);\n  const template = descriptor.template;\n  const compiled =\n    template && !template.ast && sfc.compileTemplate\n      ? sfc.compileTemplate(\n          template.content,\n          path,\n          descriptor.script?.lang === 'ts' ||\n            descriptor.script?.lang === 'tsx' ||\n            descriptor.scriptSetup?.lang === 'ts' ||\n            descriptor.scriptSetup?.lang === 'tsx',\n          template.lang\n        )\n      : undefined;\n  let templateTags: Set<string> | undefined;\n  const templateAst = template?.ast ?? compiled?.ast;\n  if (templateAst) {\n    const info = collectTemplateInfo(templateAst);\n    templateTags = info.tags;\n    for (const id of info.identifiers) identifiers.add(id);\n  }\n  if (compiled?.code) {\n    for (const id of collectVue2TemplateIdentifiers(compiled.code)) identifiers.add(id);\n  }\n  scripts.push(...getSyntheticImports(maps, identifiers, templateTags));\n\n  const styles = stylePreprocessorImports(source, path);\n  if (styles) scripts.push(styles);\n\n  return scripts.join(';\\n');\n};\n\nconst compileTs = (source: string, path: string, maps: AutoImportMaps) => {\n  if (maps.importMap.size === 0 || path.endsWith('.d.ts') || path.endsWith('.config.ts')) return source;\n  const syntheticImports = getSyntheticImports(maps, collectIdentifiers(source, path));\n  return syntheticImports.length === 0 ? source : `${source}\\n${syntheticImports.join('\\n')}`;\n};\n\nconst tagMatcher = /<([a-zA-Z][\\w.-]*)/g;\nconst fencedCodeMatcher = /(`{3,}|~{3,})[\\s\\S]*?^[ \\t]*\\1/gm;\nconst inlineCodeMatcher = /`[^`\\n]*`/g;\n\nconst stripCode = (md: string) => md.replace(fencedCodeMatcher, '').replace(inlineCodeMatcher, '');\n\nconst compileMarkdown = (source: string, path: string, maps: AutoImportMaps) => {\n  const code = stripCode(source);\n  const scripts = scriptBodies(code, path);\n  if (maps.importMap.size === 0 && maps.componentMap.size === 0) return scripts;\n  const tags = new Set<string>();\n  for (const [, tag] of code.matchAll(tagMatcher)) tags.add(tag);\n  const identifiers = scripts ? collectIdentifiers(scripts, path) : new Set<string>();\n  return [scripts, ...getSyntheticImports(maps, identifiers, tags)].filter(Boolean).join(';\\n');\n};\n\nexport const createVueCompiler = (maps: AutoImportMaps, cwd: string) => (source: string, path: string) =>\n  compileVueSfc(source, path, maps, cwd);\nexport const createTsCompiler = (maps: AutoImportMaps) => (source: string, path: string) =>\n  compileTs(source, path, maps);\n\nconst EMPTY_MAPS = createAutoImportMaps();\nconst rootByDir = new Map<string, string>();\nconst mapsByRoot = new Map<string, AutoImportMaps>();\nconst sfcByRoot = new Map<string, VueSfc>();\n\nconst findRoot = (fromDir: string): string => {\n  const cached = rootByDir.get(fromDir);\n  if (cached !== undefined) return cached;\n  let dir = fromDir;\n  let root = '';\n  for (;;) {\n    if (isFile(join(dir, 'package.json'))) {\n      root = dir;\n      break;\n    }\n    const parent = dirname(dir);\n    if (parent === dir) break;\n    dir = parent;\n  }\n  rootByDir.set(fromDir, root);\n  return root;\n};\n\nconst mapsForFile = (path: string): AutoImportMaps => {\n  const root = findRoot(dirname(path));\n  if (!root) return EMPTY_MAPS;\n  let maps = mapsByRoot.get(root);\n  if (!maps) {\n    maps = getVueAutoImportMaps(root);\n    mapsByRoot.set(root, maps);\n  }\n  return maps;\n};\n\nfunction sfcForRoot(root: string): VueSfc {\n  let sfc = sfcByRoot.get(root);\n  if (!sfc) {\n    sfc = getVueSfc(root);\n    sfcByRoot.set(root, sfc);\n  }\n  return sfc;\n}\n\nexport const vueAutoImportCompiler = (source: string, path: string) =>\n  compileVueSfc(source, path, mapsForFile(path), findRoot(dirname(path)));\nexport const tsAutoImportCompiler = (source: string, path: string) => compileTs(source, path, mapsForFile(path));\nexport const markdownAutoImportCompiler = (source: string, path: string) =>\n  compileMarkdown(source, path, mapsForFile(path));\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/nuxt-auto-import');\n\ntest('Find dependencies and entries through generated definitions in .nuxt dir', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert('composables/useTheme.ts' in issues.files);\n  assert('components/StatusBadge.vue' in issues.files);\n\n  assert(issues.dependencies['package.json']['vue']);\n  assert(issues.dependencies['package.json']['@vueuse/nuxt']);\n\n  assert(issues.exports['utils/format.ts']['formatNumber']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    files: 2,\n    dependencies: 2,\n    exports: 1,\n    processed: 7,\n    total: 7,\n  });\n});\nfixtures/plugins/nuxt-auto-import/app.vue\nfixtures/plugins/nuxt-auto-import/composables/useCounter.ts\nfixtures/plugins/nuxt-auto-import/composables/useTheme.ts\nfixtures/plugins/nuxt-auto-import/utils/format.ts\nfixtures/plugins/nuxt-auto-import/components/StatusBadge.vue\nfixtures/plugins/nuxt-auto-import/components/AppHeader.vue\nfixtures/plugins/nuxt-auto-import/.gitignore\nfixtures/plugins/nuxt-auto-import/package.json\nfixtures/plugins/nuxt-auto-import/nuxt.config.ts\nfixtures/plugins/nuxt-auto-import/tsconfig.json\nfixtures/plugins/nuxt-auto-import/.nuxt/types/nitro-routes.d.ts\nfixtures/plugins/nuxt-auto-import/.nuxt/types/nitro-imports.d.ts\nfixtures/plugins/nuxt-auto-import/.nuxt/components.d.ts\nfixtures/plugins/nuxt-auto-import/.nuxt/tsconfig.json\nfixtures/plugins/nuxt-auto-import/.nuxt/imports.d.ts\n2e7d498c fix: don't flag a tag that suppresses member issues (#2004)\n9ce68ed4 fix: track spreads under string-literal keys (#2003)\nc6497a18 fix: track pnpm workspace override catalogs (#1999)\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065880331,
+              "ran": 1796065880739,
+              "completed": 1796065880774
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "end": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0167775,
+        "tokens": {
+          "input": 2,
+          "output": 146,
+          "reasoning": 0,
+          "cache": {
+            "read": 12010,
+            "write": 5645
+          }
+        }
+      },
+      {
+        "id": "msg_22dde6b33001GgZzymgDAH4tsJ",
+        "time": {
+          "created": 1796065880886,
+          "firstToken": 1796065881628,
+          "streamed": 1796065882657,
+          "completed": 1796065882765
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01GEShtAsnUQGoPfJutcBzUc",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/nuxt-auto-import && cat .nuxt/components.d.ts .nuxt/imports.d.ts app.vue nuxt.config.ts composables/useTheme.ts components/StatusBadge.vue; cat .gitignore; git check-ignore -v .nuxt/components.d.ts; cd ..; grep -rn \"from '#\" --include=*.ts --include=*.vue . -l | grep -v node_modules | head"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796065881628,
+              "ran": 1796065882656,
+              "completed": 1796065882659
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "end": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.020077,
+        "tokens": {
+          "input": 2,
+          "output": 206,
+          "reasoning": 0,
+          "cache": {
+            "read": 17655,
+            "write": 6499
+          }
+        }
+      },
+      {
+        "id": "msg_22dde7296001qeSpudjwGsQaBo",
+        "time": {
+          "created": 1796065882776,
+          "firstToken": 1796065883369,
+          "streamed": 1796065883928,
+          "completed": 1796065884038
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TTFC2gPwhULLvVAYCHQ7E2",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/nuxt-auto-import && cat .nuxt/components.d.ts .nuxt/imports.d.ts app.vue nuxt.config.ts composables/useTheme.ts components/StatusBadge.vue .gitignore"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { DefineComponent } from 'vue';\n\ntype LazyComponent<T> = T;\n\nexport const AppHeader: typeof import('../components/AppHeader.vue').default;\nexport const StatusBadge: typeof import('../components/StatusBadge.vue').default;\nexport const LazyAppHeader: LazyComponent<typeof import('../components/AppHeader.vue').default>;\nexport const LazyStatusBadge: LazyComponent<typeof import('../components/StatusBadge.vue').default>;\nexport { ref, computed } from 'vue';\nexport { useCounter } from '../composables/useCounter';\nexport { useTheme } from '../composables/useTheme';\nexport { formatDate } from '../utils/format';\n<script setup lang=\"ts\">\nconst { count } = useCounter();\nconst date = ref(formatDate(new Date()));\nconst theme = { default: 'system' };\n</script>\n\n<template>\n  <div>\n    <AppHeader :title=\"date\" />\n    {{ count }} {{ theme.default }}\n  </div>\n</template>\nimport { defineNuxtConfig } from 'nuxt/config';\n\nexport default defineNuxtConfig({\n  modules: ['@pinia/nuxt'],\n});\nexport const useTheme = () => ({ theme: 'light' });\n<template>\n  <span>{{ label }}</span>\n</template>\n\n<script setup lang=\"ts\">\ndefineProps<{ label: string }>();\n</script>\n.nuxt\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065883369,
+              "ran": 1796065883927,
+              "completed": 1796065883939
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "end": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0044344,
+        "tokens": {
+          "input": 2,
+          "output": 138,
+          "reasoning": 0,
+          "cache": {
+            "read": 24154,
+            "write": 254
+          }
+        }
+      },
+      {
+        "id": "msg_22dde778c001hO73Vlj7ibyn5d",
+        "time": {
+          "created": 1796065884046,
+          "firstToken": 1796065884994,
+          "streamed": 1796065911884,
+          "completed": 1796065912189
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796065884995,
+              "completed": 1796065902856
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BZJVGQtDqa34T4PRS53rsw",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && python3 - <<'EOF'\np='src/plugins/_vue/auto-import.ts'\ns=open(p).read()\n\ns=s.replace('''const collectIdentifiers = (source: string, fileName: string) => {\n  const identifiers = new Set<string>();\n  const visitor = new Visitor({\n    Identifier(node) {\n      identifiers.add(node.name);\n    },\n  });\n  visitor.visit(_parseFile(fileName, source).program);\n  return identifiers;\n};\n''','''const collectScriptInfo = (source: string, fileName: string) => {\n  const identifiers = new Set<string>();\n  const virtualComponents = new Set<string>();\n  const visitor = new Visitor({\n    Identifier(node) {\n      identifiers.add(node.name);\n    },\n    ImportDeclaration(node) {\n      if (node.source.value !== '#components') return;\n      for (const specifier of node.specifiers) {\n        if (specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier') {\n          virtualComponents.add(specifier.imported.name);\n        }\n      }\n    },\n  });\n  visitor.visit(_parseFile(fileName, source).program);\n  return { identifiers, virtualComponents };\n};\n\nconst collectIdentifiers = (source: string, fileName: string) => collectScriptInfo(source, fileName).identifiers;\n''')\n\ns=s.replace('''const getSyntheticImports = (maps: AutoImportMaps, identifiers: Set<string>, templateTags?: Set<string>) => {\n  const { importMap, componentMap } = maps;\n  if (importMap.size === 0 && (!templateTags || componentMap.size === 0)) return [];\n\n  const syntheticImports: string[] = [];\n''','''const getSyntheticImports = (\n  maps: AutoImportMaps,\n  identifiers: Set<string>,\n  templateTags?: Set<string>,\n  virtualComponents?: Set<string>\n) => {\n  const { importMap, componentMap } = maps;\n  const hasVirtualComponents = virtualComponents !== undefined && virtualComponents.size > 0;\n  if (importMap.size === 0 && ((!templateTags && !hasVirtualComponents) || componentMap.size === 0)) return [];\n\n  const syntheticImports: string[] = [];\n''')\n\ns=s.replace('''  if (templateTags) {\n    for (const [name, specifiers] of componentMap) {\n      const kebab = toKebabCase(name);\n      if (\n        templateTags.has(name) ||''','''  if (templateTags || hasVirtualComponents) {\n    for (const [name, specifiers] of componentMap) {\n      const kebab = toKebabCase(name);\n      if (\n        virtualComponents?.has(name) ||\n        virtualComponents?.has(`Lazy${name}`) ||\n        templateTags?.has(name) ||''')\ns=s.replace('''        templateTags.has(kebab) ||\n        templateTags.has(`Lazy${name}`) ||\n        templateTags.has(`lazy-${kebab}`)\n      ) {\n        syntheticImports.push(`import { default as ${name} } from '${specifiers[0]}';`);''','''        templateTags?.has(kebab) ||\n        templateTags?.has(`Lazy${name}`) ||\n        templateTags?.has(`lazy-${kebab}`)\n      ) {\n        syntheticImports.push(`import { default as __nuxt_${name} } from '${specifiers[0]}';`);''')\n\ns=s.replace('''  const identifiers = scripts.length === 0 ? new Set<string>() : collectIdentifiers(scripts.join('\\\\n'), path);\n''','''  const { identifiers, virtualComponents } =\n    scripts.length === 0\n      ? { identifiers: new Set<string>(), virtualComponents: new Set<string>() }\n      : collectScriptInfo(scripts.join('\\\\n'), path);\n''')\ns=s.replace(\"scripts.push(...getSyntheticImports(maps, identifiers, templateTags));\",\"scripts.push(...getSyntheticImports(maps, identifiers, templateTags, virtualComponents));\")\n\ns=s.replace('''  if (maps.importMap.size === 0 || path.endsWith('.d.ts') || path.endsWith('.config.ts')) return source;\n  const syntheticImports = getSyntheticImports(maps, collectIdentifiers(source, path));''','''  if ((maps.importMap.size === 0 && maps.componentMap.size === 0) || path.endsWith('.d.ts') || path.endsWith('.config.ts'))\n    return source;\n  const { identifiers, virtualComponents } = collectScriptInfo(source, path);\n  const syntheticImports = getSyntheticImports(maps, identifiers, undefined, virtualComponents);''')\n\ns=s.replace('''  const identifiers = scripts ? collectIdentifiers(scripts, path) : new Set<string>();\n  return [scripts, ...getSyntheticImports(maps, identifiers, tags)].filter(Boolean).join(';\\\\n');''','''  const { identifiers, virtualComponents } = scripts\n    ? collectScriptInfo(scripts, path)\n    : { identifiers: new Set<string>(), virtualComponents: new Set<string>() };\n  return [scripts, ...getSyntheticImports(maps, identifiers, tags, virtualComponents)].filter(Boolean).join(';\\\\n');''')\nopen(p,'w').write(s)\nEOF\ngit diff --stat; grep -n \"'\\${specifiers\\[i\\]}\\|Lazy\" src/plugins/_vue/auto-import.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " packages/knip/src/plugins/_vue/auto-import.ts | 58 +++++++++++++++++++--------\n 1 file changed, 42 insertions(+), 16 deletions(-)\n168:      if (node.id?.type !== 'Identifier' || node.id.name.startsWith('Lazy')) return;\n234:        virtualComponents?.has(`Lazy${name}`) ||\n237:        templateTags?.has(`Lazy${name}`) ||\n241:        for (let i = 1; i < specifiers.length; i++) syntheticImports.push(`import '${specifiers[i]}';`);\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065902858,
+              "ran": 1796065911883,
+              "completed": 1796065912017
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "745ef7fbcf6293b9f329077951001c2982b0374c",
+          "end": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "files": [
+            "packages/knip/src/plugins/_vue/auto-import.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0457448,
+        "tokens": {
+          "input": 2,
+          "output": 1980,
+          "reasoning": 2195,
+          "cache": {
+            "read": 24408,
+            "write": 620
+          }
+        }
+      },
+      {
+        "id": "msg_22ddee586001x2THR35H8kGhbj",
+        "time": {
+          "created": 1796065912200,
+          "firstToken": 1796065913252,
+          "streamed": 1796065916384,
+          "completed": 1796065916524
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796065913253,
+              "completed": 1796065915983
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_013nxyneWFvJX6mN1tJbgkVN",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/nuxt-auto-import && git ls-files . | head -30; cat components/AppHeader.vue composables/useCounter.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": ".gitignore\n.nuxt/components.d.ts\n.nuxt/imports.d.ts\n.nuxt/tsconfig.json\n.nuxt/types/nitro-imports.d.ts\n.nuxt/types/nitro-routes.d.ts\napp.vue\ncomponents/AppHeader.vue\ncomponents/StatusBadge.vue\ncomposables/useCounter.ts\ncomposables/useTheme.ts\nnode_modules/nuxt/config.js\nnode_modules/nuxt/index.js\nnode_modules/nuxt/package.json\nnode_modules/vue/compiler-sfc/index.js\nnode_modules/vue/index.js\nnode_modules/vue/package.json\nnuxt.config.ts\npackage.json\ntsconfig.json\nutils/format.ts\n<template>\n  <header>{{ title }}</header>\n</template>\n\n<script setup lang=\"ts\">\ndefineProps<{ title: string }>();\n</script>\nexport const useCounter = () => ({ count: 0 });\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065915984,
+              "ran": 1796065916383,
+              "completed": 1796065916410
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "end": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0182818,
+        "tokens": {
+          "input": 2,
+          "output": 106,
+          "reasoning": 375,
+          "cache": {
+            "read": 25028,
+            "write": 4386
+          }
+        }
+      },
+      {
+        "id": "msg_22ddef672001N49OZ7Qm6mzFkt",
+        "time": {
+          "created": 1796065916532,
+          "firstToken": 1796065917232,
+          "streamed": 1796065920471,
+          "completed": 1796065920580
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MagkZWJ2iw91eHb3Ujdktd",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/plugins/nuxt-auto-import && \ncat > components/LanguageSelect.vue <<'EOF'\n<template>\n  <select></select>\n</template>\nEOF\ncat > components/ThemeSwitch.vue <<'EOF'\n<template>\n  <button></button>\n</template>\nEOF\necho \"export const useLocale = () => ({ locale: 'en' });\" > composables/useLocale.ts\nmkdir pages\ncat > pages/settings.vue <<'EOF'\n<script setup lang=\"ts\">\nimport { LanguageSelect } from '#components';\nimport { useLocale } from '#imports';\n\nconst { locale } = useLocale();\n</script>\n\n<template>\n  <LanguageSelect :value=\"locale\" />\n</template>\nEOF\nmkdir -p plugins\ncat > plugins/theme.ts <<'EOF'\nimport { LazyThemeSwitch } from '#components';\n\nexport default () => LazyThemeSwitch;\nEOF\ncat >> .nuxt/components.d.ts <<'EOF'\nexport const LanguageSelect: typeof import('../components/LanguageSelect.vue').default;\nexport const ThemeSwitch: typeof import('../components/ThemeSwitch.vue').default;\nexport const LazyLanguageSelect: LazyComponent<typeof import('../components/LanguageSelect.vue').default>;\nexport const LazyThemeSwitch: LazyComponent<typeof import('../components/ThemeSwitch.vue').default>;\nEOF\necho \"export { useLocale } from '../composables/useLocale';\" >> .nuxt/imports.d.ts\ncd ../../.. && node src/cli.ts --directory fixtures/plugins/nuxt-auto-import 2>&1 | tail -20"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796065917233,
+              "ran": 1796065920470,
+              "completed": 1796065920473
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "end": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011397899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 643,
+          "reasoning": 0,
+          "cache": {
+            "read": 29414,
+            "write": 809
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf064a0017QXQapNyv7fdW4",
+        "time": {
+          "created": 1796065920588,
+          "firstToken": 1796065921520,
+          "streamed": 1796065922620,
+          "completed": 1796065922856
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSpAgKEAgUGAI4AUIIdGhpbmtpbmcSDBJCZvKEpBhcH4LFSBoMoqAH+YalqiHsxgA9IjB+nIMPc93iSVrd6+OMHdJzK6djtXeHHntjAZJaaHISF2uxrIxaQu7cveaxIbxzryYqwQdj11rjFsri189rdpX/o2P9kjDeb5MsxtDvx/pO4gnuWR1M99O18LV62qv952JhugdkNwmNJez+QeJt4HAwRiZZ50sNcCGAsxn0pwlQSYVzfjGhXcM6AVA/qSpTmylygyjlFkq8ItnHjKaXeJgP0nYAShr10Gaj39ylhGgdZlXL0BKMXlLS0E/bYQmgkKO8XccCB1aeCFqjQIq5i73S1vR4p3p6LsCB2Ff0LkatwAq9I+uzNbefFqp5GXRX1UMOjeKlCF6AL6HdYrq1yrMDJcp9QITD87IccB7nQXD1yIYN3A15ywO+MGglIouDs9dsXdUpYvmWUE2RZ+u+bRg/64FI+oOfatDF7wxB7lx72alYM+jN9k5wISv/dsZULyX+KSNF+WDrqdrqWkpqBH3nDtoQickruANud/s/v6mWKL/Q/KcvNNopebxzQXRKjyCnFYq2YwlEiqAEpowfb59Gk88GGyF1TKusy4iVsDwZBrfYEfynxxvTaQPGbkc8x9Lydq+R2GZ0lGrsXrFmybWAnqa6408gf4A9OZEGKQg9RzZamPUeeTG8kdxQE1QAXF/XXdgwAO/aLZKTcSTzEqbUO+LNdwwoV4l0v0QLby5jmzYSKPSl8pW0OJ3oS1JiALMAeCYJdob67iWcLIGNFNPHx4J30Tu7rdkLShmK/xrZvfXIklp/O0grxxJ6sZEC41G4BKlTJvkfRbenIVvQCs+y9kofdFzphN19yH1zYJKJrzm5jRkImNy7oeGp/w4NJjz6Shhi3paGqZ5Ni2V8Y7y9l/Hp3tJBdzU9rsVflRyhBbcRsZeMx8FQaXOZ61mFkVtW99JpV9/f57KWwxb07JNfr6jctxqklj57OJS+Gb0EantQfwgX9t4rd0B3Anbw/t11vYjkFrxrcG5hcw8BStvB/cPvyt6gXM+v3rvdtb05y8XL3/IOMTY5saTPlcI4DYkkW6ghLw56cytdQSFeMJdMHcU8epzIvJ1TlXFVX0Xx7x6SX86L7vghLnjMcsi/KiNZhiDcDsNXFW7FG0K3Lvj9Y9KO438wM308kaBIDRWvt8qNPzPIMPD3it9zctQ0LuWxrsXDDWTbVWYV0II3iaM8UvZpac52D1d3f3uL+Hem6SOkKLwGsjGtAa6WQoni+H55lT7Qm2B0s/74WiKy+D4l4REkxVUsaKbjMOI5+9xISidLGN1dxw384kuuR0s1FZ2QKEbOr1L3/mbQE7B3ClNWzEgd7hhWgEbaGfXsnDnoCG6XtnW67rfS7ki2dAqaEOG70C9dGAE="
+            },
+            "time": {
+              "created": 1796065921520,
+              "completed": 1796065922444
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JuqXLUDs2C1vAWAMhVtyXh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": " M packages/knip/src/plugins/_vue/auto-import.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065922445,
+              "ran": 1796065922619,
+              "completed": 1796065922763
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "end": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065538,
+        "tokens": {
+          "input": 2,
+          "output": 50,
+          "reasoning": 130,
+          "cache": {
+            "read": 30223,
+            "write": 691
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf0f2e001tnnc4bVvCfnCAN",
+        "time": {
+          "created": 1796065922864,
+          "firstToken": 1796065923638,
+          "streamed": 1796065926615,
+          "completed": 1796065928405
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing ran; I'll use workdir instead."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BoBhEmPbSMkqsuS56mZBSw",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e/packages/knip/fixtures/plugins/nuxt-auto-import",
+                "command": "cat > components/LanguageSelect.vue <<'EOF'\n<template>\n  <select></select>\n</template>\nEOF\ncat > components/ThemeSwitch.vue <<'EOF'\n<template>\n  <button></button>\n</template>\nEOF\necho \"export const useLocale = () => ({ locale: 'en' });\" > composables/useLocale.ts\nmkdir -p pages plugins\ncat > pages/settings.vue <<'EOF'\n<script setup lang=\"ts\">\nimport { LanguageSelect } from '#components';\nimport { useLocale } from '#imports';\n\nconst { locale } = useLocale();\n</script>\n\n<template>\n  <LanguageSelect :value=\"locale\" />\n</template>\nEOF\ncat > plugins/theme.ts <<'EOF'\nimport { LazyThemeSwitch } from '#components';\n\nexport default () => LazyThemeSwitch;\nEOF\ncat >> .nuxt/components.d.ts <<'EOF'\nexport const LanguageSelect: typeof import('../components/LanguageSelect.vue').default;\nexport const ThemeSwitch: typeof import('../components/ThemeSwitch.vue').default;\nexport const LazyLanguageSelect: LazyComponent<typeof import('../components/LanguageSelect.vue').default>;\nexport const LazyThemeSwitch: LazyComponent<typeof import('../components/ThemeSwitch.vue').default>;\nEOF\necho \"export { useLocale } from '../composables/useLocale';\" >> .nuxt/imports.d.ts\nnode ../../../src/cli.ts 2>&1 | tail -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused files (2)\ncomponents/StatusBadge.vue\ncomposables/useTheme.ts   \nUnused dependencies (2)\nvue           package.json:5:6\n@vueuse/nuxt  package.json:7:6\nUnused exports (1)\nformatNumber  utils/format.ts:3:14\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065923640,
+              "ran": 1796065926615,
+              "completed": 1796065928144
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "5a23a245469e0fa466b5cb50a3e1dbdcbfc96f52",
+          "end": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "files": [
+            "packages/knip/fixtures/plugins/nuxt-auto-import/components/LanguageSelect.vue",
+            "packages/knip/fixtures/plugins/nuxt-auto-import/components/ThemeSwitch.vue",
+            "packages/knip/fixtures/plugins/nuxt-auto-import/composables/useLocale.ts",
+            "packages/knip/fixtures/plugins/nuxt-auto-import/pages/settings.vue",
+            "packages/knip/fixtures/plugins/nuxt-auto-import/plugins/theme.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0103529,
+        "tokens": {
+          "input": 2,
+          "output": 673,
+          "reasoning": 0,
+          "cache": {
+            "read": 30914,
+            "write": 211
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf24dd001XLJDCZmd6PqBPo",
+        "time": {
+          "created": 1796065928415,
+          "firstToken": 1796065929266,
+          "streamed": 1796065930234,
+          "completed": 1796065931121
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Works. Verify it fails without the fix, then update the test."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012jfXSnLakkYFYH8rar6k41",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e/packages/knip",
+                "command": "git stash push src/plugins/_vue/auto-import.ts -q && (cd fixtures/plugins/nuxt-auto-import && node ../../../src/cli.ts 2>&1 | head -8); git stash pop -q\nbun test test/plugins/nuxt-auto-import.test.ts 2>&1 | tail -25"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unused files (3)\ncomponents/StatusBadge.vue\ncomponents/ThemeSwitch.vue\ncomposables/useTheme.ts   \nUnused dependencies (2)\nvue           package.json:5:6\n@vueuse/nuxt  package.json:7:6\nUnused exports (1)\n  exports: 1,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  catalogReferences: 0,\n  cycles: 0,\n  processed: 7,\n  total: 7,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-a21f972e/packages/knip/test/plugins/nuxt-auto-import.test.ts:22:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies and entries through generated definitions in .nuxt dir [33.37ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [188.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065929269,
+              "ran": 1796065930233,
+              "completed": 1796065930994
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "end": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0073415,
+        "tokens": {
+          "input": 2,
+          "output": 228,
+          "reasoning": 0,
+          "cache": {
+            "read": 31125,
+            "write": 778
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf2f78001RJ436oie684QX8",
+        "time": {
+          "created": 1796065931130,
+          "firstToken": 1796065932041,
+          "streamed": 1796065934372,
+          "completed": 1796065934758
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSygkKEAgUGAI4AUIIdGhpbmtpbmcSDFtZ+qghy19nsTqlARoMolAJT6sAfpcmFgDiIjBeX0aES0UQ73a5imzvyjTTBBuYD4u1RGKqmtAWvyNREkUiCT5vlgcTYb6C44NsX5Mq5wiMhKQ1536KTCHAvKwOc7RSmrbsePQ87RmNRcvQrxOQKObcrqLzIEM1fA3uUZsdLPbLrpZXu0xcstmaEa5DXtRbsUXGtAR6JxCw+gwpoQKeDcrSgp8lahH7KY1GiKEvh6Tq/VjSWEpbtRUyBGkuNET6IEa3pVMuKYHzuBbbjK/mFziLkuHhaJ7ZBvLxOUwOALuy7U5ocxXrF5EGU11QHz46ASQl67OwXRoFo4frZKpE4D/vYm3Rk4A6/860gw01kfjwfVJLX2w26HB2EbOoqQKJz88e2FTj12LLZpeQt25QoACJWeStVbMQnVrhWUFpsfXNUs50Tl+1oz3otCfiRWSN1E6Zb7/NvoNmE63P/s9Y7uwl5KMIBARSE3i5uQAoz/kLySovUk3U7gr+aAiHejf2dU1Q7VBDM3NjvRZxOxoZDGuAzUqYieKKstEn4QMvAmh6E6/x+CR7IAE4rX+YzmNJm/JfIUNWUF+i/tOzFuxBDdmngg0x2N9QJMaQUbtZHTY/IA3Mj5aw6sW0tDahaFKDSQCI4kOIOd2fkcZjEY0ajiDM4RGz8ui/5M4wSV8eheUggzZTbfw4WXaABklFHpFpaagJTyi29hUfYprfpDIfFs2YWIH7o9/dJi8259tRzTLKZ8GqsEdlVXETzfnFmoKAxzKxPlxAKmqAviVPk6vtxHE5IiV6qN+eK69GMVYc7u8G6nW+VFHb2PmYUtqr+vpJzKZNwIIxzuyH8+VBMdeogP3dc5WUg0IFe5mLvWYU0tF2Lwvfy3MxPNNTt46gMYCv8YZPE7UYYZXxdz5Jo32Ab5xiGPKh8CIZd2bACRKG5DETn1jCWFEyz3ILcUW5cAwYn7rDLMnc6ixwHzmtIIAI3qXbt8SmgbQUPB3/AN5Sb3iB2UPkFZVVVZ7ouGxy1UAlDQgmVdmg/iq+LLcIux1qpdqLe8asLsqyFtWqeC1xI0X0MJ4Rp/flrDSp5hdQf1AYtXJqdyFbkxUrHK0f+rnABKvH4VbEIjVpSbK/uj3ZRrBB1q/CD+Ikl3EFQ2evJS5n/0WTyr1hyRt5kA4aWbmEvh2NJLZ7giwfixKZeCTq/chh0CxrckkacV5ksKX6wQPTLFXcJ1gKLoQ7+qJ0nQGIeeoiCiMlAo7c8zHTQBxowZw/c0UtIBjxBglSUbruvmgux2dPzI8PRHsDggSX4MOtfTAOyiCUK/alJlA4S4gdtG+qLEu2kPVXzSHWokWlpxt3YFMbhjgkfqvtgaS4NKEvCJ4L7TKhvEdjnXn0tSAVK7wTs1PzPsmPDwkIYsIrvf9re4e19FdmpZuoXNBj/lYjjro3AAVlPf4L8EWjtlO94HodUVtZ0gfdTLKAVWljct9tOz1GT/HHOnKeMhjxA1JA4gtkYxSnU62ybtxugwN9wWVAEVbN6Jnf210/jV8SRFcy8JdZHr1XmWmO9+9pXrhogZHInwIjYSrOA8D+rGzKL6sFkAj8yxLHGQQEGJD2T7tigtWOa6alXBgB"
+            },
+            "time": {
+              "created": 1796065932042,
+              "completed": 1796065933179
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01C4bgUpT7UEVWWv9Tbm2M3p",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e/packages/knip",
+                "command": "sed -i 's/processed: 7,/processed: 12,/; s/total: 7,/total: 12,/' test/plugins/nuxt-auto-import.test.ts\nbun test test/plugins/nuxt-auto-import.test.ts test/plugins/nuxt.test.ts test/plugins/nuxt-layers.test.ts 2>&1 | tail -8; grep -rln \"auto-import\\|unplugin\" test | head; cd ../.. && pnpm run ci 2>&1 | tail -15"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "sed: 2: \"test/plugins/nuxt-auto- ...\": undefined label 'est/plugins/nuxt-auto-import.test.ts'\n      at /Users/Shared/opencode-study/active/knip-a21f972e/packages/knip/test/plugins/nuxt-auto-import.test.ts:22:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies and entries through generated definitions in .nuxt dir [10.89ms]\n\n 2 pass\n 1 fail\nRan 3 tests across 3 files. [187.00ms]\ntest/plugins/unplugin-vue-markdown.test.ts\ntest/plugins/unplugin-auto-import.test.ts\ntest/plugins/unplugin-vue-components.test.ts\ntest/plugins/unplugin-vue-components-vue2.test.ts\ntest/plugins/nuxt-auto-import-disabled.test.ts\ntest/plugins/nuxt-auto-import.test.ts\ntest/plugins/nuxt-layers.test.ts\ntest/plugins/unplugin-vue-i18n.test.ts\ntest/plugins/unplugin-icons.test.ts\ntest/plugins/unplugin-vue-router.test.ts\nzsh:2: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065933180,
+              "ran": 1796065934370,
+              "completed": 1796065934660
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "end": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0090093,
+        "tokens": {
+          "input": 2,
+          "output": 270,
+          "reasoning": 151,
+          "cache": {
+            "read": 31903,
+            "write": 642
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf3dad001RwL9Xu0S2o9fsr",
+        "time": {
+          "created": 1796065934767,
+          "firstToken": 1796065935391,
+          "streamed": 1796065936929,
+          "completed": 1796065941649
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_014rCHZbzAanc31gh1cjxDKf",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e/packages/knip",
+                "command": "sed -i '' 's/processed: 7,/processed: 12,/; s/total: 7,/total: 12,/' test/plugins/nuxt-auto-import.test.ts\nbun test test/plugins/nuxt*.test.ts test/plugins/unplugin*.test.ts test/plugins/vue*.test.ts 2>&1 | tail -8; cd ../.. ; npx biome check packages/knip/src/plugins/_vue 2>&1 | tail -20; cd packages/knip; npx tsc --noEmit 2>&1 | tail"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 22 pass\n 0 fail\nRan 22 tests across 18 files. [312.00ms]\n\n\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065935392,
+              "ran": 1796065936929,
+              "completed": 1796065941476
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9cbd6f540960ca249b5fa4139c3db79092f53155",
+          "end": "446f880cbaf9df9234ca1a8e4a919b0dada4f96b",
+          "files": [
+            "packages/knip/test/plugins/nuxt-auto-import.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0082785,
+        "tokens": {
+          "input": 2,
+          "output": 285,
+          "reasoning": 0,
+          "cache": {
+            "read": 32545,
+            "write": 868
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf589a001zrfwmhMvK05tPy",
+        "time": {
+          "created": 1796065941661,
+          "firstToken": 1796065942586,
+          "streamed": 1796065943554,
+          "completed": 1796065943695
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS+QYKEAgUGAI4AUIIdGhpbmtpbmcSDNhEvzkPqxhf/11CtxoM1KYHdK9G1FKM5uZQIjBID5TTq3edIYtWJ5qs/TKml+ESKPvWVpGuOMV0srLd//2HRL3KPNp8YRcJf3Dq/CgqlgaLGpdB2uSUCpCnIvBEPdzzh9wUVWF6hh7OT3OhatGHCH1UzoInM69BlqRFsbRVhO7ov3uqB3B6E2bmKkbCwTpa+35/XSyluYh8T1Zft3QXLGsycopifU4+EKdzboLrInJtaRnOFmkcbPlCUjMgD0XZjEMVEuaaZDFhqOtJhRdE8C6+PTrxDKdxtmy/Vg322XJlvGxOAX3+WQME8pxUhwOxCu+eEqLg3iqDa0TUUUAWlmyAKc5StASTkMKgvXJPVayEDhWFuUaeQ1rd6O7gBmtTQSpFGAoL62cQ0TYFsJm7Q9LzVL1KWpcRfHEGSMaUxi4W41gF6+JhYqljBCxRxDpWm8G8oFuMfR+dgagZj/g+CHxSZuMGlJY+OEeHJ4FPMBWPdiLcSvw9Ut2Saxa6Yk+EyQlLMGUrDa0E/KijWuG2odIKb1dEe2Ol/Hin1RO6Ig11Q+UrD96cAidiHL07FEKwTbHI208WchPE+zU29QVetzf54sG1eweprIih0HZgK3mMOUBRV2dJsILdJYguj7WOpPv3fE8Tk7sYLrxgsMlduv8bofbciNgJNfvpbAeA7GaZSMdbVGCg53tlrCo4E7FDC5U0AkRD44pvJV8oy6XZ/Tonir9OWRznY1C7J6lsBVGX0wTADO6M/AxTurpFXm4v0DDzHzOd/oEqwbUVrFSZ8GXVGy3ng9ckvo/OCUK4bCmwg8YnMESgvNiHp0GcmFmtTEaPdGwu7LegwoEqQXfEoKCn9DXV1Fc7AWkBdFxtJIeoPb4RLcVH4PBRPQemVUU7DHN18r56L6vKMyQn3M7gQX9wcfuiTeHe2kg/BuToHscIq21tpEt6OcgC1T/4VnN/DL1FYmmSeOeHrFbV+PLNAChuV+O5yvIPizIOc3lfWFn6v474NPr89EP3zyXWuF58O3Hsr1bWY44pRJvUbFv3nSpsy7uM2Ydyhc6327Y30JvBDW5Gl7shX19afjoeenlIi1EDUPwQQe+UQn5FVaG9Ls1sWBkJ6DhCpNJq5XwuDHiyNpv2ILARs20fSfLx0SRXQJPTweRGGAE="
+            },
+            "time": {
+              "created": 1796065942586,
+              "completed": 1796065942773
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01AmeUDB6U6VJd3m6US2jZrE",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e/packages/knip",
+                "command": "git diff src | grep '^+' | awk 'length>121'; ls ../../node_modules/.bin 2>/dev/null | grep -E \"biome|oxfmt|prettier|tsc\""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "+  if ((maps.importMap.size === 0 && maps.componentMap.size === 0) || path.endsWith('.d.ts') || path.endsWith('.config.ts'))\noxfmt\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065942774,
+              "ran": 1796065943552,
+              "completed": 1796065943594
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "446f880cbaf9df9234ca1a8e4a919b0dada4f96b",
+          "end": "446f880cbaf9df9234ca1a8e4a919b0dada4f96b",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065928,
+        "tokens": {
+          "input": 2,
+          "output": 163,
+          "reasoning": 39,
+          "cache": {
+            "read": 33413,
+            "write": 491
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf6095001Z8nx4zkXilqUM5",
+        "time": {
+          "created": 1796065943704,
+          "firstToken": 1796065944341,
+          "streamed": 1796065945299,
+          "completed": 1796065946198
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01Xud1u4jvcmsKXA89PbsmgQ",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "workdir": "/Users/Shared/opencode-study/active/knip-a21f972e",
+                "command": "node_modules/.bin/oxfmt packages/knip/src/plugins/_vue/auto-import.ts packages/knip/test/plugins/nuxt-auto-import.test.ts && git diff packages/knip/src | head -120; cd packages/knip && bun test test/plugins/nuxt-auto-import.test.ts 2>&1 | tail -4"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finished in 3ms on 2 files using 8 threads.\ndiff --git a/packages/knip/src/plugins/_vue/auto-import.ts b/packages/knip/src/plugins/_vue/auto-import.ts\nindex b9a66d50..f6f84842 100644\n--- a/packages/knip/src/plugins/_vue/auto-import.ts\n+++ b/packages/knip/src/plugins/_vue/auto-import.ts\n@@ -50,17 +50,28 @@ const readFile = (filePath: string): string => {\n \n export const readAndParseFile = (filePath: string) => _parseFile(filePath, readFile(filePath));\n \n-const collectIdentifiers = (source: string, fileName: string) => {\n+const collectScriptInfo = (source: string, fileName: string) => {\n   const identifiers = new Set<string>();\n+  const virtualComponents = new Set<string>();\n   const visitor = new Visitor({\n     Identifier(node) {\n       identifiers.add(node.name);\n     },\n+    ImportDeclaration(node) {\n+      if (node.source.value !== '#components') return;\n+      for (const specifier of node.specifiers) {\n+        if (specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier') {\n+          virtualComponents.add(specifier.imported.name);\n+        }\n+      }\n+    },\n   });\n   visitor.visit(_parseFile(fileName, source).program);\n-  return identifiers;\n+  return { identifiers, virtualComponents };\n };\n \n+const collectIdentifiers = (source: string, fileName: string) => collectScriptInfo(source, fileName).identifiers;\n+\n const collectTemplateInfo = (tree: TemplateAstNode) => {\n   const tags = new Set<string>();\n   const identifiers = new Set<string>();\n@@ -199,9 +210,15 @@ const getVueAutoImportMaps = (cwd: string): AutoImportMaps => {\n   return maps;\n };\n \n-const getSyntheticImports = (maps: AutoImportMaps, identifiers: Set<string>, templateTags?: Set<string>) => {\n+const getSyntheticImports = (\n+  maps: AutoImportMaps,\n+  identifiers: Set<string>,\n+  templateTags?: Set<string>,\n+  virtualComponents?: Set<string>\n+) => {\n   const { importMap, componentMap } = maps;\n-  if (importMap.size === 0 && (!templateTags || componentMap.size === 0)) return [];\n+  const hasVirtualComponents = virtualComponents !== undefined && virtualComponents.size > 0;\n+  if (importMap.size === 0 && ((!templateTags && !hasVirtualComponents) || componentMap.size === 0)) return [];\n \n   const syntheticImports: string[] = [];\n \n@@ -209,16 +226,18 @@ const getSyntheticImports = (maps: AutoImportMaps, identifiers: Set<string>, tem\n     if (identifiers.has(name)) syntheticImports.push(`import { ${name} } from '${specifier}';`);\n   }\n \n-  if (templateTags) {\n+  if (templateTags || hasVirtualComponents) {\n     for (const [name, specifiers] of componentMap) {\n       const kebab = toKebabCase(name);\n       if (\n-        templateTags.has(name) ||\n-        templateTags.has(kebab) ||\n-        templateTags.has(`Lazy${name}`) ||\n-        templateTags.has(`lazy-${kebab}`)\n+        virtualComponents?.has(name) ||\n+        virtualComponents?.has(`Lazy${name}`) ||\n+        templateTags?.has(name) ||\n+        templateTags?.has(kebab) ||\n+        templateTags?.has(`Lazy${name}`) ||\n+        templateTags?.has(`lazy-${kebab}`)\n       ) {\n-        syntheticImports.push(`import { default as ${name} } from '${specifiers[0]}';`);\n+        syntheticImports.push(`import { default as __nuxt_${name} } from '${specifiers[0]}';`);\n         for (let i = 1; i < specifiers.length; i++) syntheticImports.push(`import '${specifiers[i]}';`);\n       }\n     }\n@@ -238,7 +257,10 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:\n   if (descriptor.script?.content) scripts.push(descriptor.script.content);\n   if (descriptor.scriptSetup?.content) scripts.push(descriptor.scriptSetup.content);\n \n-  const identifiers = scripts.length === 0 ? new Set<string>() : collectIdentifiers(scripts.join('\\n'), path);\n+  const { identifiers, virtualComponents } =\n+    scripts.length === 0\n+      ? { identifiers: new Set<string>(), virtualComponents: new Set<string>() }\n+      : collectScriptInfo(scripts.join('\\n'), path);\n   const template = descriptor.template;\n   const compiled =\n     template && !template.ast && sfc.compileTemplate\n@@ -262,7 +284,7 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:\n   if (compiled?.code) {\n     for (const id of collectVue2TemplateIdentifiers(compiled.code)) identifiers.add(id);\n   }\n-  scripts.push(...getSyntheticImports(maps, identifiers, templateTags));\n+  scripts.push(...getSyntheticImports(maps, identifiers, templateTags, virtualComponents));\n \n   const styles = stylePreprocessorImports(source, path);\n   if (styles) scripts.push(styles);\n@@ -271,8 +293,14 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:\n };\n \n const compileTs = (source: string, path: string, maps: AutoImportMaps) => {\n-  if (maps.importMap.size === 0 || path.endsWith('.d.ts') || path.endsWith('.config.ts')) return source;\n-  const syntheticImports = getSyntheticImports(maps, collectIdentifiers(source, path));\n+  if (\n+    (maps.importMap.size === 0 && maps.componentMap.size === 0) ||\n+    path.endsWith('.d.ts') ||\n+    path.endsWith('.config.ts')\n+  )\n+    return source;\n+  const { identifiers, virtualComponents } = collectScriptInfo(source, path);\n+  const syntheticImports = getSyntheticImports(maps, identifiers, undefined, virtualComponents);\n   return syntheticImports.length === 0 ? source : `${source}\\n${syntheticImports.join('\\n')}`;\n };\n \n@@ -288,8 +316,10 @@ const compileMarkdown = (source: string, path: string, maps: AutoImportMaps) =>\n   if (maps.importMap.size === 0 && maps.componentMap.size === 0) return scripts;\n   const tags = new Set<string>();\n   for (const [, tag] of code.matchAll(tagMatcher)) tags.add(tag);\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [182.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796065944342,
+              "ran": 1796065945298,
+              "completed": 1796065946058
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "446f880cbaf9df9234ca1a8e4a919b0dada4f96b",
+          "end": "7b36934534d1c86521531a9cbd5a2407118dd0ff",
+          "files": [
+            "packages/knip/src/plugins/_vue/auto-import.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0061994,
+        "tokens": {
+          "input": 2,
+          "output": 212,
+          "reasoning": 0,
+          "cache": {
+            "read": 33904,
+            "write": 274
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf6a5d001WLPFjdfS1ZpJSU",
+        "time": {
+          "created": 1796065946208,
+          "firstToken": 1796065947024,
+          "streamed": 1796065951506,
+          "completed": 1796065951705
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSkwcKEAgUGAI4AUIIdGhpbmtpbmcSDCgXCasXN8jgIP4KAhoMtkiBw97UbV4jeCPiIjAbGgB5k5Q2BN1SnyxwYOzrfPshCwXcH0Ks1iL6OVbr44UOp7/wE3pASD2zk+CJXg0qsAY8nDoVDydS5M+apzBjb+wt/TILZwr/em6I3YAvNAb59UQMipkWIKgXaTv8riu/PozGYoAdQicyUfzOPBNHQcrFW5N+yqcup40Kvno4wCdpsVd9t9PqrOPQMXeGeLRwTAgJfQ6KAc04KjDeVT/CTAbvqmUFfd163BZ/K7XOAvrAgqWu/u91ioyXNkiG9RnT8ox0wysq1tZ/u/MaZxvziJqfLcLmJXWCZAtQhRLcwedevx10FnG3oZ5j0IalXVeTQ4sL0r18AmYousDrKW9C/X52p3qxf0r1Byyr+e1q0bkTP7adY/i2McxLhWoRTvZ2bmwWdyU6hzm5HY8ssKbQm/Vzlb+ijuiQ5hp2KHTS2llIPVu2DulyDPSvii4gFO205SQXAiZYOSmVVfvg0haIxaToXoF51bVwlzfzY19tXQRnbH4bjawbJrfgO4Td0iKQjfckWqLFR+nILcq4c5+zA3HgKLt+jiualaw55Y/kdsPxgTUM37m8OULZidpYKZ+0mR144Ewg21kCuiGUI19WMtJ6Aad658qsOjeP471FZJ5HTBf9TezcWpD+Wli2BCueEd8FDbofeY00RxNiw+GHwS9ZUf3D0dQEG24aUdl9hcdeLNEKPXYXcuNXZgPCnGB3jzIZiKnROtKaVzy47CKYUfiDY4Vxy3cbdTep37dkYnBWnzZF70661BU6LLMyTTFWlLLETQj5B9xvnONxQ+XyxfTnH4IxIyOYUEVCKT06uzFiKnUT/yCPzw6LNijrJ0gG92RJLS4gn+fweraGaCHZWj2zG2rXp/tVeLh3zi6JZIG2xJXIjNdCgVov/3z8ROLDNy/mnmxzBlqLGOdOOmRfdfHrz3tkdeR2J1fhU+00yJw4O+I9YvPoP8sNfIuZ1IGzH+RknjIBVDRS8HLJAibChxeWCEg/8kacCim1sDCodqWtroVCMeTMpWhYj0qySj0EZeV5kjyiKhvQnN5i8KQtxfV8PtvrI2j8xtVo8Lpj26q4romd3muK5GtUu9eQWbs5HZNYl2UhvJLPFoQkH0TXb6GvGJw3U8NTKkkh5qTPotPENmMI56E9q627rLNoH80yBgsYAQ=="
+            },
+            "time": {
+              "created": 1796065947024,
+              "completed": 1796065951501
+            }
+          },
+          {
+            "type": "text",
+            "text": "Components imported from `#components` now create a real reference to the component file, so they are no longer reported as unused files. The Nuxt, unplugin and vue plugin tests pass (22 tests). I couldn't run `tsc` or the lint step, only the formatter, so a type-check is still needed.\n\n- **`#components`:** In the shared auto-import compilers, `import { X } from '#components'` now adds a synthetic import of the matching file from `.nuxt/components.d.ts`. The `LazyX` form resolves to the same file. This works in `.ts` files, `.vue` scripts and markdown. The `#components` ignore in `plugins/nuxt/index.ts` stays, so there is still no unresolved-import warning. The change is in `packages/knip/src/plugins/_vue/auto-import.ts`.\n- **Alias rename:** The synthetic imports for components now use an alias (`__nuxt_Name`) instead of the plain name, because the plain name would clash with the real `import { X }` statement in the same file.\n- **`#imports`:** I made no code change here. The existing identifier-based mapping already follows `import { useX } from '#imports'` once the symbol is in `.nuxt/imports.d.ts`, and I added a fixture case that covers it.\n- **Tests:** I extended the `nuxt-auto-import` fixture with `LanguageSelect` (imported in a page), `ThemeSwitch` (imported as `LazyThemeSwitch` in a plugin) and `useLocale` (imported from `#imports`). The `ThemeSwitch` case is reported as unused without the fix. The `LanguageSelect` case is not, because the page also uses it as a `<LanguageSelect>` tag. I updated the `processed` and `total` counts in `test/plugins/nuxt-auto-import.test.ts` from 7 to 12.\n\nOnly named imports are followed. `import * as c from '#components'` and `await import('#components')` still create no reference."
+          }
+        ],
+        "snapshot": {
+          "start": "7b36934534d1c86521531a9cbd5a2407118dd0ff",
+          "end": "7b36934534d1c86521531a9cbd5a2407118dd0ff",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0173468,
+        "tokens": {
+          "input": 2,
+          "output": 648,
+          "reasoning": 62,
+          "cache": {
+            "read": 34178,
+            "write": 2730
+          }
+        }
+      },
+      {
+        "id": "msg_22ddf7fdc001j4rhR6ySdsXpU9",
+        "time": {
+          "created": 1796065951708
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

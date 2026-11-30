@@ -1,0 +1,93 @@
+diff --git a/packages/knip/fixtures/plugin-config/undefined-config/index.ts b/packages/knip/fixtures/plugin-config/undefined-config/index.ts
+new file mode 100644
+index 000000000..aef22247d
+--- /dev/null
++++ b/packages/knip/fixtures/plugin-config/undefined-config/index.ts
+@@ -0,0 +1 @@
++export default 1;
+diff --git a/packages/knip/fixtures/plugin-config/undefined-config/knip.js b/packages/knip/fixtures/plugin-config/undefined-config/knip.js
+new file mode 100644
+index 000000000..a06ec74c2
+--- /dev/null
++++ b/packages/knip/fixtures/plugin-config/undefined-config/knip.js
+@@ -0,0 +1,7 @@
++export default {
++  vitest: undefined,
++  workspaces: {
++    '.': {},
++    ws: { eslint: undefined },
++  },
++};
+diff --git a/packages/knip/fixtures/plugin-config/undefined-config/package.json b/packages/knip/fixtures/plugin-config/undefined-config/package.json
+new file mode 100644
+index 000000000..f3ef8db5f
+--- /dev/null
++++ b/packages/knip/fixtures/plugin-config/undefined-config/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/plugin-config-undefined",
++  "workspaces": [
++    "ws"
++  ]
++}
+diff --git a/packages/knip/fixtures/plugin-config/undefined-config/ws/package.json b/packages/knip/fixtures/plugin-config/undefined-config/ws/package.json
+new file mode 100644
+index 000000000..3c6761c0b
+--- /dev/null
++++ b/packages/knip/fixtures/plugin-config/undefined-config/ws/package.json
+@@ -0,0 +1,3 @@
++{
++  "name": "@fixtures/plugin-config-undefined-ws"
++}
+diff --git a/packages/knip/src/ConfigurationChief.ts b/packages/knip/src/ConfigurationChief.ts
+index e713ca1a8..cc8a636cf 100644
+--- a/packages/knip/src/ConfigurationChief.ts
++++ b/packages/knip/src/ConfigurationChief.ts
+@@ -155,7 +155,7 @@ export class ConfigurationChief {
+     const rootPluginConfigs: Partial<PluginsConfiguration> = {};
+ 
+     for (const [pluginName, pluginConfig] of Object.entries(rawConfig)) {
+-      if (isPluginName(pluginName)) {
++      if (isPluginName(pluginName) && typeof pluginConfig !== 'undefined') {
+         rootPluginConfigs[pluginName] = normalizePluginConfig(pluginConfig as RawPluginConfiguration);
+       }
+     }
+@@ -440,11 +440,11 @@ export class ConfigurationChief {
+     const plugins: Partial<PluginsConfiguration> = {};
+ 
+     for (const [pluginName, pluginConfig] of Object.entries(this.config.rootPluginConfigs)) {
+-      if (typeof pluginConfig !== 'undefined') plugins[pluginName as PluginName] = pluginConfig;
++      plugins[pluginName as PluginName] = pluginConfig;
+     }
+ 
+     for (const [pluginName, pluginConfig] of Object.entries(workspaceConfig)) {
+-      if (isPluginName(pluginName)) {
++      if (isPluginName(pluginName) && typeof pluginConfig !== 'undefined') {
+         plugins[pluginName] = normalizePluginConfig(pluginConfig as RawPluginConfiguration);
+       }
+     }
+diff --git a/packages/knip/test/plugin-config/undefined-config.test.ts b/packages/knip/test/plugin-config/undefined-config.test.ts
+new file mode 100644
+index 000000000..b4c4beee3
+--- /dev/null
++++ b/packages/knip/test/plugin-config/undefined-config.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugin-config/undefined-config');
++
++test('Treat undefined plugin config like an absent key', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 2,
++    total: 2,
++  });
++});

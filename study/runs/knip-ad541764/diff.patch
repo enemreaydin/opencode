@@ -1,0 +1,383 @@
+diff --git a/packages/knip/fixtures/plugins/expo-router/app/_layout.ts b/packages/knip/fixtures/plugins/expo-router/app/_layout.ts
+new file mode 100644
+index 000000000..59358eb17
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router/app/_layout.ts
+@@ -0,0 +1 @@
++export const Layout = () => null;
+diff --git a/packages/knip/fixtures/plugins/expo-router/app/index.ts b/packages/knip/fixtures/plugins/expo-router/app/index.ts
+new file mode 100644
+index 000000000..364229f16
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router/app/index.ts
+@@ -0,0 +1,3 @@
++import { Button } from '../components/button.ts';
++
++export default Button;
+diff --git a/packages/knip/fixtures/plugins/expo-router/components/button.ts b/packages/knip/fixtures/plugins/expo-router/components/button.ts
+new file mode 100644
+index 000000000..0dc01ae4d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router/components/button.ts
+@@ -0,0 +1 @@
++export const Button = () => null;
+diff --git a/packages/knip/fixtures/plugins/expo-router/components/unused.ts b/packages/knip/fixtures/plugins/expo-router/components/unused.ts
+new file mode 100644
+index 000000000..7d2886431
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router/components/unused.ts
+@@ -0,0 +1 @@
++export const unused = 1;
+diff --git a/packages/knip/fixtures/plugins/expo-router/package.json b/packages/knip/fixtures/plugins/expo-router/package.json
+new file mode 100644
+index 000000000..bb3bafda7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@plugins/expo-router",
++  "main": "expo-router/entry",
++  "dependencies": {
++    "expo-router": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/expo-router2/app.config.js b/packages/knip/fixtures/plugins/expo-router2/app.config.js
+new file mode 100644
+index 000000000..f04a67fbf
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router2/app.config.js
+@@ -0,0 +1,6 @@
++const config = {
++  name: 'Knip',
++  plugins: [['expo-router', { root: './src/routes' }]],
++};
++
++export default config;
+diff --git a/packages/knip/fixtures/plugins/expo-router2/app/unused.ts b/packages/knip/fixtures/plugins/expo-router2/app/unused.ts
+new file mode 100644
+index 000000000..7d2886431
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router2/app/unused.ts
+@@ -0,0 +1 @@
++export const unused = 1;
+diff --git a/packages/knip/fixtures/plugins/expo-router2/package.json b/packages/knip/fixtures/plugins/expo-router2/package.json
+new file mode 100644
+index 000000000..c84a57eca
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router2/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@plugins/expo-router2",
++  "main": "expo-router/entry",
++  "dependencies": {
++    "expo-router": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/expo-router2/src/routes/index.js b/packages/knip/fixtures/plugins/expo-router2/src/routes/index.js
+new file mode 100644
+index 000000000..461f67a0a
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/expo-router2/src/routes/index.js
+@@ -0,0 +1 @@
++export default () => null;
+diff --git a/packages/knip/fixtures/plugins/expo4/package.json b/packages/knip/fixtures/plugins/expo4/package.json
+index b107098f8..38c6c4bb4 100644
+--- a/packages/knip/fixtures/plugins/expo4/package.json
++++ b/packages/knip/fixtures/plugins/expo4/package.json
+@@ -1,5 +1,6 @@
+ {
+   "name": "@plugins/expo4",
++  "main": "app/index.tsx",
+   "scripts": {
+     "start": "expo start"
+   },
+diff --git a/packages/knip/fixtures/plugins/expo5/package.json b/packages/knip/fixtures/plugins/expo5/package.json
+index c0462d453..427c99471 100644
+--- a/packages/knip/fixtures/plugins/expo5/package.json
++++ b/packages/knip/fixtures/plugins/expo5/package.json
+@@ -1,5 +1,6 @@
+ {
+   "name": "@plugins/expo5",
++  "main": "app/index.tsx",
+   "scripts": {
+     "start": "expo start"
+   },
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 0b41e99d7..40b91584c 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -562,6 +562,10 @@
+           "title": "Expo plugin configuration (https://knip.dev/reference/plugins/expo)",
+           "$ref": "#/definitions/plugin"
+         },
++        "expo-router": {
++          "title": "expo-router plugin configuration (https://knip.dev/reference/plugins/expo-router)",
++          "$ref": "#/definitions/plugin"
++        },
+         "expressive-code": {
+           "title": "expressive-code plugin configuration (https://knip.dev/reference/plugins/expressive-code)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/expo-router/index.ts b/packages/knip/src/plugins/expo-router/index.ts
+new file mode 100644
+index 000000000..a6901ef69
+--- /dev/null
++++ b/packages/knip/src/plugins/expo-router/index.ts
+@@ -0,0 +1,51 @@
++import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
++import { toProductionDependency, toProductionEntry } from '../../util/input.ts';
++import { join } from '../../util/path.ts';
++import { hasDependency } from '../../util/plugin.ts';
++import { getConfig } from '../expo/helpers.ts';
++import type { ExpoConfig } from '../expo/types.ts';
++
++// https://docs.expo.dev/router/introduction/
++
++const title = 'Expo Router';
++
++const enablers = ['expo-router'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies, manifest }) =>
++  hasDependency(dependencies, enablers) || manifest.main === 'expo-router/entry';
++
++const config = ['app.json', 'app.config.{ts,js}'];
++
++const production = ['app/**/*.{js,jsx,ts,tsx}', 'src/app/**/*.{js,jsx,ts,tsx}'];
++
++// https://docs.expo.dev/router/installation/#setup-entry-point
++const resolve: Resolve = ({ manifest }) =>
++  manifest.main === 'expo-router/entry' ? [toProductionDependency('expo-router')] : [];
++
++const resolveConfig: ResolveConfig<ExpoConfig> = (localConfig, options) => {
++  const expoConfig = getConfig(localConfig, options);
++
++  let patterns = production;
++
++  for (const plugin of expoConfig.plugins ?? []) {
++    const [name, pluginOptions] = Array.isArray(plugin) ? plugin : [plugin];
++    if (name === 'expo-router' && typeof pluginOptions?.root === 'string') {
++      patterns = [join(pluginOptions.root, '**/*.{js,jsx,ts,tsx}')];
++      break;
++    }
++  }
++
++  return patterns.map(pattern => toProductionEntry(pattern));
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  production,
++  resolve,
++  resolveConfig,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/expo/helpers.ts b/packages/knip/src/plugins/expo/helpers.ts
+index 58e319701..57fa1994c 100644
+--- a/packages/knip/src/plugins/expo/helpers.ts
++++ b/packages/knip/src/plugins/expo/helpers.ts
+@@ -61,20 +61,13 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op
+     inputs.add(toProductionDependency('expo-notifications'));
+   }
+ 
+-  const isExpoRouter = manifest.main === 'expo-router/entry';
+-
+-  // https://docs.expo.dev/router/installation/#setup-entry-point
+-  if (isExpoRouter) {
+-    inputs.add(toProductionDependency('expo-router'));
+-  }
+-
+   // https://docs.expo.dev/workflow/web/#install-web-dependencies
+   if (platforms.includes('web')) {
+     inputs.add(toProductionDependency('react-native-web'));
+     inputs.add(toProductionDependency('react-dom'));
+ 
+     // https://github.com/expo/expo/tree/main/packages/@expo/metro-runtime
+-    if (!isExpoRouter) {
++    if (manifest.main !== 'expo-router/entry') {
+       inputs.add(toDependency('@expo/metro-runtime'));
+     }
+   }
+diff --git a/packages/knip/src/plugins/expo/index.ts b/packages/knip/src/plugins/expo/index.ts
+index 4fdedb332..b862d76d6 100644
+--- a/packages/knip/src/plugins/expo/index.ts
++++ b/packages/knip/src/plugins/expo/index.ts
+@@ -1,8 +1,7 @@
+ import type { IsPluginEnabled, Plugin, Resolve, ResolveConfig } from '../../types/config.ts';
+-import { toConfig, toIgnore, toProductionEntry } from '../../util/input.ts';
+-import { join } from '../../util/path.ts';
++import { toConfig, toIgnore } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+-import { getConfig, getDependencies } from './helpers.ts';
++import { getDependencies } from './helpers.ts';
+ import type { ExpoConfig } from './types.ts';
+ 
+ // https://docs.expo.dev/
+@@ -15,43 +14,16 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc
+ 
+ const config = ['app.json', 'app.config.{ts,js}'];
+ 
+-const production = ['app/**/*.{js,jsx,ts,tsx}', 'src/app/**/*.{js,jsx,ts,tsx}'];
+-
+ // https://docs.expo.dev/versions/latest/config/babel/
+ const resolve: Resolve = () => [toConfig('babel', 'babel.config'), toIgnore('babel-preset-expo', 'unresolved')];
+ 
+-const resolveConfig: ResolveConfig<ExpoConfig> = async (localConfig, options) => {
+-  const { manifest } = options;
+-  const config = getConfig(localConfig, options);
+-
+-  // https://docs.expo.dev/router/installation/#setup-entry-point
+-  if (manifest.main === 'expo-router/entry') {
+-    let patterns = [...production];
+-
+-    const normalizedPlugins =
+-      config.plugins?.map(plugin => (Array.isArray(plugin) ? plugin : ([plugin] as const))) ?? [];
+-    const expoRouterPlugin = normalizedPlugins.find(([plugin]) => plugin === 'expo-router');
+-
+-    if (expoRouterPlugin) {
+-      const [, options] = expoRouterPlugin;
+-
+-      if (typeof options?.root === 'string') {
+-        patterns = [join(options.root, '**/*.{js,jsx,ts,tsx}')];
+-      }
+-    }
+-
+-    return patterns.map(entry => toProductionEntry(entry)).concat(await getDependencies(localConfig, options));
+-  }
+-
+-  return production.map(entry => toProductionEntry(entry)).concat(await getDependencies(localConfig, options));
+-};
++const resolveConfig: ResolveConfig<ExpoConfig> = getDependencies;
+ 
+ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
+   config,
+-  production,
+   resolve,
+   resolveConfig,
+ };
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 2b2230033..9b0f7a9a9 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -35,6 +35,7 @@ import { default as eslint } from './eslint/index.ts';
+ import { default as eve } from './eve/index.ts';
+ import { default as execa } from './execa/index.ts';
+ import { default as expo } from './expo/index.ts';
++import { default as expoRouter } from './expo-router/index.ts';
+ import { default as expressiveCode } from './expressive-code/index.ts';
+ import { default as fast } from './fast/index.ts';
+ import { default as flue } from './flue/index.ts';
+@@ -228,6 +229,7 @@ export const Plugins = {
+   eve,
+   execa,
+   expo,
++  'expo-router': expoRouter,
+   'expressive-code': expressiveCode,
+   fast,
+   flue,
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index 380f4bc46..5d70e4b4c 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -49,6 +49,7 @@ export const pluginsSchema = z.object({
+   eve: pluginSchema,
+   execa: pluginSchema,
+   expo: pluginSchema,
++  'expo-router': pluginSchema,
+   'expressive-code': pluginSchema,
+   fast: pluginSchema,
+   flue: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 6eb83af60..2aff6d656 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -36,6 +36,7 @@ export type PluginName =
+   | 'eve'
+   | 'execa'
+   | 'expo'
++  | 'expo-router'
+   | 'expressive-code'
+   | 'fast'
+   | 'flue'
+@@ -229,6 +230,7 @@ export const pluginNames = [
+   'eve',
+   'execa',
+   'expo',
++  'expo-router',
+   'expressive-code',
+   'fast',
+   'flue',
+diff --git a/packages/knip/test/plugins/expo-router.test.ts b/packages/knip/test/plugins/expo-router.test.ts
+new file mode 100644
+index 000000000..1e07ee52f
+--- /dev/null
++++ b/packages/knip/test/plugins/expo-router.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/expo-router');
++
++test('Find dependencies with the Expo Router plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('components/unused.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 4,
++    total: 4,
++  });
++});
+diff --git a/packages/knip/test/plugins/expo-router2.test.ts b/packages/knip/test/plugins/expo-router2.test.ts
+new file mode 100644
+index 000000000..d8f06a48d
+--- /dev/null
++++ b/packages/knip/test/plugins/expo-router2.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/expo-router2');
++
++test('Find dependencies with the Expo Router plugin (custom root)', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert('app/unused.ts' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 3,
++    total: 3,
++  });
++});
+diff --git a/packages/knip/test/plugins/expo3.test.ts b/packages/knip/test/plugins/expo3.test.ts
+index f7006fefe..6bd0de3e3 100644
+--- a/packages/knip/test/plugins/expo3.test.ts
++++ b/packages/knip/test/plugins/expo3.test.ts
+@@ -11,7 +11,7 @@ test('Find dependencies with the Expo plugin (3)', async () => {
+   const options = await createOptions({ cwd });
+   const { issues, counters } = await main(options);
+ 
+-  assert(issues.unlisted['app.json']['expo-router']);
++  assert(issues.unlisted['package.json']['expo-router']);
+   assert(issues.unlisted['app.json']['react-native-ble-plx']);
+ 
+   assert(issues.dependencies['package.json']['@expo/metro-runtime']);

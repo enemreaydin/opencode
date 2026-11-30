@@ -1,0 +1,34 @@
+{
+  "task": "knip-e667552d",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd2248855ffeyL4lF6gsIyxDZo",
+  "fork_session": "ses_dd1f78509ffenn1qfsqVKrYZ7R",
+  "started": "2026-11-30T19:57:16.921Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/commitlint/index.ts#1",
+    "packages/knip/src/plugins/commitlint/index.ts#2",
+    "packages/knip/src/plugins/commitlint/index.ts#3"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/commitlint/index.ts#1: packages/knip/src/plugins/commitlint/index.ts, lines 1–6 (+2 −1)\n```diff\n@@ -1,5 +1,6 @@\n import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\n-import { toDependency } from '../../util/input.ts';\n+import { toDeferResolveEntry, toDependency } from '../../util/input.ts';\n+import { isInternal } from '../../util/path.ts';\n import { hasDependency } from '../../util/plugin.ts';\n import { toCosmiconfig } from '../../util/plugin-config.ts';\n import type { CommitLintConfig } from './types.ts';\n```\n\nHunk packages/knip/src/plugins/commitlint/index.ts#2: packages/knip/src/plugins/commitlint/index.ts, lines 21–34 (+7 −5)\n```diff\n@@ -20,12 +21,14 @@ const config = [\n   ...toCosmiconfig('commitlint', { additionalExtensions: ['cts', 'mts'] }),\n ];\n \n+const toExtendsInput = (id: string) => {\n+  if (isInternal(id)) return toDeferResolveEntry(id);\n+  if (id.startsWith('@')) return toDependency(id.includes('/') ? id : `${id}/commitlint-config`);\n+  return toDependency(id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`);\n+};\n+\n const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {\n-  const extendsConfigs = config.extends\n-    ? [config.extends]\n-        .flat()\n-        .map(id => (id.startsWith('@') || id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`))\n-    : [];\n+  const extendsConfigs = config.extends ? [config.extends].flat().map(toExtendsInput) : [];\n   const plugins = config.plugins ? [config.plugins].flat().filter(s => typeof s === 'string') : [];\n   const formatter = config.formatter ? [config.formatter] : [];\n   const parserPreset = await config.parserPreset;\n```\n\nHunk packages/knip/src/plugins/commitlint/index.ts#3: packages/knip/src/plugins/commitlint/index.ts, lines 39–45 (+1 −1)\n```diff\n@@ -36,7 +39,7 @@ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {\n         ? [parserPreset.path ?? parserPreset]\n         : []\n     : [];\n-  return [...extendsConfigs, ...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id));\n+  return [...extendsConfigs, ...[...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id))];\n };\n \n const plugin: Plugin = {\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/commitlint/index.ts#1\": 90, \"packages/knip/src/plugins/commitlint/index.ts#2\": 62, \"packages/knip/src/plugins/commitlint/index.ts#3\": 85}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.0559242,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/commitlint/index.ts#1": 90,
+    "packages/knip/src/plugins/commitlint/index.ts#2": 62,
+    "packages/knip/src/plugins/commitlint/index.ts#3": 85
+  },
+  "cost_usd": 0.0559242,
+  "leak": "clean"
+}

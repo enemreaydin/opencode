@@ -1,0 +1,34 @@
+{
+  "task": "knip-a092e407",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd2279867ffeQdN94kpTKRPbUD",
+  "fork_session": "ses_dd1f7e876ffebfTB2R4Go9n8Xn",
+  "started": "2026-11-30T19:56:51.425Z",
+  "hunk_ids": [
+    "packages/knip/src/ProjectPrincipal.ts#1",
+    "packages/knip/src/ProjectPrincipal.ts#2",
+    "packages/knip/src/graph/build.ts#1"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/ProjectPrincipal.ts#1: packages/knip/src/ProjectPrincipal.ts, lines 31–37 (+1 −0)\n```diff\n@@ -31,6 +31,7 @@ export class ProjectPrincipal {\n   projectPaths = new Set<string>();\n   programPaths = new Set<string>();\n   skipExportsAnalysis = new Set<string>();\n+  private userEntryPaths = new Set<string>();\n \n   pluginCtx: PluginVisitorContext = {\n     filePath: '',\n```\n\nHunk packages/knip/src/ProjectPrincipal.ts#2: packages/knip/src/ProjectPrincipal.ts, lines 161–184 (+11 −3)\n```diff\n@@ -160,16 +161,24 @@ export class ProjectPrincipal {\n     return this.extensions.has(extname(filePath));\n   }\n \n-  addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {\n+  addEntryPath(filePath: string, options?: { skipExportsAnalysis?: boolean; isUserDefined?: boolean }) {\n     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {\n       this.entryPaths.add(filePath);\n       this.projectPaths.add(filePath);\n-      if (options?.skipExportsAnalysis) this.skipExportsAnalysis.add(filePath);\n+      if (options?.isUserDefined) {\n+        this.userEntryPaths.add(filePath);\n+        this.skipExportsAnalysis.delete(filePath);\n+      } else if (options?.skipExportsAnalysis && !this.userEntryPaths.has(filePath)) {\n+        this.skipExportsAnalysis.add(filePath);\n+      }\n       this.onPathAdded?.(filePath);\n     }\n   }\n \n-  addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {\n+  addEntryPaths(\n+    filePaths: Set<string> | string[],\n+    options?: { skipExportsAnalysis?: boolean; isUserDefined?: boolean }\n+  ) {\n     for (const filePath of filePaths) this.addEntryPath(filePath, options);\n   }\n \n```\n\nHunk packages/knip/src/graph/build.ts#1: packages/knip/src/graph/build.ts, lines 353–368 (+7 −2)\n```diff\n@@ -353,11 +353,16 @@ export async function build({\n     }\n \n     if (!options.isProduction) {\n-      const hints = worker.getConfigurationHints('entry', userEntryPatterns, userEntryPaths, principal.entryPaths);\n+      let includedEntryPaths = principal.entryPaths;\n+      if (config.isIncludeEntryExports) {\n+        includedEntryPaths = new Set();\n+        for (const p of principal.entryPaths) if (!principal.skipExportsAnalysis.has(p)) includedEntryPaths.add(p);\n+      }\n+      const hints = worker.getConfigurationHints('entry', userEntryPatterns, userEntryPaths, includedEntryPaths);\n       for (const hint of hints) collector.addConfigurationHint(hint);\n     }\n \n-    principal.addEntryPaths(userEntryPaths);\n+    principal.addEntryPaths(userEntryPaths, { isUserDefined: true });\n \n     if (options.isUseTscFiles && isFile) {\n       const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name, dir);\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/ProjectPrincipal.ts#1\": 78, \"packages/knip/src/ProjectPrincipal.ts#2\": 70, \"packages/knip/src/graph/build.ts#1\": 65}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.14935420000000002,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/ProjectPrincipal.ts#1": 78,
+    "packages/knip/src/ProjectPrincipal.ts#2": 70,
+    "packages/knip/src/graph/build.ts#1": 65
+  },
+  "cost_usd": 0.14935420000000002,
+  "leak": "clean"
+}

@@ -1,0 +1,85 @@
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/tooling/package.json b/packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/tooling/package.json
+new file mode 100644
+index 00000000..5e3d2923
+--- /dev/null
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-selection/packages/tooling/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@fixtures/catalog-workspace-selection__tooling",
++  "private": true,
++  "scripts": {
++    "audit": "pnpm dlx sherif@catalog:"
++  }
++}
+diff --git a/packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml b/packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml
+index 0ac22da3..2ea214a8 100644
+--- a/packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml
++++ b/packages/knip/fixtures/dependencies/catalog-workspace-selection/pnpm-workspace.yaml
+@@ -3,3 +3,4 @@ packages:
+ 
+ catalog:
+   picocolors: 1.1.1
++  sherif: ^1.0.0
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index cd66c4c4..1b8ef559 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -1,4 +1,5 @@
+ import { _getInputsFromScripts } from '../binaries/index.ts';
++import type { CatalogCounselor } from '../CatalogCounselor.ts';
+ import type { ConfigurationChief, Workspace } from '../ConfigurationChief.ts';
+ import type { ConsoleStreamer } from '../ConsoleStreamer.ts';
+ import { getCompilerExtensions, getIncludedCompilers, normalizeCompilerExtension } from '../compilers/index.ts';
+@@ -47,6 +48,7 @@ import { WorkspaceWorker } from '../WorkspaceWorker.ts';
+ interface BuildOptions {
+   chief: ConfigurationChief;
+   collector: IssueCollector;
++  counselor: CatalogCounselor;
+   deputy: DependencyDeputy;
+   principal: ProjectPrincipal;
+   isGitIgnored: (path: string) => boolean;
+@@ -58,6 +60,7 @@ interface BuildOptions {
+ export async function build({
+   chief,
+   collector,
++  counselor,
+   deputy,
+   principal,
+   isGitIgnored,
+@@ -92,6 +95,24 @@ export async function build({
+     return manifestsByWorkspaceName.get(workspace.name);
+   };
+ 
++  const analyzedWorkspaceNames = new Set(workspaces.map(workspace => workspace.name));
++  for (const name of chief.availableWorkspaceNames) {
++    if (analyzedWorkspaceNames.has(name)) continue;
++    const workspace = chief.workspacePackages.get(name);
++    if (!workspace?.manifest.scripts) continue;
++    const inputs = _getInputsFromScripts(Object.values(workspace.manifest.scripts), {
++      cwd: workspace.dir,
++      rootCwd: options.cwd,
++      containingFilePath: workspace.manifestPath,
++      manifest: createManifest(workspace.manifest),
++      rootManifest,
++      getManifest,
++    });
++    for (const input of inputs) {
++      if (isCatalog(input)) counselor.addReference({ catalogName: input.catalogName, packageName: input.specifier });
++    }
++  }
++
+   for (const workspace of workspaces) {
+     const { name, dir, manifestPath, manifestStr } = workspace;
+     const manifest = chief.getManifestForWorkspace(name);
+diff --git a/packages/knip/src/run.ts b/packages/knip/src/run.ts
+index cea63530..b481adb7 100644
+--- a/packages/knip/src/run.ts
++++ b/packages/knip/src/run.ts
+@@ -58,6 +58,7 @@ export const run = async (options: MainOptions) => {
+   const { graph, entryPaths, analyzedFiles, unreferencedFiles, analyzeSourceFile, enabledPluginsStore } = await build({
+     chief,
+     collector,
++    counselor,
+     deputy,
+     principal,
+     isGitIgnored,

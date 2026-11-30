@@ -1,0 +1,100 @@
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/.github/workflows/test.yml b/packages/knip/fixtures/plugins/github-actions-working-directory-script/.github/workflows/test.yml
+new file mode 100644
+index 000000000..1a6c20318
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/github-actions-working-directory-script/.github/workflows/test.yml
+@@ -0,0 +1,11 @@
++name: test
++
++on: push
++
++jobs:
++  test:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v6
++      - run: bun scripts/build.ts
++        working-directory: packages/app
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/knip.json b/packages/knip/fixtures/plugins/github-actions-working-directory-script/knip.json
+new file mode 100644
+index 000000000..cf4389070
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/github-actions-working-directory-script/knip.json
+@@ -0,0 +1,12 @@
++{
++  "workspaces": {
++    ".": {
++      "entry": [],
++      "project": ["**/*.ts"]
++    },
++    "packages/*": {
++      "entry": [],
++      "project": ["**/*.ts"]
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/package.json b/packages/knip/fixtures/plugins/github-actions-working-directory-script/package.json
+new file mode 100644
+index 000000000..07d9d2eef
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/github-actions-working-directory-script/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@plugins/github-actions-working-directory-script",
++  "workspaces": [
++    "packages/*"
++  ]
++}
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/packages/app/package.json b/packages/knip/fixtures/plugins/github-actions-working-directory-script/packages/app/package.json
+new file mode 100644
+index 000000000..8a42307b7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/github-actions-working-directory-script/packages/app/package.json
+@@ -0,0 +1 @@
++{ "name": "app" }
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/packages/app/scripts/build.ts b/packages/knip/fixtures/plugins/github-actions-working-directory-script/packages/app/scripts/build.ts
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/fixtures/plugins/github-actions-working-directory-script/scripts/build.ts b/packages/knip/fixtures/plugins/github-actions-working-directory-script/scripts/build.ts
+new file mode 100644
+index 000000000..e69de29bb
+diff --git a/packages/knip/src/plugins/github-actions/index.ts b/packages/knip/src/plugins/github-actions/index.ts
+index 34eaf199c..2b6a00ba6 100644
+--- a/packages/knip/src/plugins/github-actions/index.ts
++++ b/packages/knip/src/plugins/github-actions/index.ts
+@@ -50,7 +50,7 @@ const resolveConfig: ResolveConfig = async (config, options) => {
+         const manifest = getManifest(dir) ?? options.manifest;
+         const actionPath = relative(dir, configFileDir);
+         const run = step.run.replace(ACTION_PATH_VAR, actionPath ? `./${actionPath}` : '.');
+-        for (const input of getInputsFromScripts([run], { optionalBinaries: true, manifest })) {
++        for (const input of getInputsFromScripts([run], { optionalBinaries: true, cwd: dir, manifest })) {
+           if (isDeferResolveEntry(input) && path && !workingDir) {
+             input.specifier = relative(join(dir, path), join(rootCwd, input.specifier));
+           }
+diff --git a/packages/knip/test/plugins/github-actions-working-directory-script.test.ts b/packages/knip/test/plugins/github-actions-working-directory-script.test.ts
+new file mode 100644
+index 000000000..b1b7eae65
+--- /dev/null
++++ b/packages/knip/test/plugins/github-actions-working-directory-script.test.ts
+@@ -0,0 +1,21 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/github-actions-working-directory-script');
++
++test('Resolve a script file from the working directory of a step', async () => {
++  const { issues, counters } = await main(await createOptions({ cwd }));
++
++  assert.deepEqual(Object.keys(issues.files), ['scripts/build.ts']);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 2,
++    total: 2,
++  });
++});

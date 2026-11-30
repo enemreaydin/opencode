@@ -1,0 +1,74 @@
+diff --git a/packages/knip/src/binaries/resolvers/npm.ts b/packages/knip/src/binaries/resolvers/npm.ts
+index e3567889..e2d60da7 100644
+--- a/packages/knip/src/binaries/resolvers/npm.ts
++++ b/packages/knip/src/binaries/resolvers/npm.ts
+@@ -1,6 +1,6 @@
+ import parseArgs from '../../util/parse-args.ts';
+ import type { BinaryResolver } from '../../types/config.ts';
+-import { argsAfter, expandScript } from '../util.ts';
++import { argsAfter, argsFrom, expandScript } from '../util.ts';
+ 
+ export const resolve: BinaryResolver = (_binary, words, options) => {
+   const { fromArgs, manifest } = options;
+@@ -8,7 +8,18 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+   const [command, script] = parsed._;
+   const _childArgs =
+     parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { knownBinsOnly: true }) : [];
+-  if (command === 'exec') return _childArgs;
++  if (command === 'exec' || command === 'x') {
++    const exec = parseArgs(argsFrom(words, command).slice(1), {
++      string: ['call', 'package', 'workspace'],
++      boolean: ['include-workspace-root', 'no', 'yes'],
++      alias: { call: 'c', package: 'p', workspace: 'w', yes: 'y' },
++      '--': true,
++    });
++    if (exec.call) return fromArgs([exec.call]);
++    if (exec._.length === 0) return _childArgs;
++    const rest = argsFrom(words, String(exec._[0]));
++    return rest.length === 1 ? fromArgs([rest[0].value]) : fromArgs(rest);
++  }
+   if (command === 'run' && manifest.scriptNames.has(script)) {
+     return expandScript(script, argsAfter(words, '--'), manifest.scripts, options) ?? _childArgs;
+   }
+diff --git a/packages/knip/src/binaries/resolvers/pnpm.ts b/packages/knip/src/binaries/resolvers/pnpm.ts
+index cf8e86d6..25235323 100644
+--- a/packages/knip/src/binaries/resolvers/pnpm.ts
++++ b/packages/knip/src/binaries/resolvers/pnpm.ts
+@@ -114,7 +114,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+ 
+   const { manifest, fromArgs } = options;
+ 
+-  if (parsed.filter && !parsed.recursive) return [];
++  if (parsed.filter && !parsed.recursive && command !== 'exec') return [];
+ 
+   const childInputs =
+     parsed['--'] && parsed['--'].length > 0 ? fromArgs(argsAfter(words, '--'), { knownBinsOnly: true }) : [];
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index 71847a23..61c6a728 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -151,6 +151,14 @@ test('getInputsFromScripts (nx)', () => {
+ 
+ test('getInputsFromScripts (npm)', () => {
+   t('npm run script', []);
++  t('npm exec vitest', [toBinary('vitest')]);
++  t('npm x vitest', [toBinary('vitest')]);
++  t('npm exec vitest run --coverage', [toBinary('vitest'), toDependency('@vitest/coverage-v8', opt)]);
++  t('npm exec --yes vitest', [toBinary('vitest')]);
++  t('npm exec --workspace=docs vitest', [toBinary('vitest')]);
++  t('npm exec -w docs vitest -- -c vitest.docs.config.mts', [toBinary('vitest'), toConfig('vitest', 'vitest.docs.config.mts')]);
++  t('npm exec -w docs -- vitest', [toBinary('vitest')]);
++  t('npm exec -c "vitest run"', [toBinary('vitest')]);
+   t('npm run publish:latest -- --npm-tag=debug --no-push', []);
+   t('npm exec -- vitest -c vitest.e2e.config.mts', [toBinary('vitest'), toConfig('vitest', 'vitest.e2e.config.mts')]);
+   t('npm run program -- node script.js', [toBinary('node'), toDeferResolveEntry('script.js', opt)], pkgScripts);
+@@ -274,6 +282,9 @@ test('getInputsFromScripts (pnpm)', () => {
+   t('pnpm loop src/main.ts', [], withEnv);
+   t(`pnpm --filter="[$(git rev-parse HEAD~1)]" exec pnpm pack`, [toBinary('git')]);
+   t('pnpm --filter docs typedoc:check', []);
++  t('pnpm --filter docs exec program', [toBinary('program')]);
++  t('pnpm exec --filter docs program', [toBinary('program')]);
++  t('pnpm --filter docs run program', [], pkgScripts);
+   t('pnpm -r --filter=docs --filter=flarp exec program', [toBinary('program')]);
+   t('pnpm program -- node script.js', [toBinary('node'), toDeferResolveEntry('script.js', opt)], pkgScripts);
+   t('pnpm write:report', []);

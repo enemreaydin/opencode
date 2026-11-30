@@ -1,0 +1,48 @@
+diff --git a/packages/knip/fixtures/plugins/react-email/alias-dir/confirmation.tsx b/packages/knip/fixtures/plugins/react-email/alias-dir/confirmation.tsx
+new file mode 100644
+index 00000000..d6bb4c84
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/react-email/alias-dir/confirmation.tsx
+@@ -0,0 +1,2 @@
++export const Confirmation = () => 'Confirmation';
++export default Confirmation;
+diff --git a/packages/knip/fixtures/plugins/react-email/package.json b/packages/knip/fixtures/plugins/react-email/package.json
+index 203a57ce..a28c7b57 100644
+--- a/packages/knip/fixtures/plugins/react-email/package.json
++++ b/packages/knip/fixtures/plugins/react-email/package.json
+@@ -10,6 +10,7 @@
+   "scripts": {
+     "build": "email build --dir ./build-dir",
+     "dev": "email dev --dir ./dev-dir",
++    "preview": "email dev -d ./alias-dir",
+     "export": "email export --dir ./export-dir",
+     "start": "email start --dir ./start-dir"
+   }
+diff --git a/packages/knip/src/plugins/react-email/index.ts b/packages/knip/src/plugins/react-email/index.ts
+index 7e81681c..c50bd203 100644
+--- a/packages/knip/src/plugins/react-email/index.ts
++++ b/packages/knip/src/plugins/react-email/index.ts
+@@ -17,6 +17,8 @@ const previewCommands = new Set(['build', 'dev', 'start']);
+ 
+ const args: Args = {
+   binaries: ['email'],
++  string: ['dir'],
++  alias: { dir: ['d'] },
+   resolveInputs: (parsed, { manifest }) => {
+     const inputs = [];
+     if (previewCommands.has(parsed._[0])) {
+diff --git a/packages/knip/test/plugins/react-email.test.ts b/packages/knip/test/plugins/react-email.test.ts
+index 6bdd96c3..15e1e39d 100644
+--- a/packages/knip/test/plugins/react-email.test.ts
++++ b/packages/knip/test/plugins/react-email.test.ts
+@@ -13,8 +13,8 @@ test('Find dependencies with the react-email plugin', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    processed: 4,
+-    total: 4,
++    processed: 5,
++    total: 5,
+   });
+ });
+ 

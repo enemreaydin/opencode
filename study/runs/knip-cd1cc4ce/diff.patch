@@ -1,0 +1,314 @@
+diff --git a/packages/knip/fixtures/imports/basic/index.ts b/packages/knip/fixtures/imports/basic/index.ts
+index 91ababf9d..4ff592b00 100644
+--- a/packages/knip/fixtures/imports/basic/index.ts
++++ b/packages/knip/fixtures/imports/basic/index.ts
+@@ -4,6 +4,8 @@ import defaultName1, { named as renamed2 } from './default-and-named-binding.js'
+ import defaultName2 from './default-identifier.js';
+ import { named as renamed3 } from './named-object-binding.js';
+ import type {} from './empty-named-bindings.js';
++import * as blockNs from './scoped-block-static.js';
++import * as thenNs from './scoped-then-static.js';
+ 
+ const fn = (_: any) => {};
+ 
+@@ -54,6 +56,15 @@ const awaitNamespaceAlias = async () => {
+ 
+ const thenNamespaceScope = () => import('./then-namespace-scope.js').then(ns => ns.used);
+ 
++{
++  const blockNs = await import('./scoped-block-dynamic.js');
++  blockNs.used;
++}
++blockNs.used;
++
++const scopedThen = () => import('./scoped-then-dynamic.js').then(thenNs => thenNs.used);
++thenNs.used;
++
+ function unrelatedNamespaceParam(ns: object) {
+   const copy = ns;
+   assignedNamespace = ns;
+@@ -192,6 +203,7 @@ export default fn({
+   thenNamespaceSpread,
+   awaitNamespaceAlias,
+   thenNamespaceScope,
++  scopedThen,
+   unrelatedNamespaceParam,
+   assignedNamespace,
+   defaultName1,
+diff --git a/packages/knip/fixtures/imports/basic/scoped-block-dynamic.ts b/packages/knip/fixtures/imports/basic/scoped-block-dynamic.ts
+new file mode 100644
+index 000000000..c70e8c3e4
+--- /dev/null
++++ b/packages/knip/fixtures/imports/basic/scoped-block-dynamic.ts
+@@ -0,0 +1,3 @@
++export const used = 1;
++
++export const unused = 2;
+diff --git a/packages/knip/fixtures/imports/basic/scoped-block-static.ts b/packages/knip/fixtures/imports/basic/scoped-block-static.ts
+new file mode 100644
+index 000000000..c70e8c3e4
+--- /dev/null
++++ b/packages/knip/fixtures/imports/basic/scoped-block-static.ts
+@@ -0,0 +1,3 @@
++export const used = 1;
++
++export const unused = 2;
+diff --git a/packages/knip/fixtures/imports/basic/scoped-then-dynamic.ts b/packages/knip/fixtures/imports/basic/scoped-then-dynamic.ts
+new file mode 100644
+index 000000000..c70e8c3e4
+--- /dev/null
++++ b/packages/knip/fixtures/imports/basic/scoped-then-dynamic.ts
+@@ -0,0 +1,3 @@
++export const used = 1;
++
++export const unused = 2;
+diff --git a/packages/knip/fixtures/imports/basic/scoped-then-static.ts b/packages/knip/fixtures/imports/basic/scoped-then-static.ts
+new file mode 100644
+index 000000000..c70e8c3e4
+--- /dev/null
++++ b/packages/knip/fixtures/imports/basic/scoped-then-static.ts
+@@ -0,0 +1,3 @@
++export const used = 1;
++
++export const unused = 2;
+diff --git a/packages/knip/src/typescript/get-imports-and-exports.ts b/packages/knip/src/typescript/get-imports-and-exports.ts
+index 2855e663b..cefde4e07 100644
+--- a/packages/knip/src/typescript/get-imports-and-exports.ts
++++ b/packages/knip/src/typescript/get-imports-and-exports.ts
+@@ -84,7 +84,6 @@ const getImportsAndExports = (
+       filePath: string;
+       isNamespace: boolean;
+       isDynamicImport?: boolean;
+-      scope?: [number, number];
+     }
+   >();
+   let builtinImports: Map<string, Import> | undefined;
+diff --git a/packages/knip/src/typescript/visitors/imports.ts b/packages/knip/src/typescript/visitors/imports.ts
+index da9318786..cc656efcc 100644
+--- a/packages/knip/src/typescript/visitors/imports.ts
++++ b/packages/knip/src/typescript/visitors/imports.ts
+@@ -24,10 +24,28 @@ export function markDynamicNamespaceOpaque(name: string, pos: number, s: WalkSta
+   addValue(internalImport.import, OPAQUE, s.filePath);
+ }
+ 
+-const getBlockScope = (s: WalkState): [number, number] => {
+-  const i = s.scopeDepth - 1;
+-  return i < 0 ? [0, s.sourceText.length] : [s.scopeStarts[i], s.scopeEnds[i]];
+-};
++const getBlockEnd = (s: WalkState) => (s.scopeDepth > 0 ? s.scopeEnds[s.scopeDepth - 1] : -1);
++
++function addDynamicNamespace(name: string, specifier: string, scopeEnd: number, s: WalkState) {
++  const resolved = s.resolveModule(specifier, s.filePath);
++  if (!resolved || resolved.isExternalLibraryImport || isInNodeModules(resolved.resolvedFileName)) return;
++  if (scopeEnd >= 0) s.scopedImports.push({ name, end: scopeEnd, prev: s.localImportMap.get(name) });
++  s.localImportMap.set(name, {
++    importedName: IMPORT_STAR,
++    filePath: resolved.resolvedFileName,
++    isNamespace: true,
++    isDynamicImport: true,
++  });
++}
++
++export function exitImportScope(end: number, s: WalkState) {
++  const stack = s.scopedImports;
++  while (stack.length > 0 && stack[stack.length - 1].end <= end) {
++    const { name, prev } = stack.pop()!;
++    if (prev) s.localImportMap.set(name, prev);
++    else s.localImportMap.delete(name);
++  }
++}
+ 
+ export function getPromiseAllElements(expression: Expression): ArrayExpression['elements'] | undefined {
+   if (
+@@ -56,7 +74,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, s: WalkState)
+   if (importExpr && isStringLiteral(importExpr.source)) {
+     const caughtFlag =
+       init.type === 'AwaitExpression' && s.caughtTryBlockEnds.length > 0 ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;
+-    handleDynamicImportBinding(node.id, importExpr, init.type === 'AwaitExpression', caughtFlag, getBlockScope(s), s);
++    handleDynamicImportBinding(node.id, importExpr, init.type === 'AwaitExpression', caughtFlag, getBlockEnd(s), s);
+     return;
+   }
+ 
+@@ -161,16 +179,7 @@ export function handleVariableDeclarator(node: VariableDeclarator, s: WalkState)
+             imp.source.start,
+             IMPORT_FLAGS.DYNAMIC | caughtFlag
+           );
+-          const resolved = s.resolveModule(specifier, s.filePath);
+-          if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {
+-            s.localImportMap.set(binding.name, {
+-              importedName: IMPORT_STAR,
+-              filePath: resolved.resolvedFileName,
+-              isNamespace: true,
+-              isDynamicImport: true,
+-              scope: getBlockScope(s),
+-            });
+-          }
++          addDynamicNamespace(binding.name, specifier, getBlockEnd(s), s);
+         } else {
+           s.addImport(
+             specifier,
+@@ -317,7 +326,7 @@ function handleDynamicImportBinding(
+   importExpr: ImportExpression,
+   isAwaited: boolean,
+   caughtFlag: number,
+-  scope: [number, number],
++  scopeEnd: number,
+   s: WalkState
+ ) {
+   s.handledImportExpressions.add(importExpr.start);
+@@ -355,16 +364,7 @@ function handleDynamicImportBinding(
+   } else if (id.type === 'Identifier') {
+     if (isAwaited) {
+       s.addImport(specifier, 'default', id.name, undefined, importExpr.source.start, IMPORT_FLAGS.DYNAMIC | caughtFlag);
+-      const resolved = s.resolveModule(specifier, s.filePath);
+-      if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {
+-        s.localImportMap.set(id.name, {
+-          importedName: IMPORT_STAR,
+-          filePath: resolved.resolvedFileName,
+-          isNamespace: true,
+-          isDynamicImport: true,
+-          scope,
+-        });
+-      }
++      addDynamicNamespace(id.name, specifier, scopeEnd, s);
+     } else {
+       s.addImport(
+         specifier,
+@@ -396,7 +396,7 @@ export function handleImportThen(node: CallExpression, s: WalkState) {
+   const param = fn.params[0];
+   if (param?.type !== 'Identifier' && param?.type !== 'ObjectPattern') return;
+   const caughtFlag = s.caughtImportExpressions.has(callee.object.start) ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;
+-  handleDynamicImportBinding(param, callee.object, true, caughtFlag, [fn.start, fn.end], s);
++  handleDynamicImportBinding(param, callee.object, true, caughtFlag, fn.end, s);
+ }
+ 
+ export function handleImportExpression(node: ImportExpression, s: WalkState) {
+diff --git a/packages/knip/src/typescript/visitors/shadow.ts b/packages/knip/src/typescript/visitors/shadow.ts
+index 9e5027480..2a5af5067 100644
+--- a/packages/knip/src/typescript/visitors/shadow.ts
++++ b/packages/knip/src/typescript/visitors/shadow.ts
+@@ -4,8 +4,7 @@ export const isShadowedIn = (s: WalkState, name: string, pos: number): boolean =
+   if (s.shadowScopes.size === 0) return false;
+   const ranges = s.shadowScopes.get(name);
+   if (!ranges) return false;
+-  const scope = s.localImportMap.get(name)?.scope;
+-  if (scope) return pos < scope[0] || pos > scope[1];
++  if (s.localImportMap.get(name)?.isDynamicImport) return false;
+   for (const range of ranges) {
+     if (pos >= range[0] && pos <= range[1]) return true;
+   }
+diff --git a/packages/knip/src/typescript/visitors/walk.ts b/packages/knip/src/typescript/visitors/walk.ts
+index b4d4a4b77..1e3e4c0a7 100644
+--- a/packages/knip/src/typescript/visitors/walk.ts
++++ b/packages/knip/src/typescript/visitors/walk.ts
+@@ -38,6 +38,7 @@ import {
+ } from './exports.ts';
+ import {
+   getPromiseAllElements,
++  exitImportScope,
+   handleImportExpression,
+   handleImportThen,
+   handleVariableDeclarator,
+@@ -46,6 +47,13 @@ import {
+ import { handleJSXMemberExpression, handleMemberExpression } from './members.ts';
+ import { isShadowedIn } from './shadow.ts';
+ 
++interface LocalImport {
++  importedName: string;
++  filePath: string;
++  isNamespace: boolean;
++  isDynamicImport?: boolean;
++}
++
+ interface WalkContext {
+   lineStarts: number[];
+   skipExports: boolean;
+@@ -67,16 +75,7 @@ interface WalkContext {
+   addNsMemberRefs: (internalImport: ImportMaps, namespace: string, member: string | string[]) => void;
+   addImportAlias: (aliasName: string, id: string, filePath: string) => void;
+   internal: ImportMap;
+-  localImportMap: Map<
+-    string,
+-    {
+-      importedName: string;
+-      filePath: string;
+-      isNamespace: boolean;
+-      isDynamicImport?: boolean;
+-      scope?: [number, number];
+-    }
+-  >;
++  localImportMap: Map<string, LocalImport>;
+   localDeclarationTypes: Map<string, SymbolType>;
+   importAliases: Map<string, Set<{ id: string; filePath: string }>>;
+   referencedInExport: Map<string, Set<string>>;
+@@ -121,6 +120,7 @@ export interface WalkState extends WalkContext {
+   scopeDepth: number;
+   scopeStarts: number[];
+   scopeEnds: number[];
++  scopedImports: { name: string; end: number; prev: LocalImport | undefined }[];
+   shadowScopes: Map<string, [number, number][]>;
+   localDeclarations: Map<string, FunctionNode | Class | VariableDeclarator>;
+   localInterfaces: Map<string, TSInterfaceDeclaration | null>;
+@@ -424,6 +424,7 @@ const coreVisitorObject: VisitorObject = {
+   },
+   'BlockStatement:exit'(node) {
+     state.scopeDepth--;
++    exitImportScope(node.end, state);
+     if (state.caughtTryBlockEnds[state.caughtTryBlockEnds.length - 1] === node.end) state.caughtTryBlockEnds.pop();
+   },
+   TSModuleDeclaration(node) {
+@@ -505,16 +506,18 @@ const coreVisitorObject: VisitorObject = {
+     state.caughtTryBlockEnds = [];
+     _addParamShadows(node.params, node.body);
+   },
+-  'FunctionExpression:exit'() {
++  'FunctionExpression:exit'(node) {
+     state.caughtTryBlockEnds = state.functionCaughtTryBlockEnds.pop()!;
++    exitImportScope(node.end, state);
+   },
+   ArrowFunctionExpression(node) {
+     state.functionCaughtTryBlockEnds.push(state.caughtTryBlockEnds);
+     state.caughtTryBlockEnds = [];
+     _addParamShadows(node.params, node.body);
+   },
+-  'ArrowFunctionExpression:exit'() {
++  'ArrowFunctionExpression:exit'(node) {
+     state.caughtTryBlockEnds = state.functionCaughtTryBlockEnds.pop()!;
++    exitImportScope(node.end, state);
+   },
+   CatchClause(node) {
+     if (node.param?.type === 'Identifier' && node.body) {
+@@ -973,6 +976,7 @@ function walkAST(program: Program, sourceText: string, filePath: string, hasModu
+     scopeDepth: 0,
+     scopeStarts: [],
+     scopeEnds: [],
++    scopedImports: [],
+     shadowScopes: new Map(),
+     localDeclarations: new Map(),
+     localInterfaces: new Map(),
+diff --git a/packages/knip/test/imports/basic.test.ts b/packages/knip/test/imports/basic.test.ts
+index e933b8c7d..c19e56b17 100644
+--- a/packages/knip/test/imports/basic.test.ts
++++ b/packages/knip/test/imports/basic.test.ts
+@@ -13,9 +13,9 @@ test('Support various ways to import modules', async () => {
+ 
+   assert.deepEqual(counters, {
+     ...baseCounters,
+-    exports: 5,
+-    processed: 42,
+-    total: 42,
++    exports: 9,
++    processed: 46,
++    total: 46,
+   });
+ 
+   assert.deepEqual(Object.keys(issues.exports['promise-all-top-level.ts']), ['unused']);
+@@ -32,4 +32,8 @@ test('Support various ways to import modules', async () => {
+   assert.equal(issues.exports['then-namespace-spread.ts'], undefined);
+   assert.equal(issues.exports['await-namespace-alias.ts'], undefined);
+   assert.deepEqual(Object.keys(issues.exports['then-namespace-scope.ts']), ['unused']);
++  assert.deepEqual(Object.keys(issues.exports['scoped-block-static.ts']), ['blockNs.unused']);
++  assert.deepEqual(Object.keys(issues.exports['scoped-block-dynamic.ts']), ['unused']);
++  assert.deepEqual(Object.keys(issues.exports['scoped-then-static.ts']), ['thenNs.unused']);
++  assert.deepEqual(Object.keys(issues.exports['scoped-then-dynamic.ts']), ['unused']);
+ });

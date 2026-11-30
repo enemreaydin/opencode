@@ -1,0 +1,1423 @@
+[
+  {
+    "info": {
+      "id": "ses_dd23bafbfffeF4ctYvw0BItn8K",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.18660110000000002,
+      "tokens": {
+        "input": 36,
+        "output": 5532,
+        "reasoning": 1310,
+        "cache": {
+          "read": 445641,
+          "write": 29418
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796064170110,
+        "updated": 1796064233518,
+        "busy": 1796064170265,
+        "idle": 1796064233525
+      },
+      "title": "knip-9ae5feed",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-9ae5feed"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_22dc4509a0012aCl1bS2kQttGT",
+        "time": {
+          "created": 1796064170273
+        },
+        "text": "Discover Tailwind CLI input stylesheet\n\nIssue: 🐛 unused tailwind.css file\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://stackblitz.com/edit/github-pnh13q2n?file=package.json\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nWith Tailwind 4, the config is written in CSS.\nThe CSS file (`tailwind.css` for example) don't need to be referenced explicitly. The tool (such as `@tailwindcss/vite`) will detect it automatically.\n\nAlso, even when it is referenced explicitly in `package.json`:\n\n```jsonc\n{\n  \"scripts\": {\n    \"build:css\": \"tailwindcss -i tailwind.css -o styles.css\"\n  },\n  \"devDependencies\": {\n    \"tailwindcss\": \"*\"\n  }\n}\n```\n\nIt is still not detected.\n\n`knip` reports 3 errors:\n\n```sh\nUnused files (1)\ntailwind.css\nUnused devDependencies (1)\ntailwindcss  package.json:16:6\nUnlisted binaries (1)\ntailwindcss  package.json\n```",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22dc451270017FdpPFoMTfWbjW",
+        "time": {
+          "created": 1796064170282,
+          "firstToken": 1796064171757,
+          "streamed": 1796064172978,
+          "completed": 1796064173260
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01RVCwobxeZWQDU62Qr2DA7Y",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && ls src/plugins/tailwind fixtures/plugins | grep -i -E \"tailwind|^src\" ; cat src/plugins/tailwind/index.ts; ls src/plugins/tailwind; grep -rn \"tailwind\" src --include=*.ts -il | head -20"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "postcss-tailwindcss\npostcss-tailwindcss2\npostcss-tailwindcss3\ntailwind\ntailwind2\ntailwind3\nsrc/plugins/tailwind:\nimport type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport compiler from './compiler.ts';\n\n// https://tailwindcss.com/docs/configuration\n// Tailwinds lilconfig dependency is only used for postcss\n\nconst title = 'Tailwind';\n\nconst enablers = ['tailwindcss', '@tailwindcss/vite', '@tailwindcss/postcss', '@tailwindcss/cli'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst entry = ['tailwind.config.{js,cjs,mjs,ts,cts,mts}'];\n\nconst registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n  for (const enabler of enablers) {\n    if (!hasDependency(enabler)) continue;\n    registerCompiler({ extension: '.css', compiler });\n    break;\n  }\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  entry,\n  registerCompilers,\n};\n\nexport default plugin;\ncompiler.ts\nindex.ts\nsrc/types/PluginNames.ts\nsrc/plugins/postcss/index.ts\nsrc/plugins/tailwind/index.ts\nsrc/plugins/index.ts\nsrc/schema/plugins.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064171758,
+              "ran": 1796064172949,
+              "completed": 1796064173164
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016T15QMBr6G7b86J5WFmbmP",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat ../../.agents/PLUGINS.md | head -150; ls src/plugins/postcss; cat src/plugins/postcss/index.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "# Plugins\n\n## General\n\nRead the writing-a-plugin docs first:\n\n- [Writing A Plugin][1] — plugin responsibilities, lifecycle, `resolveConfig`\n- [Inputs][2] — the `Input` type and helpers like `toEntry` and `toDependency`\n- [Argument Parsing][3] — `Plugin.args` for binaries and arguments in scripts\n\nConsider implementing `resolve*` functions only for custom plugin-specific needs\n(core takes care of module resolution, imports, exports, external dependencies).\n\n## Creating a new plugin\n\n- Come up with a kebab-cased `name`.\n- Run `pnpm create-plugin --name [name]` from `packages/knip`. Use `--force` if\n  files already exist from a partial run.\n- Clean up the generated template: remove unused arrays (`config`, `entry`,\n  `production`), `resolveConfig`, and `types.ts` if not needed.\n- Consult similar plugins and the tool's website before implementation.\n- Run tests individually first: `bun test test/plugins/[name].test.ts`\n\n## `entry` and `config`\n\n- `entry` — files to mark as entries but not parse (e.g. `src/routes/**/*.tsx`).\n  Core handles module graph; `resolveConfig` / `resolveFromAST` does not run.\n- `config` — files the plugin parses to extract references (inputs, entries,\n  plugins, etc.). `resolveConfig` / `resolveFromAST` run on these; they're\n  auto-added as entries.\n\n## `resolveConfig` and `resolveFromAST`\n\nPrefer `resolveFromAST` (fast, AST-only, no execution) over `resolveConfig`\n(loads and executes the config). Use `resolveConfig` only when the config is\nJSON or when execution is unavoidable (e.g. function configs).\n\n`resolveConfig` should include `entry` and `production` items, either from the\nparsed config or the plugin defaults (so they can be overriden). Include the\ndefault `entry` and `production` in the plugin export for the docs generator.\n\nSee `tsdown`, `rollup`, `rolldown` for simple `resolveFromAST` examples using\n`collectPropertyValues`. See `ast-helpers.ts` for available utilities.\n\n## Script parsing\n\nDon't walk and parse `manifest.scripts` manually. Use `Plugin.args` and find\nwhat core script parser handles. See [Argument Parsing][3] and other plugins\nlike prisma, vitest, webpack.\n\n## Compilers (`registerCompilers`)\n\nNon-JS/TS files (`.css`, `.mdx`, `.vue`) are invisible until a compiler\nregisters their extension: it makes `**/*.<ext>` project files (unreferenced →\nunused) and extracts imports so refs are followed. Built-ins (`src/compilers/`:\nmdx/scss/less/ stylus) auto-enable on a known dependency; plugins gate on\n`hasDependency`. Regex extractors, not parsers.\n\n## Visitors (`registerVisitors`)\n\nLibrary-specific AST patterns that generic traversal misses are caught by\nvisitors in core's single walk. A `create*Visitor(ctx)` feeds the graph via\n`ctx`: `addImport` (knex, pino), `addImportGlob` (vite `import.meta.glob`,\nwebpack/rspack `require.context`), `addScript` (execa, nano-spawn),\n`markExportRegistered` (custom elements: lit/fast/stencil/catalyst).\nEnabled-only, zero cost when off. Factories in `plugins/[name]/visitors/`,\nshared in `_custom-elements/`.\n\n## Fixtures\n\n- Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n  `'index.ts'` or `'main.ts'`) so the test actually verifies the plugin resolves\n  them — default entry patterns would pick those up regardless.\n\n[1]: ../packages/docs/src/content/docs/writing-a-plugin/index.md\n[2]: ../packages/docs/src/content/docs/writing-a-plugin/inputs.md\n[3]: ../packages/docs/src/content/docs/writing-a-plugin/argument-parsing.md\nindex.ts\ntypes.ts\nimport type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';\nimport { toDeferResolve, toDependency } from '../../util/input.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport { toLilconfig } from '../../util/plugin-config.ts';\nimport type { PostCSSConfig } from './types.ts';\n\n// https://github.com/postcss/postcss-load-config/blob/main/src/index.js#L110\n// Additionally postcss.config.json is loaded by nextjs\n\nconst title = 'PostCSS';\n\nconst enablers = ['postcss', 'postcss-cli', 'next', '@tailwindcss/postcss'];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst config = [\n  'package.json',\n  'postcss.config.json',\n  ...toLilconfig('postcss', { configDir: false, additionalExtensions: ['mts', 'cts', 'yaml', 'yml'] }),\n];\n\nconst resolveConfig: ResolveConfig<PostCSSConfig> = config => {\n  const plugins = config.plugins\n    ? (Array.isArray(config.plugins) ? config.plugins : Object.keys(config.plugins)).flatMap(plugin => {\n        if (typeof plugin === 'string') return plugin;\n        if (Array.isArray(plugin) && typeof plugin[0] === 'string') return plugin[0];\n        return [];\n      })\n    : [];\n\n  const inputs = plugins.map(id => toDeferResolve(id));\n\n  if (plugins.includes('tailwindcss')) {\n    // Because postcss is not included in peerDependencies of tailwindcss\n    return [...inputs, toDependency('postcss')];\n  }\n\n  return plugins.includes('@tailwindcss/postcss') ? [...inputs, toDependency('postcss', { optional: true })] : inputs;\n};\n\nconst plugin: Plugin = {\n  title,\n  enablers,\n  isEnabled,\n  config,\n  resolveConfig,\n};\n\nexport default plugin;\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064172971,
+              "ran": 1796064172976,
+              "completed": 1796064173108
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0200176,
+        "tokens": {
+          "input": 4,
+          "output": 247,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 6798
+          }
+        }
+      },
+      {
+        "id": "msg_22dc45cd30017abBeMuDiO32B3",
+        "time": {
+          "created": 1796064173270,
+          "firstToken": 1796064174524,
+          "streamed": 1796064176474,
+          "completed": 1796064176632
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQShAgKEAgUGAI4AUIIdGhpbmtpbmcSDBFtPb1lPl4j6bEG7RoMdpM7sl18LdCsEOUYIjDk0zLYeEZNxw5iEpLflqJoXnqToTbxr1e8LpA4xCilU/mFn2tRHea0pi8ROuIV41IqoQfFELTXKOFfb1DOiqOqoaULL9DoJjA1lYqCGVaVR+gQJFdKej6AgReE6zzvXW0hGxw8RiTLlR8tYp4Qc3CiZRhCS2ygD8QDQTYCOErE9ybSm8wwcXXKCsI/w6/yEVEXEpgJWC+CNIDpFr1r4Etao6TvlyQ0ZneP/T0uRG/1r+2LYQmoe6L1CRNfSTUeSqHzL/tnoJ78nSIoV1woufh8VxROJeAQ8oGZmwMTxW6KHAJ5RGTBjjzCKnojShQEwmVR2KVGeT/Wi7xUZxFA957DcXybayJEJvoaCcea3L2tPKdnbJc8F4GvZrFJKUU+FX2w0YWtbQvlt+hhbMxAUFkDpmepwlCHgF5KE6rHAMJ66oxTpo0wvIlNyHXyKpeRV84Lf7hrSXDF/4LTAwdaWWiIr4poQL6BsLiULm3htZjLp7UTO8DLqZsq8iCdC47BNT0eXjftEMXUX07ioxQkOYLiqIHaP4CkSu8qwUT2uqYWNIK0UVWCWYnxTdgq0cXbuXhEQe/PxX1gu0vQW9XlkPyp6/WqmAEePtz40ROfr23eIPle6R0EXRdKNjJIc0Jcp1r2S5V+q2aHqvbJJ3plLR6N+lSutxMyTB/rlc0W3NDgmrHbPSyL2WMEqTfEnfQHxyABsSfdtgBlUYVqDjtC4yVYpWkfQ8OSSidCMnvf7/a+/tPrbAmFsvzA7SmKVfP1ovYc9gffMMNEY0/KM3OmbyeSrl/wV/0gwAtV7sRy0KZoEQx83WuJ9IMPChjk77PuCgQiVA53pbJYNisN/Gq0pGLIlDrOAZx+XLeq9NWCk7poVqIFnweJVKO9yH8yAheajH1K2VB4LISCbb/oqd4EWSbdV5MJ6CvcHW/PZrvm9JtJvP700aUyHlcvjiQd2lcmb6KlkMWixRR2XZUI63Pm3LRyvIC/WrxCAJ6ZnU5bjT05RSfmud22sFGRGnHeDXatyW1aRF3SJACVVAl4exT0UPEx6AGJ9sSg8uARVIUVdr2Vh95JXnUA+e938ikKnIjFqskbEDrXHH8u+DUBRiVYRcFtad8vM0T+JG1fegaeQiA+CtdO2MJLg0TaUQVFSZhnqbkOGgowbSJVp/v183xvwLWh+vUewo8Y9xk8drogCjWA9/XkAkPEb1TiacccWOswBrLO9Pwk9ySrIigKjTgClFn6eIwVqEdmKeJsi5FyyV/PtFH8nOQ6SWfDq/9pNGplUSebbC84pVQDa8M2r9giC9pi8vJ9lBgB"
+            },
+            "time": {
+              "created": 1796064174525,
+              "completed": 1796064175712
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_015sLHYq5TrQhTTBZeANXsJh",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/prisma/index.ts | head -60; grep -n \"args\" -B3 -A25 src/types/config.ts | head -90; cat ../docs/src/content/docs/writing-a-plugin/argument-parsing.md; cat test/plugins/tailwind.test.ts; find fixtures/plugins/tailwind -not -path '*/node_modules/*' -type f; git log --oneline | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import type { ParsedArgs } from '../../util/parse-args.ts';\nimport type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, RegisterCompilers, ResolveConfig } from '../../types/config.ts';\nimport { isDirectory } from '../../util/fs.ts';\nimport { type Input, toEntry } from '../../util/input.ts';\nimport { join } from '../../util/path.ts';\nimport { hasDependency } from '../../util/plugin.ts';\nimport compiler from './compiler.ts';\nimport type { PrismaConfig } from './types.ts';\n\n// https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration\n// https://www.prisma.io/docs/orm/reference/prisma-config-reference\n// https://www.prisma.io/docs/orm/prisma-schema/overview/location#prisma-schema-location\n\nconst title = 'Prisma';\n\nconst enablers = ['prisma', /^@prisma\\/.*/];\n\nconst isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n\nconst entry: string[] = ['prisma/schema.prisma', 'schema.prisma'];\n\nconst config: string[] = [\n  'prisma.config.{js,ts,mjs,cjs,mts,cts}',\n  '.config/prisma.{js,ts,mjs,cjs,mts,cts}',\n  'package.json',\n];\n\nconst resolveSchema = (path: string, cwd: string) => {\n  if (!isDirectory(cwd, path)) {\n    return toEntry(path);\n  }\n  // Multi-file schema directory\n  return toEntry(join(path, '**/*.prisma'));\n};\n\nconst resolveConfig: ResolveConfig<PrismaConfig> = async (config, options) => {\n  const inputs: Input[] = [];\n\n  // Binary\n  if (config.seed) {\n    // package.json\n    inputs.push(...options.getInputsFromScripts(config.seed));\n  } else if (config.migrations?.seed) {\n    // Prisma config file\n    inputs.push(...options.getInputsFromScripts(config.migrations.seed));\n  }\n\n  // Entry/Schema\n  if (config.schema) {\n    // package.json and Prisma config file\n    inputs.push(resolveSchema(config.schema, options.cwd));\n  }\n\n  return inputs;\n};\n\nconst registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n  if (hasDependency('prisma')) registerCompiler({ extension: '.prisma', compiler });\n};\n6-import type { ParsedCLIArgs } from '../util/cli-arguments.ts';\n7-import type { Input } from '../util/input.ts';\n8-import type { Manifest } from '../util/package-json.ts';\n9:import type { Args } from './args.ts';\n10-import type { IssueType, SymbolType } from './issues.ts';\n11-import type { Tags } from './options.ts';\n12-import type { PluginName } from './PluginNames.ts';\n13-import type { PackageJson } from './package-json.ts';\n14-\n15-export interface GetInputsFromScriptsOptions extends BaseOptions {\n16-  knownBinsOnly?: boolean;\n17-  containingFilePath: string;\n18-  expandedScripts?: Set<string>;\n19-}\n20-\n21-export type GetInputsFromScripts<T = GetInputsFromScriptsOptions> = (\n22-  npmScripts: string | string[] | Set<string>,\n23-  options: T\n24-) => Input[];\n25-\n26-export type GetInputsFromScriptsPartial = (\n27-  npmScripts: string | string[] | Set<string>,\n28-  options?: Partial<GetInputsFromScriptsOptions>\n29-) => Input[];\n30-\n31:export type FromArgs = (args: string[], options?: Partial<GetInputsFromScriptsOptions>) => Input[];\n32-\n33-export interface BinaryResolverOptions extends GetInputsFromScriptsOptions {\n34-  fromArgs: FromArgs;\n35-}\n36-\n37:export type BinaryResolver = (binary: string, args: string[], options: BinaryResolverOptions) => Input[];\n38-\n39-export type RawConfiguration = z.infer<typeof knipConfigurationSchema>;\n40-\n41-export type RawConfigurationOrFn =\n42-  | RawConfiguration\n43-  | ((options: ParsedCLIArgs) => RawConfiguration | Promise<RawConfiguration>);\n44-\n45-export type RawPluginConfiguration = z.infer<typeof pluginSchema>;\n46-\n47-export type WorkspaceProjectConfig = z.infer<typeof workspaceConfigurationSchema>;\n48-\n49-export type IgnorePatterns = (string | RegExp)[];\n50-\n51-type IgnorableExport = Exclude<SymbolType, 'unknown'>;\n52-\n53-export type IgnoreExportsUsedInFile = boolean | Partial<Record<IgnorableExport, boolean>>;\n54-\n55-export type IgnoreIssues = Record<string, IssueType[]>;\n56-\n57-export type CyclesConfig = {\n58-  allow?: string[][];\n59-  dynamicImports?: boolean;\n60-};\n61-\n62-export type GetImportsAndExportsOptions = {\n--\n206-\n207-export interface Plugin {\n208-  title: string;\n209:  args?: Args;\n210-  packageJsonPath?: string | ((manifest: PackageJson) => unknown);\n211-  enablers?: IgnorePatterns | string;\n212-  isEnabled?: IsPluginEnabled;\n213-  isRootOnly?: boolean;\n214-  config?: string[] | ((options: { cwd: string }) => string[]);\n215-  entry?: string[];\n216-  production?: string[];\n217-  project?: string[];\n218-  setup?: PluginSetup;\n219-  isLoadConfig?: IsLoadConfig;\n220-  resolveConfig?: ResolveConfig;\n221-  resolve?: Resolve;\n222-  /**\n223-   * Contributes src↔out mappings so knip can rewire files in the emitted output tree back to\n224-   * their source counterparts (e.g. `package.json#exports` pointing into `dist/`). Runs per\n225-   * workspace, before any other plugin hook, so it cannot depend on state populated by\n226-   * `resolveConfig`/`resolveFromAST`/`resolve`.\n227-   */\n228-  resolveSourceMap?: ResolveSourceMap;\n229-  resolveFromAST?: ResolveFromAST;\n230-  isFilterTransitiveDependencies?: boolean;\n231-  registerCompilers?: RegisterCompilers;\n232-  registerVisitors?: RegisterVisitors;\n233-}\n234-\n---\ntitle: Argument Parsing\ndescription: Reference for a Knip plugin `arg` object to parse a tool's command-line arguments and find dependencies and entry files in scripts.\n---\n\nSome plugins have an `arg` object in their implementation. It's a way for\nplugins to customize how command-line arguments are parsed for their tool's\nexecutables. Argument parsing in plugins help Knip identify dependencies and\nentry files from scripts.\n\nKnip parses these arguments with a built-in parser. The options below customize\nhow a tool's scripts are parsed.\n\nAlso see [type definitions][1] and [examples in existing plugins][2].\n\n- [alias][3]\n- [args][4]\n- [binaries][5]\n- [boolean][6]\n- [config][7]\n- [fromArgs][8]\n- [nodeImportArgs][9]\n- [positional][10]\n- [resolve][11]\n- [resolveInputs][12]\n- [string][13]\n\n## alias\n\nDefine aliases.\n\nExample:\n\n```ts\n{\n  require: ['r'];\n}\n```\n\nAlso see [nodeImportArgs][9].\n\n## args\n\nModify or filter arguments before parsing. For edge cases preprocessing is\nuseful, e.g. if the parser has trouble parsing or to modify/discard arguments.\n\nExample:\n\n```ts\n{\n  args: (args: string[]) => args.filter(arg => arg !== 'omit');\n}\n```\n\n## binaries\n\nExecutables for the dependency.\n\nExample:\n\n```ts\n{\n  binaries: ['tsc'];\n}\n```\n\nDefault: plugin name, e.g. for the ESLint plugin the value is `[\"eslint\"]`\n\n## boolean\n\nMark arguments as boolean. By default, arguments are expected to have string\nvalues.\n\n## config\n\nDefine arguments that contain the configuration file path. Usually you'll want\nto set aliases too. Use `true` for shorthand to set `alias` + `string` +\n`config`.\n\nExample:\n\n```ts\n{\n  config: true;\n}\n```\n\nThe `tsup` plugin has this. Now `tsup --config tsup.client.json` will have\n`tsup.client.json` go through `resolveConfig` (also `-c` alias).\n\nExample:\n\n```ts\n{\n  config: ['p'];\n}\n```\n\nThis will mark e.g. `tsc -p tsconfig.lib.json` as a configuration file and it\nwill be handled by `resolveConfig` of the (typescript) plugin.\n\n## fromArgs\n\nParse return value as a new script. Can be a an array of strings, or function\nthat returns an array of strings and those values will be parsed separately.\n\nExample:\n\n```ts\n{\n  fromArgs: ['exec'];\n}\n```\n\nThen this script:\n\n```sh\nnodemon --exec \"node index.js\"\n```\n\nWill have `\"node index.js\"` being parsed as a new script.\n\n## nodeImportArgs\n\nSet to `true` as a shorthand for this [alias][3]:\n\n```ts\n{\n  import: ['r', 'experimental-loader', 'require', 'loader']\n}\n```\n\nExample:\n\n```ts\n{\n  nodeImportArgs: true;\n}\n```\n\n## positional\n\nSet to `true` to use the first positional argument as an entry point.\n\nExample:\n\n```ts\n{\n  positional: true;\n}\n```\n\nThe `tsx` plugin has this and `\"tsx script.ts\"` as a script will result in the\n`script.ts` file being an entry point.\n\n## resolve\n\nList of arguments to resolve to a dependency or entry file path.\n\nExample:\n\n```ts\n{\n  resolve: ['plugin'];\n}\n```\n\nNow for a script like `\"program --plugin package\"` this will result in\n`\"package\"` being resolved as a dependency.\n\n## resolveInputs\n\nReturn inputs from parsed arguments\n\n```ts\n{\n  resolveInputs: (parsed: ParsedArgs) =>\n    parsed['flag'] ? [toDependency('package')] : [];\n}\n```\n\n## string\n\nMark arguments as string. This is the default, but number-looking arguments are\nreturned as numbers.\n\n[1]: https://github.com/webpro-nl/knip/blob/main/packages/knip/src/types/args.ts\n[2]: https://github.com/search?q=repo%3Awebpro-nl%2Fknip++path%3Apackages%2Fknip%2Fsrc%2Fplugins+%22const+args+%3D%22&type=code\n[3]: #alias\n[4]: #args\n[5]: #binaries\n[6]: #boolean\n[7]: #config\n[8]: #fromargs\n[9]: #nodeimportargs\n[10]: #positional\n[11]: #resolve\n[12]: #resolveinputs\n[13]: #string\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/tailwind');\n\ntest('Find dependencies with the Tailwind plugin', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 1,\n    total: 1,\n  });\n});\nfixtures/plugins/tailwind/tailwind.config.js\nfixtures/plugins/tailwind/package.json\n73a2d7dd Add OpenClaw plugin\ncd003065 Ignore common system binaries\ne01f21c4 Discover Convex function modules\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064175713,
+              "ran": 1796064176473,
+              "completed": 1796064176512
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.012393399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 195,
+          "reasoning": 170,
+          "cache": {
+            "read": 12244,
+            "write": 3006
+          }
+        }
+      },
+      {
+        "id": "msg_22dc469ff001G0BOnJX4AL3btt",
+        "time": {
+          "created": 1796064176642,
+          "firstToken": 1796064178516,
+          "streamed": 1796064180795,
+          "completed": 1796064180967
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqwkKEAgUGAI4AUIIdGhpbmtpbmcSDABZO1AsCrheKuQwHRoM1mYr4R/wJD5sZnE+IjCyXWIG5A6GKMQ59uFjXx80w+liZyG5+TT+tNbwV4yrBUgPQSSi+u/3YIFG+F3Xy3IqyAh9KuGhRmV3PRuoRWFS/gTVKZmRxv4bUA5f4NR6tV5RUl96gUOEJtoS2kNDF3nFolIU1kiqNjXIenVtgG0TgMKylnYk0uzhL92x1MFiwIyIujIZmm5i78kwBsB17xZdnF9v/OzF97u//8zZvaJaaVAEd+vqefWUvEDrYl0xdi/6zUZLty2mWJofxpOD35H0wCHWRBrjSyDucHyHyfwfge8I3Z+vy1CZ1FWLpK4Y6bv2ufwrmQLhUHPhlb+R8bO9Du8KKN5X/aQu1Tt9i6PuDaNPCg2eXR5wEAGrk4Vi9/IKlu65ilAbMtuwsTW/zc1F9kdFaF1O5icxwusma9fg1SZsrIySuBcf2SL5JASGUZjWEfQrEem8CHQx9cSJKJ0W9zb2eAt1fVA8CwzBbfkGljUboHLoxbzK+QoMAqe7NSeJLGIVrneNdFQ18E9ndsDMNoho3IHy691Vx8vj7NmSNQGCEjrabmvbLPfMHI/+qmm8gmairPpn11ucvJeuUyKQQ+vOEaeNYbtbdqhLxXoJ0zAscUJ0ccej0hly38dDjndMAwsrXcEtXq1mHUUZBHhh1ZcxtjVlvsoKlSCgsDGfISpbKAdFb8QOTxLcEK2NNGtI+NwxIVKexcpayZ3+ScxHNDZqOw9aNGdlW8LFlcou69uLoqh63Hm/9+dmGJM8ues2+9p7cF+4rpid3IlMY3eoeD4Ks5XxU8ZZ5gbJrh0jmjSHXQdWL7tjPfE7LVEaZU22I36EpXNuNBUHkQ2XMIuiI0qsdqS2ky45T3/Q/w73tJ43eG6uJ1CK1cX9fJdSJ4wyrPDL88S86WBuHsR0Nw+FDEbedRmEJhSCln8cqsXvz+z147ZrHgKHlPOIFvxSn0N5YBRolvwubmu4nG24eyXaQMQiflugHjn/cpGLm0ztUgSP09SIuXH0e+SwNdSP6OLqd4zSq2XmjbHs+v6t7EUwCUOfjN6Ww7ZOBZfcPIFFDO19BH04B81Ls8NoTOvhktypMSqy0M/R6XGvE8ZTZc5XCvJnAfxP4ME23fpauqpYAeWKIAGkf7etloFCn7jIXEnDIWjaEv5SiwlCJyAZfUCo5C++CmawL71AKk++qP03rqyClkDG7S7CtGbBlrjRKrlNkAsaXtDfxJkY3I6+DXR5C5JK2ehyKqmRM3yl9BJJ5Q55Y2zwP9XPjIYHI2P+lUKB3bACaeknPto/eXdefI2pTS9aYTaJjKt+mFh+zH4xKnJJWYUBhFqkKsVOIFH7X/csVys0x6+SbiTLUFdLjb9qvcK8m/oXrUk8YpIwk6ce+mxdOMPPVY31cL+dPkm8sF9CPePcpUhZQYhxMD8I/jLCPsK5Th6RCKcLhq1yK1j5yUiOOXEJYur6grAnRnibyHJ8ukmaXEGeVwD2RIuRAVrioncA1uL5oJMn7mtasosz6cGUiDfc6nZDR/iY8EEEGGtuI04LLH3tKuBDGAE="
+            },
+            "time": {
+              "created": 1796064178517,
+              "completed": 1796064180008
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0149WRQFPtuv34C9ue3E7yEP",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins/tailwind/compiler.ts src/types/args.ts; grep -n \"resolve\\b\\|args.resolve\\|\\.resolve\" src/binaries/plugin-aliases.ts src/binaries/*.ts | head -30; cat fixtures/plugins/tailwind/package.json; grep -rn \"positional: true\" src/plugins | head -5"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "const directiveMatcher =\n  /\"(?:\\\\(?:\\r\\n|[\\s\\S]|$)|[^\"\\\\\\r\\n\\f])*(?:\"|[\\r\\n\\f]|$)|'(?:\\\\(?:\\r\\n|[\\s\\S]|$)|[^'\\\\\\r\\n\\f])*(?:'|[\\r\\n\\f]|$)|\\/\\*[\\s\\S]*?(?:\\*\\/|$)|@(?:(?:import|config|plugin)\\s+['\"]([^'\"]+)['\"]|import\\s+url\\(\\s*(?:['\"]([^'\"]+)['\"]|([^'\")\\s]+))\\s*\\))[^;]*;/g;\n\nconst urlSchemeMatcher = /^[a-z][a-z\\d+.-]*:/i;\n\nconst compiler = (text: string) => {\n  if (!text.includes('@import') && !text.includes('@config') && !text.includes('@plugin')) return '';\n  const imports = [];\n  let match: RegExpExecArray | null;\n  let index = 0;\n\n  directiveMatcher.lastIndex = 0;\n  while ((match = directiveMatcher.exec(text))) {\n    const url = match[2] ?? match[3];\n    const specifier = match[1] ?? url;\n    if (!specifier || (url && (url.startsWith('//') || urlSchemeMatcher.test(url)))) continue;\n    imports.push(`import _$${index++} from '${specifier}';`);\n  }\n\n  return imports.join('\\n');\n};\n\nexport default compiler;\nimport type { ParsedArgs } from '../util/parse-args.ts';\nimport type { Input } from '../util/input.ts';\nimport type { Manifest } from '../util/package-json.ts';\n\nexport type ConfigArg = boolean | (string | [string, (id: string) => string])[];\n\nexport type Args = {\n  /**\n   * Default executables for the dependency (e.g. typescript has `[\"tsc\"]`)\n   *\n   * @default plugin name (e.g. eslint has `eslint` executable)\n   */\n  binaries?: string[];\n\n  /**\n   * Add first positional argument as entry point(s)\n   *\n   * @default undefined\n   */\n  positional?: boolean;\n\n  /**\n   * Mark arguments as string\n   *\n   * @default undefined\n   */\n  string?: string[];\n\n  /**\n   * Mark arguments as boolean\n   *\n   * @default undefined\n   */\n  boolean?: string[];\n\n  /**\n   * Define aliases (e.g. `{ require: [\"r\"] }`)\n   * Using `nodeImportArgs: true` will set those automatically\n   *\n   * @default undefined\n   */\n  alias?: Record<string, string[]>;\n\n  /**\n   * Arguments to resolve to a dependency or entry file path.\n   *\n   * @example `resolve: [\"plugin\"]` for `program --plugin package`\n   * @default undefined\n   */\n  resolve?: string[];\n\n  /**\n   * Resolve values for the following arguments: `-r --require --import --loader --experimental-loader --test-reporter`\n   * Shorthand for `resolve` with `alias`\n   *\n   * @example nodeImportArgs: true\n   * @default undefined\n   */\n  nodeImportArgs?: boolean;\n\n  /**\n   * Define arguments that contain config file path.\n   * Usually you'll want to set aliases too. Use `true` for shorthand to set `alias` + `string` + `config`\n   *\n   * @example `config: [\"p\"]` for e.g. `tsc -p tsconfig.lib.json`\n   *\n   * @example `config: true` for e.g. `tsup --config tsup.client.json`\n   *\n   * @default undefined\n   */\n  config?: ConfigArg;\n\n  /**\n   * Modify or filter arguments before parsing.\n   *\n   * @default undefined\n   */\n  args?: (args: string[]) => string[];\n\n  /**\n   * Parse return value as script.\n   * Can be a function that returns an array of string,\n   * or an array of strings and those values will be parsed as scripts (recursion)\n   *\n   * @example fromArgs: [\"exec\"] and `nodemon --exec \"node index.js\"` to also parse `node index.js`\n   *\n   * @example fromArgs: (parsed: ParsedArgs, args: string[]) => argsFrom(args, parsed._[0]);\n   *           and `dotenv KEY=value -- program index.js` to also parse script starting from first positional: `program index.js`\n   *\n   * @default undefined\n   */\n  fromArgs?: string[] | ((parsed: ParsedArgs, args: string[]) => string[]);\n\n  /**\n   * Return inputs from parsed arguments\n   *\n   * @example resolveInputs: (parsed: ParsedArgs) => parsed['flag'] ? [toDependency('dependency'] : []\n   *\n   * @default undefined\n   */\n  resolveInputs?: (parsed: ParsedArgs, options: { cwd: string; args: string[]; manifest: Manifest }) => Input[];\n};\ngrep: src/binaries/plugin-aliases.ts: No such file or directory\nsrc/binaries/bash-parser.ts:10:import { resolve as fallbackResolve } from './fallback.ts';\nsrc/binaries/bash-parser.ts:12:import { resolve as resolverFromPlugins } from './plugins.ts';\nsrc/binaries/bash-parser.ts:69:    // Bunch of early bail outs for things we can't or don't want to resolve\nsrc/binaries/bash-parser.ts:93:      return [...resolverFromPlugins(binary, args, { ...options, fromArgs }), ...fromNodeOptions];\nsrc/binaries/fallback.ts:18:export const resolve: BinaryResolver = (binary, args, { fromArgs }) => {\nsrc/binaries/plugins.ts:8:import { resolve as fallbackResolve } from './fallback.ts';\nsrc/binaries/plugins.ts:15:export const resolve: BinaryResolver = (binary, _args, options) => {\nsrc/binaries/plugins.ts:52:  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\nsrc/binaries/plugins.ts:72:  const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\nsrc/binaries/plugins.ts:77:    ...resolved.map(id => toDeferResolve(id)),\nsrc/binaries/plugins.ts:78:    ...resolvedImports.map(id => toDeferResolve(id)),\nsrc/binaries/plugins.ts:79:    ...resolvedFromArgs,\n{\n  \"name\": \"@plugins/tailwind\",\n  \"scripts\": {\n    \"css\": \"tailwindcss\"\n  },\n  \"devDependencies\": {\n    \"tailwindcss\": \"*\",\n    \"@tailwindcss/typography\": \"*\",\n    \"@tailwindcss/forms\": \"*\",\n    \"@acmecorp/tailwind-base\": \"*\"\n  }\n}\nsrc/plugins/playwright-test/index.ts:13:  positional: true,\nsrc/plugins/tsx/index.ts:37:  positional: true,\nsrc/plugins/ts-node/index.ts:8:  positional: true,\nsrc/plugins/playwright/index.ts:57:  positional: true,\nsrc/plugins/glob/index.ts:8:  positional: true,\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064180010,
+              "ran": 1796064180792,
+              "completed": 1796064180841
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.016599,
+        "tokens": {
+          "input": 2,
+          "output": 178,
+          "reasoning": 186,
+          "cache": {
+            "read": 15250,
+            "write": 4572
+          }
+        }
+      },
+      {
+        "id": "msg_22dc47af0001UZQCpnj6ya0BXO",
+        "time": {
+          "created": 1796064180978,
+          "firstToken": 1796064182324,
+          "streamed": 1796064182854,
+          "completed": 1796064182982
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01ABA5gzLoZoP1wHudUUmiDo",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/binaries/plugins.ts; grep -n \"unlisted\\|binar\" -i src/plugins/tailwind/*.ts; grep -rn \"tailwindcss\" src/binaries src/util | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import parseArgs from '../util/parse-args.ts';\nimport { pluginArgsMap } from '../plugins.ts';\nimport type { BinaryResolver } from '../types/config.ts';\nimport { compact } from '../util/array.ts';\nimport { type Input, toBinary, toConfig, toDeferResolve, toDeferResolveEntry, toEntry } from '../util/input.ts';\nimport { extractBinary } from '../util/modules.ts';\nimport { dirname } from '../util/path.ts';\nimport { resolve as fallbackResolve } from './fallback.ts';\n\nconst isGlobLikeMatch = /(^!|[*+\\\\(|{^$])/;\nconst isGlobLike = (value: string) => isGlobLikeMatch.test(value);\n\nconst nodeLoadersArgs = { import: ['r', 'experimental-loader', 'require', 'loader'] };\n\nexport const resolve: BinaryResolver = (binary, _args, options) => {\n  const { cwd, fromArgs, containingFilePath, manifest } = options;\n  const [pluginName, pluginArgs] = pluginArgsMap.get(binary) ?? [];\n\n  if (!pluginArgs) return fallbackResolve(binary, _args, options);\n\n  const inputOpts = {};\n  if (cwd && dirname(containingFilePath) !== cwd) Object.assign(inputOpts, { dir: cwd });\n\n  const args = typeof pluginArgs.args === 'function' ? pluginArgs.args(_args) : _args;\n\n  const parsed = parseArgs(args, {\n    string: [\n      ...(pluginArgs.nodeImportArgs ? ['import'] : []),\n      ...(pluginArgs.config === true ? ['config'] : []),\n      ...(pluginArgs.string ?? []),\n    ],\n    boolean: ['quiet', 'verbose', 'watch', ...(pluginArgs.boolean ?? [])],\n    alias: {\n      ...(pluginArgs.nodeImportArgs ? nodeLoadersArgs : {}),\n      ...(pluginArgs.config === true ? { config: ['c'] } : {}),\n      ...pluginArgs.alias,\n    },\n    '--': true,\n  });\n\n  const positionals = [];\n  if (pluginArgs.positional && parsed._[0]) {\n    const id = parsed._[0]; // let's start out safe, but sometimes we'll want more\n    if (isGlobLike(id)) positionals.push(toEntry(id));\n    else {\n      if (id.includes('node_modules/.bin/')) positionals.push(toBinary(extractBinary(id)));\n      else positionals.push(toDeferResolveEntry(id, { optional: true }));\n    }\n  }\n\n  const mapToParsedKey = (id: string) => parsed[id];\n  const resolved = compact(pluginArgs.resolve ? pluginArgs.resolve.flatMap(mapToParsedKey) : []);\n\n  const resolvedImports = pluginArgs.nodeImportArgs && parsed.import ? [parsed.import].flat() : [];\n\n  const resolvedFromArgs =\n    typeof pluginArgs.fromArgs === 'function'\n      ? fromArgs(pluginArgs.fromArgs(parsed, args))\n      : Array.isArray(pluginArgs.fromArgs)\n        ? fromArgs(pluginArgs.fromArgs.flatMap(mapToParsedKey).filter(Boolean))\n        : [];\n\n  const config = pluginArgs.config === true ? ['config'] : pluginArgs.config || [];\n  const mapToConfigPattern = (value: string | [string, (value: string) => string]) => {\n    if (typeof value === 'string')\n      return parsed[value] && pluginName ? [toConfig(pluginName, parsed[value], inputOpts)] : [];\n    const [id, fn] = value;\n    return parsed[id] && pluginName ? [toConfig(pluginName, fn(parsed[id]), inputOpts)] : [];\n  };\n  const configFilePaths = config.flatMap(mapToConfigPattern);\n\n  const inputs: Input[] = pluginArgs.resolveInputs?.(parsed, { args, cwd, manifest }) ?? [];\n\n  return [\n    toBinary(binary, inputOpts),\n    ...positionals,\n    ...resolved.map(id => toDeferResolve(id)),\n    ...resolvedImports.map(id => toDeferResolve(id)),\n    ...resolvedFromArgs,\n    ...configFilePaths,\n    ...inputs,\n  ];\n};\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064182324,
+              "ran": 1796064182853,
+              "completed": 1796064182877
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0103637,
+        "tokens": {
+          "input": 2,
+          "output": 123,
+          "reasoning": 0,
+          "cache": {
+            "read": 19822,
+            "write": 2859
+          }
+        }
+      },
+      {
+        "id": "msg_22dc482cd0016g9kPXHfIAHtr2",
+        "time": {
+          "created": 1796064182991,
+          "firstToken": 1796064184595,
+          "streamed": 1796064187673,
+          "completed": 1796064187802
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796064184596,
+              "completed": 1796064187190
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01VLfobQJWmEzJJbXvsJRbbx",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && cat src/plugins.ts | head -40; grep -n \"pluginArgsMap\" -B3 -A10 src/plugins.ts | head -40; cat test/plugins/tailwind2.test.ts | head -30; ls fixtures/plugins/tailwind2 fixtures/plugins/tailwind3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "import { parseArgs } from 'node:util';\nimport { Plugins } from './plugins/index.ts';\nimport type { Args } from './types/args.ts';\nimport type { Entries, PluginMap } from './types/config.ts';\nimport type { PluginName } from './types/PluginNames.ts';\nimport { timerify } from './util/Performance.ts';\n\nconst PMap: PluginMap = Plugins;\n\nconst { values } = parseArgs({ strict: false, options: { performance: { type: 'boolean' } } });\n\nconst isEnabled = !!values.performance;\n\nconst timerifyMethods = ['resolve', 'resolveConfig', 'resolveFromAST'] as const;\n\nconst PluginEntries = Object.entries(PMap) as Entries;\n\nif (isEnabled) {\n  for (const [, plugin] of PluginEntries) {\n    for (const method of timerifyMethods) {\n      // @ts-expect-error function signatures don't match but doesn't matter\n      if (method in plugin) plugin[method] = timerify(plugin[method], `${method} (${plugin.title})`);\n    }\n  }\n}\n\nconst pluginArgsMap = new Map(\n  PluginEntries.flatMap(([pluginName, plugin]) => {\n    if (!plugin.args) return [];\n    const item: [PluginName, Args] = [pluginName, plugin.args];\n    if (Array.isArray(plugin.args?.binaries)) return plugin.args.binaries.map(bin => [bin, item]);\n    return [[pluginName, item]];\n  })\n);\n\nexport { PMap as Plugins, PluginEntries, pluginArgsMap };\n24-  }\n25-}\n26-\n27:const pluginArgsMap = new Map(\n28-  PluginEntries.flatMap(([pluginName, plugin]) => {\n29-    if (!plugin.args) return [];\n30-    const item: [PluginName, Args] = [pluginName, plugin.args];\n31-    if (Array.isArray(plugin.args?.binaries)) return plugin.args.binaries.map(bin => [bin, item]);\n32-    return [[pluginName, item]];\n33-  })\n34-);\n35-\n36:export { PMap as Plugins, PluginEntries, pluginArgsMap };\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/tailwind2');\n\ntest('Find dependencies with the Tailwind plugin (2)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 3,\n    total: 3,\n  });\n});\nfixtures/plugins/tailwind2:\nindex.html\nknip.ts\npackage.json\nstyles.css\n\nfixtures/plugins/tailwind3:\nmain.js\npackage.json\nstyles.css\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064187191,
+              "ran": 1796064187672,
+              "completed": 1796064187695
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011162100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 158,
+          "reasoning": 312,
+          "cache": {
+            "read": 22681,
+            "write": 1676
+          }
+        }
+      },
+      {
+        "id": "msg_22dc495a3001cKZmPHexJzvrQ4",
+        "time": {
+          "created": 1796064187814,
+          "firstToken": 1796064189213,
+          "streamed": 1796064190792,
+          "completed": 1796064190929
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS4AgKEAgUGAI4AUIIdGhpbmtpbmcSDGwJj25E3xAaHn8/VRoM2aKFpCe6GLlcZYCyIjAvb8ZLAb5x65+tiuEem/5UgpUTFVLFJoo2Hpd820yH4wapqFLPP4mvomeZXR/oqkcq/QcF5hm4BXAlBJIlOVxF/PP4Xj50QD9Q0RYL8AZKXERJFw2dvr7/Lp6xzFfJsSL8TPV+nPE9Cb2UWrh98dmfDVySf+50vzpGItAFW74uf20JXJDzJHAw2py+vAsDAqqT16IJbsNMrTcfeLR7ls7w81baj0fa9nke+h3iEVVf5WVG1Kn3Wg1KbowJp58oubUs/ty/IYKGUEHIQ9sfVUc/A6B+4FyYbH+s73pcXgiftLT/Nde7N5q8ovJKGu79hMHtBHSAMa2KBjqo2sJC498X7tEDU8FbJb92QbKj7LZqJ1HgZ1+eeVeXaf5Fk0RaX1/+R6Bjlg2OaLq0486nDZKI/n0GPsaw+E0yVO0wKFBvwTjsabQZDOrrZYXq0cQfMR/RN05NU/0lPoufxz1y5/mshrUgw4ggVgXyAF/g9J7es4IGo36Vi19wkZnhitnrKqijmVeYwxBIbDZWJSDDYrf/rwHviI+7g8VfVz4YlyazeCK9xvlfTehlFh6azU4/1PHmlGUbPLr2EpGCkYqz6jO9+hALfhp2N7BPFowf8AdqkD+UzRgw5rNvrr6taCor0Smakicyp6d9B39N2wacj3uctrh5zhgCERZZN9/jrBXJgarTYjFM6IHXOhs8KCubNgPGN3M71oLuKe0N+qQFI6jh4l7fpy9D9IU3eUQp1uitGNAetZhwTUOLfcM/0tBgk1mS36pc3lufcF58bG8L3jLW5CV2ajvodnTV4IJmhoGwiJ8p4eopmZiK+EQuFqb14h2Fjy6/VXTeK84ZOshCWdQQQjXc5YH1s3e9RUpEk9+TgTV86QX0UHfElJ6AWYyU/SSY/qLAKBcyyu3z84fyx5n0GOpjxbvJENnfTF1zM9oXn8XkBkF6Vkq9rF46sWqXOJOf1k5TEFB5lg8IeEZfC8ZckytY7YHivxqe3n4/Xl8CmgUqv0rcZ5aZMAMeycBdy+S6pxk2sYqGZNXt3pwoEnJkOjXUoh1U7OCD0h9mnbuK2ICfyFrThH8njYUn9CzueqalZp7X7ix7TZQ0wg1K1MGc5eXx5eZMe6TU9K92bnqktcjO3shZW7nEbQiECz2BqT5kxT0xcXuEEXZqXyciIRWiDxkW/LJy4WFVlk65O15MpSmznbfOwV73heOBuX/Bo+4Ol+iRSN0l9U5lvSdtW4/0WlY/k//LUsBTdYvRZBIzd/q8wBY2Z31VJgis1un4F/E+xW5Rgesz/afo12361i/N0ncb+Myx8qbTG3Ec5MW59mgizbRGoESkxPms+pZt9lS5mFTXYRSzTc50vpN8Auil9Q9JKa1bcGsHf3P0P/eQVv72W4ag6BiY93YHcDLWHkza0mEHfsoNy4vz3UkyCsZNGAE="
+            },
+            "time": {
+              "created": 1796064189214,
+              "completed": 1796064190440
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Hgf7LCxXdsM5M45aXQJb2v",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip && grep -rn \"resolveInputs\" -A8 src/plugins | head -60; cat fixtures/plugins/tailwind3/package.json fixtures/plugins/tailwind3/styles.css; cat test/plugins/tailwind3.test.ts | tail -15"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "src/plugins/react-email/index.ts:21:  resolveInputs: (parsed, { manifest }) => {\nsrc/plugins/react-email/index.ts-22-    const inputs = [];\nsrc/plugins/react-email/index.ts-23-    if (previewCommands.has(parsed._[0])) {\nsrc/plugins/react-email/index.ts-24-      const dep = (manifest.getMajor('react-email') ?? 6) >= 6 ? '@react-email/ui' : '@react-email/preview-server';\nsrc/plugins/react-email/index.ts-25-      inputs.push(toDependency(dep));\nsrc/plugins/react-email/index.ts-26-    }\nsrc/plugins/react-email/index.ts-27-    if (parsed.dir) inputs.push(toEntry(`${parsed.dir}/**/*.tsx`));\nsrc/plugins/react-email/index.ts-28-    return inputs;\nsrc/plugins/react-email/index.ts-29-  },\n--\nsrc/plugins/next/index.ts:66:  resolveInputs: parsed => {\nsrc/plugins/next/index.ts-67-    const dir = commands.has(parsed._[0]) ? parsed._[1] : undefined;\nsrc/plugins/next/index.ts-68-    if (!dir) return [];\nsrc/plugins/next/index.ts-69-    return [toConfig('next', join(dir, 'next.config'))];\nsrc/plugins/next/index.ts-70-  },\nsrc/plugins/next/index.ts-71-};\nsrc/plugins/next/index.ts-72-\nsrc/plugins/next/index.ts-73-const plugin: Plugin = {\nsrc/plugins/next/index.ts-74-  title,\n--\nsrc/plugins/vitest/index.ts:213:  resolveInputs: (parsed: ParsedArgs) => {\nsrc/plugins/vitest/index.ts-214-    const inputs: Input[] = [];\nsrc/plugins/vitest/index.ts-215-    if (parsed['ui']) inputs.push(toDependency('@vitest/ui', { optional: true }));\nsrc/plugins/vitest/index.ts-216-    if (typeof parsed['coverage'] === 'object' && parsed['coverage'].provider) {\nsrc/plugins/vitest/index.ts-217-      inputs.push(toDependency(`@vitest/coverage-${parsed['coverage'].provider}`));\nsrc/plugins/vitest/index.ts-218-    } else if (parsed['coverage']) {\nsrc/plugins/vitest/index.ts-219-      inputs.push(toDependency('@vitest/coverage-v8', { optional: true }));\nsrc/plugins/vitest/index.ts-220-    }\nsrc/plugins/vitest/index.ts-221-    if (parsed['reporter']) {\n--\nsrc/plugins/prisma/index.ts:64:  resolveInputs: (parsed: ParsedArgs, { cwd }) => {\nsrc/plugins/prisma/index.ts-65-    const inputs: Input[] = [];\nsrc/plugins/prisma/index.ts-66-    if (typeof parsed['schema'] === 'string') {\nsrc/plugins/prisma/index.ts-67-      inputs.push(resolveSchema(parsed['schema'], cwd));\nsrc/plugins/prisma/index.ts-68-    }\nsrc/plugins/prisma/index.ts-69-    return inputs;\nsrc/plugins/prisma/index.ts-70-  },\nsrc/plugins/prisma/index.ts-71-};\nsrc/plugins/prisma/index.ts-72-\n--\nsrc/plugins/webpack/index.ts:208:  resolveInputs: (parsed: ParsedArgs) => {\nsrc/plugins/webpack/index.ts-209-    const inputs: Input[] = [toDependency('webpack-cli')];\nsrc/plugins/webpack/index.ts-210-    if (parsed._[0] === 'serve') inputs.push(toDependency('webpack-dev-server'));\nsrc/plugins/webpack/index.ts-211-    return inputs;\nsrc/plugins/webpack/index.ts-212-  },\nsrc/plugins/webpack/index.ts-213-};\nsrc/plugins/webpack/index.ts-214-\nsrc/plugins/webpack/index.ts-215-const plugin: Plugin = {\nsrc/plugins/webpack/index.ts-216-  title,\n--\nsrc/plugins/tsdown/index.ts:97:  resolveInputs: parsed => [\nsrc/plugins/tsdown/index.ts-98-    ...[...parsed._, ...normalizeEntry(parsed.entry)].map(id => toProductionEntry(id, { allowIncludeExports: true })),\nsrc/plugins/tsdown/index.ts-99-    ...[parsed.deps?.neverBundle, parsed.deps?.['never-bundle'], parsed.external]\nsrc/plugins/tsdown/index.ts-100-      .flat()\nsrc/plugins/tsdown/index.ts-101-      .filter(id => typeof id === 'string')\nsrc/plugins/tsdown/index.ts-102-      .map(id => toDependency(id, { optional: true })),\nsrc/plugins/tsdown/index.ts-103-    ...(parsed.publint ? [toDependency('publint', { optional: true })] : []),\nsrc/plugins/tsdown/index.ts-104-    ...(parsed.attw ? [toDependency('@arethetypeswrong/core', { optional: true })] : []),\nsrc/plugins/tsdown/index.ts-105-  ],\n--\n{\n  \"name\": \"@plugins/tailwind3\",\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"radix-themes-tw\": \"*\"\n  },\n  \"devDependencies\": {\n    \"@tailwindcss/vite\": \"*\"\n  }\n}\n@import 'radix-themes-tw';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/tailwind3');\n\ntest('Find dependencies with the Tailwind plugin (3)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 2,\n    total: 2,\n  });\n});\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064190441,
+              "ran": 1796064190792,
+              "completed": 1796064190833
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009259700000000001,
+        "tokens": {
+          "input": 2,
+          "output": 144,
+          "reasoning": 158,
+          "cache": {
+            "read": 24357,
+            "write": 1520
+          }
+        }
+      },
+      {
+        "id": "msg_22dc4a1d80019JF1YY7FwrZ44R",
+        "time": {
+          "created": 1796064190938,
+          "firstToken": 1796064192427,
+          "streamed": 1796064198434,
+          "completed": 1796064198598
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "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"
+            },
+            "time": {
+              "created": 1796064192427,
+              "completed": 1796064194720
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014Hw6bu3g7V2kJkSCRXZF36",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip && mkdir -p fixtures/plugins/tailwind4/src && cd fixtures/plugins/tailwind4 && cat > package.json <<'EOF'\n{\n  \"name\": \"@plugins/tailwind4\",\n  \"scripts\": {\n    \"build:css\": \"tailwindcss -i src/theme.css -o dist/styles.css\"\n  },\n  \"devDependencies\": {\n    \"tailwindcss\": \"*\",\n    \"@tailwindcss/cli\": \"*\",\n    \"@acmecorp/tailwind-base\": \"*\"\n  }\n}\nEOF\nprintf \"@import 'tailwindcss';\\n@import './tokens.css';\\n@plugin '@acmecorp/tailwind-base';\\n\" > src/theme.css\n: > src/tokens.css\ncd ../../.. && sed -e 's/tailwind3/tailwind4/g' -e 's/(3)/(4)/' -e 's/processed: 2/processed: 2/;s/total: 2/total: 2/' test/plugins/tailwind3.test.ts > test/plugins/tailwind4.test.ts\npython3 - <<'EOF'\np='src/plugins/tailwind/index.ts'\ns=open(p).read()\ns=s.replace(\"import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\\n\",\"import type { Args } from '../../types/args.ts';\\nimport type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\\nimport { toEntry } from '../../util/input.ts';\\n\")\ns=s.replace(\"const entry = [\",\"const args: Args = {\\n  binaries: ['tailwindcss'],\\n  string: ['input'],\\n  alias: { input: ['i'] },\\n  resolveInputs: parsed => (typeof parsed.input === 'string' ? [toEntry(parsed.input)] : []),\\n};\\n\\nconst entry = [\")\ns=s.replace(\"  enablers,\\n  isEnabled,\\n  entry,\",\"  enablers,\\n  isEnabled,\\n  args,\\n  entry,\")\nopen(p,'w').write(s)\nEOF\ngit diff; bun test test/plugins/tailwind4.test.ts 2>&1 | tail -30; cd fixtures/plugins/tailwind4 && bun ../../../src/cli.ts"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796064194721,
+              "ran": 1796064198433,
+              "completed": 1796064198437
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.020231700000000002,
+        "tokens": {
+          "input": 2,
+          "output": 846,
+          "reasoning": 306,
+          "cache": {
+            "read": 25877,
+            "write": 2448
+          }
+        }
+      },
+      {
+        "id": "msg_22dc4bfcc001hCn1y1uYQphXwK",
+        "time": {
+          "created": 1796064198607,
+          "firstToken": 1796064200299,
+          "streamed": 1796064200716,
+          "completed": 1796064200936
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS5wYKEAgUGAI4AUIIdGhpbmtpbmcSDMk2QbrN7t+4wvJ9yhoMkpfDek9q4LFO3F7VIjCeOGTX4/zuNHyEGuq/qZ+nStIngZrNyuWZMrxdWfW4z6Ppcea1MWfmSQyLhOisC5AqhAYXQbi7c1P+Qnykt3G2X+qY5w/lpL7t1W9dLnDGh/8Heb0F46gbh7SKdG6UFL3wx6EUZw58L3WksyZrtum0X98c6qlQvIJj7wAO+X5UMj7kcLGjdM+Ov4JZKHaSDIPIrRXhFU+sgcUnp/0VoQF8+qGkC3ZFKpjgWY6tyLbkqBMtyvnWZuzthzKdz121LlkbDNlSWxSUP4aHRARY7Avl2onpWvGU7h4YAGTkysIe7StI/5s+ZF8TGi2Vn3ST4Hc8QxoByj1a8MKgik1XOM43xhXGYKOxVEc2VhtvL9DE69TTobKcRoaOhGdrKF7Q9VPccsQ1O1j99IfJGNmK/GKuhcSDldhWmanXqF9PJnvKlVPiZM9b1cKL55QOgb0XF10H3VNY6fNHWWPJk1Fcel9+wSTS3GmXWTiY2IU0kMtLDyBe+r0JHYGwaLEq37A9PX26Ni8RbPCNRAWDMH55efNu9XD5MbjoTI9EzppteyinMGGmfhtpNb2Pillb0b3wqjX6mzatHvqz77klTclphMbWZh+I0qIz5ZKC4+T+hEBNhZtq0MewTLA4s/mjSAb/l4rKU2cGvh+t9l6FD379Hga9OLJuGXsHFaLhBtnhBYcNw0Z+aJexI1mOpJec5q1GpJgrD5cGzFl/7hx3eDdp8mzrvn+Ig3QPBnmcpTr7bIddA7e+64OsyyQmghsQWpBPtkGtqX1hWJ+t2DJCPofbt/paCWr7ff/IVCmXHOt/vlbTXq450EVdfErqm9GCOYzaNFilFFAcHWVty8fM5KLyyGG2Gx3Qd7/GlCeTHPga6uLMohVB57PLYR7l5VvFYePTqXQq7fVGx9dS0/qF0MLsJzjnSd5BeJVnfjNGISqZLGG4ZiiZrD4huZnNG3+RaoD484HDZkdpRa4iAPj2cbHnQ67k0/+sOW1GwONLkZOBVX39XPye06qr7qtM+QnTOmxs7g88AJ9slT/5XQxqG9p9qpGqKNFIxnBG7xvKte5lzdaoy6uH6ZxsPCRhLjwRiCe6pFRAGZdP2u5HGAE="
+            },
+            "time": {
+              "created": 1796064200300,
+              "completed": 1796064200503
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01WFK3BWdDACD1EFhvo8CBBR",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9ae5feed && git status --short"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(no output)"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064200504,
+              "ran": 1796064200715,
+              "completed": 1796064200852
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0070265,
+        "tokens": {
+          "input": 2,
+          "output": 78,
+          "reasoning": 41,
+          "cache": {
+            "read": 28325,
+            "write": 1200
+          }
+        }
+      },
+      {
+        "id": "msg_22dc4c8ee001hEdnCjdDF7BavW",
+        "time": {
+          "created": 1796064200945,
+          "firstToken": 1796064202431,
+          "streamed": 1796064208604,
+          "completed": 1796064208855
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing ran; I'll redo it with direct tools."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GyY1t6JtgCMB9YKKveq6zo",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/fixtures/plugins/tailwind4/package.json",
+                "content": "{\n  \"name\": \"@plugins/tailwind4\",\n  \"scripts\": {\n    \"build:css\": \"tailwindcss -i src/theme.css -o dist/styles.css\"\n  },\n  \"devDependencies\": {\n    \"tailwindcss\": \"*\",\n    \"@tailwindcss/cli\": \"*\",\n    \"@acmecorp/tailwind-base\": \"*\"\n  }\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/tailwind4/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064202435,
+              "ran": 1796064203452,
+              "completed": 1796064203455
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01RxGSmGHvGSo4NuXz5nkftE",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/fixtures/plugins/tailwind4/src/theme.css",
+                "content": "@import 'tailwindcss';\n@import './tokens.css';\n@plugin '@acmecorp/tailwind-base';\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/tailwind4/src/theme.css"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064203453,
+              "ran": 1796064204177,
+              "completed": 1796064204180
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017dKqFCiRawKUMZVdtvyuwT",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/fixtures/plugins/tailwind4/src/tokens.css",
+                "content": ""
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/tailwind4/src/tokens.css"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064204178,
+              "ran": 1796064204566,
+              "completed": 1796064204568
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01BXb6A7yMNkArBrFZrhSTMA",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/test/plugins/tailwind4.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/plugins/tailwind4');\n\ntest('Find dependencies with the Tailwind plugin (4)', async () => {\n  const options = await createOptions({ cwd });\n  const { counters } = await main(options);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    processed: 2,\n    total: 2,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/plugins/tailwind4.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064204567,
+              "ran": 1796064205931,
+              "completed": 1796064205933
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017VEptKpkPGJKxD79X3URun",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/src/plugins/tailwind/index.ts",
+                "oldString": "const entry = [",
+                "newString": "const args: Args = {\n  binaries: ['tailwindcss'],\n  string: ['input'],\n  alias: { input: ['i'] },\n  resolveInputs: parsed => (typeof parsed.input === 'string' ? [toEntry(parsed.input)] : []),\n};\n\nconst entry = ["
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/tailwind/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/tailwind/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/tailwind/index.ts\n===================================================================\n--- packages/knip/src/plugins/tailwind/index.ts\n+++ packages/knip/src/plugins/tailwind/index.ts\n@@ -10,8 +10,15 @@\n const enablers = ['tailwindcss', '@tailwindcss/vite', '@tailwindcss/postcss', '@tailwindcss/cli'];\n \n const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);\n \n+const args: Args = {\n+  binaries: ['tailwindcss'],\n+  string: ['input'],\n+  alias: { input: ['i'] },\n+  resolveInputs: parsed => (typeof parsed.input === 'string' ? [toEntry(parsed.input)] : []),\n+};\n+\n const entry = ['tailwind.config.{js,cjs,mjs,ts,cts,mts}'];\n \n const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {\n   for (const enabler of enablers) {\n",
+                    "status": "modified",
+                    "additions": 7,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064205932,
+              "ran": 1796064206930,
+              "completed": 1796064206933
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01MrBbmMsCwu3iEiFDbivEDk",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/src/plugins/tailwind/index.ts",
+                "oldString": "  isEnabled,\n  entry,",
+                "newString": "  isEnabled,\n  args,\n  entry,"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/tailwind/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/tailwind/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/tailwind/index.ts\n===================================================================\n--- packages/knip/src/plugins/tailwind/index.ts\n+++ packages/knip/src/plugins/tailwind/index.ts\n@@ -31,8 +31,9 @@\n const plugin: Plugin = {\n   title,\n   enablers,\n   isEnabled,\n+  args,\n   entry,\n   registerCompilers,\n };\n \n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064206931,
+              "ran": 1796064207596,
+              "completed": 1796064207598
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Bq3hua5mtHPyGyyqebQHC1",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/src/plugins/tailwind/index.ts",
+                "oldString": "import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\n",
+                "newString": "import type { Args } from '../../types/args.ts';\nimport type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\nimport { toEntry } from '../../util/input.ts';\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/plugins/tailwind/index.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/plugins/tailwind/index.ts",
+                    "patch": "Index: packages/knip/src/plugins/tailwind/index.ts\n===================================================================\n--- packages/knip/src/plugins/tailwind/index.ts\n+++ packages/knip/src/plugins/tailwind/index.ts\n@@ -1,5 +1,7 @@\n+import type { Args } from '../../types/args.ts';\n import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';\n+import { toEntry } from '../../util/input.ts';\n import { hasDependency } from '../../util/plugin.ts';\n import compiler from './compiler.ts';\n \n // https://tailwindcss.com/docs/configuration\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064207596,
+              "ran": 1796064208603,
+              "completed": 1796064208606
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "9138e07cf78e0f92d56067cf756f72f35ff737c9",
+          "end": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "files": [
+            "packages/knip/fixtures/plugins/tailwind4/package.json",
+            "packages/knip/fixtures/plugins/tailwind4/src/theme.css",
+            "packages/knip/fixtures/plugins/tailwind4/src/tokens.css",
+            "packages/knip/src/plugins/tailwind/index.ts",
+            "packages/knip/test/plugins/tailwind4.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0184465,
+        "tokens": {
+          "input": 2,
+          "output": 1517,
+          "reasoning": 0,
+          "cache": {
+            "read": 29525,
+            "write": 128
+          }
+        }
+      },
+      {
+        "id": "msg_22dc4e7e1001evaxG7DUOMYefp",
+        "time": {
+          "created": 1796064208867,
+          "firstToken": 1796064210390,
+          "streamed": 1796064211181,
+          "completed": 1796064212326
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_0136gyS9QRkRLJdny4aYhTFb",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/tailwind4.test.ts test/plugins/tailwind.test.ts test/plugins/tailwind2.test.ts test/plugins/tailwind3.test.ts 2>&1 | tail -30; cd fixtures/plugins/tailwind4 && bun ../../../src/cli.ts",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "  dependencies: 0,\n  devDependencies: 0,\n  optionalPeerDependencies: 0,\n  unlisted: 0,\n  binaries: 0,\n  unresolved: 0,\n  exports: 0,\n  nsExports: 0,\n  types: 0,\n  nsTypes: 0,\n  enumMembers: 0,\n  namespaceMembers: 0,\n  duplicates: 0,\n  catalog: 0,\n  cycles: 0,\n  processed: 2,\n  total: 2,\n},\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/test/plugins/tailwind4.test.ts:14:10\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Find dependencies with the Tailwind plugin (4) [7.98ms]\n\n 3 pass\n 1 fail\nRan 4 tests across 4 files. [909.00ms]\nUnused devDependencies (1)\n@tailwindcss/cli  package.json:8:6\nUnlisted binaries (1)\ntailwindcss  package.json\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064210391,
+              "ran": 1796064211180,
+              "completed": 1796064212233
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "end": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009811799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 207,
+          "reasoning": 0,
+          "cache": {
+            "read": 29653,
+            "write": 1909
+          }
+        }
+      },
+      {
+        "id": "msg_22dc4f56e001S3027iAvhMrlJW",
+        "time": {
+          "created": 1796064212336,
+          "firstToken": 1796064213920,
+          "streamed": 1796064215266,
+          "completed": 1796064215419
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSoQgKEAgUGAI4AUIIdGhpbmtpbmcSDFp9fXV/jSHAmdnN/xoMD4CgIjC3Kk8F+FOuIjAxG5l1kJf4ffMrRYj4eGnMjX5z6Rcqs40pxbDewv39MbrYujuKIqrOl0UL6OlJEjcqvgdD+cZq4o/UMvflVqsVWmLGDxlb2A9M9BCz7hSZUZ6xEUsEPqJptznjU7xemEQiRSPWW6KuVRNt2ZhwSx3zKWehXY9PeaT7ahLRu1JYdijQUXe1gHn6U81dN5CnLEQj3BOCXkNVjoP/jvUa+yU+UrBcVl7hFN/0MR8A5ZnOUfbFQ1X6l3dkW4NqfiOjwoTY+exEY68vOv/QI99UWm576ayaqLuGN5iw/VYEdESzym5+ObNW88UkCj0N7lk2O5CFgpGdY3uIaEAaa/xI0ciWuxNkkl1zR5HLWcMTsC1y95ys0SZ5K4+VVO0zWmJMYK3t3vnKQbaNtp3Raknx9ioSpcMvKO591V9uFuogrkQCdfJqy/QJu7/CLW/5lj1wj2GZ5ZPfYUHF5Q8IFZuWIMGSv6Gmazln0t+KonJx/AN/6j6bxWa/HIsyO434CInxJFB5o8bp3lQbumA3PMJN+WNLqyaxKzQf/BJmGFoFaVvEzgnyJiXdifYE8mv2TWBLeSXEoc6Otf2u5PbkCOn/xqGlz+nYn9M/VCiGTw6X9vRiiu6aj+xB38/iy3nuhchfYYo3Df/hlMSCicX1hOuANHTDcZhyiHS0ca5RhcA25LAKj4qhjcV2aJy3QuAHPXsevt1U/8Ba4pWK4Nudgd7TN7m1sl/QSUjg0CB8Zz28IZi4H8GOfuuADTcRCc7oOBhoC2JwLVaT2TKBPDQ6DHhYXFuE3YE4JrnMjEu1t7Ivc1DPtrKXsqVxmDnV2ZIkpI11aKH5weaTxbau+jpf58JLkK7NSp+jMKSy4R4y7OxCV7olB7pwV+J198+2lQf7+1H/ibV56YMPAXfA7Li03/A/Zw2bzIdFys1bBKt1F5ZQh790H8QWChPS7R4bQIIq4LZiPYO6v+PWMpNVNNI2bs4IDaOAOxwb6H6hRuXYrgEmrt4KMcqkHmGd4+io27z7WoAXDXO5SfifxlK+ke8Gtn2GD78Ryql5SLyPSUxctFHa9FgXLyebLrbzs5TSinLhn2ywSD9c0qZZzGPTEy48yKcinA2U4QUSR7i4KZ/Gz8qBv1aDkRQjlaHWvQMGKRD/t4nj5wOLmcTvK1WmpzTd4bDJ7hP3bq37xuUJnmByytSuFNeWB66fmdtVOBAATcQmSGCyDOG2KSrKnHLAhVblkhL5hc2PdbG621gumYcWCyBUqwPuQbtS+25qDRK0acYtR+xOajxFiF94cfoyWQzfl3h0wthC3fKf0XDKIHl00hBTjvBhtjkJ03w6vxSIHsUuswabYNOtGAE="
+            },
+            "time": {
+              "created": 1796064213920,
+              "completed": 1796064214640
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01U1a3dWtuqeFoX9G3Xr9m6d",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip && ls fixtures/node_modules/.bin | head -20; ls fixtures/node_modules/@tailwindcss fixtures/node_modules | grep -i tailwind; cat fixtures/node_modules/tailwindcss/package.json; git check-ignore -v fixtures/node_modules; git ls-files fixtures/node_modules | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ls: fixtures/node_modules/.bin: No such file or directory\nls: fixtures/node_modules: No such file or directory\nls: fixtures/node_modules/@tailwindcss: No such file or directory\ncat: fixtures/node_modules/tailwindcss/package.json: No such file or directory\npackages/knip/.gitignore:5:!/fixtures/**\tfixtures/node_modules\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064214641,
+              "ran": 1796064215265,
+              "completed": 1796064215317
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "end": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0076052,
+        "tokens": {
+          "input": 2,
+          "output": 195,
+          "reasoning": 91,
+          "cache": {
+            "read": 31562,
+            "write": 634
+          }
+        }
+      },
+      {
+        "id": "msg_22dc50181001yhI26zD2Zq8u2Q",
+        "time": {
+          "created": 1796064215428,
+          "firstToken": 1796064216490,
+          "streamed": 1796064217584,
+          "completed": 1796064217975
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01CKXpP7dnHJBHsemJQBGBmj",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip && grep -rln \"tailwindcss\\b\" fixtures --include=package.json | head; grep -rn \"unlisted\\|binaries\" src/DependencyDeputy.ts | head -20; ls fixtures/plugins/prisma* -d; grep -n '\"bin\"' -r fixtures/plugins/*/node_modules/*/package.json 2>/dev/null | head -3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "fixtures/plugins/postcss-tailwindcss2/node_modules/tailwindcss/package.json\nfixtures/plugins/tailwind/node_modules/tailwindcss/package.json\nfixtures/plugins/tailwind/package.json\nfixtures/plugins/postcss-tailwindcss3/node_modules/@tailwindcss/postcss/package.json\nfixtures/plugins/postcss-tailwindcss3/package.json\nfixtures/plugins/postcss-tailwindcss/node_modules/tailwindcss/package.json\nfixtures/plugins/postcss-tailwindcss/package.json\nfixtures/plugins/remix/package.json\nfixtures/plugins/tailwind2/package.json\nfixtures/plugins/tailwind3/package.json\nsrc/DependencyDeputy.ts:37: * - Stores binaries and peer dependencies\nsrc/DependencyDeputy.ts:195:   * wants to mark the dependency as \"unlisted\".\nsrc/DependencyDeputy.ts:261:      const binaries = this.installedBinaries.get(name);\nsrc/DependencyDeputy.ts:262:      if (binaries?.has(binaryName)) {\nsrc/DependencyDeputy.ts:263:        const dependencies = binaries.get(binaryName);\nsrc/DependencyDeputy.ts:468:    this.handleIgnoredDependencies(issues, counters, 'unlisted');\nsrc/DependencyDeputy.ts:470:    this.handleIgnoredBinaries(issues, counters, 'binaries');\nls: -d: No such file or directory\nfixtures/plugins/prisma:\nconfig\nnode_modules\npackage.json\nprisma\nprisma-multi-schema\nprisma.config.ts\n\nfixtures/plugins/prisma2:\nnode_modules\npackage.json\nprisma\nschema.prisma\nfixtures/plugins/astro-db/node_modules/astro/package.json:3:  \"bin\": \"index.js\"\nfixtures/plugins/astro-sharp-image-service/node_modules/astro/package.json:3:  \"bin\": \"index.js\"\nfixtures/plugins/astro/node_modules/astro/package.json:3:  \"bin\": \"index.js\"\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064216491,
+              "ran": 1796064217584,
+              "completed": 1796064217883
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "end": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0063311,
+        "tokens": {
+          "input": 2,
+          "output": 204,
+          "reasoning": 0,
+          "cache": {
+            "read": 32196,
+            "write": 427
+          }
+        }
+      },
+      {
+        "id": "msg_22dc50b80001TCR16HbKwlylxG",
+        "time": {
+          "created": 1796064217986,
+          "firstToken": 1796064219412,
+          "streamed": 1796064220112,
+          "completed": 1796064220218
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Fixtures use fake `node_modules` with `bin`. I'll add one for `@tailwindcss/cli`."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_012uKJkBj7dQJCYg8aMF3vh5",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd /Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/fixtures/plugins && cat tailwind/node_modules/tailwindcss/package.json; ls tailwind/node_modules tailwind/node_modules/*; cat astro/node_modules/astro/package.json"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"tailwindcss\",\n  \"bin\": \"./cli.js\"\n}\ntailwind/node_modules:\ntailwindcss\n\ntailwind/node_modules/tailwindcss:\npackage.json\n{\n  \"name\": \"astro\",\n  \"bin\": \"index.js\"\n}\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064219414,
+              "ran": 1796064220111,
+              "completed": 1796064220127
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "end": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0075488000000000005,
+        "tokens": {
+          "input": 2,
+          "output": 190,
+          "reasoning": 0,
+          "cache": {
+            "read": 32623,
+            "write": 953
+          }
+        }
+      },
+      {
+        "id": "msg_22dc51440001pZrg9X1zHmjPd3",
+        "time": {
+          "created": 1796064220226,
+          "firstToken": 1796064221321,
+          "streamed": 1796064222018,
+          "completed": 1796064222179
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01XM753bUB7DSjLpdfo5HBwE",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json",
+                "content": "{\n  \"name\": \"@tailwindcss/cli\",\n  \"bin\": {\n    \"tailwindcss\": \"./dist/index.mjs\"\n  }\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064221321,
+              "ran": 1796064222017,
+              "completed": 1796064222020
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "0ec81d3db83c15f57bcc0d63c5ae46480e37f000",
+          "end": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "files": [
+            "packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.005904100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 182,
+          "reasoning": 0,
+          "cache": {
+            "read": 33576,
+            "write": 289
+          }
+        }
+      },
+      {
+        "id": "msg_22dc51be9001fKWUOF2S8W5h3O",
+        "time": {
+          "created": 1796064222187,
+          "firstToken": 1796064223759,
+          "streamed": 1796064224874,
+          "completed": 1796064225826
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01VF1HRoGAZivR68dhNMy1uG",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/plugins/tailwind4.test.ts test/plugins/tailwind.test.ts test/plugins/tailwind2.test.ts test/plugins/tailwind3.test.ts test/plugins/postcss 2>&1 | tail -8; git status --short; cd fixtures/plugins/tailwind4 && bun ../../../src/cli.ts; git stash -q -- ../../../src; bun ../../../src/cli.ts; git stash pop -q",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 10 pass\n 0 fail\nRan 10 tests across 10 files. [346.00ms]\n M src/plugins/tailwind/index.ts\n?? fixtures/plugins/tailwind4/\n?? test/plugins/tailwind4.test.ts\nUnused files (2)\nsrc/theme.css \nsrc/tokens.css\nUnused devDependencies (2)\ntailwindcss              package.json:7:6\n@acmecorp/tailwind-base  package.json:9:6\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064223759,
+              "ran": 1796064224873,
+              "completed": 1796064225717
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "end": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0065355,
+        "tokens": {
+          "input": 2,
+          "output": 256,
+          "reasoning": 0,
+          "cache": {
+            "read": 33865,
+            "write": 234
+          }
+        }
+      },
+      {
+        "id": "msg_22dc52a2c001Hlm1yLeFoUHaFy",
+        "time": {
+          "created": 1796064225838,
+          "firstToken": 1796064227129,
+          "streamed": 1796064228013,
+          "completed": 1796064228215
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSpwcKEAgUGAI4AUIIdGhpbmtpbmcSDLL+c57lXaytVjtYAhoMJlm4FHYRtshsMlH9IjBIQmV08WZFIjiCCjUkexDkBr8jlAPNi5tVQk19AwoYmYaPZ8HzT9O0A/hITrb/RxcqxAbbsSwc1VUbVgj+96VfMxXWDgZV5Jt4uWQvq0ydMNp2nOjzLJ3qrp1+VTmNm90+7GANlu8wLuBCGHjo5ZWZM75YNtw6QF44aTWzbPXxjKXpnsr5BRUudInyoAP2R3NcYM8OTQTKbVzRmTrI8Y6Ds0QGyiKKRZqt3GRqGzdcd7qpCg/o3PpEc/jgVDln54y/d5xboVU/q3WxYV1cYXlIzzYijBdg0UIYu/W6flZm97dRjIQQBm4vxHsl6+ymXGAxxt0PgXM0+4kg8ciEe2GyrTg1rFlxLvSNXbIU/4DTXewcBOgwzhMrxK5+K08mkKkrkDbifSuCS+3L55NKVXcjv5z+XsHPp749tywzDj2wiMkNZa+3pwNcxoL8vbRznuS88U9DO6WrHb0EN7sldtDR7NqpmYl7VfQzlj3pLy/vnB62kDZKmoWReWaNzN3HzHtHkXOn2jVRePJPLy5tgMI9CBNzpMEj8KmLd2jqrRRNooJUG7mTImUACr6tyx/sQz43RIX+UBVcCE+DkrDAINMoYLFAmx9BNIhWqFomGBZa2eYtP1jUaye11nAmZe0SRhUC91oljJ8Qlz0oQnEpjSB5OZkvQpNBoS/vYztmNCig/Rd/hLGvwvqQsUp8GkRxgeLbu+wXlHo8hP6wdeeNZkcRcKMEKCaClgvfShDhSGq2aXOwQULRimnNQWUMpEDXLtWz41dbRFtzR0Bbu6QDegFARey4hbJk95zs0q6gtbZgZkwn9VB9Ryn+5JZKSZiLhdT1pKZf2yOIL7qNmfaHq6MUz7C0fFnySLYCk3oqR8DhAZc843a+TksfZmUJRk7S57Xu6YedgBHH9goLPNmaD/FtVE+0xzLSXGyNkWDtvxAvqmiNSKJsSrqkvjs2TgmKaI5CC2zyaAlYT1O1DRDZXGsPEo30yeKewJXemJdzAviGKhYGzQrqWHTxUXtBJXUKvCRiHOzdhv4sMlPSR35JIXfV/CEb2+jo1Pk3z6G0DGgLzvSn7eyhOSmxnBVomrIvKGOuHoZaAouprZktJ/H2kuKz7GZEbmZ/0LRfmvg3cHvu/35TZkWi2EdlYulndB6fQWf9Mdofk3qLY2v6wRMKtQ82+l86HLEbRhgB"
+            },
+            "time": {
+              "created": 1796064227129,
+              "completed": 1796064227749
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01KmKvCxVqwmyXRCkaKwdo2o",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pnpm build 2>&1 | tail -5; cd ../.. && pnpm run ci 2>&1 | tail -8; git status --short",
+                "workdir": "/Users/Shared/opencode-study/active/knip-9ae5feed/packages/knip",
+                "timeout": 240000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "zsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n M packages/knip/src/plugins/tailwind/index.ts\n?? packages/knip/fixtures/plugins/tailwind4/\n?? packages/knip/test/plugins/tailwind4.test.ts\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064227750,
+              "ran": 1796064228013,
+              "completed": 1796064228128
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "end": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0066764,
+        "tokens": {
+          "input": 2,
+          "output": 170,
+          "reasoning": 46,
+          "cache": {
+            "read": 34099,
+            "write": 441
+          }
+        }
+      },
+      {
+        "id": "msg_22dc5337e001OgGlk4t5294fWQ",
+        "time": {
+          "created": 1796064228224,
+          "firstToken": 1796064233407,
+          "streamed": 1796064233414,
+          "completed": 1796064233518
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Knip now picks up the stylesheet passed to the Tailwind CLI with `-i` or `--input`, so it no longer reports that file as unused. I couldn't run `pnpm build` or `pnpm run ci` because `pnpm` isn't installed here, so type-checking and lint haven't been run. The new test and the existing Tailwind and PostCSS plugin tests pass under `bun test`.\n\nThe change is in `packages/knip/src/plugins/tailwind/index.ts`. The plugin now parses `tailwindcss` commands in scripts and marks the `-i` / `--input` file as an entry. From there Knip follows the `@import`, `@plugin` and `@config` lines inside it. That is why the `tailwindcss` dependency is no longer reported as unused either.\n\nI added a fixture, `fixtures/plugins/tailwind4`, and a test, `test/plugins/tailwind4.test.ts`. The fixture's script is `tailwindcss -i src/theme.css -o dist/styles.css`, and the stylesheet imports `tailwindcss`, a second CSS file and a plugin. Without the fix, Knip reports both CSS files as unused plus two unused devDependencies. With it, the fixture is clean.\n\nTwo things the fix does not cover:\n- **Unlisted binary:** In Tailwind v4 the `tailwindcss` binary comes from `@tailwindcss/cli`, not the `tailwindcss` package. If a project lists only `tailwindcss`, as the reproduction seems to, Knip will probably still report the binary as unlisted. That looks like correct behaviour to me. The fixture lists `@tailwindcss/cli` for this reason.\n- **Auto-detected stylesheets:** I didn't change how Knip treats stylesheets that `@tailwindcss/vite` finds automatically. That case is only covered if the CSS file is imported from JS/TS or passed to the CLI."
+          }
+        ],
+        "snapshot": {
+          "start": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "end": "8e38157970d2a0770ce709177a69d35f97457b25",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.010688,
+        "tokens": {
+          "input": 2,
+          "output": 642,
+          "reasoning": 0,
+          "cache": {
+            "read": 34540,
+            "write": 324
+          }
+        }
+      },
+      {
+        "id": "msg_22dc548350018Z6z6GpDE1zTI2",
+        "time": {
+          "created": 1796064233525
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

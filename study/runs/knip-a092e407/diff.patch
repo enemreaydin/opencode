@@ -1,0 +1,141 @@
+diff --git a/packages/knip/fixtures/entry/include-entry-exports-script-workspace/knip.json b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/knip.json
+new file mode 100644
+index 00000000..268abd25
+--- /dev/null
++++ b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/knip.json
+@@ -0,0 +1,9 @@
++{
++  "includeEntryExports": true,
++  "workspaces": {
++    "packages/app": {
++      "entry": ["src/main.ts"],
++      "project": ["src/**/*.ts"]
++    }
++  }
++}
+diff --git a/packages/knip/fixtures/entry/include-entry-exports-script-workspace/package.json b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/package.json
+new file mode 100644
+index 00000000..7915f5fb
+--- /dev/null
++++ b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@fixtures/include-entry-exports-script-workspace",
++  "private": true,
++  "type": "module",
++  "workspaces": ["packages/*"],
++  "scripts": {
++    "dev": "node packages/app/src/main.ts"
++  }
++}
+diff --git a/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/package.json b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/package.json
+new file mode 100644
+index 00000000..2902046f
+--- /dev/null
++++ b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/app",
++  "private": true,
++  "type": "module",
++  "version": "0.0.0"
++}
+diff --git a/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/src/main.ts b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/src/main.ts
+new file mode 100644
+index 00000000..c8ab052c
+--- /dev/null
++++ b/packages/knip/fixtures/entry/include-entry-exports-script-workspace/packages/app/src/main.ts
+@@ -0,0 +1 @@
++export const unusedExport = 1;
+diff --git a/packages/knip/src/ProjectPrincipal.ts b/packages/knip/src/ProjectPrincipal.ts
+index ab2a9e39..06dc1df3 100644
+--- a/packages/knip/src/ProjectPrincipal.ts
++++ b/packages/knip/src/ProjectPrincipal.ts
+@@ -31,6 +31,7 @@ export class ProjectPrincipal {
+   projectPaths = new Set<string>();
+   programPaths = new Set<string>();
+   skipExportsAnalysis = new Set<string>();
++  private userEntryPaths = new Set<string>();
+ 
+   pluginCtx: PluginVisitorContext = {
+     filePath: '',
+@@ -160,16 +161,24 @@ export class ProjectPrincipal {
+     return this.extensions.has(extname(filePath));
+   }
+ 
+-  addEntryPath(filePath: string, options?: { skipExportsAnalysis: boolean }) {
++  addEntryPath(filePath: string, options?: { skipExportsAnalysis?: boolean; isUserDefined?: boolean }) {
+     if (!isInNodeModules(filePath) && this.hasAcceptedExtension(filePath)) {
+       this.entryPaths.add(filePath);
+       this.projectPaths.add(filePath);
+-      if (options?.skipExportsAnalysis) this.skipExportsAnalysis.add(filePath);
++      if (options?.isUserDefined) {
++        this.userEntryPaths.add(filePath);
++        this.skipExportsAnalysis.delete(filePath);
++      } else if (options?.skipExportsAnalysis && !this.userEntryPaths.has(filePath)) {
++        this.skipExportsAnalysis.add(filePath);
++      }
+       this.onPathAdded?.(filePath);
+     }
+   }
+ 
+-  addEntryPaths(filePaths: Set<string> | string[], options?: { skipExportsAnalysis: boolean }) {
++  addEntryPaths(
++    filePaths: Set<string> | string[],
++    options?: { skipExportsAnalysis?: boolean; isUserDefined?: boolean }
++  ) {
+     for (const filePath of filePaths) this.addEntryPath(filePath, options);
+   }
+ 
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index c394140e..4819ec65 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -353,11 +353,16 @@ export async function build({
+     }
+ 
+     if (!options.isProduction) {
+-      const hints = worker.getConfigurationHints('entry', userEntryPatterns, userEntryPaths, principal.entryPaths);
++      let includedEntryPaths = principal.entryPaths;
++      if (config.isIncludeEntryExports) {
++        includedEntryPaths = new Set();
++        for (const p of principal.entryPaths) if (!principal.skipExportsAnalysis.has(p)) includedEntryPaths.add(p);
++      }
++      const hints = worker.getConfigurationHints('entry', userEntryPatterns, userEntryPaths, includedEntryPaths);
+       for (const hint of hints) collector.addConfigurationHint(hint);
+     }
+ 
+-    principal.addEntryPaths(userEntryPaths);
++    principal.addEntryPaths(userEntryPaths, { isUserDefined: true });
+ 
+     if (options.isUseTscFiles && isFile) {
+       const isIgnoredWorkspace = chief.createIgnoredWorkspaceMatcher(name, dir);
+diff --git a/packages/knip/test/entry/include-entry-exports-script-workspace.test.ts b/packages/knip/test/entry/include-entry-exports-script-workspace.test.ts
+new file mode 100644
+index 00000000..461066e8
+--- /dev/null
++++ b/packages/knip/test/entry/include-entry-exports-script-workspace.test.ts
+@@ -0,0 +1,23 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/entry/include-entry-exports-script-workspace');
++
++test('Report unused exports in workspace entry file that is also referenced by root script', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters, configurationHints } = await main(options);
++
++  assert(issues.exports['packages/app/src/main.ts'].unusedExport);
++  assert.deepEqual(configurationHints, []);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    exports: 1,
++    processed: 1,
++    total: 1,
++  });
++});

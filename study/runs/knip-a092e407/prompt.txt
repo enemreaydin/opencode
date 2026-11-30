@@ -1,0 +1,92 @@
+fix: honor explicit entry export analysis
+
+Issue: includeEntryExports has no effect when a package.json script makes the file an entry (monorepo)
+
+### Summary
+
+With `includeEntryExports: true`, a dead export in a workspace entry file is reported — **unless** a `package.json` script in the root workspace also references that file. Adding the script silently switches the export back to exempt, and knip then advises removing the `entry` pattern that would have covered it.
+
+The two arms below differ by **one line** in the root `package.json`.
+
+### Versions
+
+| | |
+|---|---|
+| knip | 6.32.2 |
+| node | v22.22.2 |
+| typescript | 6.0.3 |
+| OS | Linux 6.8.0 |
+
+### Reproduction
+
+```bash
+mkdir -p repro/packages/app/src && cd repro
+
+cat > package.json <<'JSON'
+{
+  "name": "knip-entry-exports-repro",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": { "dev": "node packages/app/src/main.ts" },
+  "devDependencies": { "knip": "6.32.2", "typescript": "6.0.3" }
+}
+JSON
+
+cat > packages/app/package.json <<'JSON'
+{ "name": "@repro/app", "private": true, "type": "module", "version": "0.0.0" }
+JSON
+
+cat > knip.jsonc <<'JSON'
+{
+  "includeEntryExports": true,
+  "workspaces": {
+    "packages/app": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] }
+  }
+}
+JSON
+
+printf 'export const DEAD = 1\n' > packages/app/src/main.ts
+
+npm install
+npx knip --no-progress          # arm 1
+```
+
+### Arm 1 — with the root script
+
+```
+Configuration hints (1)
+src/main.ts  packages/app  knip.jsonc  Remove redundant entry pattern
+```
+exit 0. **`DEAD` is not reported.**
+
+### Arm 2 — delete `"scripts"` from the root `package.json`, change nothing else
+
+```
+Unused exports (1)
+DEAD  packages/app/src/main.ts:1:14
+```
+exit 1. **`DEAD` is reported.**
+
+`includeEntryExports: true` and `entry: ["src/main.ts"]` are identical in both arms.
+
+### Expected
+
+Arm 1 reports `DEAD`, like arm 2. The file is a declared entry of `packages/app` and `includeEntryExports` is on.
+
+### Why this is easy to miss
+
+Two things compound:
+
+1. The exemption is invisible — knip exits 0 and says nothing about the export.
+2. The hint actively pushes you toward it: `Remove redundant entry pattern` names the very declaration that, on its own, would have made the export checked.
+
+### Where it was found
+
+A pnpm monorepo whose root `package.json` has `"dev": "tsx packages/tui/src/main.tsx"` and `"exec": "tsx packages/cli/src/main.ts"`. All four such files were exempt from the dead-export gate while the config asked for the opposite. Narrowed from that repo to the fixture above; I also checked and could **not** reproduce with a single package, with an auto-discovered entry, or with a workspace entry alone — the root-script reference is the trigger.
+
+### Possibly intended?
+
+If a script-derived entry is deliberately treated as a public surface, that would explain it — but then `includeEntryExports` cannot mean what the name says for those files, and the "redundant entry pattern" hint is misleading. Happy to be told this is by design; in that case documenting the interaction would be enough.
+
+I did not find an existing issue for this: #1442 requests the capability that `includeEntryExports` now provides, and #564 discusses the option with `.js` files.

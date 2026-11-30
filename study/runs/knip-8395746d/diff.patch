@@ -1,0 +1,219 @@
+diff --git a/packages/knip/fixtures/plugins/evalite/evalite.config.ts b/packages/knip/fixtures/plugins/evalite/evalite.config.ts
+new file mode 100644
+index 000000000..aa5e5a3f1
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/evalite.config.ts
+@@ -0,0 +1,6 @@
++import { defineConfig } from 'evalite/config';
++
++export default defineConfig({
++  testTimeout: 60000,
++  setupFiles: ['./setup/load-env.ts', 'dotenv/config'],
++});
+diff --git a/packages/knip/fixtures/plugins/evalite/evals/capitals.eval.ts b/packages/knip/fixtures/plugins/evalite/evals/capitals.eval.ts
+new file mode 100644
+index 000000000..151b85068
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/evals/capitals.eval.ts
+@@ -0,0 +1,8 @@
++import { evalite } from 'evalite';
++import { capitalOf } from '../src/capitals.ts';
++
++evalite('Capitals', {
++  data: () => [{ input: 'France', expected: 'Paris' }],
++  task: input => capitalOf(input),
++  scorers: [],
++});
+diff --git a/packages/knip/fixtures/plugins/evalite/evals/greetings.eval.mts b/packages/knip/fixtures/plugins/evalite/evals/greetings.eval.mts
+new file mode 100644
+index 000000000..18a152a30
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/evals/greetings.eval.mts
+@@ -0,0 +1,8 @@
++import { evalite } from 'evalite';
++import { greet } from '../src/greetings.ts';
++
++evalite('Greetings', {
++  data: () => [{ input: 'Alice', expected: 'Hello, Alice' }],
++  task: input => greet(input),
++  scorers: [],
++});
+diff --git a/packages/knip/fixtures/plugins/evalite/node_modules/evalite/package.json b/packages/knip/fixtures/plugins/evalite/node_modules/evalite/package.json
+new file mode 100644
+index 000000000..be00c0601
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/node_modules/evalite/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "evalite",
++  "bin": {
++    "evalite": "./dist/bin.js"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/evalite/package.json b/packages/knip/fixtures/plugins/evalite/package.json
+new file mode 100644
+index 000000000..b90f77140
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@fixtures/evalite",
++  "scripts": {
++    "eval": "evalite",
++    "eval:watch": "evalite watch"
++  },
++  "devDependencies": {
++    "dotenv": "*",
++    "evalite": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/evalite/setup/load-env.ts b/packages/knip/fixtures/plugins/evalite/setup/load-env.ts
+new file mode 100644
+index 000000000..3c5515af2
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/setup/load-env.ts
+@@ -0,0 +1 @@
++export const loadEnv = () => {};
+diff --git a/packages/knip/fixtures/plugins/evalite/src/capitals.ts b/packages/knip/fixtures/plugins/evalite/src/capitals.ts
+new file mode 100644
+index 000000000..8b8faaf96
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/src/capitals.ts
+@@ -0,0 +1 @@
++export const capitalOf = (country: string) => country;
+diff --git a/packages/knip/fixtures/plugins/evalite/src/greetings.ts b/packages/knip/fixtures/plugins/evalite/src/greetings.ts
+new file mode 100644
+index 000000000..a4927fec3
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/src/greetings.ts
+@@ -0,0 +1 @@
++export const greet = (name: string) => name;
+diff --git a/packages/knip/fixtures/plugins/evalite/src/unused.ts b/packages/knip/fixtures/plugins/evalite/src/unused.ts
+new file mode 100644
+index 000000000..7d2886431
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/evalite/src/unused.ts
+@@ -0,0 +1 @@
++export const unused = 1;
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 34cf6e3ee..f95d3c61f 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -576,6 +576,10 @@
+           "title": "ESLint plugin configuration (https://knip.dev/reference/plugins/eslint)",
+           "$ref": "#/definitions/plugin"
+         },
++        "evalite": {
++          "title": "Evalite plugin configuration (https://knip.dev/reference/plugins/evalite)",
++          "$ref": "#/definitions/plugin"
++        },
+         "eve": {
+           "title": "eve plugin configuration (https://knip.dev/reference/plugins/eve)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/evalite/index.ts b/packages/knip/src/plugins/evalite/index.ts
+new file mode 100644
+index 000000000..fe99b1d2f
+--- /dev/null
++++ b/packages/knip/src/plugins/evalite/index.ts
+@@ -0,0 +1,35 @@
++import type { IsPluginEnabled, Plugin, ResolveFromAST } from '../../types/config.ts';
++import { collectPropertyValues } from '../../typescript/ast-helpers.ts';
++import { toDeferResolve, toEntry } from '../../util/input.ts';
++import { hasDependency } from '../../util/plugin.ts';
++
++// https://www.evalite.dev/guides/configuration
++// https://github.com/mattpocock/evalite/blob/v0.19.0/packages/evalite/src/config.ts#L27-L32
++// https://github.com/mattpocock/evalite/blob/v0.19.0/packages/evalite/src/run-evalite.ts#L256
++
++const title = 'Evalite';
++
++const enablers = ['evalite'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const config = ['evalite.config.{ts,mts,js,mjs}'];
++
++const entry = ['**/*.eval.?(m)ts'];
++
++const resolveFromAST: ResolveFromAST = program => {
++  const inputs = Array.from(entry, id => toEntry(id));
++  for (const specifier of collectPropertyValues(program, 'setupFiles')) inputs.push(toDeferResolve(specifier));
++  return inputs;
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  config,
++  entry,
++  resolveFromAST,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 93bc09380..1da82f830 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -35,6 +35,7 @@ import { default as electronVite } from './electron-vite/index.ts';
+ import { default as eleventy } from './eleventy/index.ts';
+ import { default as esbuild } from './esbuild/index.ts';
+ import { default as eslint } from './eslint/index.ts';
++import { default as evalite } from './evalite/index.ts';
+ import { default as eve } from './eve/index.ts';
+ import { default as execa } from './execa/index.ts';
+ import { default as expo } from './expo/index.ts';
+@@ -240,6 +241,7 @@ export const Plugins = {
+   eleventy,
+   esbuild,
+   eslint,
++  evalite,
+   eve,
+   execa,
+   expo,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index 21a8016ce..1c8916edf 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -36,6 +36,7 @@ export type PluginName =
+   | 'eleventy'
+   | 'esbuild'
+   | 'eslint'
++  | 'evalite'
+   | 'eve'
+   | 'execa'
+   | 'expo'
+@@ -241,6 +242,7 @@ export const pluginNames = [
+   'eleventy',
+   'esbuild',
+   'eslint',
++  'evalite',
+   'eve',
+   'execa',
+   'expo',
+diff --git a/packages/knip/test/plugins/evalite.test.ts b/packages/knip/test/plugins/evalite.test.ts
+new file mode 100644
+index 000000000..b25cae4d9
+--- /dev/null
++++ b/packages/knip/test/plugins/evalite.test.ts
+@@ -0,0 +1,20 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/evalite');
++
++test('Find dependencies with the evalite plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    processed: 7,
++    total: 7,
++  });
++});

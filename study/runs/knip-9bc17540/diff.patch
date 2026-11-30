@@ -1,0 +1,320 @@
+diff --git a/packages/knip/fixtures/plugins/unplugin-icons/index.ts b/packages/knip/fixtures/plugins/unplugin-icons/index.ts
+new file mode 100644
+index 00000000..855e8b92
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-icons/index.ts
+@@ -0,0 +1,5 @@
++import IconsResolver from 'unplugin-icons/resolver';
++import IconHome from '~icons/mdi/home';
++import IconUserRaw from '~icons/carbon/user?raw';
++
++console.log(IconsResolver, IconHome, IconUserRaw);
+diff --git a/packages/knip/fixtures/plugins/unplugin-icons/package.json b/packages/knip/fixtures/plugins/unplugin-icons/package.json
+new file mode 100644
+index 00000000..4bbcd4a7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/unplugin-icons/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/unplugin-icons",
++  "dependencies": {
++    "unplugin-icons": "*"
++  },
++  "devDependencies": {
++    "@iconify-json/carbon": "*",
++    "@iconify-json/mdi": "*",
++    "@iconify/json": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/vite-plugin-pages/index.ts b/packages/knip/fixtures/plugins/vite-plugin-pages/index.ts
+new file mode 100644
+index 00000000..04a89dfc
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vite-plugin-pages/index.ts
+@@ -0,0 +1,3 @@
++import routes from '~pages';
++
++console.log(routes);
+diff --git a/packages/knip/fixtures/plugins/vite-plugin-pages/package.json b/packages/knip/fixtures/plugins/vite-plugin-pages/package.json
+new file mode 100644
+index 00000000..797556a9
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vite-plugin-pages/package.json
+@@ -0,0 +1,7 @@
++{
++  "name": "@plugins/vite-plugin-pages",
++  "dependencies": {
++    "vite-plugin-pages": "*",
++    "vue": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/vite-plugin-pages/src/orphan.vue b/packages/knip/fixtures/plugins/vite-plugin-pages/src/orphan.vue
+new file mode 100644
+index 00000000..821f4c06
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vite-plugin-pages/src/orphan.vue
+@@ -0,0 +1,3 @@
++<template>
++  <h1>Orphan</h1>
++</template>
+diff --git a/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/about.vue b/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/about.vue
+new file mode 100644
+index 00000000..484c798b
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/about.vue
+@@ -0,0 +1,3 @@
++<template>
++  <h1>About</h1>
++</template>
+diff --git a/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/index.vue b/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/index.vue
+new file mode 100644
+index 00000000..bdd7d3e3
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/vite-plugin-pages/src/pages/index.vue
+@@ -0,0 +1,3 @@
++<template>
++  <h1>Home</h1>
++</template>
+diff --git a/packages/knip/schema.json b/packages/knip/schema.json
+index 3fd32736..70f1a8e6 100644
+--- a/packages/knip/schema.json
++++ b/packages/knip/schema.json
+@@ -966,6 +966,10 @@
+           "title": "unplugin-auto-import plugin configuration (https://knip.dev/reference/plugins/unplugin-auto-import)",
+           "$ref": "#/definitions/plugin"
+         },
++        "unplugin-icons": {
++          "title": "unplugin-icons plugin configuration (https://knip.dev/reference/plugins/unplugin-icons)",
++          "$ref": "#/definitions/plugin"
++        },
+         "unplugin-vue-components": {
+           "title": "unplugin-vue-components plugin configuration (https://knip.dev/reference/plugins/unplugin-vue-components)",
+           "$ref": "#/definitions/plugin"
+@@ -994,6 +998,10 @@
+           "title": "vite plugin configuration (https://knip.dev/reference/plugins/vite)",
+           "$ref": "#/definitions/plugin"
+         },
++        "vite-plugin-pages": {
++          "title": "vite-plugin-pages plugin configuration (https://knip.dev/reference/plugins/vite-plugin-pages)",
++          "$ref": "#/definitions/plugin"
++        },
+         "vite-plugin-vue-layouts-next": {
+           "title": "vite-plugin-vue-layouts-next plugin configuration (https://knip.dev/reference/plugins/vite-plugin-vue-layouts-next)",
+           "$ref": "#/definitions/plugin"
+diff --git a/packages/knip/src/plugins/index.ts b/packages/knip/src/plugins/index.ts
+index 489dd964..b1953256 100644
+--- a/packages/knip/src/plugins/index.ts
++++ b/packages/knip/src/plugins/index.ts
+@@ -145,6 +145,7 @@ import { default as typescript } from './typescript/index.ts';
+ import { default as unbuild } from './unbuild/index.ts';
+ import { default as unocss } from './unocss/index.ts';
+ import { default as unpluginAutoImport } from './unplugin-auto-import/index.ts';
++import { default as unpluginIcons } from './unplugin-icons/index.ts';
+ import { default as unpluginVueComponents } from './unplugin-vue-components/index.ts';
+ import { default as unpluginVueMarkdown } from './unplugin-vue-markdown/index.ts';
+ import { default as unpluginVueRouter } from './unplugin-vue-router/index.ts';
+@@ -152,6 +153,7 @@ import { default as vercel } from './vercel/index.ts';
+ import { default as vercelOg } from './vercel-og/index.ts';
+ import { default as vike } from './vike/index.ts';
+ import { default as vite } from './vite/index.ts';
++import { default as vitePluginPages } from './vite-plugin-pages/index.ts';
+ import { default as vitePluginVueLayoutsNext } from './vite-plugin-vue-layouts-next/index.ts';
+ import { default as vitepress } from './vitepress/index.ts';
+ import { default as vitest } from './vitest/index.ts';
+@@ -313,6 +315,7 @@ export const Plugins = {
+   unbuild,
+   unocss,
+   'unplugin-auto-import': unpluginAutoImport,
++  'unplugin-icons': unpluginIcons,
+   'unplugin-vue-components': unpluginVueComponents,
+   'unplugin-vue-markdown': unpluginVueMarkdown,
+   'unplugin-vue-router': unpluginVueRouter,
+@@ -320,6 +323,7 @@ export const Plugins = {
+   'vercel-og': vercelOg,
+   vike,
+   vite,
++  'vite-plugin-pages': vitePluginPages,
+   'vite-plugin-vue-layouts-next': vitePluginVueLayoutsNext,
+   vitepress,
+   vitest,
+diff --git a/packages/knip/src/plugins/unplugin-icons/index.ts b/packages/knip/src/plugins/unplugin-icons/index.ts
+new file mode 100644
+index 00000000..2d020bda
+--- /dev/null
++++ b/packages/knip/src/plugins/unplugin-icons/index.ts
+@@ -0,0 +1,30 @@
++import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
++import { type Input, toDependency, toIgnore } from '../../util/input.ts';
++import { hasDependency } from '../../util/plugin.ts';
++
++// https://github.com/unplugin/unplugin-icons
++
++const title = 'unplugin-icons';
++
++const enablers = ['unplugin-icons'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const isIconSet = (name: string) => name === '@iconify/json' || name.startsWith('@iconify-json/');
++
++const resolve: Resolve = ({ manifest }) => {
++  const inputs: Input[] = [toIgnore('^~icons/', 'unresolved')];
++  for (const dependencies of [manifest.dependencies, manifest.devDependencies]) {
++    for (const name in dependencies) if (isIconSet(name)) inputs.push(toDependency(name));
++  }
++  return inputs;
++};
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  resolve,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/plugins/vite-plugin-pages/index.ts b/packages/knip/src/plugins/vite-plugin-pages/index.ts
+new file mode 100644
+index 00000000..3f856cea
+--- /dev/null
++++ b/packages/knip/src/plugins/vite-plugin-pages/index.ts
+@@ -0,0 +1,25 @@
++import type { IsPluginEnabled, Plugin, Resolve } from '../../types/config.ts';
++import { toIgnore } from '../../util/input.ts';
++import { hasDependency } from '../../util/plugin.ts';
++
++// https://github.com/hannoeru/vite-plugin-pages
++
++const title = 'vite-plugin-pages';
++
++const enablers = ['vite-plugin-pages'];
++
++const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
++
++const production = ['src/pages/**/*.{vue,js,jsx,ts,tsx}'];
++
++const resolve: Resolve = () => [toIgnore('^~(react-|solid-)?pages$', 'unresolved')];
++
++const plugin: Plugin = {
++  title,
++  enablers,
++  isEnabled,
++  production,
++  resolve,
++};
++
++export default plugin;
+diff --git a/packages/knip/src/schema/plugins.ts b/packages/knip/src/schema/plugins.ts
+index 95515c6d..3765b895 100644
+--- a/packages/knip/src/schema/plugins.ts
++++ b/packages/knip/src/schema/plugins.ts
+@@ -159,6 +159,7 @@ export const pluginsSchema = z.object({
+   unbuild: pluginSchema,
+   unocss: pluginSchema,
+   'unplugin-auto-import': pluginSchema,
++  'unplugin-icons': pluginSchema,
+   'unplugin-vue-components': pluginSchema,
+   'unplugin-vue-markdown': pluginSchema,
+   'unplugin-vue-router': pluginSchema,
+@@ -166,6 +167,7 @@ export const pluginsSchema = z.object({
+   'vercel-og': pluginSchema,
+   vike: pluginSchema,
+   vite: pluginSchema,
++  'vite-plugin-pages': pluginSchema,
+   'vite-plugin-vue-layouts-next': pluginSchema,
+   vitepress: pluginSchema,
+   vitest: pluginSchema,
+diff --git a/packages/knip/src/types/PluginNames.ts b/packages/knip/src/types/PluginNames.ts
+index d54d6e31..ef30c5ef 100644
+--- a/packages/knip/src/types/PluginNames.ts
++++ b/packages/knip/src/types/PluginNames.ts
+@@ -146,6 +146,7 @@ export type PluginName =
+   | 'unbuild'
+   | 'unocss'
+   | 'unplugin-auto-import'
++  | 'unplugin-icons'
+   | 'unplugin-vue-components'
+   | 'unplugin-vue-markdown'
+   | 'unplugin-vue-router'
+@@ -153,6 +154,7 @@ export type PluginName =
+   | 'vercel-og'
+   | 'vike'
+   | 'vite'
++  | 'vite-plugin-pages'
+   | 'vite-plugin-vue-layouts-next'
+   | 'vitepress'
+   | 'vitest'
+@@ -314,6 +316,7 @@ export const pluginNames = [
+   'unbuild',
+   'unocss',
+   'unplugin-auto-import',
++  'unplugin-icons',
+   'unplugin-vue-components',
+   'unplugin-vue-markdown',
+   'unplugin-vue-router',
+@@ -321,6 +324,7 @@ export const pluginNames = [
+   'vercel-og',
+   'vike',
+   'vite',
++  'vite-plugin-pages',
+   'vite-plugin-vue-layouts-next',
+   'vitepress',
+   'vitest',
+diff --git a/packages/knip/test/plugins/unplugin-icons.test.ts b/packages/knip/test/plugins/unplugin-icons.test.ts
+new file mode 100644
+index 00000000..d1597f24
+--- /dev/null
++++ b/packages/knip/test/plugins/unplugin-icons.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/unplugin-icons');
++
++test('Find dependencies with the unplugin-icons plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 1,
++    total: 1,
++  });
++});
+diff --git a/packages/knip/test/plugins/vite-plugin-pages.test.ts b/packages/knip/test/plugins/vite-plugin-pages.test.ts
+new file mode 100644
+index 00000000..1f88ec3f
+--- /dev/null
++++ b/packages/knip/test/plugins/vite-plugin-pages.test.ts
+@@ -0,0 +1,27 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/vite-plugin-pages');
++
++test('Mark file-based routes as entries with the vite-plugin-pages plugin', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  // Pages are discovered from the filesystem (no importer) → marked as entries, not unused.
++  assert(!('src/pages/index.vue' in issues.files));
++  assert(!('src/pages/about.vue' in issues.files));
++  // A `.vue` outside the pages folder has no importer → still reported.
++  assert('src/orphan.vue' in issues.files);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    files: 1,
++    dependencies: 2,
++    processed: 4,
++    total: 4,
++  });
++});

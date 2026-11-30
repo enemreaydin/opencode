@@ -1,0 +1,1889 @@
+[
+  {
+    "info": {
+      "id": "ses_dd23dded6ffeP5jyWxx5N6infv",
+      "projectID": "9589dfe22608da7d89f2613383da6db5826226d2",
+      "model": {
+        "id": "claude-sonnet-5-5",
+        "providerID": "anthropic",
+        "variant": "default"
+      },
+      "cost": 0.24557550000000003,
+      "tokens": {
+        "input": 36,
+        "output": 7118,
+        "reasoning": 1050,
+        "cache": {
+          "read": 581535,
+          "write": 42268
+        }
+      },
+      "outcome": "succeeded",
+      "time": {
+        "created": 1796064027004,
+        "updated": 1796064090764,
+        "busy": 1796064027174,
+        "idle": 1796064090768
+      },
+      "title": "knip-ba862a1f",
+      "location": {
+        "directory": "/Users/Shared/opencode-study/active/knip-ba862a1f"
+      }
+    },
+    "messages": [
+      {
+        "id": "msg_22dc2218c001Sk6EAoHxGSGs7D",
+        "time": {
+          "created": 1796064027185
+        },
+        "text": "Track require bindings through TypeScript wrappers\n\nIssue: 🐛 Destructured `require()` behind a type assertion (`as` / `satisfies`) reports used exports as unused\n\n### Prerequisites\n\n- [x] I'm using the latest version\n- [x] I've read the relevant [documentation](https://knip.dev)\n- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)\n- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)\n- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)\n\n### Reproduction url\n\nhttps://github.com/mrkcohen/knip-require-type-assertion-repro\n\n### Reproduction access\n\n- [x] I've made sure the reproduction is publicly accessible\n\n### Description of the issue\n\nA destructured `require()` stops counting as a use of the destructured names when the call is wrapped in a TypeScript type assertion. The exports are then reported as unused.\n\n```ts\n// OK\nconst { used_destructured } = require('./destructured');\n\n// `used_destructured_as` is reported as an unused export\nconst { used_destructured_as } = require('./destructured-as') as typeof import('./destructured-as');\n\n// `used_satisfies` is reported as an unused export\nconst { used_satisfies } = require('./destructured-satisfies') satisfies typeof import('./destructured-satisfies');\n```\n\n```sh\n$ npx knip@6.47.0\nUnused exports (2)\nused_destructured_as  destructured-as.ts:1:14\nused_satisfies        destructured-satisfies.ts:1:14\n```\n\nExpected: no issues, the same as the bare `require()` on the first line. `require(...) as typeof import(...)` is the usual way to get types for a `require()` in a TypeScript CommonJS codebase, typically for a lazy require inside a function.\n\n5.88.1 reports `used_destructured_as` too, so this isn't a v6 regression.\n\nThe cause looks like `handleVariableDeclarator` in `typescript/visitors/imports`: it only takes the destructuring path when `init` is itself the `require(...)` `CallExpression`. With the assertion, `init` is a `TSAsExpression` / `TSSatisfiesExpression`, so the call is only picked up by `handleCallExpression` as a `default` import. Unwrapping those wrapper nodes (and probably `TSNonNullExpression` and parentheses) before the check fixed it in a local patch. Happy to send a PR with a fixture if that's useful.\n\n> 🤖 Posted by [Claude Code](https://claude.com/claude-code)",
+        "files": [],
+        "type": "user"
+      },
+      {
+        "id": "msg_22dc22238001QG5ToLw5mU6M3O",
+        "time": {
+          "created": 1796064027196,
+          "firstToken": 1796064027967,
+          "streamed": 1796064028451,
+          "completed": 1796064028634
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01KYWPPzVV61AdwsBQM9Catg",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "handleVariableDeclarator",
+                "path": "packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 3 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts:\n  Line 56: export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolean, s: WalkState) {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts:\n  Line 44:   handleVariableDeclarator,\n\n  Line 586:     for (const decl of node.declarations) handleVariableDeclarator(decl, node.kind === 'var', state);\n"
+                }
+              ],
+              "metadata": {
+                "matches": 3,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064027968,
+              "ran": 1796064028164,
+              "completed": 1796064028203
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QMU6GXqVh9syrS7jVgZVHy",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/.agents/TESTS.md"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/.agents/TESTS.md, lines 1-103\n1: # Tests\n2: \n3: `packages/knip/test`, fixtures in `packages/knip/fixtures`. Most tests run\n4: `main()` on a fixture directory and assert on the returned `counters`/`issues`.\n5: \n6: ## Convention\n7: \n8: `test/<theme>/<leaf>.test.ts` ↔ `fixtures/<theme>/<leaf>`, passed as\n9: `resolve('fixtures/<theme>/<leaf>')` — `resolve` anchors at `packages/knip`, so\n10: the path is explicit, not relative to the test file.\n11: \n12: - A theme's base test uses the leaf `basic`.\n13: - `cli/`, `fix/`, `e2e/` intentionally reuse other themes' fixtures by their\n14:   full path (they test the reporter/fixer/toolchain, not the fixture).\n15: - Runtimes and platforms walk directories in different orders, so issue maps\n16:   like `issues.files` have no stable key order. Sort the keys before comparing\n17:   more than one.\n18: - Assert `assert.deepEqual(counters, { ...baseCounters, ...expected })`.\n19:   `baseCounters` zeroes every issue type, so assert on `issues.*` only for a\n20:   non-zero count or a specific identifier.\n21: - `counters.total` counts project files and `processed` analyzed files; neither\n22:   counts findings.\n23: \n24: ## Structure & placement\n25: \n26: Tests vary along four axes (mechanism · issue-type · config · scope) that a flat\n27: name can't capture. Each test is filed by its subject, first match wins — this\n28: is also the map:\n29: \n30: 1. Mechanism — graph construction / reference-following; asserts `counters`:\n31:    `re-exports`, `imports`, `namespaces`, `resolution`\n32:    (tsconfig/subpath/module-resolution), `compilers`, `language`\n33:    (jsx/jsdoc/commonjs/custom-elements).\n34: 2. Issue type — a reported finding (`issues.*`): `exports`, `dependencies`\n35:    (incl. peer, catalog, binaries), `types` (incl. enum members, dts).\n36: 3. Config / mode: `entry`, `ignore`, `ignore-exports-used-in-file`,\n37:    `tags-hints`, `plugin-config` (plugin entry & script parsing), `infra`\n38:    (gitignore, zero-config).\n39: 4. Scope: `workspaces` — only when the test is _about_ monorepo orchestration; a\n40:    workspace merely used to exercise a mechanism/issue stays with it (leaf\n41:    carries `-workspace`).\n42: \n43: So `imports` (does knip follow a syntax → `counters`) and `exports` (is an\n44: unused export reported → `issues`) are different axes, not competing categories.\n45: \n46: Outside the axis, by their own conventions: `plugins/` (one+ per plugin), `cli/`\n47: (flags & reporters via `exec`), `fix/` (`--fix` via `copyFixture`), `e2e/` (tsgo\n48: round-trip), `util/` & `graph-explorer/` (unit, no fixtures), `session/`.\n49: \n50: ## Fixtures\n51: \n52: - Extend an existing fixture whenever possible; several tests may share one\n53:   (e.g. a default and an `isProduction` run). Add a fixture only for a scenario\n54:   that can't coexist with existing ones, like a function vs an object config\n55:   export.\n56: - Use descriptive names like `module.ts` and `barrel.ts`, or a theme such as\n57:   fruits or animals to show relation/hierarchy. Avoid `foo` and other vague\n58:   names.\n59: - Use empty files when sufficient (e.g. to verify an import specifier or entry\n60:   file).\n61: - Use committed fixtures; don't generate fixture files at test time. Ignored\n62:   files and nested `.gitignore` files can be force-added.\n63: - Don't stretch a regression fixture whose shape exercises a specific heuristic;\n64:   add a minimal fixture for the new bug instead.\n65: - In workspace fixtures, cross-workspace imports reach source only through the\n66:   package's `exports` or committed `node_modules` symlinks. With only `main` the\n67:   edge silently drops, so confirm it before debugging analysis.\n68: \n69: ### Plugin fixtures\n70: \n71: - Plugin fixtures live in `fixtures/plugins/<plugin-name>*`.\n72: - Write readable tests. Cover a new config location with one or a few cases in a\n73:   committed fixture; don't enumerate every supported location, loop over cases\n74:   or generate config files at test time. Accepted loops are single `[false,\n75: true]` flags.\n76: - Use non-default file names in config fields (e.g. `input: 'src/app.ts'`, not\n77:   `'index.ts'` or `'main.ts'`) so the test verifies the plugin resolves them;\n78:   default entry patterns would pick those up regardless.\n79: - Keep function config fixtures realistic: check parameters in branch conditions\n80:   so a wrong value leaves an entry file unused. Don't `throw` to assert\n81:   parameters (an error drops all inputs of that config); reserve it for what\n82:   counters can't observe, like call counts.\n83: - Put files a config references where the config file's own directory wouldn't\n84:   resolve them, so the test exercises the plugin's path base.\n85: - Check that package names in plugin fixtures exist on npm; use `\"*\"` version.\n86: \n87: ## Running\n88: \n89: `scripts/run-test.js` globs files and hands the list to `bun test` / `node\n90: --test` (`--runtime`, default bun). CLI tests use `src/cli.ts` on bun but\n91: `dist/cli.js` on node; run `pnpm build` first, since a stale `dist` silently\n92: reports old behavior. Spawn the CLI only through the `exec` helper in\n93: `test/cli/`; a hand-rolled `spawnSync` of `src/cli.ts` breaks on the Node 20 CI\n94: legs. `pnpm build` type-checks `src` only, so type-check changed tests apart.\n95: \n96: - default → `test/**/*.test.ts`\n97: - `--smoke` → `test/!(cli|e2e|fix)/**` — everything except the heavy integration\n98:   groups (`cli` spawns the CLI, `e2e` runs tsgo, `fix` mutates copies); the\n99:   negation auto-includes any new theme dir, so one can't silently fall out of\n100:   smoke.\n101: - `--e2e` → `test/e2e/**`\n102: \n103: Reporter, `--fix`, or format changes need the full `pnpm build && pnpm test`."
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064028165,
+              "ran": 1796064028448,
+              "completed": 1796064028455
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.021687599999999998,
+        "tokens": {
+          "input": 4,
+          "output": 161,
+          "reasoning": 0,
+          "cache": {
+            "read": 5446,
+            "write": 7810
+          }
+        }
+      },
+      {
+        "id": "msg_22dc227e1001K0TInfti5WMcC4",
+        "time": {
+          "created": 1796064028643,
+          "firstToken": 1796064029179,
+          "streamed": 1796064030209,
+          "completed": 1796064030397
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01B2YojoVPvpjJYu7evaU1aT",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts, lines 1-404\n1: import type {\n2:   ArrayExpression,\n3:   BindingPattern,\n4:   CallExpression,\n5:   Expression,\n6:   ImportExpression,\n7:   VariableDeclarator,\n8: } from 'oxc-parser';\n9: import { IMPORT_FLAGS, IMPORT_STAR, OPAQUE } from '../../constants.ts';\n10: import { addValue } from '../../util/module-graph.ts';\n11: import { isInNodeModules } from '../../util/path.ts';\n12: import { getStringValue, isStringLiteral } from '../ast-nodes.ts';\n13: import { isShadowedIn } from './shadow.ts';\n14: import type { WalkState } from './walk.ts';\n15: \n16: export function markNamespaceRef(name: string, pos: number, s: WalkState, isStaticIncluded = false) {\n17:   const _import = s.localImportMap.get(name);\n18:   if (!_import?.isNamespace || !(_import.isDynamicImport || isStaticIncluded)) return;\n19:   if (isShadowedIn(s, name, pos)) return;\n20:   const internalImport = s.internal.get(_import.filePath);\n21:   if (!internalImport) return;\n22:   if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);\n23:   else internalImport.refs.add(name);\n24: }\n25: \n26: const getBlockScope = (s: WalkState): [number, number] | undefined => {\n27:   const i = s.scopeDepth - 1;\n28:   return i < 0 ? undefined : [s.scopeStarts[i], s.scopeEnds[i]];\n29: };\n30: \n31: const setDynamicNamespace = (\n32:   name: string,\n33:   filePath: string,\n34:   scope: [number, number] | undefined,\n35:   isVar: boolean,\n36:   s: WalkState\n37: ) => {\n38:   if (scope && !isVar) s.scopedImports.push({ name, end: scope[1], prev: s.localImportMap.get(name) });\n39:   s.localImportMap.set(name, { importedName: IMPORT_STAR, filePath, isNamespace: true, isDynamicImport: true, scope });\n40: };\n41: \n42: export function getPromiseAllElements(expression: Expression): ArrayExpression['elements'] | undefined {\n43:   if (\n44:     expression.type === 'CallExpression' &&\n45:     expression.callee.type === 'MemberExpression' &&\n46:     !expression.callee.computed &&\n47:     expression.callee.object.type === 'Identifier' &&\n48:     expression.callee.object.name === 'Promise' &&\n49:     expression.callee.property.name === 'all' &&\n50:     expression.arguments[0]?.type === 'ArrayExpression'\n51:   ) {\n52:     return expression.arguments[0].elements;\n53:   }\n54: }\n55: \n56: export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolean, s: WalkState) {\n57:   const init = node.init;\n58:   if (!init) return;\n59:   let importExpr: ImportExpression | null = null;\n60:   if (init.type === 'AwaitExpression' && init.argument.type === 'ImportExpression') {\n61:     importExpr = init.argument;\n62:   } else if (init.type === 'ImportExpression') {\n63:     importExpr = init;\n64:   }\n65: \n66:   if (importExpr && isStringLiteral(importExpr.source)) {\n67:     const caughtFlag =\n68:       init.type === 'AwaitExpression' && s.caughtTryBlockEnds.length > 0 ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;\n69:     handleDynamicImportBinding(\n70:       node.id,\n71:       importExpr,\n72:       init.type === 'AwaitExpression',\n73:       caughtFlag,\n74:       getBlockScope(s),\n75:       isVar,\n76:       s\n77:     );\n78:     return;\n79:   }\n80: \n81:   if (\n82:     init.type === 'CallExpression' &&\n83:     init.callee.type === 'Identifier' &&\n84:     init.callee.name === 'require' &&\n85:     init.arguments.length === 1 &&\n86:     isStringLiteral(init.arguments[0])\n87:   ) {\n88:     const specifier = getStringValue(init.arguments[0])!;\n89:     const reqTags = s.currentVarDeclStart >= 0 ? s.getJSDocTags(s.currentVarDeclStart) : undefined;\n90:     if (node.id.type === 'ObjectPattern') {\n91:       for (const prop of node.id.properties) {\n92:         if (prop.type === 'Property') {\n93:           const importedName =\n94:             prop.key?.type === 'Identifier'\n95:               ? prop.key.name\n96:               : prop.key?.type === 'Literal' && typeof prop.key.value === 'string'\n97:                 ? prop.key.value\n98:                 : undefined;\n99:           const localName = prop.value?.type === 'Identifier' ? prop.value.name : importedName;\n100:           const alias = localName !== importedName ? localName : undefined;\n101:           s.addImport(\n102:             specifier,\n103:             importedName,\n104:             alias,\n105:             undefined,\n106:             prop.key?.start ?? prop.start,\n107:             IMPORT_FLAGS.NONE,\n108:             undefined,\n109:             reqTags\n110:           );\n111:         } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {\n112:           s.addImport(\n113:             specifier,\n114:             IMPORT_STAR,\n115:             prop.argument.name,\n116:             undefined,\n117:             prop.start,\n118:             IMPORT_FLAGS.NONE,\n119:             undefined,\n120:             reqTags\n121:           );\n122:         }\n123:       }\n124:     } else if (node.id.type === 'Identifier') {\n125:       s.addImport(\n126:         specifier,\n127:         'default',\n128:         node.id.name,\n129:         undefined,\n130:         init.arguments[0].start,\n131:         IMPORT_FLAGS.NONE,\n132:         undefined,\n133:         reqTags\n134:       );\n135:     } else {\n136:       s.addImport(\n137:         specifier,\n138:         undefined,\n139:         undefined,\n140:         undefined,\n141:         init.arguments[0].start,\n142:         IMPORT_FLAGS.SIDE_EFFECTS,\n143:         undefined,\n144:         reqTags\n145:       );\n146:     }\n147:     return;\n148:   }\n149: \n150:   const imports = init.type === 'AwaitExpression' ? getPromiseAllElements(init.argument) : undefined;\n151:   if (imports && node.id.type === 'ArrayPattern') {\n152:     const bindings = node.id.elements;\n153:     for (let i = 0; i < imports.length; i++) {\n154:       const imp = imports[i];\n155:       if (imp?.type === 'SpreadElement') break;\n156:       const binding = bindings[i];\n157:       if (imp?.type === 'ImportExpression' && isStringLiteral(imp.source)) {\n158:         const caughtFlag = s.caughtTryBlockEnds.length > 0 ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;\n159:         if (binding?.type === 'ObjectPattern' || binding?.type === 'Identifier') {\n160:           handleDynamicImportBinding(binding, imp, true, caughtFlag, getBlockScope(s), isVar, s);\n161:         } else {\n162:           s.handledImportExpressions.add(imp.start);\n163:           s.addImport(\n164:             getStringValue(imp.source)!,\n165:             undefined,\n166:             undefined,\n167:             undefined,\n168:             imp.source.start,\n169:             IMPORT_FLAGS.DYNAMIC | IMPORT_FLAGS.SIDE_EFFECTS | caughtFlag\n170:           );\n171:         }\n172:       }\n173:     }\n174:   }\n175: \n176:   if (node.id.type === 'Identifier') {\n177:     const aliasName = node.id.name;\n178:     const registerAlias = (expr: Expression) => {\n179:       if (expr?.type === 'Identifier') {\n180:         const _import = s.localImportMap.get(expr.name);\n181:         if (_import?.isDynamicImport && isShadowedIn(s, expr.name, expr.start)) return;\n182:         if (_import) {\n183:           s.addImportAlias(aliasName, expr.name, _import);\n184:           if (_import.isNamespace) {\n185:             const internalImport = s.internal.get(_import.filePath);\n186:             if (internalImport) {\n187:               if (_import.isDynamicImport) addValue(internalImport.import, OPAQUE, s.filePath);\n188:               else internalImport.refs.add(expr.name);\n189:             }\n190:           }\n191:         }\n192:       }\n193:     };\n194:     if (init.type === 'ConditionalExpression') {\n195:       registerAlias(init.consequent);\n196:       registerAlias(init.alternate);\n197:     } else if (init.type === 'Identifier') {\n198:       registerAlias(init);\n199:     }\n200: \n201:     if (init.type === 'ObjectExpression') {\n202:       for (const prop of init.properties) {\n203:         if (prop.type === 'SpreadElement' && prop.argument?.type === 'Identifier') {\n204:           const _import = s.localImportMap.get(prop.argument.name);\n205:           if (_import && !(_import.isDynamicImport && isShadowedIn(s, prop.argument.name, prop.argument.start))) {\n206:             s.addImportAlias(aliasName, prop.argument.name, _import);\n207:             if (_import.isNamespace) {\n208:               const internalImport = s.internal.get(_import.filePath);\n209:               if (internalImport) internalImport.refs.add(prop.argument.name);\n210:             }\n211:           }\n212:         }\n213:         if (\n214:           prop.type === 'Property' &&\n215:           !prop.computed &&\n216:           prop.value?.type === 'Identifier' &&\n217:           prop.key?.type === 'Identifier'\n218:         ) {\n219:           const nsName = prop.value.name;\n220:           const _import = s.localImportMap.get(nsName);\n221:           if (_import?.isNamespace && !(_import.isDynamicImport && isShadowedIn(s, nsName, prop.value.start))) {\n222:             const internalImport = s.internal.get(_import.filePath);\n223:             if (internalImport) internalImport.refs.add(nsName);\n224:             let map = s.nsContainers.get(aliasName);\n225:             if (!map) {\n226:               map = new Map();\n227:               s.nsContainers.set(aliasName, map);\n228:             }\n229:             map.set(prop.key.name, { id: nsName, import: _import });\n230:           }\n231:         }\n232:       }\n233:     }\n234:   }\n235: \n236:   if (node.id.type === 'ObjectPattern') {\n237:     let rootName: string | undefined;\n238:     let memberPath: string[] = [];\n239:     if (init.type === 'Identifier') {\n240:       rootName = init.name;\n241:     } else if (init.type === 'MemberExpression' && !init.computed) {\n242:       const parts: string[] = [];\n243:       let cur: Expression = init;\n244:       while (cur.type === 'MemberExpression' && !cur.computed && cur.property.type === 'Identifier') {\n245:         parts.unshift(cur.property.name);\n246:         cur = cur.object;\n247:       }\n248:       if (cur.type === 'Identifier') {\n249:         rootName = cur.name;\n250:         memberPath = parts;\n251:       }\n252:     }\n253:     if (rootName) {\n254:       const _import = s.localImportMap.get(rootName);\n255:       if (_import) {\n256:         const internalImport = s.internal.get(_import.filePath);\n257:         if (internalImport) {\n258:           if (_import.isDynamicImport && memberPath.length === 0) {\n259:             for (const prop of node.id.properties) {\n260:               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {\n261:                 addValue(internalImport.import, prop.key.name, s.filePath);\n262:               } else if (prop.type === 'RestElement') {\n263:                 addValue(internalImport.import, OPAQUE, s.filePath);\n264:               }\n265:             }\n266:           } else if (!_import.isDynamicImport) {\n267:             const ns = _import.isNamespace ? rootName : _import.importedName;\n268:             const prefix = [ns, ...memberPath].join('.');\n269:             const isNsRoot = _import.isNamespace && memberPath.length === 0;\n270:             for (const prop of node.id.properties) {\n271:               if (prop.type === 'Property' && prop.key?.type === 'Identifier') {\n272:                 internalImport.refs.add(`${prefix}.${prop.key.name}`);\n273:               } else if (prop.type === 'RestElement' && isNsRoot) {\n274:                 addValue(internalImport.import, OPAQUE, s.filePath);\n275:               }\n276:             }\n277:           }\n278:         }\n279:       }\n280:     }\n281: \n282:     for (const prop of node.id.properties) {\n283:       if (prop.type === 'Property' && prop.value?.type === 'AssignmentPattern') {\n284:         const defaultValue = prop.value.right;\n285:         if (defaultValue?.type === 'Identifier') {\n286:           const _import = s.localImportMap.get(defaultValue.name);\n287:           if (_import) {\n288:             const internalImport = s.internal.get(_import.filePath);\n289:             if (internalImport) {\n290:               if (_import.isNamespace) addValue(internalImport.import, OPAQUE, s.filePath);\n291:               else internalImport.refs.add(defaultValue.name);\n292:             }\n293:             if (prop.value.left?.type === 'Identifier') {\n294:               s.addImportAlias(prop.value.left.name, defaultValue.name, _import);\n295:             }\n296:           }\n297:         }\n298:       }\n299:     }\n300:   }\n301: }\n302: \n303: function handleDynamicImportBinding(\n304:   id: BindingPattern,\n305:   importExpr: ImportExpression,\n306:   isAwaited: boolean,\n307:   caughtFlag: number,\n308:   scope: [number, number] | undefined,\n309:   isVar: boolean,\n310:   s: WalkState\n311: ) {\n312:   s.handledImportExpressions.add(importExpr.start);\n313:   const specifier = getStringValue(importExpr.source)!;\n314:   if (id.type === 'ObjectPattern') {\n315:     for (const prop of id.properties) {\n316:       if (prop.type === 'Property') {\n317:         const importedName =\n318:           prop.key?.type === 'Identifier'\n319:             ? prop.key.name\n320:             : prop.key?.type === 'Literal' && typeof prop.key.value === 'string'\n321:               ? prop.key.value\n322:               : undefined;\n323:         const localName = prop.value?.type === 'Identifier' ? prop.value.name : importedName;\n324:         const alias = localName !== importedName ? localName : undefined;\n325:         s.addImport(\n326:           specifier,\n327:           importedName,\n328:           alias,\n329:           undefined,\n330:           prop.key?.start ?? prop.start,\n331:           IMPORT_FLAGS.DYNAMIC | caughtFlag\n332:         );\n333:       } else if (prop.type === 'RestElement' && prop.argument?.type === 'Identifier') {\n334:         s.addImport(\n335:           specifier,\n336:           IMPORT_STAR,\n337:           prop.argument.name,\n338:           undefined,\n339:           prop.start,\n340:           IMPORT_FLAGS.DYNAMIC | caughtFlag\n341:         );\n342:         const resolved = s.resolveModule(specifier, s.filePath);\n343:         if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {\n344:           setDynamicNamespace(prop.argument.name, resolved.resolvedFileName, scope, isVar, s);\n345:         }\n346:       }\n347:     }\n348:   } else if (id.type === 'Identifier') {\n349:     if (isAwaited) {\n350:       s.addImport(specifier, 'default', id.name, undefined, importExpr.source.start, IMPORT_FLAGS.DYNAMIC | caughtFlag);\n351:       const resolved = s.resolveModule(specifier, s.filePath);\n352:       if (resolved && !resolved.isExternalLibraryImport && !isInNodeModules(resolved.resolvedFileName)) {\n353:         setDynamicNamespace(id.name, resolved.resolvedFileName, scope, isVar, s);\n354:       }\n355:     } else {\n356:       s.addImport(\n357:         specifier,\n358:         undefined,\n359:         undefined,\n360:         undefined,\n361:         importExpr.source.start,\n362:         IMPORT_FLAGS.DYNAMIC | IMPORT_FLAGS.OPAQUE | caughtFlag\n363:       );\n364:     }\n365:   } else {\n366:     s.addImport(\n367:       specifier,\n368:       undefined,\n369:       undefined,\n370:       undefined,\n371:       importExpr.source.start,\n372:       IMPORT_FLAGS.DYNAMIC | IMPORT_FLAGS.OPAQUE | caughtFlag\n373:     );\n374:   }\n375: }\n376: \n377: export function handleImportThen(node: CallExpression, s: WalkState) {\n378:   const callee = node.callee;\n379:   if (callee.type !== 'MemberExpression' || callee.computed || callee.property.name !== 'then') return;\n380:   if (callee.object.type !== 'ImportExpression' || !isStringLiteral(callee.object.source)) return;\n381:   const fn = node.arguments[0];\n382:   if (fn?.type !== 'ArrowFunctionExpression' && fn?.type !== 'FunctionExpression') return;\n383:   const param = fn.params[0];\n384:   if (param?.type !== 'Identifier' && param?.type !== 'ObjectPattern') return;\n385:   const caughtFlag = s.caughtImportExpressions.has(callee.object.start) ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;\n386:   const body = fn.body ?? fn;\n387:   handleDynamicImportBinding(param, callee.object, true, caughtFlag, [body.start, body.end], false, s);\n388: }\n389: \n390: export function handleImportExpression(node: ImportExpression, s: WalkState) {\n391:   if (s.handledImportExpressions.has(node.start)) return;\n392:   const specifier = getStringValue(node.source);\n393:   if (specifier) {\n394:     const caughtFlag = s.caughtImportExpressions.has(node.start) ? IMPORT_FLAGS.CAUGHT : IMPORT_FLAGS.NONE;\n395:     s.addImport(\n396:       specifier,\n397:       undefined,\n398:       undefined,\n399:       undefined,\n400:       node.source.start,\n401:       IMPORT_FLAGS.DYNAMIC | IMPORT_FLAGS.OPAQUE | caughtFlag\n402:     );\n403:   }\n404: }"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064029180,
+              "ran": 1796064029577,
+              "completed": 1796064029591
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01UB3nz3wpdTdKwkowfbAb1b",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "require",
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test",
+                "include": "*.test.ts",
+                "limit": 20
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 20 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/plugin-config/child-process-exec.test.ts:\n  Line 88:   // the --require hook of a script in a production file is a production entry file\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/e2e/yarn-pnp.test.ts:\n  Line 14:   const { stdout, stderr, status } = spawnSync('node', ['--require', pnpCjsPath, cliPath, '--reporter', reporterPath], {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/types/declaration-emit-inferred-router.test.ts:\n  Line 10: test('Keep types required by inferred declaration emit alive', async () => {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/types/type-visibility.test.ts:\n  Line 14:   // Type → exported value signature: required for .d.ts emit\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/compilers/style-comments.test.ts:\n  Line 43:     directive: specifier => `@require \"~${specifier}\"`,\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/util/package-json.test.ts:\n  Line 44:         require: './dist/index.cjs',\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/util/npx.test.ts:\n  Line 23:   test(`npx ${flag} requires its executable provider`, () => {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/util/parse-args.test.ts:\n  Line 25:   assert.equal(parseArgs(['--require', 'pkg', 'script.js']).require, 'pkg');\n\n  Line 53:   const parsed = parseArgs(['--require=a', '--require', 'b', 'script'], {\n\n  Line 55:     alias: { require: ['r', 'loader', 'import'] },\n\n  Line 58:   for (const key of ['require', 'r', 'loader', 'import']) assert.deepEqual(parsed[key], ['a', 'b']);\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/util/binary-policy.test.ts:\n  Line 61: test('Explicit local binary paths require a provider in ambient commands', () => {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/util/get-inputs-from-scripts.test.ts:\n  Line 23: const req = toModule('./require.js');\n\n  Line 89:   t('node -C development -r ./require.js ./script.js', [toBinary('node'), js, req]);\n\n  Line 91:   t('node -e \"require(1)\" ./script.js', [toBinary('node')]);\n\n  Line 111:   t('node -r ./require.js ./script.js', [toBinary('node'), js, req]);\n\n  Line 112:   t('node --require=pkg1 --require pkg2 script', [toBinary('node'), toEntryPath('script', opt), toModule('pkg1'), toModule('pkg2')]);\n\n  Line 124:   t('node --require ./require.js --trace-warnings ./script.js', [toBinary('node'), js, req]);\n\n  Line 128:   t('node --experimental-require-module ./script.js', [toBinary('node'), js]);\n\n  Line 148:   t('tsx --tsconfig tsconfig.build.json -r ./require.js ./main.ts', [toBinary('tsx'), ts, req]);\n\n\n(Results are truncated: showing first 20 results. Consider using a more specific path or pattern.)"
+                }
+              ],
+              "metadata": {
+                "matches": 20,
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064029581,
+              "ran": 1796064030208,
+              "completed": 1796064030223
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.010737100000000001,
+        "tokens": {
+          "input": 2,
+          "output": 237,
+          "reasoning": 0,
+          "cache": {
+            "read": 13256,
+            "write": 2815
+          }
+        }
+      },
+      {
+        "id": "msg_22dc22ec3001CAqunkCDW6cuZ0",
+        "time": {
+          "created": 1796064030406,
+          "firstToken": 1796064031185,
+          "streamed": 1796064032611,
+          "completed": 1796064032816
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQS8QUKEAgUGAI4AUIIdGhpbmtpbmcSDOMwVX2zbiwGz1E3oBoMFyQHtt3tjB/KQdS9IjDh9n/ttXAGguxDx+VAdaJMaePTAb8LgkUP4y7bUIyceCk1H35K6/qAcfR38FMDPUIqjgXTEhAXFQC6l3FoFCIJqSj5pKwV7T1Xe/9Eglh8Bc5YnhejBRaRRTYm3H8CcCmj6VLAAbUV0c5mDPytodxeT8PmhZZE7nuH6gR+gOA8dbk17sYfzm54oETqcmlhoXnTDrkfP1r/5pihkA1DWdB54sr5hoxXj6wcba0KLLrHyAoIywA4Tuj7kXF9RXn+5mX8xOdbDEpANCaPfHjIDKNZ+jRdYnqCW4r6PDo/JYoPiP2P8DzMUxT5QZ2GLhHwncSC22DPunlU8OOZMqDM6ODY9doUwfXkBcnOQscKPxUJ61tMxN2L8odtn7KYK3WxXSmwk7EuLzUd2bqcU+YaOJImhRI9pCC0n8WRMP5CjbtqFLjmU17giDiO924SuXpEHWyIFNcrxxVyaiQ58bsTibZbSXk4OnROAUvEuro/CNGBYHB+Y4HZWXu8BFFuRitdwVAiOQq7W846GktJ6CTwpYadvXB0a4MBj6nflYHbi5yNdgLIjVCn+ymRTUjpm8LBTbV/pqJxSaHpwD8Jai1BmgYySWdAtesaJhE+dSPRt5BCjc9iH3H1y4kPQsDGNkNMa7KBzLbSekyFjxlV6uc9fBhdANuZWWdOFI0fAm7LxtBvhrb88Sr8QHMNj9VRRHT2mkkIfUmk/gGS6IQrNrTZj275bM6mXtUJEIzyEFIrGC+hVn+fg1Q91ee/InlqvNba5yjcHgnt4ZX0BkSz+mfrbu85LoGrJ1Bri7jO02bKypO7rr3ysDW34OM1S0zKjElLHr2z02bhLmNRzYO+Use6LJaDBQ0eMsk2aGGlo/HRmBeHpVSEF9+monRvfUbqwUgVNGGiRp+5mcP2YHcX168aOatwM/sqYOX7u9QtxesL8DPx9nYYAQ=="
+            },
+            "time": {
+              "created": 1796064031186,
+              "completed": 1796064031290
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01JuwAPhBc33jstJkyGmo33c",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "'require'",
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 11 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/follow-imports.ts:\n  Line 8:     if (node.callee?.type === 'Identifier' && node.callee.name === 'require') {\n\n  Line 16:       node.callee.object.name === 'require' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-helpers.ts:\n  Line 29:           decl.init.callee.name === 'require' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/exports.ts:\n  Line 380:         right.object.callee.name === 'require' &&\n\n  Line 430:           prop.argument.callee.name === 'require' &&\n\n  Line 447:       right.callee.name === 'require'\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/members.ts:\n  Line 23:     node.object.callee.name === 'require' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts:\n  Line 84:     init.callee.name === 'require' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/calls.ts:\n  Line 124:     node.callee.name === 'require' &&\n\n  Line 146:     node.callee.object.name === 'require' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/resolve-module-names.ts:\n  Line 29:     if (key !== 'default' && key !== 'node' && key !== 'import' && key !== 'require') continue;\n"
+                }
+              ],
+              "metadata": {
+                "matches": 11,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064031318,
+              "ran": 1796064032002,
+              "completed": 1796064032012
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LSGodNKoEaonLn57tJ7ktp",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "packages/knip/test/language/*.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs-tsconfig.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/jsx.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/custom-elements.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/jsdoc-exports.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/jsdoc-import-tag.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/js-only.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/tagged-template-literal.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/jsdoc.test.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/svelte-script-jsdoc-import.test.ts"
+                }
+              ],
+              "metadata": {
+                "count": 10,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064032003,
+              "ran": 1796064032078,
+              "completed": 1796064032167
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Kt8DwpEG8JDtgffjgJMrfn",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "TSAsExpression|TSSatisfiesExpression|TSNonNull|ParenthesizedExpression",
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 14 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-helpers.ts:\n  Line 91:   node?.type === 'ParenthesizedExpression' ? unwrapParens(node.expression) : node;\n\n  Line 97:  * `ParenthesizedExpression` at every step.\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts:\n  Line 277:     case 'TSAsExpression':\n\n  Line 279:     case 'TSSatisfiesExpression':\n\n  Line 878:   TSAsExpression(node) {\n\n  Line 881:   TSSatisfiesExpression(node) {\n\n  Line 884:   TSNonNullExpression(node) {\n\n  Line 890:   ParenthesizedExpression(node) {\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/plugins/next/index.ts:\n  Line 150:       node.type === 'TSSatisfiesExpression' ||\n\n  Line 151:       node.type === 'TSAsExpression' ||\n\n  Line 152:       node.type === 'ParenthesizedExpression'\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/plugins/vitest/visitors/mock.ts:\n  Line 35:         factory.body.type === 'ParenthesizedExpression' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/plugins/rstest/visitors/mock.ts:\n  Line 39:         factory.body.type === 'ParenthesizedExpression' &&\n\n\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/plugins/vite/helpers.ts:\n  Line 121:   node.type === 'TSSatisfiesExpression' || node.type === 'TSAsExpression' || node.type === 'ParenthesizedExpression'\n"
+                }
+              ],
+              "metadata": {
+                "matches": 14,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064032079,
+              "ran": 1796064032610,
+              "completed": 1796064032633
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0261961,
+        "tokens": {
+          "input": 2,
+          "output": 302,
+          "reasoning": 36,
+          "cache": {
+            "read": 16071,
+            "write": 8482
+          }
+        }
+      },
+      {
+        "id": "msg_22dc23837001F5u8XGqs8wAgrv",
+        "time": {
+          "created": 1796064032825,
+          "firstToken": 1796064033641,
+          "streamed": 1796064035557,
+          "completed": 1796064035739
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_012hYztsGvwYFDsWsJGupsMy",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-helpers.ts",
+                "limit": 130
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-helpers.ts, lines 1-130\n1: import type { CallExpression, ParseResult, Program } from 'oxc-parser';\n2: import { Visitor } from 'oxc-parser';\n3: import stripJsonComments from 'strip-json-comments';\n4: import { extname, isInternal } from '../util/path.ts';\n5: import { _parseFile, getStringValue } from './ast-nodes.ts';\n6: \n7: export const getPropertyKey = (prop: any): string | undefined =>\n8:   prop?.key?.type === 'Identifier' ? prop.key.name : getStringValue(prop?.key);\n9: \n10: export const getImportMap = (program: Program) => {\n11:   const importMap = new Map<string, string>();\n12:   for (const node of (program as any).body ?? []) {\n13:     if (node.type === 'ImportDeclaration') {\n14:       const importPath = getStringValue(node.source);\n15:       if (!importPath) continue;\n16:       for (const spec of node.specifiers ?? []) {\n17:         if (spec.type === 'ImportDefaultSpecifier' && spec.local?.name) {\n18:           importMap.set(spec.local.name, importPath);\n19:         } else if (spec.type === 'ImportSpecifier' && spec.local?.name) {\n20:           importMap.set(spec.local.name, importPath);\n21:         }\n22:       }\n23:     }\n24:     if (node.type === 'VariableDeclaration') {\n25:       for (const decl of node.declarations ?? []) {\n26:         if (\n27:           decl.init?.type === 'CallExpression' &&\n28:           decl.init.callee?.type === 'Identifier' &&\n29:           decl.init.callee.name === 'require' &&\n30:           decl.id?.type === 'Identifier'\n31:         ) {\n32:           const source = getStringValue(decl.init.arguments?.[0]);\n33:           if (source != null) importMap.set(decl.id.name, source);\n34:         }\n35:       }\n36:     }\n37:   }\n38:   return importMap;\n39: };\n40: \n41: const addStringValue = (values: Set<string>, node: any) => {\n42:   const value = getStringValue(node);\n43:   if (value != null) values.add(value);\n44: };\n45: \n46: export const getPropertyValues = (node: any, propertyName: string) => {\n47:   const values = new Set<string>();\n48:   if (node?.type !== 'ObjectExpression') return values;\n49:   for (const prop of node.properties ?? []) {\n50:     if (prop.type !== 'Property') continue;\n51:     if (getPropertyKey(prop) !== propertyName) continue;\n52:     const init = prop.value;\n53:     if (init?.type === 'ArrayExpression') {\n54:       for (const el of init.elements ?? []) addStringValue(values, el);\n55:     } else if (init?.type === 'ObjectExpression') {\n56:       for (const p of init.properties ?? []) {\n57:         if (p.type === 'Property') addStringValue(values, p.value);\n58:       }\n59:     } else {\n60:       addStringValue(values, init);\n61:     }\n62:   }\n63:   return values;\n64: };\n65: \n66: /** Collect all values of a named property from any ObjectExpression in the program */\n67: export const collectPropertyValues = (program: Program, propertyName: string): Set<string> => {\n68:   const values = new Set<string>();\n69:   const visitor = new Visitor({\n70:     ObjectExpression(node) {\n71:       for (const v of getPropertyValues(node, propertyName)) values.add(v);\n72:     },\n73:   });\n74:   visitor.visit(program);\n75:   return values;\n76: };\n77: \n78: const firstValue = (values: Iterable<string>): string | undefined => {\n79:   for (const value of values) return value;\n80: };\n81: \n82: /** First value of a named property in an ObjectExpression */\n83: export const getFirstPropertyValue = (node: any, propertyName: string) =>\n84:   firstValue(getPropertyValues(node, propertyName));\n85: \n86: /** First value of a named property from any ObjectExpression in the program */\n87: export const collectFirstPropertyValue = (program: Program, propertyName: string) =>\n88:   firstValue(collectPropertyValues(program, propertyName));\n89: \n90: const unwrapParens = (node: any): any =>\n91:   node?.type === 'ParenthesizedExpression' ? unwrapParens(node.expression) : node;\n92: \n93: /**\n94:  * Resolve a `defineConfig`-style argument to its ObjectExpression. Handles:\n95:  * object form `defineConfig({...})`, implicit-return arrow `defineConfig(() => ({...}))`,\n96:  * and `defineConfig(() => { return {...}; })` (single inline return). Unwraps\n97:  * `ParenthesizedExpression` at every step.\n98:  */\n99: export const resolveObjectArg = (arg: any): any | undefined => {\n100:   const node = unwrapParens(arg);\n101:   if (!node) return;\n102:   if (node.type === 'ObjectExpression') return node;\n103:   if (node.type !== 'ArrowFunctionExpression' && node.type !== 'FunctionExpression') return;\n104:   const body = unwrapParens(node.body);\n105:   if (body?.type === 'ObjectExpression') return body;\n106:   if (body?.type !== 'BlockStatement') return;\n107:   for (const stmt of body.body ?? []) {\n108:     if (stmt.type === 'ReturnStatement') {\n109:       const ret = unwrapParens(stmt.argument);\n110:       if (ret?.type === 'ObjectExpression') return ret;\n111:     }\n112:   }\n113: };\n114: \n115: type ModuleMatch = string | string[] | ((path: string) => boolean);\n116: \n117: /** Find all CallExpressions whose callee is a binding imported from the given module(s) */\n118: export const findImportedCalls = (program: Program, module: ModuleMatch): CallExpression[] => {\n119:   const isMatch =\n120:     typeof module === 'function'\n121:       ? module\n122:       : Array.isArray(module)\n123:         ? (path: string) => module.includes(path)\n124:         : (path: string) => path === module;\n125:   const names = new Set<string>();\n126:   for (const [name, path] of getImportMap(program)) if (isMatch(path)) names.add(name);\n127:   const calls: CallExpression[] = [];\n128:   if (names.size === 0) return calls;\n129:   const visitor = new Visitor({\n130:     CallExpression(node) {\n[Output truncated. Continue reading with offset: 131]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064033642,
+              "ran": 1796064033923,
+              "completed": 1796064033930
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01NRhSxsk9ew91Sa1bMwsG1q",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/calls.ts",
+                "offset": 105,
+                "limit": 70
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/calls.ts, lines 105-174\n105:     callee.object.type === 'Identifier' &&\n106:     callee.property.type === 'Identifier' &&\n107:     s.childProcessNamespaces.has(callee.object.name)\n108:   )\n109:     return callee.property.name;\n110:   return undefined;\n111: }\n112: \n113: export function handleCallExpression(node: CallExpression, s: WalkState) {\n114:   if (node.arguments.length >= 2) {\n115:     const registered = getRegisteredCustomElement(node, s);\n116:     if (registered) {\n117:       s.registeredCustomElements.add(registered);\n118:       return;\n119:     }\n120:   }\n121: \n122:   if (\n123:     node.callee.type === 'Identifier' &&\n124:     node.callee.name === 'require' &&\n125:     node.arguments.length === 1 &&\n126:     isStringLiteral(node.arguments[0])\n127:   ) {\n128:     const specifier = getStringValue(node.arguments[0])!;\n129:     const reqTags = s.currentVarDeclStart >= 0 ? s.getJSDocTags(s.currentVarDeclStart) : undefined;\n130:     s.addImport(\n131:       specifier,\n132:       'default',\n133:       undefined,\n134:       undefined,\n135:       node.arguments[0].start,\n136:       IMPORT_FLAGS.NONE,\n137:       undefined,\n138:       reqTags\n139:     );\n140:     return;\n141:   }\n142: \n143:   if (\n144:     node.callee.type === 'MemberExpression' &&\n145:     node.callee.object.type === 'Identifier' &&\n146:     node.callee.object.name === 'require' &&\n147:     !node.callee.computed &&\n148:     node.callee.property.name === 'resolve' &&\n149:     node.arguments.length >= 1 &&\n150:     isStringLiteral(node.arguments[0])\n151:   ) {\n152:     const specifier = getStringValue(node.arguments[0])!;\n153:     s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);\n154:     return;\n155:   }\n156: \n157:   if (\n158:     node.callee.type === 'MemberExpression' &&\n159:     node.callee.object.type === 'MetaProperty' &&\n160:     !node.callee.computed &&\n161:     node.callee.property.name === 'resolve' &&\n162:     node.arguments.length >= 1 &&\n163:     isStringLiteral(node.arguments[0])\n164:   ) {\n165:     const specifier = getStringValue(node.arguments[0])!;\n166:     s.addImport(specifier, undefined, undefined, undefined, node.arguments[0].start, IMPORT_FLAGS.ENTRY);\n167:     return;\n168:   }\n169: \n170:   if (s.hasNodeModuleImport && node.arguments.length >= 1 && isStringLiteral(node.arguments[0])) {\n171:     const { callee } = node;\n172:     const nodeModuleMethod =\n173:       callee.type === 'Identifier'\n174:         ? callee.name\n[Output truncated. Continue reading with offset: 175]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064033924,
+              "ran": 1796064034596,
+              "completed": 1796064034599
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01XuhT9KJjL7xfPAuvYDcr6q",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts",
+                "offset": 865,
+                "limit": 35
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts, lines 865-899\n865:     if (node.argument?.type === 'Identifier') _addLocalRef(node.argument.name, node.argument.start);\n866:   },\n867:   ArrowFunctionExpression(node) {\n868:     if (node.body?.type === 'Identifier') _addLocalRef(node.body.name, node.body.start);\n869:   },\n870:   AssignmentPattern(node) {\n871:     if (node.right?.type === 'Identifier') _addLocalRef(node.right.name, node.right.start);\n872:   },\n873:   SequenceExpression(node) {\n874:     for (const expr of node.expressions ?? []) {\n875:       if (expr.type === 'Identifier') _addLocalRef(expr.name, expr.start);\n876:     }\n877:   },\n878:   TSAsExpression(node) {\n879:     if (node.expression?.type === 'Identifier') _addLocalRef(node.expression.name, node.expression.start);\n880:   },\n881:   TSSatisfiesExpression(node) {\n882:     if (node.expression?.type === 'Identifier') _addLocalRef(node.expression.name, node.expression.start);\n883:   },\n884:   TSNonNullExpression(node) {\n885:     if (node.expression?.type === 'Identifier') _addLocalRef(node.expression.name, node.expression.start);\n886:   },\n887:   TSTypeAssertion(node) {\n888:     if (node.expression?.type === 'Identifier') _addLocalRef(node.expression.name, node.expression.start);\n889:   },\n890:   ParenthesizedExpression(node) {\n891:     if (node.expression?.type === 'Identifier') _addLocalRef(node.expression.name, node.expression.start);\n892:   },\n893:   PropertyDefinition(node) {\n894:     if (node.value?.type === 'Identifier') _addLocalRef(node.value.name, node.value.start);\n895:   },\n896:   ForInStatement(node) {\n897:     if (node.right?.type === 'Identifier') _addLocalRef(node.right.name, node.right.start);\n898:   },\n899:   ForOfStatement(node) {\n[Output truncated. Continue reading with offset: 900]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064034596,
+              "ran": 1796064035202,
+              "completed": 1796064035205
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01Qh8qx2dBua6jNcLkW6Krhd",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs.test.ts, lines 1-34\n1: import assert from 'node:assert/strict';\n2: import test from 'node:test';\n3: import { main } from '../../src/index.ts';\n4: import baseCounters from '../helpers/baseCounters.ts';\n5: import { createOptions } from '../helpers/create-options.ts';\n6: import { resolve } from '../helpers/resolve.ts';\n7: \n8: const cwd = resolve('fixtures/language/commonjs');\n9: \n10: test('Support CommonJS-style imports and exports (w/o tsconfig.json)', async () => {\n11:   const options = await createOptions({ cwd });\n12:   const { issues, counters } = await main(options);\n13: \n14:   assert(issues.exports['dir/exports.js']['unused']);\n15:   assert(issues.exports['dir/mod1.js']['identifier2']);\n16:   assert(issues.exports['dir/members.js']['unusedMember']);\n17: \n18:   assert(issues.unlisted['index.js']['side-effects']);\n19:   assert(issues.unlisted['index.js']['aliased-binding']);\n20:   assert(issues.unlisted['index.js']['default-identifier']);\n21:   assert(issues.unlisted['index.js']['named-object-binding']);\n22:   assert(issues.unlisted['index.js']['no-substitution-tpl-literal']);\n23:   assert(issues.unlisted['index.js']['string-literal-resolve']);\n24:   assert(issues.unlisted['dir/mod.js']['string-literal']);\n25:   assert(issues.unlisted['dir/mod.js']['another-unlisted']);\n26: \n27:   assert.deepEqual(counters, {\n28:     ...baseCounters,\n29:     exports: 3,\n30:     unlisted: 8,\n31:     processed: 9,\n32:     total: 9,\n33:   });\n34: });"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064035202,
+              "ran": 1796064035555,
+              "completed": 1796064035559
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0126793,
+        "tokens": {
+          "input": 2,
+          "output": 463,
+          "reasoning": 0,
+          "cache": {
+            "read": 24553,
+            "write": 2236
+          }
+        }
+      },
+      {
+        "id": "msg_22dc243a2001UP4HTy7jOkhKrx",
+        "time": {
+          "created": 1796064035748,
+          "firstToken": 1796064036492,
+          "streamed": 1796064038675,
+          "completed": 1796064038920
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSugoKEAgUGAI4AUIIdGhpbmtpbmcSDI8sUqHg8AhnrzHtAxoMd09C4OARCoqMuB8UIjB0CjWbL2o0ZP4bu5ZLEh6GkcEEAOxhoIST1I9vyejRNTJeRGT2nPKzy91ebVRQGH8q1wnmKRwBfnV5Km0oZgeor3tf6xvy5GF/ejocLCNkS5ga1VwpRHQLfo1HA5HGWXxF0+uYKUWi3u/CVViKO/AKg1A7tDOuwuiPdKRJva8lIlgP/e26l32U2jtmTf/5xAtKQvm6NTDISN8OAfM7q1PNTt8DCFemNI0fVmojcE2sdjzyAKb7KWGlvCORlKUNuYgEoP0DU3e9vVZQA27s+C5BV2DCNhlR7vEOLOb3QQP3upwryXN6/u1OBnrlTsUfA23T5BqmpDYpXbIceKuEL4w17jupVRCve+//Lpv+qfxkIKm57oTRrOIMY2JvuRvGptwyWW3Kz60Ifwvp9LloqAugaFkXxnqw2QGEw8f60G2h03+/cCcpKtKUJlcL62NriyIgDa50Ie6uhHLjjOzBb/tvcrGnmUUS53VMir/k3dATSnLaLjHzZzhQz+7U4s+wqgrWE44EDhmWiIEiBlHRrov1UTtrXmeWWx5rRXcRQfFJ++ArAY8rkAoARZNOSyQvbA6KEJgwKd5Ccx9SWtfnozJlO66IV/6KrmdBVzSXLakvuBo5ObZ9gc+rc+r+zyUv0U8l9x39DObP3bQSyb3741UgjcxWtDCwum0gbwCl+HpRleZ5DPYG6UK/Vemwiz8yhwSDtemBlvmeCECevHofmOWHcj3dtjo9yuMG2ZBewKP25b74PARDHuDSMT04jVogiaFqe2lvjGcpxjccR0O30C9UL3nKknjwLlxavmalhA+vDhh7C2jJAMpMrQ0m7HaCzFxFrM4hq/NVf6V77ZBBeugzZhIqqOr5MO4TqyfVUNugcM6Pymx7NDF9gmyaxUhCE/uCne80TIXVtliAl6w5RQaEN3bRHNSoJKgMhbzua0cuteaxBRkDtsuUGdY1NCm8AFl9NODXsw5wvvZ4ISPi6nGT5mUNIBymzCVOiBcwn45DdPpcjmd5/FwzwyzEJl7h+0XF0cB6Wk0IaK+27auBqQHhbG95dKTPbYHo0zj6TqcCsie0bJiN8sj2UbnY5pwCFUvKesYtnTKbKfCiQmzSEeuv1qv5+yPpRcs7yj6dLYVKI90pcdax04Ya1+hITAaU6/YUI0aV4ermw8+iny9wNV2qMy3uq60a3Qrmopn7lupB1CDFQXYn03B72x+2qHYP2hfkltVWquD+FnTResdpeW5lGZBIrB3LFpzdaqdrHpylY47tE1RU9nBbA8K6bdIvJtwEr0j9xb93JnEn9UweeTYbJtQFHIqpwLG/jvQ/MggSd2+c2DG5oC+ifMLLPdhltCLDkvi+SIvez/z2ObIdbL9mfHwUnDwNkP0kZ8NVbzjh3f/WMu7ta1VlKyQ7qtnkBXeGh9GhWFx61oOtw3VSMyAgbiwlbZ+WM/iIOVGHOansq9OTEBkflkjzEN/x+4VcS6ppPuoQ33IRMr2QDikoksKfFKpVXj7JKjhvALQg6JoPS03XQrEbInM4DIXQYqDSejzYZIcxKROCX1Y9t+I9LAhodpG3svJUcKfRePmugQ9XqWJ/MSlMvwNrsPxJekmevXUKUTNQReXJsx36YFI1fTngBNrB7Ks65jcsHaKOJfiIZ5hpjMGTnIRwBsqVw5+lcWr/EwPuYqkK4UUqBrH7j8ujSARVEGUz5pwhvKuVHACwQ8psn3RthBmzGbsYAQ=="
+            },
+            "time": {
+              "created": 1796064036493,
+              "completed": 1796064037635
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011KkgXm7Tq4HFddCLKowD5i",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "handleCallExpression|handledImportExpressions|handledRequire|currentVarDeclStart",
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 7 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts:\n  Line 33: import { handleCallExpression, handleNewExpression, trackCustomElementRegistry } from './calls.ts';\n\n  Line 100:   handledImportExpressions: Set<number>;\n\n  Line 111:   handledImportExpressions: Set<number>;\n\n  Line 119:   currentVarDeclStart: number;\n\n  Line 585:     state.currentVarDeclStart = node.start;\n\n  Line 647:     handleCallExpression(node, state);\n\n  Line 1026:     currentVarDeclStart: -1,\n"
+                }
+              ],
+              "metadata": {
+                "matches": 7,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064037636,
+              "ran": 1796064038348,
+              "completed": 1796064038356
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TFHh89gaJMq8A3VDvzpKUa",
+            "name": "glob",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "packages/knip/fixtures/language/commonjs-tsconfig/**"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/tsconfig.json\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/module3.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/script3.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/script2.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/module1.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/module2.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/exports.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/dir/script1.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/package.json\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/index.js\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/main.ts\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/ts-ext.ts"
+                }
+              ],
+              "metadata": {
+                "count": 12,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064038348,
+              "ran": 1796064038674,
+              "completed": 1796064038763
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0206729,
+        "tokens": {
+          "input": 2,
+          "output": 216,
+          "reasoning": 203,
+          "cache": {
+            "read": 26789,
+            "write": 5520
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2500f001AZoiz1uOlnAkc8",
+        "time": {
+          "created": 1796064038930,
+          "firstToken": 1796064039588,
+          "streamed": 1796064040554,
+          "completed": 1796064040721
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01MkjheAWmVnpwrQYbLGKxAU",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts",
+                "offset": 575,
+                "limit": 80
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/walk.ts, lines 575-654\n575:   'ArrowFunctionExpression:exit'(node) {\n576:     state.caughtTryBlockEnds = state.functionCaughtTryBlockEnds.pop()!;\n577:     _restoreScopedImports(node.end);\n578:   },\n579:   CatchClause(node) {\n580:     if (node.param?.type === 'Identifier' && node.body) {\n581:       _addShadowRange(node.param.name, [node.body.start, node.body.end]);\n582:     }\n583:   },\n584:   VariableDeclaration(node) {\n585:     state.currentVarDeclStart = node.start;\n586:     for (const decl of node.declarations) handleVariableDeclarator(decl, node.kind === 'var', state);\n587:     if (state.scopeDepth > 0) {\n588:       const i = state.scopeDepth - 1;\n589:       for (const decl of node.declarations) {\n590:         if (decl.id.type === 'Identifier') state.localDeclarationTypes.set(decl.id.name, SYMBOL_TYPE.VARIABLE);\n591:         _collectBindingNames(decl.id, [state.scopeStarts[i], state.scopeEnds[i]]);\n592:       }\n593:     } else {\n594:       for (const decl of node.declarations) {\n595:         if (decl.id.type === 'Identifier') {\n596:           state.localDeclarationTypes.set(decl.id.name, SYMBOL_TYPE.VARIABLE);\n597:           state.localDeclarations.set(decl.id.name, decl);\n598:         }\n599:       }\n600:     }\n601:   },\n602:   TSEnumDeclaration(node) {\n603:     if (node.id.name) state.localDeclarationTypes.set(node.id.name, SYMBOL_TYPE.ENUM);\n604:   },\n605:   ExportNamedDeclaration(node) {\n606:     handleExportNamed(node, state);\n607:   },\n608:   ExportDefaultDeclaration(node) {\n609:     handleExportDefault(node, state);\n610:     if (node.declaration.type === 'ObjectExpression') {\n611:       for (const prop of node.declaration.properties) {\n612:         const value = prop.type === 'Property' ? prop.value : prop.argument;\n613:         if (value.type === 'Identifier') markNamespaceRef(value.name, value.start, state, true);\n614:       }\n615:     }\n616:   },\n617:   TSExportAssignment(node) {\n618:     handleExportAssignment(node, state);\n619:   },\n620:   ExpressionStatement(node) {\n621:     handleExpressionStatement(node, state);\n622:   },\n623:   VariableDeclarator(node) {\n624:     trackCustomElementRegistry(node, state);\n625:   },\n626:   ImportExpression(node) {\n627:     handleImportExpression(node, state);\n628:   },\n629:   TryStatement(node: TryStatement) {\n630:     if (node.handler) state.caughtTryBlockEnds.push(node.block.end);\n631:   },\n632:   AwaitExpression(node) {\n633:     if (state.caughtTryBlockEnds.length === 0) return;\n634: \n635:     const { argument } = node;\n636:     if (argument.type === 'ImportExpression') {\n637:       state.caughtImportExpressions.add(argument.start);\n638:     } else {\n639:       const elements = getPromiseAllElements(argument);\n640:       if (!elements) return;\n641:       for (const element of elements) {\n642:         if (element?.type === 'ImportExpression') state.caughtImportExpressions.add(element.start);\n643:       }\n644:     }\n645:   },\n646:   CallExpression(node) {\n647:     handleCallExpression(node, state);\n648:     handleImportThen(node, state);\n649:   },\n650:   NewExpression(node) {\n651:     handleNewExpression(node, state);\n652:   },\n653:   MemberExpression(node) {\n654:     handleMemberExpression(node, state);\n[Output truncated. Continue reading with offset: 655]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064039588,
+              "ran": 1796064040233,
+              "completed": 1796064040236
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01LSktwkugpquPdbUUPrLaJi",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/follow-imports.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/follow-imports.ts, lines 1-70\n1: import { Visitor, type ParseResult } from 'oxc-parser';\n2: import { isInNodeModules } from '../util/path.ts';\n3: import { getStringValue, isStringLiteral, stripQuotes } from './ast-nodes.ts';\n4: \n5: const _requireSpecs: string[] = [];\n6: const _requireVisitor = new Visitor({\n7:   CallExpression(node) {\n8:     if (node.callee?.type === 'Identifier' && node.callee.name === 'require') {\n9:       const arg = node.arguments?.[0];\n10:       if (isStringLiteral(arg)) _requireSpecs.push(getStringValue(arg)!);\n11:     }\n12:     if (\n13:       node.callee?.type === 'MemberExpression' &&\n14:       !node.callee.computed &&\n15:       node.callee.object?.type === 'Identifier' &&\n16:       node.callee.object.name === 'require' &&\n17:       node.callee.property?.name === 'resolve'\n18:     ) {\n19:       const arg = node.arguments?.[0];\n20:       if (isStringLiteral(arg)) _requireSpecs.push(getStringValue(arg)!);\n21:     }\n22:   },\n23:   TSImportEqualsDeclaration(node) {\n24:     if (node.moduleReference?.type === 'TSExternalModuleReference') {\n25:       const expr = node.moduleReference.expression;\n26:       if (isStringLiteral(expr)) _requireSpecs.push(getStringValue(expr)!);\n27:     }\n28:   },\n29: });\n30: \n31: const _jsDocImportRe = /import\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)/g;\n32: \n33: export function extractSpecifiers(result: ParseResult, sourceText: string, filePath: string): string[] {\n34:   const specifiers: string[] = [];\n35:   const mod = result.module;\n36: \n37:   for (const si of mod.staticImports) {\n38:     specifiers.push(si.moduleRequest.value);\n39:   }\n40: \n41:   for (const se of mod.staticExports) {\n42:     for (const entry of se.entries) {\n43:       if (entry.moduleRequest) specifiers.push(entry.moduleRequest.value);\n44:     }\n45:   }\n46: \n47:   for (const di of mod.dynamicImports) {\n48:     const cleaned = stripQuotes(sourceText.slice(di.moduleRequest.start, di.moduleRequest.end));\n49:     if (cleaned && !cleaned.includes('$') && !cleaned.includes('+')) {\n50:       specifiers.push(cleaned);\n51:     }\n52:   }\n53: \n54:   if (!isInNodeModules(filePath)) {\n55:     _requireSpecs.length = 0;\n56:     _requireVisitor.visit(result.program);\n57:     for (const spec of _requireSpecs) specifiers.push(spec);\n58:   }\n59: \n60:   for (const comment of result.comments) {\n61:     if (comment.type !== 'Block') continue;\n62:     let m: RegExpExecArray | null;\n63:     _jsDocImportRe.lastIndex = 0;\n64:     while ((m = _jsDocImportRe.exec(comment.value)) !== null) {\n65:       specifiers.push(m[1]);\n66:     }\n67:   }\n68: \n69:   return specifiers;\n70: }"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064040234,
+              "ran": 1796064040551,
+              "completed": 1796064040557
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.008939899999999999,
+        "tokens": {
+          "input": 2,
+          "output": 222,
+          "reasoning": 0,
+          "cache": {
+            "read": 32309,
+            "write": 1394
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2571e0010pIm98PyEaWlw3",
+        "time": {
+          "created": 1796064040737,
+          "firstToken": 1796064041606,
+          "streamed": 1796064044357,
+          "completed": 1796064044516
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSqQoKEAgUGAI4AUIIdGhpbmtpbmcSDONzItnCUGNxwkRjWBoMza99C4t2scKHARmPIjD+mK2prneAqf6gXcRqrEQ9RQ7Cj1d8bvPVbTCe6hlKDgqZ7tbvGHRuIOFTSu19pv4qxgm9zaSbbqJDsOR0whQi/RuehLSgRusTbagC5hhWSFkO9qKl64G9Y5nhpRSbKbxuTluAb10+HfpCIfpCZiy4yyJAIj3QtVh9i9n+aoTEUJmNvQIHS9g+ZRHgmDRoksO2gsPSjT15NJWkS7Du1k+CBhMHgSFGvc+Qu3wu4ZWsh4GesjFsfM2Dhunez5cxMOHaso1rfL3XoTE0EbQQLs8rXJf1PEgQW2czJq1g4GVDraL6m14AmtKMtOH4Fw4XI+WS6IqgidtMYSh7h8n7O6RaswC3KAOgqbTlnvmFaojUzJ+Ocox4xhYkt27rwACJaArude8MONaGACSqxuGbqYMuTgcsHyFlKjNDF4xP8HOr3TgQRcjgJTuQa785fffn7djibXPs0eh9zwXBrMr82OgAQJQyiQeY1IkjPnDu8sPb7AQmBRUjLK7LDnDnQcXzPKg828BsLyY00AJFkO7Nd6myxUgbHtKW1eh8q3k57LKjkLWcyfRTqaRez9ZlmaBjl0msj68LJE1TBAn6Uc2anp2MHEEjpsHIVtxsuXctJXrD9lEoDlwlCFf3+V+ksjvXGJ7JsZYBeDcf/Ne3nwwLwoOexMF5dsXxDyEiuaNuzWn/BQ2sK9L+2+e1QNItvvf3wWRIzbHTMmTweIhSHxpEukcZ1ZbBPtm+9m33cFNNUouZlauzjuTOLWYT0QvLGF3u28ohp4JUfMwV81o/r+zUm5GPLLzng4E/5nrt1ZTjZ+DHS157J6uLY7EJ2lG0GPtMcnRbCN1O+6NUZTzh0DnDdJ5icB7vD8VmmmYX9qwKS0kmBxTKpS3OkWJjFtJi4hjFVOYz8kGB1p8Wd7Djz+JA1g1AI/KNaQGz5IPSoqbNY1Nsv98HZaassXfLpLpZo3pqO00/SBX00nUPkR7ZLp3CInWO7hFnzuOeLLyBd/ohYWO+odKxrBCrVHZB3dGdci5FVmdBtuyzrIJgt3kf1MGhJQkf/JkVv7iFUcbzRdA2hTzq5JFvP6MGwmP9QvQpXj6OlO3z21db7ZvUBCrrcHb4uAMX04W/vaBfX+1sEBQElyv4xnYqnm4QqxhBreezDuWReQ8i8g738XW3toneq8qyt4XHsz7ryaOOS1tfznolQfOFGFCVpm/WuHKJBTIZsupDdqHPcKtE7p/EN9NW3dAmyXIEQ8gN6+QuAxaCrxPeKtMrOGMLAqUZX1TA7xAONFh8/HUXUmaVIHGGb2MlYRZFJuNkzE7ahPCCqweOsY/Fo4WovyGywRjZiT/e70yjHi4BVLanyg0BXn3J8vZly7G6yXMwb1gHmQ3wPvMWzmRduH4kibYwsvk5LUgo1G+bXAY7zfO/OKPNgM9XUOWOudWTJPt4+9orARaiR1sF2AhHs9gpY+RJyIkk5ydgpy7lRJMpCLYCvabSmZz+cUz0kDTkzd1cza0zaGiDlNN2TW/Mg3y7kYlSxXaRLb5x8pvojt7PBVIQwljCOepSbQ+bt8FgHeOtFZQ3nC2NgHVXmmYf4pUKR8XqFe9yMA+TslSunqbKGE5QF4U6iYSpkBcT5IPcTzUzP9McXD9d+1cx8JBtOVBnCMQqUE75RqEB+YuNU1hL9C1Podb/pBhsCJuOORwgT28TLIFdYl8as/62GAE="
+            },
+            "time": {
+              "created": 1796064041606,
+              "completed": 1796064043028
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01HQbUuafmmPfkHCUVxWCcgt",
+            "name": "grep",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "pattern": "^export",
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Found 16 matches\n/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts:\n  Line 30: export const _parseFile = timerify(parseFile);\n\n  Line 32: export const isAmbientDeclarationFile = (filePath: string, sourceText: string): boolean => {\n\n  Line 40: export type ResolveModule = (specifier: string, containingFile: string) => ResolvedModule | undefined;\n\n  Line 42: export interface ResolvedModule {\n\n  Line 48: export const buildLineStarts = (sourceText: string): number[] => {\n\n  Line 58: export const getLineAndCol = (lineStarts: number[], pos: number): { line: number; col: number } => {\n\n  Line 71: export const stripQuotes = (name: string) => {\n\n  Line 78: export const isStringLiteral = (node: any): boolean =>\n\n  Line 83: export const getStringValue = (node: any): string | undefined => {\n\n  Line 91: export const getScriptFromTemplate = (template: TemplateLiteral): string => {\n\n  Line 98: export const getScriptFromArg = (arg: any): string | undefined =>\n\n  Line 103: export const getSafeScriptFromArgs = (executable: any, argsArray: any): string | undefined => {\n\n  Line 118: export const shouldCountRefs = (ignoreExportsUsedInFile: IgnoreExportsUsedInFile, type: SymbolType) =>\n\n  Line 122: export function extractNamespaceMembers(\n\n  Line 437: export const collectAugmentationRefs = (node: TSModuleDeclaration): string[] => {\n\n  Line 477: export function extractEnumMembers(\n"
+                }
+              ],
+              "metadata": {
+                "matches": 16,
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064043030,
+              "ran": 1796064043614,
+              "completed": 1796064043623
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_019WdPYWzDt3XgJQZGxCeXcU",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/index.js"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-tsconfig/index.js, lines 1-21\n1: const all = require('./dir/script1');\n2: const { staticResolve } = require('./dir/script1');\n3: const { add } = require('./dir/exports');\n4: const ts = require('./ts-ext');\n5: \n6: const templateStringInternal = value => {\n7:   const baz = require(`./dir/script2`);\n8:   baz;\n9: };\n10: \n11: const requireResolve = value => {\n12:   return require.resolve('./dir/script3');\n13: };\n14: \n15: renamed;\n16: defaultName;\n17: named;\n18: all;\n19: staticResolve;\n20: add;\n21: ts;"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064043614,
+              "ran": 1796064044001,
+              "completed": 1796064044006
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_0194KyXX7aMi98mLVCWdJUVw",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs-tsconfig.test.ts"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs-tsconfig.test.ts, lines 1-32\n1: import assert from 'node:assert/strict';\n2: import test from 'node:test';\n3: import { main } from '../../src/index.ts';\n4: import baseCounters from '../helpers/baseCounters.ts';\n5: import { createOptions } from '../helpers/create-options.ts';\n6: import { resolve } from '../helpers/resolve.ts';\n7: \n8: const cwd = resolve('fixtures/language/commonjs-tsconfig');\n9: \n10: test('Support CommonJS-style imports and exports (w tsconfig.json)', async () => {\n11:   const options = await createOptions({ cwd });\n12:   const { issues, counters } = await main(options);\n13: \n14:   assert(issues.exports['dir/exports.js']['unused']);\n15:   assert(issues.exports['dir/script2.js']['identifier']);\n16:   assert(issues.exports['dir/script2.js']['identifier2']);\n17: \n18:   assert(issues.exports['dir/module1.ts']['unused']);\n19:   assert(issues.exports['dir/module2.ts']['unused']);\n20:   assert(issues.exports['dir/module3.js']['unused']);\n21: \n22:   assert(issues.unlisted['dir/script1.js']['string-literal']);\n23:   assert(issues.unlisted['dir/script1.js']['another-unlisted']);\n24: \n25:   assert.deepEqual(counters, {\n26:     ...baseCounters,\n27:     exports: 6,\n28:     unlisted: 2,\n29:     processed: 10,\n30:     total: 10,\n31:   });\n32: });"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064044003,
+              "ran": 1796064044356,
+              "completed": 1796064044359
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.015611799999999999,
+        "tokens": {
+          "input": 2,
+          "output": 303,
+          "reasoning": 188,
+          "cache": {
+            "read": 33703,
+            "write": 2931
+          }
+        }
+      },
+      {
+        "id": "msg_22dc265ea001tBHjjBHIcsJUll",
+        "time": {
+          "created": 1796064044525,
+          "firstToken": 1796064045436,
+          "streamed": 1796064047162,
+          "completed": 1796064047309
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSrQcKEAgUGAI4AUIIdGhpbmtpbmcSDO+iZvoTJO973T5IfRoMK8B2vpfvBwmvSVI7IjD6RhKUX7mLqpjtP4mmf6LkFDtYRtfBKjWFfkW8AZzpIhn/8M6RZeoHKKa0eHDBmN8qygaPfSnpXcH6oXVMjHVIiXX76wyAUHRXNYrXH5n4AjltitBAmOtK9J4OG9lkHO2m600aWMaioEEZorU6K61nO/usBW09rK1Ou8v+nWxViNZkBbPHVC+uRHSByPqJqfG348VNXwCeOcr6atHpq9dLsz+P1GtwFoqZYWBSeJyQO+TNVgait8cGMv0GQY4YlWwAE24WP+RVvMI2MPibYIlRi2/SNFTqNxHcYN4/OLB/LXL5vHT/SR2gnRha+eKVPtZAPHv2HswGL6wyWv163LcPwWRLfAuwX1u4eHsBcsvufLClIrd9W16BLEEBcxN0zy7jMW1+lawWW1D7W+1/sC3ntmlKlk1g5qQTK8cYFIuyveGa8Nnl4PAh5Y/3vuL5zEPzlE/S3ExQdVQmFswBlTBaJ2xkVj6ceVCFbSv/iejhXhYkwohv8do8a+UT3EP3S4BuaVxhJvXeOuEEPSr08ZVzbQWaR+aZMb3J6zm13mHAXWyekYS7jnsQ14S5KP6GbRvRK57/MooHy0N6qfHNvl+vPvBP7OkHPQEJE/F2DM0j1qZw7mH/NQiN128WZjLsmJitfTGNXci1RJWBRwu04JmlqDiu6zHGvOQwP0zbZASWPiRT/dr0y+ZlGm5/+zOAoJOztdTwO2XKd0Hu0iCJEN3GCoDn4bA2XwsNNFCQjd1vzGny6ZCZM/mJQeNFkTrHjgnBNiz5cwgm0B9L06lVv7/Y501/j7MQ2uj6mjoX2NvFqFb7WNUkRN+FkFLA+hMnuKFAjffJ4NPwKNcGhBngPDq7wfUo4ib67mrU9xdehiX4Af/CInirj0D5kNu9KuF1sV2r1cT4iuOS+MBIxg7ZOTa4mTPVFD+q9zfDwFrNwVU5gHx1d1qWBR+pmG1os/1bEaP9JrxOkepICGKJoXP2NY4ECUPxbqVDTAO1KUDSR0k8U3+0OUpEgUZqdUR2XjZOxGnyE3QEd44CJEh7jrFCVvkTe/7nmGW9MaSh+aSCwqyu6AV4r9SW8xfEgqG2v/KleJo7Z1Yxi3l4z4teNGCkgdBn/3TkNzkmpb4Qf3XDVTDsPpIHLK9+z4gHDcHURHEPUnMCpI6fJLW+Jr08nW0K67bDtLfKblrDyDPB7+zLhRgB"
+            },
+            "time": {
+              "created": 1796064045437,
+              "completed": 1796064045862
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01TDhJUCUJwdqtj2ZDnKmBx1",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cd packages/knip/fixtures/language && cat commonjs-tsconfig/package.json commonjs-tsconfig/tsconfig.json; ls; git status --short | head"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"name\": \"@fixtures/commonjs-tsconfig\"\n}\n{\n  \"compilerOptions\": {\n    \"module\": \"commonjs\",\n    \"allowJs\": true\n  }\n}\ncommonjs\ncommonjs-tsconfig\ncustom-elements\njs-only\njsdoc\njsdoc-exports\njsdoc-import-tag\njsx\nsvelte-script-jsdoc-import\ntagged-template-literal\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064045863,
+              "ran": 1796064046287,
+              "completed": 1796064046548
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_011o1BoJfN7dvpPqV5k5PBku",
+            "name": "read",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts",
+                "limit": 90,
+                "offset": 1
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts, lines 1-90\n1: import {\n2:   parseSync,\n3:   rawTransferSupported,\n4:   type TemplateLiteral,\n5:   type TSEnumDeclaration,\n6:   type TSEnumMember,\n7:   type TSModuleDeclaration,\n8:   visitorKeys,\n9: } from 'oxc-parser';\n10: import { DEFAULT_EXTENSIONS, FIX_FLAGS, SCRIPT_INTERPOLATION, SYMBOL_TYPE } from '../constants.ts';\n11: import { extname } from '../util/path.ts';\n12: import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile } from '../types/config.ts';\n13: import { timerify } from '../util/Performance.ts';\n14: import { EMPTY_TAGS } from './visitors/jsdoc.ts';\n15: import type { Fix } from '../types/exports.ts';\n16: import type { SymbolType } from '../types/issues.ts';\n17: import type { ExportMember } from '../types/module-graph.ts';\n18: \n19: const defaultParseOptions = {\n20:   sourceType: 'unambiguous' as const,\n21:   experimentalRawTransfer: process.env.KNIP_DISABLE_RAW_TRANSFER !== '1' && rawTransferSupported(),\n22: };\n23: \n24: const parseFile = (filePath: string, sourceText: string) => {\n25:   const ext = extname(filePath);\n26:   const parseFileName = DEFAULT_EXTENSIONS.has(ext) ? filePath : `${filePath}.ts`;\n27:   return parseSync(parseFileName, sourceText, defaultParseOptions);\n28: };\n29: \n30: export const _parseFile = timerify(parseFile);\n31: \n32: export const isAmbientDeclarationFile = (filePath: string, sourceText: string): boolean => {\n33:   try {\n34:     return _parseFile(filePath, sourceText).module.staticExports.length === 0;\n35:   } catch {\n36:     return false;\n37:   }\n38: };\n39: \n40: export type ResolveModule = (specifier: string, containingFile: string) => ResolvedModule | undefined;\n41: \n42: export interface ResolvedModule {\n43:   resolvedFileName: string;\n44:   isExternalLibraryImport: boolean;\n45:   packageName?: string;\n46: }\n47: \n48: export const buildLineStarts = (sourceText: string): number[] => {\n49:   const starts = [0];\n50:   let index = sourceText.indexOf('\\n');\n51:   while (index !== -1) {\n52:     starts.push(index + 1);\n53:     index = sourceText.indexOf('\\n', index + 1);\n54:   }\n55:   return starts;\n56: };\n57: \n58: export const getLineAndCol = (lineStarts: number[], pos: number): { line: number; col: number } => {\n59:   let lo = 0;\n60:   let hi = lineStarts.length - 1;\n61:   while (lo < hi) {\n62:     const mid = (lo + hi + 1) >> 1;\n63:     if (lineStarts[mid] <= pos) lo = mid;\n64:     else hi = mid - 1;\n65:   }\n66:   return { line: lo + 1, col: pos - lineStarts[lo] + 1 };\n67: };\n68: \n69: const isQuoteOrBacktick = (ch: number) => ch === 39 || ch === 34 || ch === 96;\n70: \n71: export const stripQuotes = (name: string) => {\n72:   const length = name.length;\n73:   if (length >= 2 && name.charCodeAt(0) === name.charCodeAt(length - 1) && isQuoteOrBacktick(name.charCodeAt(0)))\n74:     return name.substring(1, length - 1);\n75:   return name;\n76: };\n77: \n78: export const isStringLiteral = (node: any): boolean =>\n79:   node?.type === 'StringLiteral' ||\n80:   (node?.type === 'Literal' && typeof node.value === 'string') ||\n81:   (node?.type === 'TemplateLiteral' && node.quasis?.length === 1 && node.expressions?.length === 0);\n82: \n83: export const getStringValue = (node: any): string | undefined => {\n84:   if (node?.type === 'StringLiteral') return node.value;\n85:   if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;\n86:   if (node?.type === 'TemplateLiteral' && node.quasis?.length === 1 && node.expressions?.length === 0)\n87:     return node.quasis[0].value?.cooked ?? node.quasis[0].value?.raw;\n88:   return undefined;\n89: };\n90: \n[Output truncated. Continue reading with offset: 91]"
+                }
+              ],
+              "metadata": {
+                "truncated": true
+              }
+            },
+            "time": {
+              "created": 1796064046288,
+              "ran": 1796064047161,
+              "completed": 1796064047164
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011682399999999999,
+        "tokens": {
+          "input": 2,
+          "output": 237,
+          "reasoning": 60,
+          "cache": {
+            "read": 36634,
+            "write": 2018
+          }
+        }
+      },
+      {
+        "id": "msg_22dc270d5001deXnyJP8PCisTu",
+        "time": {
+          "created": 1796064047319,
+          "firstToken": 1796064048172,
+          "streamed": 1796064053750,
+          "completed": 1796064054055
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSlgkKEAgUGAI4AUIIdGhpbmtpbmcSDCW6pVbYNdQnf84O8RoMvvf2iiYhPHIjbPXVIjBdOAuErCczgn9VbUT8N8Ph/DP7vZPWTvwGohZ3GePak6CWBKIxtT9KUixtdtdFgIEqswhi43S/qhB1orRVk9K03Nu4oXcGVO3M2ixZUnOq9nMST4XNIplw6QYKkHBs+BMFxGgXIFsc1fXlwiuchIkDR3jR938mVcslov8X4jY82opfalSZLxlgIRVeq+Vou23PtHg5Khp6zFQJcKoU7LG+/BipSCiTpzZcXNhWVvX11UnzqhVPPF2oPShAGOE7PaVAXsiFkXC1xG/c4WOE62ROt+e2AkF9k1wcs17p7G9eDkk4cGFWeKywu/EMiIdh8TbSBMD10IxF1ZeV22ATPxLirkntd0/Qqu+kmVfjDyl57M7wmj/PXck7pZmQrMMq0vsh4hzbQ1loGrpVkqEnsg6d8ZSfXPjf9JjL8U5Wbq/HWQUJJWCCA6ciIFLoNyB8UOkXIKxdCHoCdz0SiYs1urB+H/U+/Gh6kZ5fdSUxgdbrsW1nAT42Ls+JCgOuShfHQpCnOAVbEhPbwThipob+zFrqCR4NX5ml1qnMQjn8RiZ8502LhE65bUr9tPtgumtOFuIIT+R+T8YWSDqyw2Yb1zoN+xbwnjfMqMk6kPKQQjPcHlXhl2gnmxQfq3X2VLvTmjU5ZZJSRCJfuxoN+5NVhUjD+WD5xFJLF8h+4IP1en9nsy61PlF5eSl2wUu4D9YXulKxWssPUCMzCdDXLffH8obHQSMLr6vvlL+YZuis18uNd+Nww7iwppt3XYGobAysPED1T/9aPk8o6nObreSMrUN7kGV9/G6WgphTINb31AwZ5TpY1vk85yUo9yuMi5Z3Jb3DokVdZg3lqVkhvZcaG+AopHdOCoIpxk0A7RioRs9DkjbMwglzt/OkwUBm2vdEHVyQwbPLJ0xJkX7yQ5udESOOkpUDuH0WQxbA4oH1PyipYXU30TNwnfK/dNtsFQb5y4KQ0VPqkxNq+SnDUjclVi/oz4FjQORvZYXTjUh5xW+WmLaCnNsv4flk/R5F1hGM9Pg3SH0/vnVeawZqYjOnBmvHDhJ4NkSYAcOzi63kHav7ovA2drXUptD8BGNJ6EatIUnK2refcQ3G7TAa/8IQq/+niK8YV0LIEqApI/8LngpxpZJ6xoV6g3FLGLT3BpcYePfzmvscLbyN36+/MuTQXYD2ZYWuzpMf5tQ6k8LbuWsB2uoBwtsKirPzc/jQwqybsHxhvwvqKF7U/w6ow0hQ06iRlXQe+VKf7kS5vaJFdu4Clxc18tNzqM7stV8RrCHJF7iTOMES4Mv/73JO9mXT83WF/twf36MzygDNzEQXv1i05ao35LRTeUu3kUtEHpNVTxzUKHdgWkydNbM8vxf1MeNVXv+2Q0LRumWFEPrHNK4BkxO5BrTNJW3S0Z80ckJ2PcfToCF+q1MXSDhMZvRbplb79bm2iDzJkbNGVj/bL6iO8QDNF4M6eOaqtNDK1wNXSHAD+anndfuhuW0ehOLZArAa+5HzAvnVGAE="
+            },
+            "time": {
+              "created": 1796064048172,
+              "completed": 1796064049259
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01DnbhmGZpCcVc56VR83R8qS",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "cd packages/knip/fixtures/language && mkdir commonjs-type-assertion && cd commonjs-type-assertion && \ncat > package.json <<'EOF'\n{\n  \"name\": \"@fixtures/commonjs-type-assertion\"\n}\nEOF\ncat > tsconfig.json <<'EOF'\n{\n  \"compilerOptions\": {\n    \"module\": \"commonjs\"\n  }\n}\nEOF\ncat > index.ts <<'EOF'\nconst { usedAs } = require('./as') as typeof import('./as');\nconst { usedSatisfies } = require('./satisfies') satisfies typeof import('./satisfies');\nconst { usedNonNull } = require('./non-null')!;\nconst { usedParens } = (require('./parens') as typeof import('./parens'));\nconst { usedRenamed: renamed } = require('./renamed') as typeof import('./renamed');\n\nusedAs;\nusedSatisfies;\nusedNonNull;\nusedParens;\nrenamed;\nEOF\nfor f in as:usedAs satisfies:usedSatisfies non-null:usedNonNull parens:usedParens renamed:usedRenamed; do\nprintf \"export const ${f#*:} = 1;\\nexport const unused = 2;\\n\" > ${f%%:*}.ts; done\ncat > ../../../test/language/commonjs-type-assertion.test.ts <<'EOF'\nimport assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/language/commonjs-type-assertion');\n\ntest('Track destructured require() behind TypeScript wrappers', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  assert.deepEqual(Object.keys(issues.exports).sort(), ['as.ts', 'non-null.ts', 'parens.ts', 'renamed.ts', 'satisfies.ts']);\n  for (const file in issues.exports) assert.deepEqual(Object.keys(issues.exports[file]), ['unused']);\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 5,\n    processed: 6,\n    total: 6,\n  });\n});\nEOF\ncd ../../.. && bun test test/language/commonjs-type-assertion.test.ts 2>&1 | tail -30"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: external_directory"
+              }
+            },
+            "time": {
+              "created": 1796064049260,
+              "ran": 1796064053749,
+              "completed": 1796064053754
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0201667,
+        "tokens": {
+          "input": 2,
+          "output": 913,
+          "reasoning": 167,
+          "cache": {
+            "read": 38652,
+            "write": 2199
+          }
+        }
+      },
+      {
+        "id": "msg_22dc28b320010Yye5gjmpZ4QkA",
+        "time": {
+          "created": 1796064054068,
+          "firstToken": 1796064054698,
+          "streamed": 1796064055189,
+          "completed": 1796064055356
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSsgYKEAgUGAI4AUIIdGhpbmtpbmcSDFU+msURBz02bRntqBoMZuQg1nwajNS2LrQBIjCuX0W/rrkPR6Gp2n6x8HBw/R4Pt8vLvDBU08RsJGdgFlU7IELNwoj2nWsibjjrNTgqzwWtDx7bGFc9ztC3n1Q8Ak279t5nrHm9rO8gymwBM5NKPSP0pMyN8/8hOkHo1ioFb6GJHY08X0c0Rvqp1fuGxvT0lL03oXwlju4Njct0Y3N2uNKx0wcFMoYUw18Gtp4v/sHufK4Gwiukvt7cLmXlgVMCIL5+RkRLJvnaIy5VNYK3FEJvk8KZehJrHyIBrpMjL/sntaT4yTRe6adg3p1Ob36RsKaVFOFGd896Opl+nEE6gN2cJQddmdOkC17VrQ4MxmfR4ErVuzJ7BB9DwYeehk9DrdmB4CPZ/DfnRE6MlMwaHWJbOkX1brN8t9LmF8ZzACXcrLhrzX8GLLM5zi6oPMp8HmjWIGsbBgb4fXDUGF5ydRgF4z0i+qFzLow2E46Bceg4iDu1cMCSwYwnvIUL2h83iE2IDOF0mZAyp00pG7/YnlOe86oGKTuVEOgpAs6iU+ThDx6mIVAjibOkxeseUByAn3fkEe6uKjlFCY5V1Q+vxtrYclErKJRQHit8z1pbrXHBsIG/AIDhP2ZKP5HXmImqLK+A+puxVaExOqsyw5W/JlKH1kPd6JwsHTNBw7Ag1a+oF4bPtenSgbsFANAGVmWrxaD3X0FbV8Gefa2XqI2tDhIR6hgx6Blz9V0XQnT1w4iwCRr49N89CPudCEEosSukGGADwbE8nsZX6K6eHW5h06XsJk6nB6WLjhX1mYlasRaMtOPvom7leR4H5oCsHzpB2vpPE1W8o7ZyQWTIicNZOPfRUFT6Kw65dPx7/2OOX2F9jLYbM2QpFczzTyfmqlwLL3e3Sc+DjwC6XJSEaGR71zOzD17Xi2WR1Q4eQWwAisxzZh82AhbNS4oXnfhQlbFhKKkv8isioGqu2nzvVFG5KSEAAtLaFe1hBJSmEJ7HR5urqzSbY2A3dK4EWPcHn3yxpC6mVtPDoEPEmQsTuHn2R+F3qHNvfesQC1kr5y79sRgB"
+            },
+            "time": {
+              "created": 1796064054698,
+              "completed": 1796064054900
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01C24tqJw2oJC7hRyiFiZc5j",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "pwd; ls packages/knip/fixtures/language | grep type-assertion; ls packages/knip/test/language | grep assertion"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "/Users/Shared/opencode-study/active/knip-ba862a1f\n"
+                },
+                {
+                  "type": "text",
+                  "text": "Exit code: 1"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 1
+              }
+            },
+            "time": {
+              "created": 1796064054901,
+              "ran": 1796064055188,
+              "completed": 1796064055207
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0079891,
+        "tokens": {
+          "input": 2,
+          "output": 90,
+          "reasoning": 18,
+          "cache": {
+            "read": 40851,
+            "write": 1128
+          }
+        }
+      },
+      {
+        "id": "msg_22dc29043001lcWyXeWUIxwolc",
+        "time": {
+          "created": 1796064055365,
+          "firstToken": 1796064056169,
+          "streamed": 1796064064365,
+          "completed": 1796064064726
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Nothing was created. I'll use the write tool instead."
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01GpvHFjkkRsJSzYBh5aSAXC",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/package.json",
+                "content": "{\n  \"name\": \"@fixtures/commonjs-type-assertion\"\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/package.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064056172,
+              "ran": 1796064056752,
+              "completed": 1796064056755
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014RpqKtXRoGbBrVYMG38SYN",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/tsconfig.json",
+                "content": "{\n  \"compilerOptions\": {\n    \"module\": \"commonjs\"\n  }\n}\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/tsconfig.json"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064056753,
+              "ran": 1796064057426,
+              "completed": 1796064057428
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_018e6z8ntUQhoXXzsHew8Y3W",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/index.ts",
+                "content": "const { usedAs } = require('./as') as typeof import('./as');\nconst { usedSatisfies } = require('./satisfies') satisfies typeof import('./satisfies');\nconst { usedNonNull } = require('./non-null')!;\nconst { usedParens } = (require('./parens') as typeof import('./parens'));\nconst { usedRenamed: renamed } = require('./renamed') as typeof import('./renamed');\n\nusedAs;\nusedSatisfies;\nusedNonNull;\nusedParens;\nrenamed;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/index.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064057426,
+              "ran": 1796064058740,
+              "completed": 1796064058743
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01X8ykLu18dN3sXpcNfDfixd",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/as.ts",
+                "content": "export const usedAs = 1;\nexport const unused = 2;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/as.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064058741,
+              "ran": 1796064059445,
+              "completed": 1796064059448
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CKGkRFuRkuZbNtNZhPP9bp",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/satisfies.ts",
+                "content": "export const usedSatisfies = 1;\nexport const unused = 2;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/satisfies.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064059446,
+              "ran": 1796064060086,
+              "completed": 1796064060088
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01359ZtyuzBi3rmiApnGCuDi",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/non-null.ts",
+                "content": "export const usedNonNull = 1;\nexport const unused = 2;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/non-null.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064060086,
+              "ran": 1796064060830,
+              "completed": 1796064060833
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_017n9EqVqJJBXLVPER3LcfvC",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/parens.ts",
+                "content": "export const usedParens = 1;\nexport const unused = 2;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/parens.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064060831,
+              "ran": 1796064061468,
+              "completed": 1796064061470
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01G8Qg6bqcKj7w3TimTF21HE",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/language/commonjs-type-assertion/renamed.ts",
+                "content": "export const usedRenamed = 1;\nexport const unused = 2;\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/fixtures/language/commonjs-type-assertion/renamed.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064061469,
+              "ran": 1796064062142,
+              "completed": 1796064062144
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_014sBYkQWi9u5URzs4N2oLVX",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs-type-assertion.test.ts",
+                "content": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { main } from '../../src/index.ts';\nimport baseCounters from '../helpers/baseCounters.ts';\nimport { createOptions } from '../helpers/create-options.ts';\nimport { resolve } from '../helpers/resolve.ts';\n\nconst cwd = resolve('fixtures/language/commonjs-type-assertion');\n\ntest('Track destructured require() behind TypeScript wrappers', async () => {\n  const options = await createOptions({ cwd });\n  const { issues, counters } = await main(options);\n\n  for (const file of ['as.ts', 'satisfies.ts', 'non-null.ts', 'parens.ts', 'renamed.ts']) {\n    assert.deepEqual(Object.keys(issues.exports[file]), ['unused']);\n  }\n\n  assert.deepEqual(counters, {\n    ...baseCounters,\n    exports: 5,\n    processed: 6,\n    total: 6,\n  });\n});\n"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: packages/knip/test/language/commonjs-type-assertion.test.ts"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064062142,
+              "ran": 1796064064364,
+              "completed": 1796064064366
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "efb1f11b864a83d40faa898d54a5a8de6bdccf15",
+          "end": "77659fb1ba632b5bb96c02d7abd3263a835cf7f5",
+          "files": [
+            "packages/knip/fixtures/language/commonjs-type-assertion/as.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/index.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/non-null.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/package.json",
+            "packages/knip/fixtures/language/commonjs-type-assertion/parens.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/renamed.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/satisfies.ts",
+            "packages/knip/fixtures/language/commonjs-type-assertion/tsconfig.json",
+            "packages/knip/test/language/commonjs-type-assertion.test.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0218869,
+        "tokens": {
+          "input": 2,
+          "output": 1732,
+          "reasoning": 0,
+          "cache": {
+            "read": 41979,
+            "write": 146
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2b4e4001wA7MwTtaYRNieP",
+        "time": {
+          "created": 1796064064743,
+          "firstToken": 1796064065388,
+          "streamed": 1796064065987,
+          "completed": 1796064067078
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01E31itdm4jfHEcHNXKTp15p",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/language/commonjs-type-assertion.test.ts 2>&1 | tail -30",
+                "workdir": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "10 | test('Track destructured require() behind TypeScript wrappers', async () => {\n11 |   const options = await createOptions({ cwd });\n12 |   const { issues, counters } = await main(options);\n13 | \n14 |   for (const file of ['as.ts', 'satisfies.ts', 'non-null.ts', 'parens.ts', 'renamed.ts']) {\n15 |     assert.deepEqual(Object.keys(issues.exports[file]), ['unused']);\n                ^\nAssertionError: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'usedAs',\n    'unused'\n  ]\n\n generatedMessage: true,\n     actual: [ \"usedAs\", \"unused\" ],\n   expected: [ \"unused\" ],\n   operator: \"deepStrictEqual\",\n       diff: \"simple\",\n       code: \"ERR_ASSERTION\"\n\n      at /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/test/language/commonjs-type-assertion.test.ts:15:12\n      at node:test:1445:26\n      at executeTestNode (node:test:1448:63)\n(fail) Track destructured require() behind TypeScript wrappers [26.02ms]\n\n 0 pass\n 1 fail\nRan 1 test across 1 file. [903.00ms]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064065389,
+              "ran": 1796064065986,
+              "completed": 1796064066913
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "77659fb1ba632b5bb96c02d7abd3263a835cf7f5",
+          "end": "77659fb1ba632b5bb96c02d7abd3263a835cf7f5",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.011194,
+        "tokens": {
+          "input": 2,
+          "output": 131,
+          "reasoning": 0,
+          "cache": {
+            "read": 42125,
+            "write": 2267
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2be0e001m3NMgZwSVBBiPv",
+        "time": {
+          "created": 1796064067088,
+          "firstToken": 1796064067895,
+          "streamed": 1796064074092,
+          "completed": 1796064074345
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQStw0KEAgUGAI4AUIIdGhpbmtpbmcSDCtV6NJcIvo9x6D1GxoMR2WkTs6Bw2DQ5Qp9IjAL6KsxrVs8VVpe1FkiRIqjfMAJTNYtdxFNIjkYrkaOo67h1sidm2Suq+X/GNwAgDEq1AzFD3avtRWj0Sbkzt9fJ8g1QTA6Nun3ZAs4Sa7uMdVzavXjVcJzw2OX2S2r02BnQ0gync7dPhC3Lfvau2mooS/VKEWF5G62oOdJqlaJKXAURjSIbCgM1+jBnOuMr/3QbEA4XM6wDBY9Y+LeYJkYTpHfp2XOZfoZit/dNSkV2lns6gddNoFDQmhk0zjy67rlzuTPXxDMHrdB5N7yRaxnkLLE1bkv2zIOHpVBa5kPYVt75a6CmFcyr2gfmNgg7SBsWWBFsxhmiPVowpwK2ezAYc/B3ffVdML8XhHqtjnqARXINpazR17UzsllLfnn0k6eTjF3nfSxvTjdnYIqBpOpw5rVDg4GJIwJoNiacr1ZfqzHt00gdktQ0hmSFjS5iYlVy6p+t2foUosr/kz9DpzGDVYn1olxm6WcmvKLzpg75+yph8P+JO1YXYyT77mc0OfHv2RPQcjY6DzPWCWoyEpFOfGoK4H6SxpvPxvTJXLHJLX7MUwwSHsWxmRx6B5U616vWV+WaDtTc96yuH9JaurJzWl/au5uehrzsLdLWdSvuMyQW/wTAkazO5E5GT5dcbBbCaG1S2ZW5qSon6zIzllWgZSgLl+ub8GynKulWffLT6vjJKUOpD39mqY9eH0AbjAZeDSfhjuj0rdOVi4GoG/ZFCnfhz3ecYu15KiCYrGslyXcuZpSY3XSli51nPROlXfgkQiCZB+WbvjrVIxOfb7p/dTiKKB1kN2UiBsry151RgPz3/tfu08SqfCJ1lw7VJGEz9MEyiRLMVO18BfMI7GucqWiqsmgIbXjjJEqdAjVjA7RQpS2fo+Z472zneH8ceZA1iqTzUXSWVe+/4KXMG+0D6iHViXCV3W3E8ekwxWAYvNC9EUSZ3cy56IdHphqYcQbncHADe1TFkk4NBDGzaOXDTDnwu3uk5z/a9tWLJktw1ewiNeu4pRn0DfTb2iGIa7U27gUJIBub62lcCQgfswi3przcTVrvvR/gm0KpGrzT+SEsN4XuhgefHcsU7QrShzR91+ZtZt1uW1stnhP0DX65G4/sRHDQRMbIu3OI9Tgi8fwKAgpFT7RJmZrqqNO8+pCxHFghWZ/Hz6cA0l5ciAAdFunhn2FPg/bHP8/hJ+JZezamRmDOT+B9rUaFdMKrqJlkMVHeTcDntqmX0v6+UH8gztuAtNSQE+YulXO+xYglCI3LXGCsYA7+3e7bcv7j5bbgOJ/Oanb0kbTDdl4Qt+Ixor9gdxbKS1XkqPIpR9acmokjWlaVtMySExY9IRZuNtlu5nr1GyyxgbFHgEs7t8cfzSpLX04QfCMqDWQNpxAV3g6anOS62fNa6RRmdvYi+jTr4TT0HU5QnG4VgXsFbncBuOIXmUDeGhEZLxIPc8Xd61p4bVVrqUcV89UlT7+x/E99/rpKT1yVWUVvEnD6tmv5d6G49yGHPi38HLgovECIMw7CVNhDCqxTwx3is2RNPhzVJ2jhL3Zfr/mgG4CGCPEoXNlWCSQQs6srQs7Iymt9MTIHpLKx6QqIqIn2TFbEkEtRz/UkwZrTfdpzzPyy1+RZQisZFfiO5bJm1+yWE+errtI7obuk5PakiP40YO8PjF2ck79gWio+6OJ5qdcWS/DrZ3JqUdT9ji3rQF4kW9myO70YCpScOYo3GfAEROcy0mJ2hKWOBaNOu4TpPMkf437EwT6sgdhyVGi9dpEmRCgEwIF4I+zzruo+RHRK3CAAHBokd4qZ3RpQkqYZzRsQG1qo5Az1vlycbhC7E0yTV2d4ck11NAjLjQwsCb3pjdDjvWqX6G5o2AfLlTufDe/I51LkwD3cTbieOQKySVtxsg7di4qaxamXi1cYKtjkATfcraSNnoa7ZAIhJIRKV2J3ItJOg6ha2LHLhS+mZS3q6Qfw4xcXDMv69CFTO3afL91Pa31y7k9XIecMpD5LjdnSlZwDliuuwUEgc22ghUMSHV53ax31NChIN/cpp9hYEtWOuSvcLlKHWpybVEHkr25hW4BUiEmuh1aDa06D4TKS/h31CfggIRFQF7A9iwsLmwz3S0UIjP0Zrg7+mHVKK31nf+i/LWz0Vr8Ueabr/94njMveV87gwkIn8WNt9cRhnA2gctOAXp9XMmxOTMRWcaSkDK7os+9ydsDSuSYVXaAWrIBzZoPL00m5UAYAQ=="
+            },
+            "time": {
+              "created": 1796064067895,
+              "completed": 1796064070502
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01ByDq7NTKLDfBozWSHRmXHc",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts",
+                "oldString": "export const getStringValue = (",
+                "newString": "export const unwrapExpression = (node: Expression): Expression => {\n  while (\n    node.type === 'TSAsExpression' ||\n    node.type === 'TSSatisfiesExpression' ||\n    node.type === 'TSNonNullExpression' ||\n    node.type === 'TSTypeAssertion' ||\n    node.type === 'ParenthesizedExpression'\n  ) {\n    node = node.expression;\n  }\n  return node;\n};\n\nexport const getStringValue = ("
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/ast-nodes.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/ast-nodes.ts",
+                    "patch": "Index: packages/knip/src/typescript/ast-nodes.ts\n===================================================================\n--- packages/knip/src/typescript/ast-nodes.ts\n+++ packages/knip/src/typescript/ast-nodes.ts\n@@ -79,8 +79,21 @@\n   node?.type === 'StringLiteral' ||\n   (node?.type === 'Literal' && typeof node.value === 'string') ||\n   (node?.type === 'TemplateLiteral' && node.quasis?.length === 1 && node.expressions?.length === 0);\n \n+export const unwrapExpression = (node: Expression): Expression => {\n+  while (\n+    node.type === 'TSAsExpression' ||\n+    node.type === 'TSSatisfiesExpression' ||\n+    node.type === 'TSNonNullExpression' ||\n+    node.type === 'TSTypeAssertion' ||\n+    node.type === 'ParenthesizedExpression'\n+  ) {\n+    node = node.expression;\n+  }\n+  return node;\n+};\n+\n export const getStringValue = (node: any): string | undefined => {\n   if (node?.type === 'StringLiteral') return node.value;\n   if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;\n   if (node?.type === 'TemplateLiteral' && node.quasis?.length === 1 && node.expressions?.length === 0)\n",
+                    "status": "modified",
+                    "additions": 13,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064070504,
+              "ran": 1796064071671,
+              "completed": 1796064071675
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01SD1P1XM4iRi9LC8MnfANZf",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/ast-nodes.ts",
+                "oldString": "import {\n  parseSync,",
+                "newString": "import {\n  type Expression,\n  parseSync,"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/ast-nodes.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/ast-nodes.ts",
+                    "patch": "Index: packages/knip/src/typescript/ast-nodes.ts\n===================================================================\n--- packages/knip/src/typescript/ast-nodes.ts\n+++ packages/knip/src/typescript/ast-nodes.ts\n@@ -1,5 +1,6 @@\n import {\n+  type Expression,\n   parseSync,\n   rawTransferSupported,\n   type TemplateLiteral,\n   type TSEnumDeclaration,\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 0
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064071671,
+              "ran": 1796064072509,
+              "completed": 1796064072512
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01QcFYQqQAZUsVPEQZAFCUhx",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts",
+                "oldString": "  const init = node.init;\n  if (!init) return;",
+                "newString": "  if (!node.init) return;\n  const init = unwrapExpression(node.init);"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/visitors/imports.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/visitors/imports.ts",
+                    "patch": "Index: packages/knip/src/typescript/visitors/imports.ts\n===================================================================\n--- packages/knip/src/typescript/visitors/imports.ts\n+++ packages/knip/src/typescript/visitors/imports.ts\n@@ -53,10 +53,10 @@\n   }\n }\n \n export function handleVariableDeclarator(node: VariableDeclarator, isVar: boolean, s: WalkState) {\n-  const init = node.init;\n-  if (!init) return;\n+  if (!node.init) return;\n+  const init = unwrapExpression(node.init);\n   let importExpr: ImportExpression | null = null;\n   if (init.type === 'AwaitExpression' && init.argument.type === 'ImportExpression') {\n     importExpr = init.argument;\n   } else if (init.type === 'ImportExpression') {\n",
+                    "status": "modified",
+                    "additions": 2,
+                    "deletions": 2
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064072510,
+              "ran": 1796064073308,
+              "completed": 1796064073311
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_01CR3FTHTrGz2yuZa8wmcVWY",
+            "name": "edit",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/src/typescript/visitors/imports.ts",
+                "oldString": "import { getStringValue, isStringLiteral } from",
+                "newString": "import { getStringValue, isStringLiteral, unwrapExpression } from"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Edited packages/knip/src/typescript/visitors/imports.ts (1 replacement)"
+                }
+              ],
+              "metadata": {
+                "files": [
+                  {
+                    "file": "packages/knip/src/typescript/visitors/imports.ts",
+                    "patch": "Index: packages/knip/src/typescript/visitors/imports.ts\n===================================================================\n--- packages/knip/src/typescript/visitors/imports.ts\n+++ packages/knip/src/typescript/visitors/imports.ts\n@@ -8,9 +8,9 @@\n } from 'oxc-parser';\n import { IMPORT_FLAGS, IMPORT_STAR, OPAQUE } from '../../constants.ts';\n import { addValue } from '../../util/module-graph.ts';\n import { isInNodeModules } from '../../util/path.ts';\n-import { getStringValue, isStringLiteral } from '../ast-nodes.ts';\n+import { getStringValue, isStringLiteral, unwrapExpression } from '../ast-nodes.ts';\n import { isShadowedIn } from './shadow.ts';\n import type { WalkState } from './walk.ts';\n \n export function markNamespaceRef(name: string, pos: number, s: WalkState, isStaticIncluded = false) {\n",
+                    "status": "modified",
+                    "additions": 1,
+                    "deletions": 1
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796064073308,
+              "ran": 1796064074090,
+              "completed": 1796064074093
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "77659fb1ba632b5bb96c02d7abd3263a835cf7f5",
+          "end": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "files": [
+            "packages/knip/src/typescript/ast-nodes.ts",
+            "packages/knip/src/typescript/visitors/imports.ts"
+          ]
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0172932,
+        "tokens": {
+          "input": 2,
+          "output": 811,
+          "reasoning": 327,
+          "cache": {
+            "read": 44392,
+            "write": 588
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2da73001AQQBjJNWHBzRG8",
+        "time": {
+          "created": 1796064074358,
+          "firstToken": 1796064074955,
+          "streamed": 1796064075934,
+          "completed": 1796064076285
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01TGxs8Q3syzn4NEikk3FpLW",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun test test/language/commonjs-type-assertion.test.ts 2>&1 | tail -30; pnpm build 2>&1 | tail -15; pnpm test --runtime bun --smoke 2>&1 | tail -25",
+                "workdir": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip",
+                "timeout": 900000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bun test v1.4.5 (a7733435c)\n\n 1 pass\n 0 fail\nRan 1 test across 1 file. [178.00ms]\nzsh:1: command not found: pnpm\nzsh:1: command not found: pnpm\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064074956,
+              "ran": 1796064075933,
+              "completed": 1796064076136
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "end": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.009902,
+        "tokens": {
+          "input": 2,
+          "output": 199,
+          "reasoning": 0,
+          "cache": {
+            "read": 44980,
+            "write": 1364
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2e207001C60jsuend635Ni",
+        "time": {
+          "created": 1796064076298,
+          "firstToken": 1796064076896,
+          "streamed": 1796064077667,
+          "completed": 1796064077818
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01NhHMv6p3ykWcjfQNsa3YVp",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "error",
+              "input": {
+                "command": "ls ~/.bun/bin 2>/dev/null; which npx corepack node bun; cat package.json | grep -A15 '\"scripts\"'",
+                "workdir": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: shell"
+              }
+            },
+            "time": {
+              "created": 1796064076896,
+              "ran": 1796064077665,
+              "completed": 1796064077667
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "end": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0068209,
+        "tokens": {
+          "input": 2,
+          "output": 147,
+          "reasoning": 0,
+          "cache": {
+            "read": 46344,
+            "write": 285
+          }
+        }
+      },
+      {
+        "id": "msg_22dc2e801001aStpqVA2sx40BY",
+        "time": {
+          "created": 1796064077827,
+          "firstToken": 1796064078697,
+          "streamed": 1796064079917,
+          "completed": 1796064085403
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "toolu_01R4gj58RTUu829HF57VikzA",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bun scripts/run-test.js --runtime bun --smoke 2>&1 | tail -25",
+                "workdir": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip",
+                "timeout": 900000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\n 394 pass\n 0 fail\nRan 394 tests across 300 files. [1.94s]\nbun test v1.4.5 (a7733435c) 4x PARALLEL\n\ntest/plugin-config/load-error.test.ts:\nERROR: Error loading vite.config.ts (Cannot find module './missing-bootstrap-output.js' imported from vite.config.ts)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\nERROR: Error loading vite.config.ts (Cannot find module './missing-bootstrap-output.js' imported from vite.config.ts)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\n\ntest/plugin-config/plugin-disable.test.ts:\nERROR: Error loading vite.config.ts (This plugin should've been ignored)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\nERROR: Error loading ws/playwright.config.ts (This plugin should've been ignored)\nERROR: Please fix or visit https://knip.dev/reference/known-issues\n\ntest/workspaces/malformed-manifest.test.ts:\nWARNING: Skipping workspace packages/broken: invalid JSON in /Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip/fixtures/workspaces/malformed-manifest/packages/broken/package.json (JSON Parse error: Property name must be a string literal)\n\n 495 pass\n 1 skip\n 0 fail\nRan 496 tests across 273 files. [2.24s]\n"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064078698,
+              "ran": 1796064079271,
+              "completed": 1796064085200
+            }
+          },
+          {
+            "type": "tool",
+            "id": "toolu_016DV8CtgyFGtMtzbxouJuFC",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "bunx tsc --noEmit -p . 2>&1 | tail -15",
+                "workdir": "/Users/Shared/opencode-study/active/knip-ba862a1f/packages/knip",
+                "timeout": 300000
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "(no output)"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1796064079271,
+              "ran": 1796064079911,
+              "completed": 1796064082782
+            }
+          }
+        ],
+        "snapshot": {
+          "start": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "end": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "files": []
+        },
+        "finish": "tool-calls",
+        "rawFinish": "tool_use",
+        "cost": 0.0081294,
+        "tokens": {
+          "input": 2,
+          "output": 298,
+          "reasoning": 0,
+          "cache": {
+            "read": 46629,
+            "write": 193
+          }
+        }
+      },
+      {
+        "id": "msg_22dc305af001VgJHewTiFnYwvr",
+        "time": {
+          "created": 1796064085426,
+          "firstToken": 1796064086217,
+          "streamed": 1796064090600,
+          "completed": 1796064090764
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "claude-sonnet-5-5",
+          "providerID": "anthropic",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "reasoning",
+            "text": "",
+            "native": {
+              "signature": "CAQSxwcKEAgUGAI4AUIIdGhpbmtpbmcSDHZ1Zpj391FocMxHNxoMWF0ou8IEuxcKoJGjIjAXUKyG5pPHCsassai/bWJ0L1axJzfbV4XfbMnxgwztOn2OVa9NlpsbCaGIoBaZSLoq5AZssOjWIwvCypHOWIR/VnYGjj3RHufsFBBMDREedCimA1LhkM9Go7A9x09BZFabtz7Nux7Gxoc4shdQLLWjj83Li2Juuxx0nppGeyxRmVK1ob050lm1zLBS2a1ldPp4GH2QwSy43ULOXj56P5iXx+9rE3KvJjqrzkwuslnquzV0iIukFV9jcgFXyaMZgH2WICNVHaHUP8FeXhjd8QIT+QTNcOJMUn6Snj5+OML6K7ANKoA+Y/fZA50omaNBVuUhgmgWjcVVajLBZ+vfb3rPTBBWoDuq3DTmfYIG6MeQk2oNIm5Xhlb+PWEOb3uT0yG3SlZGpfhXTJKEl8cshphBPuwA1gpvlTugKdeBEHQA32tHJMBS9nd8MoBXftsn/I3ehbL0OhApKMGJQcVOXwvvtPejOZkYEWBuACsbES4bmTq35cnV6pBEywnK1WWtpuzZYXepuJO4bHwUecAnyTrBi0FRbPD5y0dHomtFCx9vzltOTzW+jSUtnar82e94FuP90DzpgQ8lJ/sMJKN5QwETtIO+BAtIWjVMqfUXEj2m9EckCLzMnID4hF2/clmRs6O6dwz5smfKBPBaXOv+D6oMF6mHwjVIQsI8gBtZZrfdjY1aAuQFiT2fZ2GuZN+CYKOLCcG5UfK0xLhw0TVUB959Lz9Px3ytmbU2w8HTkAZDe104Rbo2rqMc71vm0JwpGa3lZ6gQm9doTOhYkCs2waJgsjie6jBvKV6kbqYegf4noWfZn/p1Ce1NCPRV434VWlzEAGmcL/nZpei37cxQBaBxJ5G9wvH4VbjxPwFGaGRRqW+R0RWN/qF4neOkow7XzvBvJCJLgwrnDoW16qVWdrKUXvO4FZm0G5Ss7Qu0r/cgR/hJYjiFqs+Icpsk4KZXCiWgm9FLtPiv2/NpcTFK2CSOewMctHM8vFfdBOOv7uXj9FEWF6s/Fse6Fw8DYuAr7PEjJRS26pZDtZtV5vB89j5oYT9aaMDRgajDxfMzBKT1RP35NwsHZYKAoHf8LvEJwdC+DfVwgL60j6WmW/KTLqP+Aqv+UWy0VGuXZKRUn3DF/CxbxdBmAkdt86sgPPDxS0/+xGHuFZ75XB7v/xGrBMcMKoEJM5Nq/E1Xst///OPanBK6hglCxUmNF3GlYYNGpbYGbl7En8WXGAE="
+            },
+            "time": {
+              "created": 1796064086218,
+              "completed": 1796064090593
+            }
+          },
+          {
+            "type": "text",
+            "text": "Destructured `require()` calls now count as uses even when wrapped in `as`, `satisfies`, `!`, `<T>` or parentheses.\n\nI wrote the test first and confirmed it failed for the reported reason (`usedAs` came back as an unused export). With the fix it passes. The smoke run on bun passes (496 tests, 1 skipped, 0 failures) and `tsc --noEmit` is clean. I did not run `pnpm qa`, the lint/format check, or the TypeScript 5.0.4 type-check, because `pnpm` isn't available in this shell and I didn't try running those through `bunx`.\n\n**Cause:** as the issue suspected, `handleVariableDeclarator` in `packages/knip/src/typescript/visitors/imports.ts` only took the destructuring path when `init` was itself the `require(...)` call.\n\n**Fix:**\n- I added an `unwrapExpression` helper in `packages/knip/src/typescript/ast-nodes.ts`. It strips `TSAsExpression`, `TSSatisfiesExpression`, `TSNonNullExpression`, `TSTypeAssertion` and `ParenthesizedExpression`.\n- `handleVariableDeclarator` now unwraps `node.init` once at the top. That covers `require`, dynamic `import()`, and the alias and destructuring handling further down.\n- Because the unwrap applies to the whole function, other initializers behind a wrapper (e.g. `const a = b as T`) are now also tracked as aliases. I didn't look for a case where this changes results; the smoke run passed.\n\n**Test:**\n- `packages/knip/fixtures/language/commonjs-type-assertion/` is a new minimal fixture with the `as`, `satisfies`, `!`, parenthesized and renamed (`{ a: b }`) cases.\n- `packages/knip/test/language/commonjs-type-assertion.test.ts` asserts that only each module's `unused` export is reported."
+          }
+        ],
+        "snapshot": {
+          "start": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "end": "bb886637072c0ddb6e37fc49f66872a10b0ff34c",
+          "files": []
+        },
+        "finish": "stop",
+        "rawFinish": "end_turn",
+        "cost": 0.0139862,
+        "tokens": {
+          "input": 2,
+          "output": 656,
+          "reasoning": 51,
+          "cache": {
+            "read": 46822,
+            "write": 892
+          }
+        }
+      },
+      {
+        "id": "msg_22dc31a900017JXMv3bAdWi9oe",
+        "time": {
+          "created": 1796064090768
+        },
+        "type": "idle",
+        "outcome": "succeeded"
+      }
+    ]
+  }
+]

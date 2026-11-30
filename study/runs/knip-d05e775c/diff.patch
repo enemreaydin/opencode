@@ -1,0 +1,156 @@
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.d.ts b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.d.ts
+new file mode 100644
+index 00000000..bdc71348
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.d.ts
+@@ -0,0 +1 @@
++export const apple: string;
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.js b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.js
+new file mode 100644
+index 00000000..6bc61b70
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/index.js
+@@ -0,0 +1 @@
++exports.apple = 'apple';
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/package.json b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/package.json
+new file mode 100644
+index 00000000..b68a9ce7
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "fruit-basket",
++  "version": "1.0.0",
++  "main": "index.js",
++  "types": "index.d.ts"
++}
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/node_modules/fruit-basket-legacy b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/fruit-basket-legacy
+new file mode 120000
+index 00000000..2ca64a9a
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/node_modules/fruit-basket-legacy
+@@ -0,0 +1 @@
++.pnpm/fruit-basket@1.0.0/node_modules/fruit-basket
+\ No newline at end of file
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/package.json b/packages/knip/fixtures/resolution/aliased-package-names/package.json
+new file mode 100644
+index 00000000..82e65930
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@fixtures/aliased-package-names",
++  "dependencies": {
++    "fruit-basket-legacy": "npm:fruit-basket@1.0.0"
++  }
++}
+diff --git a/packages/knip/fixtures/resolution/aliased-package-names/src/index.ts b/packages/knip/fixtures/resolution/aliased-package-names/src/index.ts
+new file mode 100644
+index 00000000..921d8bb1
+--- /dev/null
++++ b/packages/knip/fixtures/resolution/aliased-package-names/src/index.ts
+@@ -0,0 +1,3 @@
++import { apple } from 'fruit-basket-legacy';
++
++console.log(apple);
+diff --git a/packages/knip/src/graph/build.ts b/packages/knip/src/graph/build.ts
+index 9f965389..c945e665 100644
+--- a/packages/knip/src/graph/build.ts
++++ b/packages/knip/src/graph/build.ts
+@@ -36,7 +36,12 @@ import { isAmbientDeclarationFile } from '../typescript/ast-nodes.ts';
+ import { resolveImportGlobs } from '../typescript/glob-imports.ts';
+ import { loadTSConfig } from '../util/load-tsconfig.ts';
+ import { createFileNode, updateImportMap } from '../util/module-graph.ts';
+-import { getPackageNameFromModuleSpecifier, isStartsLikePackageName, sanitizeSpecifier } from '../util/modules.ts';
++import {
++  getPackageNameFromFilePath,
++  getPackageNameFromModuleSpecifier,
++  isStartsLikePackageName,
++  sanitizeSpecifier,
++} from '../util/modules.ts';
+ import { perfObserver } from '../util/Performance.ts';
+ import { getEntrySpecifiersFromManifest, getManifestImportDependencies } from '../util/package-json.ts';
+ import { dirname, extname, isAbsolute, isInNodeModules, join, relative } from '../util/path.ts';
+@@ -470,6 +475,16 @@ export async function build({
+       }
+ 
+       const wsDependencies = deputy.getDependencies(workspace.name);
++      for (const extImport of file.imports.external) {
++        if (!extImport.filePath || !isInNodeModules(extImport.filePath)) continue;
++        const specifierName = getPackageNameFromModuleSpecifier(extImport.specifier);
++        if (!specifierName || wsDependencies.has(specifierName)) continue;
++        const packageName = getPackageNameFromFilePath(extImport.filePath);
++        if (packageName !== specifierName && isStartsLikePackageName(packageName)) {
++          file.imports.external.delete(extImport);
++          file.imports.external.add({ ...extImport, specifier: packageName });
++        }
++      }
+       for (const _import of file.imports.imports) {
+         if (!_import.filePath) continue;
+         const packageName = getPackageNameFromModuleSpecifier(_import.specifier);
+diff --git a/packages/knip/src/typescript/get-imports-and-exports.ts b/packages/knip/src/typescript/get-imports-and-exports.ts
+index 63b5d20e..5c86afcd 100644
+--- a/packages/knip/src/typescript/get-imports-and-exports.ts
++++ b/packages/knip/src/typescript/get-imports-and-exports.ts
+@@ -5,12 +5,7 @@ import type { GetImportsAndExportsOptions, IgnoreExportsUsedInFile, PluginVisito
+ import type { IssueSymbol, SymbolType } from '../types/issues.ts';
+ import type { Export, FileNode, ImportGlob, ImportMap, ImportMaps, Imports } from '../types/module-graph.ts';
+ import { addNsValue, addValue, createImports } from '../util/module-graph.ts';
+-import {
+-  getPackageNameFromFilePath,
+-  getPackageNameFromModuleSpecifier,
+-  isStartsLikePackageName,
+-  sanitizeSpecifier,
+-} from '../util/modules.ts';
++import { getPackageNameFromFilePath, isStartsLikePackageName, sanitizeSpecifier } from '../util/modules.ts';
+ import { timerify } from '../util/Performance.ts';
+ import { dirname, isInNodeModules, resolve } from '../util/path.ts';
+ import { shouldIgnore } from '../util/tag.ts';
+@@ -184,18 +179,9 @@ const getImportsAndExports = (
+         if (module.isExternalLibraryImport) {
+           if (options.skipTypeOnly && modifiers & IMPORT_FLAGS.TYPE_ONLY) return;
+ 
+-          let sanitizedSpecifier = sanitizeSpecifier(
++          const sanitizedSpecifier = sanitizeSpecifier(
+             isInNodeModules(specifier) ? getPackageNameFromFilePath(specifier) : specifier
+           );
+-          if (isInNodeModules(resolvedFileName)) {
+-            const packageName = getPackageNameFromFilePath(resolvedFileName);
+-            if (
+-              isStartsLikePackageName(packageName) &&
+-              getPackageNameFromModuleSpecifier(sanitizedSpecifier) !== packageName
+-            ) {
+-              sanitizedSpecifier = packageName;
+-            }
+-          }
+ 
+           if (!isStartsLikePackageName(sanitizedSpecifier)) return;
+ 
+diff --git a/packages/knip/test/resolution/aliased-package-names.test.ts b/packages/knip/test/resolution/aliased-package-names.test.ts
+new file mode 100644
+index 00000000..c48a1927
+--- /dev/null
++++ b/packages/knip/test/resolution/aliased-package-names.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/resolution/aliased-package-names');
++
++test('Attribute imports of aliased packages to the declared dependency', async () => {
++  const options = await createOptions({ cwd });
++  const { issues, counters } = await main(options);
++
++  assert.equal(Object.keys(issues.unlisted).length, 0);
++  assert.equal(Object.keys(issues.dependencies).length, 0);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 1,
++    total: 1,
++  });
++});

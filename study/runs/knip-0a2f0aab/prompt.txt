@@ -1,0 +1,55 @@
+Anchor gitignore patterns with a middle slash
+
+Issue: 🐛 Root-relative data/* gitignore pattern causes false unused-type findings
+
+### Prerequisites
+
+- [x] Tested the latest npm release, Knip 6.44.1 (`npm view knip version`).
+- [x] Read the relevant configuration and ignore documentation.
+- [x] Searched existing issues.
+- [x] Checked the known-issues list.
+- [x] Read the issue reproduction guide.
+
+### Reproduction url
+
+https://gist.github.com/CaliLuke/78b87a7000e3fc7879fd9f5e79d85f1d
+
+### Reproduction access
+
+- [x] The reproduction is publicly accessible.
+
+### Description of the issue
+
+A root `.gitignore` containing `data/*` makes Knip report a required type as unused when its live consumer is in `src/data/`. Changing only that pattern to `/data/*` removes the false positive, although Git leaves that nested source file unignored with either pattern.
+
+Reproduced with Knip 6.44.1 on macOS arm64, under Node.js 26.13.0 and Bun 1.4.4. The fixture has three TypeScript files: an entry calls a function in `src/data/consumer.ts`, which imports and uses `Needed` from `src/types.ts`. There are no framework or plugin configurations. An intentionally unused type, `UnusedCalibration`, confirms analysis runs.
+
+Clone the reproduction and run:
+
+```sh
+git clone https://gist.github.com/CaliLuke/78b87a7000e3fc7879fd9f5e79d85f1d.git knip-ignore-repro
+cd knip-ignore-repro
+node reproduce.mjs
+# or: bun reproduce.mjs
+```
+
+Git and npm are also required. The script installs the pinned dependency tree with `npm ci`, checks Git's interpretation, and runs Knip without `--strict` or `--cache`:
+
+```sh
+node node_modules/knip/bin/knip.js --include types --reporter json --no-progress
+```
+
+Actual findings:
+
+```text
+data/*:  Needed, UnusedCalibration
+/data/*: UnusedCalibration
+```
+
+Expected: only `UnusedCalibration` for both patterns. In both cases, Git leaves `src/data/consumer.ts` unignored and ignores the root `data/runtime.json`. This agrees with [Git's documented scope for patterns containing a slash](https://git-scm.com/docs/gitignore#_pattern_format).
+
+Using `/data/*` is a workaround; the unanchored pattern should not drop the nested source import from analysis.
+
+Use these exact function signatures:
+export const convertGitignoreToPicomatchIgnorePatterns = (pattern: string, isAnchored = false): { negated: boolean; pattern: string }
+export const parseAndConvertGitignorePatterns = (patterns: string, ancestor?: string, isAnchored = !ancestor): { negated: boolean; pattern: string }[]

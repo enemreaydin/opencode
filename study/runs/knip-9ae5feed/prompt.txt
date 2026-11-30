@@ -1,0 +1,50 @@
+Discover Tailwind CLI input stylesheet
+
+Issue: 🐛 unused tailwind.css file
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://stackblitz.com/edit/github-pnh13q2n?file=package.json
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+With Tailwind 4, the config is written in CSS.
+The CSS file (`tailwind.css` for example) don't need to be referenced explicitly. The tool (such as `@tailwindcss/vite`) will detect it automatically.
+
+Also, even when it is referenced explicitly in `package.json`:
+
+```jsonc
+{
+  "scripts": {
+    "build:css": "tailwindcss -i tailwind.css -o styles.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "*"
+  }
+}
+```
+
+It is still not detected.
+
+`knip` reports 3 errors:
+
+```sh
+Unused files (1)
+tailwind.css
+Unused devDependencies (1)
+tailwindcss  package.json:16:6
+Unlisted binaries (1)
+tailwindcss  package.json
+```

@@ -1,0 +1,83 @@
+diff --git a/packages/knip/fixtures/plugins/commitlint/commitlint.config.js b/packages/knip/fixtures/plugins/commitlint/commitlint.config.js
+index f9bba7c5..065bf32e 100644
+--- a/packages/knip/fixtures/plugins/commitlint/commitlint.config.js
++++ b/packages/knip/fixtures/plugins/commitlint/commitlint.config.js
+@@ -1,5 +1,5 @@
+ module.exports = {
+-  extends: ['lerna', '@commitlint/config-conventional'],
++  extends: ['lerna', '@commitlint/config-conventional', '@acme', './shared.config.js'],
+   parserPreset: {
+     parserOpts: {
+       headerPattern: /^(\w*)(?:\((.*)\))?!?: (.*)$/u,
+diff --git a/packages/knip/fixtures/plugins/commitlint/shared.config.js b/packages/knip/fixtures/plugins/commitlint/shared.config.js
+new file mode 100644
+index 00000000..f053ebf7
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/commitlint/shared.config.js
+@@ -0,0 +1 @@
++module.exports = {};
+diff --git a/packages/knip/src/plugins/commitlint/index.ts b/packages/knip/src/plugins/commitlint/index.ts
+index f8fb3129..ba340ba8 100644
+--- a/packages/knip/src/plugins/commitlint/index.ts
++++ b/packages/knip/src/plugins/commitlint/index.ts
+@@ -1,5 +1,6 @@
+ import type { IsPluginEnabled, Plugin, ResolveConfig } from '../../types/config.ts';
+-import { toDependency } from '../../util/input.ts';
++import { toDeferResolveEntry, toDependency } from '../../util/input.ts';
++import { isInternal } from '../../util/path.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import { toCosmiconfig } from '../../util/plugin-config.ts';
+ import type { CommitLintConfig } from './types.ts';
+@@ -20,12 +21,14 @@ const config = [
+   ...toCosmiconfig('commitlint', { additionalExtensions: ['cts', 'mts'] }),
+ ];
+ 
++const toExtendsInput = (id: string) => {
++  if (isInternal(id)) return toDeferResolveEntry(id);
++  if (id.startsWith('@')) return toDependency(id.includes('/') ? id : `${id}/commitlint-config`);
++  return toDependency(id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`);
++};
++
+ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {
+-  const extendsConfigs = config.extends
+-    ? [config.extends]
+-        .flat()
+-        .map(id => (id.startsWith('@') || id.startsWith('commitlint-config-') ? id : `commitlint-config-${id}`))
+-    : [];
++  const extendsConfigs = config.extends ? [config.extends].flat().map(toExtendsInput) : [];
+   const plugins = config.plugins ? [config.plugins].flat().filter(s => typeof s === 'string') : [];
+   const formatter = config.formatter ? [config.formatter] : [];
+   const parserPreset = await config.parserPreset;
+@@ -36,7 +39,7 @@ const resolveConfig: ResolveConfig<CommitLintConfig> = async config => {
+         ? [parserPreset.path ?? parserPreset]
+         : []
+     : [];
+-  return [...extendsConfigs, ...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id));
++  return [...extendsConfigs, ...[...plugins, ...formatter, ...parserPresetPaths].map(id => toDependency(id))];
+ };
+ 
+ const plugin: Plugin = {
+diff --git a/packages/knip/test/plugins/commitlint.test.ts b/packages/knip/test/plugins/commitlint.test.ts
+index 223d83a0..50f6cb6d 100644
+--- a/packages/knip/test/plugins/commitlint.test.ts
++++ b/packages/knip/test/plugins/commitlint.test.ts
+@@ -19,6 +19,7 @@ test('Find dependencies with the Commitizen plugin', async () => {
+   assert(issues.unlisted['commitlint.config.js']['commitlint-plugin-tense']);
+   assert(issues.unlisted['commitlint.config.js']['commitlint-config-lerna']);
+   assert(issues.unlisted['commitlint.config.js']['@commitlint/format']);
++  assert(issues.unlisted['commitlint.config.js']['@acme/commitlint-config']);
+ 
+   assert(issues.unlisted['package.json']['@commitlint/config-conventional']);
+   assert(issues.unlisted['package.json']['commitlint-plugin-tense']);
+@@ -26,8 +27,8 @@ test('Find dependencies with the Commitizen plugin', async () => {
+   assert.deepEqual(counters, {
+     ...baseCounters,
+     devDependencies: 1,
+-    unlisted: 9,
+-    processed: 1,
+-    total: 1,
++    unlisted: 10,
++    processed: 2,
++    total: 2,
+   });
+ });

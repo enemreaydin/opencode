@@ -1,0 +1,49 @@
+Track require bindings through TypeScript wrappers
+
+Issue: 🐛 Destructured `require()` behind a type assertion (`as` / `satisfies`) reports used exports as unused
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/mrkcohen/knip-require-type-assertion-repro
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+A destructured `require()` stops counting as a use of the destructured names when the call is wrapped in a TypeScript type assertion. The exports are then reported as unused.
+
+```ts
+// OK
+const { used_destructured } = require('./destructured');
+
+// `used_destructured_as` is reported as an unused export
+const { used_destructured_as } = require('./destructured-as') as typeof import('./destructured-as');
+
+// `used_satisfies` is reported as an unused export
+const { used_satisfies } = require('./destructured-satisfies') satisfies typeof import('./destructured-satisfies');
+```
+
+```sh
+$ npx knip@6.47.0
+Unused exports (2)
+used_destructured_as  destructured-as.ts:1:14
+used_satisfies        destructured-satisfies.ts:1:14
+```
+
+Expected: no issues, the same as the bare `require()` on the first line. `require(...) as typeof import(...)` is the usual way to get types for a `require()` in a TypeScript CommonJS codebase, typically for a lazy require inside a function.
+
+5.88.1 reports `used_destructured_as` too, so this isn't a v6 regression.
+
+The cause looks like `handleVariableDeclarator` in `typescript/visitors/imports`: it only takes the destructuring path when `init` is itself the `require(...)` `CallExpression`. With the assertion, `init` is a `TSAsExpression` / `TSSatisfiesExpression`, so the call is only picked up by `handleCallExpression` as a `default` import. Unwrapping those wrapper nodes (and probably `TSNonNullExpression` and parentheses) before the check fixed it in a local patch. Happy to send a PR with a fixture if that's useful.
+
+> 🤖 Posted by [Claude Code](https://claude.com/claude-code)

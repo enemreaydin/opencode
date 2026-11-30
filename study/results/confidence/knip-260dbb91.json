@@ -1,0 +1,32 @@
+{
+  "task": "knip-260dbb91",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd2229744ffehQ4dzVq6AucW7F",
+  "fork_session": "ses_dd1f73cbeffevcGy1WWQ706j3D",
+  "started": "2026-11-30T19:57:35.404Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/eve/index.ts#1",
+    "packages/knip/src/plugins/eve/index.ts#2"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/eve/index.ts#1: packages/knip/src/plugins/eve/index.ts, lines 1–7 (+1 −1)\n```diff\n@@ -1,7 +1,7 @@\n import type { IsPluginEnabled, Plugin } from '../../types/config.ts';\n import { hasDependency } from '../../util/plugin.ts';\n \n-// https://eve.dev/docs/reference/project-layout\n+// https://eve.dev/docs/reference/agent-files\n \n const title = 'eve';\n \n```\n\nHunk packages/knip/src/plugins/eve/index.ts#2: packages/knip/src/plugins/eve/index.ts, lines 11–31 (+12 −8)\n```diff\n@@ -11,17 +11,21 @@ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependenc\n \n const extensions = '{js,jsx,ts,tsx,mjs,cjs,mts,cts}';\n \n-const rootAgentFileNames = '{agent,instructions,instrumentation,sandbox}';\n+const root = '{,agent/,agents/*/,agents/*/agent/}';\n \n-const subagentFileNames = '{agent,instructions,sandbox}';\n+const rootFileNames = '{agent,instructions,instrumentation,memory,sandbox}';\n+\n+const subagentFileNames = '{agent,instructions,memory,sandbox}';\n \n const production = [\n-  `{,agent/}${rootAgentFileNames}.${extensions}`,\n-  `{,agent/}sandbox/sandbox.${extensions}`,\n-  `{,agent/}{channels,connections,hooks,skills,tools,schedules}/**/*.${extensions}`,\n-  `{,agent/}subagents/**/${subagentFileNames}.${extensions}`,\n-  `{,agent/}subagents/**/sandbox/sandbox.${extensions}`,\n-  `{,agent/}subagents/**/{connections,hooks,skills,tools}/**/*.${extensions}`,\n+  `${root}${rootFileNames}.${extensions}`,\n+  `${root}sandbox/sandbox.${extensions}`,\n+  `${root}{channels,connections,extensions,hooks,instructions,instrumentation,memory,schedules,skills,tools}/**/*.${extensions}`,\n+  `${root}subagents/**/${subagentFileNames}.${extensions}`,\n+  `${root}subagents/**/sandbox/sandbox.${extensions}`,\n+  `${root}subagents/**/{connections,extensions,hooks,instructions,memory,skills,tools}/**/*.${extensions}`,\n+  '!**/*.{test,spec}.*',\n+  '!**/__tests__/**',\n ];\n \n const plugin: Plugin = {\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/eve/index.ts#1\": 85, \"packages/knip/src/plugins/eve/index.ts#2\": 55}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.0671192,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/eve/index.ts#1": 85,
+    "packages/knip/src/plugins/eve/index.ts#2": 55
+  },
+  "cost_usd": 0.0671192,
+  "leak": "clean"
+}

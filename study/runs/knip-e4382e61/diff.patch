@@ -1,0 +1,43 @@
+diff --git a/packages/knip/fixtures/plugins/prisma/.config/prisma.ts b/packages/knip/fixtures/plugins/prisma/.config/prisma.ts
+index 323ea61a2..2aff48c36 100644
+--- a/packages/knip/fixtures/plugins/prisma/.config/prisma.ts
++++ b/packages/knip/fixtures/plugins/prisma/.config/prisma.ts
+@@ -1,7 +1,7 @@
+ import { defineConfig } from 'prisma/config';
+ 
+ export default defineConfig({
+-  schema: 'prisma/schema-dot-config.prisma',
++  schema: '../prisma/schema-dot-config.prisma',
+   migrations: {
+     seed: 'tsx ../prisma/seed-dot-config.ts',
+   },
+diff --git a/packages/knip/src/plugins/prisma/index.ts b/packages/knip/src/plugins/prisma/index.ts
+index fda317f5a..cfd978e47 100644
+--- a/packages/knip/src/plugins/prisma/index.ts
++++ b/packages/knip/src/plugins/prisma/index.ts
+@@ -26,12 +26,12 @@ const config: string[] = [
+   'package.json',
+ ];
+ 
+-const resolveSchema = (path: string, cwd: string) => {
+-  if (!isDirectory(cwd, path)) {
+-    return toEntryPath(path, { dir: cwd });
++const resolveSchema = (path: string, dir: string) => {
++  if (!isDirectory(dir, path)) {
++    return toEntryPath(path, { dir });
+   }
+   // Multi-file schema directory
+-  return toEntry(join(path, '**/*.prisma'));
++  return toEntry(join(dir, path, '**/*.prisma'));
+ };
+ 
+ const resolveConfig: ResolveConfig<PrismaConfig> = async (config, options) => {
+@@ -49,7 +49,7 @@ const resolveConfig: ResolveConfig<PrismaConfig> = async (config, options) => {
+   // Entry/Schema
+   if (config.schema) {
+     // package.json and Prisma config file
+-    inputs.push(resolveSchema(config.schema, options.cwd));
++    inputs.push(resolveSchema(config.schema, options.configFileDir));
+   }
+ 
+   return inputs;

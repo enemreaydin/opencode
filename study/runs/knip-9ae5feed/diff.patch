@@ -1,0 +1,99 @@
+diff --git a/packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json b/packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json
+new file mode 100644
+index 00000000..20619b57
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/tailwind4/node_modules/@tailwindcss/cli/package.json
+@@ -0,0 +1,6 @@
++{
++  "name": "@tailwindcss/cli",
++  "bin": {
++    "tailwindcss": "./dist/index.mjs"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/tailwind4/package.json b/packages/knip/fixtures/plugins/tailwind4/package.json
+new file mode 100644
+index 00000000..ee4e0f8d
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/tailwind4/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "@plugins/tailwind4",
++  "scripts": {
++    "build:css": "tailwindcss -i src/theme.css -o dist/styles.css"
++  },
++  "devDependencies": {
++    "tailwindcss": "*",
++    "@tailwindcss/cli": "*",
++    "@acmecorp/tailwind-base": "*"
++  }
++}
+diff --git a/packages/knip/fixtures/plugins/tailwind4/src/theme.css b/packages/knip/fixtures/plugins/tailwind4/src/theme.css
+new file mode 100644
+index 00000000..248c04ea
+--- /dev/null
++++ b/packages/knip/fixtures/plugins/tailwind4/src/theme.css
+@@ -0,0 +1,3 @@
++@import 'tailwindcss';
++@import './tokens.css';
++@plugin '@acmecorp/tailwind-base';
+diff --git a/packages/knip/fixtures/plugins/tailwind4/src/tokens.css b/packages/knip/fixtures/plugins/tailwind4/src/tokens.css
+new file mode 100644
+index 00000000..e69de29b
+diff --git a/packages/knip/src/plugins/tailwind/index.ts b/packages/knip/src/plugins/tailwind/index.ts
+index 1b957f4a..7f4274e9 100644
+--- a/packages/knip/src/plugins/tailwind/index.ts
++++ b/packages/knip/src/plugins/tailwind/index.ts
+@@ -1,4 +1,6 @@
++import type { Args } from '../../types/args.ts';
+ import type { IsPluginEnabled, Plugin, RegisterCompilers } from '../../types/config.ts';
++import { toEntry } from '../../util/input.ts';
+ import { hasDependency } from '../../util/plugin.ts';
+ import compiler from './compiler.ts';
+ 
+@@ -11,6 +13,13 @@ const enablers = ['tailwindcss', '@tailwindcss/vite', '@tailwindcss/postcss', '@
+ 
+ const isEnabled: IsPluginEnabled = ({ dependencies }) => hasDependency(dependencies, enablers);
+ 
++const args: Args = {
++  binaries: ['tailwindcss'],
++  string: ['input'],
++  alias: { input: ['i'] },
++  resolveInputs: parsed => (typeof parsed.input === 'string' ? [toEntry(parsed.input)] : []),
++};
++
+ const entry = ['tailwind.config.{js,cjs,mjs,ts,cts,mts}'];
+ 
+ const registerCompilers: RegisterCompilers = ({ registerCompiler, hasDependency }) => {
+@@ -25,6 +34,7 @@ const plugin: Plugin = {
+   title,
+   enablers,
+   isEnabled,
++  args,
+   entry,
+   registerCompilers,
+ };
+diff --git a/packages/knip/test/plugins/tailwind4.test.ts b/packages/knip/test/plugins/tailwind4.test.ts
+new file mode 100644
+index 00000000..a6f67236
+--- /dev/null
++++ b/packages/knip/test/plugins/tailwind4.test.ts
+@@ -0,0 +1,19 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { main } from '../../src/index.ts';
++import baseCounters from '../helpers/baseCounters.ts';
++import { createOptions } from '../helpers/create-options.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/plugins/tailwind4');
++
++test('Find dependencies with the Tailwind plugin (4)', async () => {
++  const options = await createOptions({ cwd });
++  const { counters } = await main(options);
++
++  assert.deepEqual(counters, {
++    ...baseCounters,
++    processed: 2,
++    total: 2,
++  });
++});

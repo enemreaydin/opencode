@@ -1,0 +1,39 @@
+diff --git a/packages/knip/src/binaries/resolvers/npx.ts b/packages/knip/src/binaries/resolvers/npx.ts
+index 877a0b88..c68f2864 100644
+--- a/packages/knip/src/binaries/resolvers/npx.ts
++++ b/packages/knip/src/binaries/resolvers/npx.ts
+@@ -9,7 +9,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+   const { fromArgs } = options;
+   const parsed = parseArgs(words, {
+     boolean: ['yes', 'no', 'quiet'],
+-    alias: { yes: 'y', no: 'no-install', package: 'p', call: 'c' },
++    alias: { yes: 'y', package: 'p', call: 'c' },
+   });
+ 
+   const packageSpecifier = parsed._[0];
+@@ -19,7 +19,7 @@ export const resolve: BinaryResolver = (_binary, words, options) => {
+   const command = parsed.call ? fromArgs([parsed.call]) : [];
+ 
+   const isBinary = specifier && !packageSpecifier.includes('@') && !isInternal(specifier);
+-  const opts = parsed.no ? undefined : { optional: true };
++  const opts = parsed.no || parsed.install === false ? undefined : { optional: true };
+   const dependency = isBinary ? toBinary(specifier, opts) : toDependency(specifier, opts);
+   const specifiers = dependency ? [dependency] : [];
+ 
+diff --git a/packages/knip/test/util/get-inputs-from-scripts.test.ts b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+index 74791e86..6599cd1d 100644
+--- a/packages/knip/test/util/get-inputs-from-scripts.test.ts
++++ b/packages/knip/test/util/get-inputs-from-scripts.test.ts
+@@ -176,6 +176,12 @@ test('getInputsFromScripts (npx)', () => {
+   t('npx --yes --package pkg@1.0.0 custom-build-cli', [toBinary('custom-build-cli', opt), toDependency('pkg', opt)]);
+   t('npx --no pkg --edit ${1}', [toBinary('pkg')]);
+   t('npx --no -- pkg --edit ${1}', [toBinary('pkg')]);
++  t('npx --no-install pkg', [toBinary('pkg')]);
++  t('npx --no-install pkg --edit ${1}', [toBinary('pkg')]);
++  t('npx --no-install @scope/pkg', [toDependency('@scope/pkg')]);
++  t('npx --no-install tsx main', [toBinary('tsx'), toDeferResolveEntry('main', opt)]);
++  t('npx --no-install -- pkg', [toBinary('pkg')]);
++  t('npx --no tsx main', [toBinary('tsx'), toDeferResolveEntry('main', opt)]);
+   t('npx pkg install --with-deps', [toBinary('pkg', opt)]);
+   t('npx pkg migrate reset --force', [toBinary('pkg', opt)]);
+   t('npx pkg@1.0.0 migrate reset --force', [toDependency('pkg', opt)]);

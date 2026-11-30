@@ -1,0 +1,306 @@
+diff --git a/.agents/PERFORMANCE.md b/.agents/PERFORMANCE.md
+index 6ee5cfd93..f65886294 100644
+--- a/.agents/PERFORMANCE.md
++++ b/.agents/PERFORMANCE.md
+@@ -31,8 +31,8 @@ On large repos, in rough order of cost:
+    resolution, the JS visitor walk, and per-file record building.
+ 2. **Unused-detection analysis** (walking the reverse import graph per export).
+    Second-heaviest, and it can go super-linear on barrel-heavy or
+-   re-export-heavy code. This phase isn't instrumented, so `--performance`
+-   doesn't show it.
++   re-export-heavy code. `--performance` shows it as `reportExports` (part of
++   `analyzeGraph`, see §2).
+ 3. **gitignore tree walk.** O(everything on disk). Historically the OOM source;
+    now pruned to workspace-relevant directories.
+ 4. **Per-workspace plugin pass.** Config-file globbing plus dynamically
+@@ -55,12 +55,19 @@ more than it helps single-thread wall time.
+ filters to one and is repeatable. `--memory` samples heap at phase marks. `-u`
+ prints total wall time only. Add `-n` and `NO_COLOR=1` for clean output.
+ 
++The analysis phases are timed as `analyzeGraph` and its parts: `reportExports`,
++`reportImports`, `reportCycles` (with `findAllCycles`), `reportFiles`,
++`reportDependencies`, `reportCatalogs`, and `reportHints`. Timings accumulate
++per name, so repeated analysis (a watch session) adds to the same row.
++`perfObserver.reset()` zeroes histograms and the clock in place, so
++instrumented functions keep recording into the next measurement.
++
+ Don't trust the table blindly. Its blind spots:
+ 
+ - Native oxc parse is invisible; only the thin JS parse wrapper is timed.
+-- The unused-detection analysis phase isn't instrumented at all.
+ - Parent and child timings overlap (the walk loop contains parse, visitor, and
+-  imports/exports), so percentages sum well past 100%.
++  imports/exports; `analyzeGraph` contains its `report*` phases), so percentages
++  sum well past 100%.
+ - GC, I/O wait, reporting, and fixing aren't captured separately.
+ 
+ ## 3. Benchmark methodology
+diff --git a/packages/docs/src/content/docs/reference/cli.md b/packages/docs/src/content/docs/reference/cli.md
+index b1560756c..8bc0510bd 100644
+--- a/packages/docs/src/content/docs/reference/cli.md
++++ b/packages/docs/src/content/docs/reference/cli.md
+@@ -502,6 +502,10 @@ Total running time: 5s
+ - `median`: the median invocation
+ - `sum`: the accumulated time of all invocations
+ 
++Besides low-level functions, the table includes the analysis phases:
++`analyzeGraph` and its parts `reportExports`, `reportImports`, `reportCycles`,
++`reportFiles`, `reportDependencies`, `reportCatalogs` and `reportHints`.
++
+ This is not yet available in Bun, since it does not support
+ `performance.timerify` ([GitHub issue][19]).
+ 
+diff --git a/packages/knip/src/graph/analyze.ts b/packages/knip/src/graph/analyze.ts
+index 5894b5899..3fe8351a0 100644
+--- a/packages/knip/src/graph/analyze.ts
++++ b/packages/knip/src/graph/analyze.ts
+@@ -152,7 +152,7 @@ export const analyze = async ({
+     }
+   };
+ 
+-  const analyzeGraph = async () => {
++  const reportExports = timerify(() => {
+     if (options.isReportValues || options.isReportTypes) {
+       streamer.cast('Connecting the dots');
+ 
+@@ -291,7 +291,9 @@ export const analyze = async ({
+         }
+       }
+     }
++  }, 'reportExports');
+ 
++  const reportImports = timerify(() => {
+     for (const [filePath, file] of graph) {
+       const ws = chief.findWorkspaceByFilePath(filePath);
+ 
+@@ -348,7 +350,9 @@ export const analyze = async ({
+         }
+       }
+     }
++  }, 'reportImports');
+ 
++  const reportCycles = timerify(() => {
+     if (options.isReportCycles) {
+       const cyclesConfig = chief.config.cycles;
+       const allowedCyclePaths = getAllowedCyclePaths(cyclesConfig);
+@@ -367,7 +371,9 @@ export const analyze = async ({
+         collector.addIssue({ type: 'cycles', filePath, workspace: ws.name, symbol, symbols, fixes: [] });
+       }
+     }
++  }, 'reportCycles');
+ 
++  const reportFiles = timerify(() => {
+     const unusedFiles = options.isReportFiles
+       ? [...unreferencedFiles].filter(filePath => !analyzedFiles.has(filePath))
+       : [];
+@@ -375,7 +381,9 @@ export const analyze = async ({
+     if (options.isReportFiles) collector.addFilesIssues(unusedFiles);
+ 
+     collector.addFileCounts({ processed: analyzedFiles.size, unused: unusedFiles.length });
++  }, 'reportFiles');
+ 
++  const reportDependencies = timerify(() => {
+     if (options.isReportDependencies) {
+       const { dependencyIssues, devDependencyIssues, optionalPeerDependencyIssues } = deputy.settleDependencyIssues();
+       for (const issue of dependencyIssues) collector.addIssue(issue);
+@@ -387,10 +395,14 @@ export const analyze = async ({
+       const configurationHints = deputy.getConfigurationHints();
+       for (const hint of configurationHints) collector.addConfigurationHint(hint);
+     }
++  }, 'reportDependencies');
+ 
++  const reportCatalogs = timerify(async () => {
+     const catalogIssues = await counselor.settleCatalogIssues(options);
+     for (const issue of catalogIssues) collector.addIssue(issue);
++  }, 'reportCatalogs');
+ 
++  const reportHints = timerify(() => {
+     const unusedConfiguredWorkspaces = chief.getUnusedConfiguredWorkspaces();
+     for (const identifier of unusedConfiguredWorkspaces) {
+       collector.addConfigurationHint({ type: 'workspaces', identifier });
+@@ -406,7 +418,17 @@ export const analyze = async ({
+     }
+ 
+     for (const hint of chief.getConfigurationHints()) collector.addConfigurationHint(hint);
+-  };
++  }, 'reportHints');
++
++  const analyzeGraph = timerify(async () => {
++    reportExports();
++    reportImports();
++    reportCycles();
++    reportFiles();
++    reportDependencies();
++    await reportCatalogs();
++    reportHints();
++  }, 'analyzeGraph');
+ 
+   await analyzeGraph();
+ 
+diff --git a/packages/knip/src/run-cli.ts b/packages/knip/src/run-cli.ts
+index c27211cba..d7143621f 100644
+--- a/packages/knip/src/run-cli.ts
++++ b/packages/knip/src/run-cli.ts
+@@ -16,7 +16,6 @@ import { logError } from './util/log.ts';
+ import { perfObserver } from './util/Performance.ts';
+ import { createPreprocessor, toReporterOptions } from './util/preprocessor.ts';
+ import { runReporters } from './util/reporter.ts';
+-import { prettyMilliseconds } from './util/string.ts';
+ import { watchSession } from './session/watch.ts';
+ 
+ export const runCLI = async (args: ParsedCLIArgs) => {
+@@ -44,16 +43,7 @@ export const runCLI = async (args: ParsedCLIArgs) => {
+       .filter(reportGroup => finalData.report[reportGroup] && options.rules[reportGroup] === 'error')
+       .reduce((errorCount: number, reportGroup) => errorCount + finalData.counters[reportGroup], 0);
+ 
+-    if (perfObserver.isEnabled) await perfObserver.finalize();
+-    if (perfObserver.isTimerifyFunctions) console.log(`\n${perfObserver.getTimerifiedFunctionsTable()}`);
+-    if (perfObserver.isMemoryUsageEnabled && !args['memory-realtime'])
+-      console.log(`\n${perfObserver.getMemoryUsageTable()}`);
+-
+-    if (perfObserver.isEnabled || perfObserver.isDurationEnabled) {
+-      const duration = perfObserver.getCurrentDurationInMs();
+-      console.log('\nTotal running time:', prettyMilliseconds(duration));
+-      perfObserver.reset();
+-    }
++    perfObserver.report();
+ 
+     if (results.hasConfigLoadErrors) {
+       process.exitCode = 2;
+diff --git a/packages/knip/src/util/Performance.ts b/packages/knip/src/util/Performance.ts
+index 74c111a3a..ba759a08f 100644
+--- a/packages/knip/src/util/Performance.ts
++++ b/packages/knip/src/util/Performance.ts
+@@ -7,6 +7,7 @@ import {
+ } from 'node:perf_hooks';
+ import { memoryUsage } from 'node:process';
+ import { parseArgs } from 'node:util';
++import { prettyMilliseconds } from './string.ts';
+ import { Table } from './table.ts';
+ 
+ const { values } = parseArgs({
+@@ -52,13 +53,14 @@ const log = (memInfo: MemInfo) =>
+   // oxlint-disable-next-line no-console
+   console.log([memInfo.label.padStart(10), ...keys.map(key => twoFixed(inMB(memInfo[key])).padStart(10))].join('  '));
+ 
+-class Performance {
++/** @internal */
++export class Performance {
+   readonly isEnabled: boolean;
+   readonly isTimerifyFunctions: boolean;
+   readonly isMemoryUsageEnabled: boolean;
+   readonly isDurationEnabled: boolean;
+ 
+-  private readonly startTime = performance.now();
++  private startTime = performance.now();
+   private readonly memId = `mem-${Math.floor(performance.now() * 100)}`;
+   private readonly histograms = new Map<string, RecordableHistogram>();
+   private readonly memEntries: MemoryEntry[] = [];
+@@ -154,16 +156,35 @@ class Performance {
+     return twoFixed(inMB(this.getMemHeapUsage()));
+   }
+ 
+-  async finalize() {
++  finalize() {
+     if (!this.isEnabled) return;
+     this.addMemoryMark('end');
+-    await new Promise(resolve => setTimeout(resolve, 1));
++    this.collectMemoryEntries();
++  }
++
++  report() {
++    if (!this.isEnabled && !this.isDurationEnabled) return;
++    this.finalize();
++    // oxlint-disable-next-line no-console
++    if (this.isTimerifyFunctions) console.log(`\n${this.getTimerifiedFunctionsTable()}`);
++    // oxlint-disable-next-line no-console
++    if (this.isMemoryUsageEnabled && !isMemoryRealtime) console.log(`\n${this.getMemoryUsageTable()}`);
++    // oxlint-disable-next-line no-console
++    console.log('\nTotal running time:', prettyMilliseconds(this.getCurrentDurationInMs()));
++    this.reset();
++  }
++
++  private collectMemoryEntries() {
++    if (this.memObserver)
++      for (const entry of this.memObserver.takeRecords() as MemoryEntry[]) this.memEntries.push(entry);
+   }
+ 
+   reset() {
+-    this.histograms.clear();
++    for (const histogram of this.histograms.values()) histogram.reset();
++    this.memObserver?.takeRecords();
+     this.memEntries.length = 0;
+-    this.memObserver?.disconnect();
++    this.startTime = performance.now();
++    this.addMemoryMark('start');
+   }
+ }
+ 
+diff --git a/packages/knip/test/cli/cli-performance.test.ts b/packages/knip/test/cli/cli-performance.test.ts
+new file mode 100644
+index 000000000..1e9cce019
+--- /dev/null
++++ b/packages/knip/test/cli/cli-performance.test.ts
+@@ -0,0 +1,22 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { exec, runtime } from '../helpers/exec.ts';
++import { resolve } from '../helpers/resolve.ts';
++
++const cwd = resolve('fixtures/exports/basic');
++
++test('knip --performance (analysis phases)', { skip: runtime.endsWith('bun') }, () => {
++  const { stdout } = exec('knip --performance', { cwd });
++  assert.match(stdout, /^analyzeGraph +1 /m);
++  assert.match(stdout, /^reportExports +1 /m);
++  assert.match(stdout, /^reportImports +1 /m);
++  assert.match(stdout, /^reportDependencies +1 /m);
++  assert.match(stdout, /^reportHints +1 /m);
++  assert.match(stdout, /Total running time:/);
++});
++
++test('knip --performance-fn (analysis phase)', { skip: runtime.endsWith('bun') }, () => {
++  const { stdout } = exec('knip --performance-fn reportExports', { cwd });
++  assert.match(stdout, /^reportExports +1 /m);
++  assert.doesNotMatch(stdout, /^analyzeGraph /m);
++});
+diff --git a/packages/knip/test/util/performance.test.ts b/packages/knip/test/util/performance.test.ts
+new file mode 100644
+index 000000000..ab0507d99
+--- /dev/null
++++ b/packages/knip/test/util/performance.test.ts
+@@ -0,0 +1,34 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { Performance } from '../../src/util/Performance.ts';
++
++test('Performance.reset keeps histograms usable', () => {
++  const perf = new Performance({ isTimerifyFunctions: true });
++  const histogram = perf.registerHistogram('phase');
++  histogram.record(1000);
++  assert.equal(histogram.count, 1);
++  assert.match(perf.getTimerifiedFunctionsTable(), /phase/);
++
++  perf.reset();
++  assert.equal(histogram.count, 0);
++  assert.equal(perf.registerHistogram('phase'), histogram);
++  assert.doesNotMatch(perf.getTimerifiedFunctionsTable(), /phase/);
++
++  histogram.record(1000);
++  assert.equal(histogram.count, 1);
++  assert.match(perf.getTimerifiedFunctionsTable(), /phase/);
++});
++
++test('Performance.reset starts a fresh memory measurement', () => {
++  const perf = new Performance({ isMemoryUsageEnabled: true });
++  perf.addMemoryMark('first');
++  perf.finalize();
++  assert.match(perf.getMemoryUsageTable(), /first/);
++
++  perf.reset();
++  perf.addMemoryMark('second');
++  perf.finalize();
++  const table = perf.getMemoryUsageTable();
++  assert.doesNotMatch(table, /first/);
++  assert.match(table, /second/);
++});

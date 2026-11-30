@@ -1,0 +1,33 @@
+fix: resolve Nuxt Virtual Component Imports
+
+Issue: Nuxt: components imported from '#components' are reported as unused files
+
+### Description
+
+In a Nuxt project, a component used **only** via the `#components` virtual module is reported as an unused file:
+
+```ts
+import { LanguageSelect } from '#components'
+```
+
+`plugins/nuxt/index.ts` ignores that specifier:
+
+```ts
+toIgnore('#components', 'unresolved'),
+```
+
+Ignoring it silently suppresses the unresolved-import warning, but the import then creates no reference, so the component file is reported under `files`.
+
+Deleting such a file on knip's advice breaks the build:
+
+```
+[unimport] failed to find "LanguageSelect" imported from "#components"
+```
+
+In our repo 12 of 105 reported unused files were live components imported this way.
+
+`#imports` presumably has the same issue for auto-imported composables.
+
+### Version
+
+knip 6.34.0

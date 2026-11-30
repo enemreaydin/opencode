@@ -1,0 +1,55 @@
+Report unused re-exports when ignoreExportsUsedInFile is set
+
+Issue: 🐛 --fix strips source export but leaves re-export when ignoreExportsUsedInFile is set
+
+### Prerequisites
+
+- [x] I'm using the latest version
+- [x] I've read the relevant [documentation](https://knip.dev)
+- [x] I've searched for [existing issues](https://github.com/webpro-nl/knip/issues?q=is%3Aissue)
+- [x] I've checked the [list of known issues](https://knip.dev/reference/known-issues)
+- [x] I've read the [issue reproduction guide](https://knip.dev/guides/issue-reproduction)
+
+### Reproduction url
+
+https://github.com/mlm20/knip-fix-dangling-reexport
+
+### Reproduction access
+
+- [x] I've made sure the reproduction is publicly accessible
+
+### Description of the issue
+
+With `ignoreExportsUsedInFile` enabled, `--fix` removes the `export` keyword at the declaration site but leaves the matching re-export in place. The result does not compile.
+
+Running `knip --fix` on the reproduction:
+
+```
+Unused exported types (1)
+Dead  type  schemas.ts:2:13  (removed)
+```
+
+`schemas.ts` after the fix:
+
+```ts
+export type Used = { a: number };
+type Dead = { b: number };
+```
+
+`barrel.ts` is untouched:
+
+```ts
+export type { Used, Dead } from "./schemas";
+```
+
+```
+barrel.ts(1,21): error TS2459: Module './schemas' declares 'Dead' locally, but it is not exported.
+```
+
+Removing `ignoreExportsUsedInFile` from `knip.json` avoids it. Knip then reports both sites and fixes both, giving `export type { Used,  } from "./schemas";`, which compiles.
+
+Expected: `--fix` leaves the code in a working state in both cases, as documented in the auto-fix guide.
+
+The same thing happens when only some names in a re-export statement are unused.
+
+knip 6.27.0, TypeScript 5.9.3, Node 24.3.0.
