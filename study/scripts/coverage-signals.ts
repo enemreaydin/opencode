@@ -20,6 +20,7 @@ import { analysisWorkspace, git, repoNamed } from "./repos"
 
 export type Coverage = Map<string, Map<number, number>>
 export type ShellCall = { command: string; workdir?: string; status?: string; output?: string }
+export type TestRun = { command: string; cwd: string; files: string[]; unclear?: string; stashed?: boolean }
 
 // Test runner invocations in the agent's shell commands, and the test files each one ran.
 // `bun test [filters]` runs the test files under its directory whose path contains a filter (all of them without one);
@@ -28,32 +29,48 @@ export type ShellCall = { command: string; workdir?: string; status?: string; ou
 // `node scripts/run-test.js [--smoke|--e2e]` is knip's test script: test/**/*.test.ts or the subset it selects.
 // A command whose runner was not found (pnpm and corepack are not installed in the run environment) ran nothing.
 // A run whose files cannot be told from the command alone keeps no files and says why in `unclear`.
-export function testsTheAgentRan(calls: ShellCall[], testFiles: string[], root: string) {
-  return calls
-    .filter((call) => call.status === "completed")
-    .flatMap((call) => {
-      // A subshell `(cd dir && …)` changes the directory only until its `)`.
-      const state = { cwd: call.workdir ?? root, outer: [] as string[] }
-      return call.command.split(/&&|\|\||;|\n|\|/).flatMap((segment) => {
-        const trimmed = segment.trim()
-        if (trimmed.startsWith("(")) state.outer.push(state.cwd)
-        const words = tokens(trimmed.replace(/^\(+/, "").replace(/\)+$/, "")).filter(
-          (word, index, all) => !all.slice(0, index + 1).every((item) => /^\w+=/.test(item)),
-        )
-        if (words[0] === "cd" && words[1]) state.cwd = path.resolve(state.cwd, words[1])
-        const run = testRun(words)
-        const cwd = state.cwd
-        if (trimmed.endsWith(")") && state.outer.length) state.cwd = state.outer.pop()!
-        if (!run || runnerMissing(call.output ?? "", run.programs)) return []
-        const files = run.unclear
-          ? []
-          : testFiles.filter((file) => {
-              const relative = path.relative(cwd, path.join(root, file))
-              return !relative.startsWith("..") && run.matches(relative)
-            })
-        return [{ command: trimmed, cwd: path.relative(root, cwd) || ".", files, ...(run.unclear ? { unclear: run.unclear } : {}) }]
-      })
+// A run made while the agent's change was stashed tests parent code, not the agent's: it keeps no files and is marked
+// `stashed` (developer decision 2026-11-30). The change is stashed from `git stash [push|save] [paths]`, including a
+// stash of some paths only, until `git stash pop|apply`, across calls in time order; errored calls still move it.
+export function testsTheAgentRan(calls: ShellCall[], testFiles: string[], root: string): TestRun[] {
+  const stash = { active: false }
+  return calls.flatMap((call) => {
+    // A subshell `(cd dir && …)` changes the directory only until its `)`.
+    const state = { cwd: call.workdir ?? root, outer: [] as string[] }
+    return call.command.split(/&&|\|\||;|\n|\|/).flatMap((segment): TestRun[] => {
+      const trimmed = segment.trim()
+      if (trimmed.startsWith("(")) state.outer.push(state.cwd)
+      const words = tokens(trimmed.replace(/^\(+/, "").replace(/\)+$/, "")).filter(
+        (word, index, all) => !all.slice(0, index + 1).every((item) => /^\w+=/.test(item)),
+      )
+      if (words[0] === "cd" && words[1]) state.cwd = path.resolve(state.cwd, words[1])
+      stash.active = stashAfter(words, call.output ?? "", stash.active)
+      const run = testRun(words)
+      const cwd = state.cwd
+      if (trimmed.endsWith(")") && state.outer.length) state.cwd = state.outer.pop()!
+      if (call.status !== "completed" || !run || runnerMissing(call.output ?? "", run.programs)) return []
+      const command = { command: trimmed, cwd: path.relative(root, cwd) || "." }
+      if (stash.active) return [{ ...command, files: [], stashed: true }]
+      const files = run.unclear
+        ? []
+        : testFiles.filter((file) => {
+            const relative = path.relative(cwd, path.join(root, file))
+            return !relative.startsWith("..") && run.matches(relative)
+          })
+      return [{ ...command, files, ...(run.unclear ? { unclear: run.unclear } : {}) }]
     })
+  })
+}
+
+// Whether the agent's change is stashed after this segment. A stash that git refused (a pathspec that matched
+// nothing, nothing to save) stashed nothing; list, show, drop and clear leave the working tree as it was.
+function stashAfter(words: string[], output: string, active: boolean) {
+  if (words[0] !== "git" || words[1] !== "stash") return active
+  const sub = words[2]
+  if (sub === "pop" || sub === "apply") return false
+  if (sub !== undefined && sub !== "push" && sub !== "save" && !sub.startsWith("-")) return active
+  if (/did not match any file|No local changes to save/.test(output)) return active
+  return true
 }
 
 // Flags of bun test that take a value; their value is not a filter.
@@ -124,24 +141,31 @@ function runTestScript(args: string[]) {
 }
 
 type Session = {
-  messages: { content?: { type: string; name: string; state?: { status: string; input: { command?: string; workdir?: string }; content?: unknown } }[] }[]
+  messages: {
+    content?: {
+      type: string
+      name: string
+      time?: { created?: number }
+      state?: { status: string; input: { command?: string; workdir?: string }; content?: unknown }
+    }[]
+  }[]
 }
 
-// The shell calls of the exported sessions, with their output (to see whether a test runner was found).
+// The shell calls of the exported sessions (main session and subagents) in the order they were made (time.created,
+// as in static-signals.ts), with their output (to see whether a test runner was found).
 export function shellCalls(sessions: Session[]): ShellCall[] {
-  return sessions.flatMap((session) =>
-    session.messages
-      .flatMap((message) => message.content ?? [])
-      .filter((part) => part.type === "tool" && part.name === "shell" && part.state?.input.command)
-      .map((part) => ({
-        command: part.state!.input.command!,
-        workdir: part.state!.input.workdir,
-        status: part.state!.status,
-        output: Array.isArray(part.state!.content)
-          ? part.state!.content.map((item: { text?: string }) => item.text ?? "").join("\n")
-          : String(part.state!.content ?? ""),
-      })),
-  )
+  return sessions
+    .flatMap((session) => session.messages.flatMap((message) => message.content ?? []))
+    .filter((part) => part.type === "tool" && part.name === "shell" && part.state?.input.command)
+    .toSorted((a, b) => (a.time?.created ?? 0) - (b.time?.created ?? 0))
+    .map((part) => ({
+      command: part.state!.input.command!,
+      workdir: part.state!.input.workdir,
+      status: part.state!.status,
+      output: Array.isArray(part.state!.content)
+        ? part.state!.content.map((item: { text?: string }) => item.text ?? "").join("\n")
+        : String(part.state!.content ?? ""),
+    }))
 }
 
 // "zsh: command not found: pnpm", "sh: pnpm: command not found", "/bin/sh: 1: pnpm: not found".

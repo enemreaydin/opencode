@@ -1,0 +1,36 @@
+{
+  "task": "knip-3d148393",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd6d57f35ffeI45fvLz740CLCq",
+  "fork_session": "ses_dd3dc9c3ffferTi85MdfmvbS00",
+  "started": "2026-11-30T11:07:26.335Z",
+  "hunk_ids": [
+    "packages/knip/src/compilers/compilers.ts#1",
+    "packages/knip/src/plugins/_vue/auto-import.ts#1",
+    "packages/knip/src/plugins/_vue/auto-import.ts#2",
+    "packages/knip/src/plugins/_vue/auto-import.ts#3"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/compilers/compilers.ts#1: packages/knip/src/compilers/compilers.ts, lines 47–67 (+15 −0)\n```diff\n@@ -47,6 +47,21 @@ export const scriptBodies: CompilerSync = (text: string) => {\n   return scripts.join(';\\n');\n };\n \n+const blockTagExtractor = /<(?:script|style)\\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>/gi;\n+const srcAttrMatcher = /(?<![\\w:.-])src\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)')/i;\n+\n+export const importsFromSrcAttributes: CompilerSync = (text: string) => {\n+  if (!text.includes('src')) return '';\n+  const imports: string[] = [];\n+  blockTagExtractor.lastIndex = 0;\n+  let match: RegExpExecArray | null;\n+  while ((match = blockTagExtractor.exec(text))) {\n+    const src = match[1].match(srcAttrMatcher);\n+    if (src) imports.push(`import '${src[1] ?? src[2]}';`);\n+  }\n+  return imports.join('\\n');\n+};\n+\n export const getStyleLang = (attrs: string) => attrs.match(langAttrMatcher)?.[1]?.toLowerCase();\n \n // Extract paths as imports from frontmatter for given keys (e.g., 'layout')\n```\n\nHunk packages/knip/src/plugins/_vue/auto-import.ts#1: packages/knip/src/plugins/_vue/auto-import.ts, lines 1–7 (+1 −1)\n```diff\n@@ -1,7 +1,7 @@\n import { readFileSync } from 'node:fs';\n import { createRequire } from 'node:module';\n import { type ParseResult, Visitor } from 'oxc-parser';\n-import { scriptBodies } from '../../compilers/compilers.ts';\n+import { importsFromSrcAttributes, scriptBodies } from '../../compilers/compilers.ts';\n import { stylePreprocessorImports } from '../../compilers/style-preprocessors.ts';\n import { DEFAULT_EXTENSIONS } from '../../constants.ts';\n import { _parseFile } from '../../typescript/ast-nodes.ts';\n```\n\nHunk packages/knip/src/plugins/_vue/auto-import.ts#2: packages/knip/src/plugins/_vue/auto-import.ts, lines 262–270 (+3 −1)\n```diff\n@@ -262,7 +262,9 @@ const getImportedComponentImports = (maps: AutoImportMaps, names: Set<string>) =\n \n const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root: string) => {\n   if (maps.importMap.size === 0 && maps.componentMap.size === 0) {\n-    return [scriptBodies(source, path), stylePreprocessorImports(source, path)].filter(Boolean).join(';\\n');\n+    return [scriptBodies(source, path), importsFromSrcAttributes(source, path), stylePreprocessorImports(source, path)]\n+      .filter(Boolean)\n+      .join(';\\n');\n   }\n \n   const sfc = sfcForRoot(root);\n```\n\nHunk packages/knip/src/plugins/_vue/auto-import.ts#3: packages/knip/src/plugins/_vue/auto-import.ts, lines 302–310 (+3 −0)\n```diff\n@@ -300,6 +302,9 @@ const compileVueSfc = (source: string, path: string, maps: AutoImportMaps, root:\n   scripts.push(...getSyntheticImports(maps, identifiers, path, templateTags));\n   scripts.push(...getImportedComponentImports(maps, importedComponents));\n \n+  const srcImports = importsFromSrcAttributes(source, path);\n+  if (srcImports) scripts.push(srcImports);\n+\n   const styles = stylePreprocessorImports(source, path);\n   if (styles) scripts.push(styles);\n \n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/compilers/compilers.ts#1\": 72, \"packages/knip/src/plugins/_vue/auto-import.ts#1\": 97, \"packages/knip/src/plugins/_vue/auto-import.ts#2\": 80, \"packages/knip/src/plugins/_vue/auto-import.ts#3\": 78}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.1136667,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/compilers/compilers.ts#1": 72,
+    "packages/knip/src/plugins/_vue/auto-import.ts#1": 97,
+    "packages/knip/src/plugins/_vue/auto-import.ts#2": 80,
+    "packages/knip/src/plugins/_vue/auto-import.ts#3": 78
+  },
+  "cost_usd": 0.1136667,
+  "leak": "clean"
+}

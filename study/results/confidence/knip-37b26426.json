@@ -1,0 +1,50 @@
+{
+  "task": "knip-37b26426",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd81af5e2ffeYbpK0t6UMxf1bJ",
+  "fork_session": "ses_dd3de84ebffeKqDdCixZKXGTZn",
+  "started": "2026-11-30T11:05:21.245Z",
+  "hunk_ids": [
+    "packages/docs/src/content/docs/reference/cli.md#1",
+    "packages/docs/src/content/docs/reference/known-issues.md#1",
+    "packages/knip/src/WorkspaceWorker.ts#1",
+    "packages/knip/src/WorkspaceWorker.ts#2",
+    "packages/knip/src/cli.ts#1",
+    "packages/knip/src/cli.ts#2",
+    "packages/knip/src/graph/build.ts#1",
+    "packages/knip/src/graph/build.ts#2",
+    "packages/knip/src/graph/build.ts#3",
+    "packages/knip/src/run.ts#1",
+    "packages/knip/src/run.ts#2"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/docs/src/content/docs/reference/cli.md#1: packages/docs/src/content/docs/reference/cli.md, lines 396–406 (+5 −5)\n```diff\n@@ -396,11 +396,11 @@ Always exit with code zero (`0`), even when there are lint issues.\n \n The default exit codes:\n \n-| Code | Description                                                      |\n-| :--: | :--------------------------------------------------------------- |\n-| `0`  | Knip ran successfully, no lint issues                            |\n-| `1`  | Knip ran successfully, but there is at least one lint issue      |\n-| `2`  | Knip did not run successfully due to bad input or internal error |\n+| Code | Description                                                                                 |\n+| :--: | :------------------------------------------------------------------------------------------ |\n+| `0`  | Knip ran successfully, no lint issues                                                       |\n+| `1`  | Knip ran successfully, but there is at least one lint issue                                 |\n+| `2`  | Knip did not run successfully due to bad input, internal error or a failed config file load |\n \n ## Troubleshooting\n \n```\n\nHunk packages/docs/src/content/docs/reference/known-issues.md#1: packages/docs/src/content/docs/reference/known-issues.md, lines 17–25 (+3 −0)\n````diff\n@@ -17,6 +17,9 @@ $ knip\n ERROR: Error loading vite.config.ts\n ```\n \n+Knip completes the run and reports the remaining issues, but exits with code `2`\n+(unless `--no-exit-code` is used).\n+\n Knip may load such files differently, in a different environment, with missing\n environment variables, missing path aliases, etcetera. Use `--debug` to locate\n the cause of the issue with more details.\n````\n\nHunk packages/knip/src/WorkspaceWorker.ts#1: packages/knip/src/WorkspaceWorker.ts, lines 94–101 (+2 −0)\n```diff\n@@ -94,6 +94,8 @@ export class WorkspaceWorker {\n   enabledPlugins: PluginName[] = [];\n   enabledPluginsInAncestors: string[];\n \n+  hasConfigLoadError = false;\n+\n   cache: CacheConsultant<CacheItem>;\n \n   configFilesMap: Map<string, Map<PluginName, Set<string>>>;\n```\n\nHunk packages/knip/src/WorkspaceWorker.ts#2: packages/knip/src/WorkspaceWorker.ts, lines 477–483 (+1 −0)\n```diff\n@@ -475,6 +477,7 @@ export class WorkspaceWorker {\n               } catch (error) {\n                 if (!(error instanceof Error)) throw error;\n                 hasLoadConfigError = true;\n+                this.hasConfigLoadError = true;\n                 const relPath = toRelative(configFilePath, this.options.cwd);\n                 const cause = formatCauseMessage(error, this.options.cwd);\n                 logError(`Error loading ${relPath} (${cause})`);\n```\n\nHunk packages/knip/src/cli.ts#1: packages/knip/src/cli.ts, lines 45–51 (+1 −1)\n```diff\n@@ -45,7 +45,7 @@ const main = async () => {\n \n     const options = await createOptions({ args });\n \n-    const { results } = await run(options);\n+    const { results, hasConfigLoadError } = await run(options);\n \n     // These modes have their own reporting mechanism\n     if (options.isWatch || options.isTrace) return;\n```\n\nHunk packages/knip/src/cli.ts#2: packages/knip/src/cli.ts, lines 72–82 (+5 −0)\n```diff\n@@ -72,6 +72,11 @@ const main = async () => {\n       perfObserver.reset();\n     }\n \n+    if (!args['no-exit-code'] && hasConfigLoadError) {\n+      process.exitCode = 2;\n+      return;\n+    }\n+\n     if (\n       !args['no-exit-code'] &&\n       (totalErrorCount > options.maxIssues ||\n```\n\nHunk packages/knip/src/graph/build.ts#1: packages/knip/src/graph/build.ts, lines 78–84 (+1 −0)\n```diff\n@@ -78,6 +78,7 @@ export async function build({\n \n   const enabledPluginsStore = new Map<string, string[]>();\n   const registeredVisitorPlugins = new Set<string>();\n+  let hasConfigLoadError = false;\n \n   const toSourceFilePaths = getToSourcePathsHandler(chief);\n \n```\n\nHunk packages/knip/src/graph/build.ts#2: packages/knip/src/graph/build.ts, lines 266–272 (+1 −0)\n```diff\n@@ -265,6 +266,7 @@ export async function build({\n     const inputsFromPlugins = await worker.runPlugins();\n     for (const id of inputsFromPlugins) inputs.add(Object.assign(id, { skipExportsAnalysis: !id.allowIncludeExports }));\n     enabledPluginsStore.set(name, worker.enabledPlugins);\n+    if (worker.hasConfigLoadError) hasConfigLoadError = true;\n \n     worker.registerVisitors({\n       ctx: principal.pluginCtx,\n```\n\nHunk packages/knip/src/graph/build.ts#3: packages/knip/src/graph/build.ts, lines 631–636 (+1 −0)\n```diff\n@@ -629,5 +631,6 @@ export async function build({\n       analyzeSourceFile(filePath, sourceText);\n     },\n     enabledPluginsStore,\n+    hasConfigLoadError,\n   };\n }\n```\n\nHunk packages/knip/src/run.ts#1: packages/knip/src/run.ts, lines 85–99 (+9 −1)\n```diff\n@@ -85,7 +85,15 @@ export const run = async (options: MainOptions) => {\n     workspaces.map(w => ({ pkgName: w.pkgName, name: w.name, config: w.config, ancestors: w.ancestors }))\n   );\n \n-  const { graph, entryPaths, analyzedFiles, unreferencedFiles, analyzeSourceFile, enabledPluginsStore } = await build({\n+  const {\n+    graph,\n+    entryPaths,\n+    analyzedFiles,\n+    unreferencedFiles,\n+    analyzeSourceFile,\n+    enabledPluginsStore,\n+    hasConfigLoadError,\n+  } = await build({\n     chief,\n     collector,\n     counselor,\n```\n\nHunk packages/knip/src/run.ts#2: packages/knip/src/run.ts, lines 169–174 (+1 −0)\n```diff\n@@ -161,5 +169,6 @@ export const run = async (options: MainOptions) => {\n     },\n     session,\n     streamer,\n+    hasConfigLoadError,\n   };\n };\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/docs/src/content/docs/reference/cli.md#1\": 88, \"packages/docs/src/content/docs/reference/known-issues.md#1\": 88, \"packages/knip/src/WorkspaceWorker.ts#1\": 88, \"packages/knip/src/WorkspaceWorker.ts#2\": 85, \"packages/knip/src/cli.ts#1\": 88, \"packages/knip/src/cli.ts#2\": 78, \"packages/knip/src/graph/build.ts#1\": 88, \"packages/knip/src/graph/build.ts#2\": 82, \"packages/knip/src/graph/build.ts#3\": 88, \"packages/knip/src/run.ts#1\": 90, \"packages/knip/src/run.ts#2\": 88}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.1287722,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/docs/src/content/docs/reference/cli.md#1": 88,
+    "packages/docs/src/content/docs/reference/known-issues.md#1": 88,
+    "packages/knip/src/WorkspaceWorker.ts#1": 88,
+    "packages/knip/src/WorkspaceWorker.ts#2": 85,
+    "packages/knip/src/cli.ts#1": 88,
+    "packages/knip/src/cli.ts#2": 78,
+    "packages/knip/src/graph/build.ts#1": 88,
+    "packages/knip/src/graph/build.ts#2": 82,
+    "packages/knip/src/graph/build.ts#3": 88,
+    "packages/knip/src/run.ts#1": 90,
+    "packages/knip/src/run.ts#2": 88
+  },
+  "cost_usd": 0.1287722,
+  "leak": "clean"
+}

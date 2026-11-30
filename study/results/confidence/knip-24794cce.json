@@ -1,0 +1,34 @@
+{
+  "task": "knip-24794cce",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd7031bb1ffeuOhi9DvsbQdwDX",
+  "fork_session": "ses_dd3de012cffeH2mdBop3ec79Xz",
+  "started": "2026-11-30T11:05:54.973Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/jest/index.ts#1",
+    "packages/knip/src/plugins/jest/index.ts#2",
+    "packages/knip/src/plugins/jest/index.ts#3"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/jest/index.ts#1: packages/knip/src/plugins/jest/index.ts, lines 1–7 (+1 −1)\n```diff\n@@ -1,7 +1,7 @@\n import type { IsPluginEnabled, Plugin, PluginOptions, ResolveConfig } from '../../types/config.ts';\n import { arrayify } from '../../util/array.ts';\n import { _glob, _dirGlob } from '../../util/glob.ts';\n-import { type Input, toDeferResolve, toEntry } from '../../util/input.ts';\n+import { type Input, toConfig, toDeferResolve, toEntry } from '../../util/input.ts';\n import { isInternal, join, normalize, toAbsolute } from '../../util/path.ts';\n import { hasDependency } from '../../util/plugin.ts';\n import { getDependenciesFromConfig } from '../babel/index.ts';\n```\n\nHunk packages/knip/src/plugins/jest/index.ts#2: packages/knip/src/plugins/jest/index.ts, lines 26–34 (+3 −1)\n```diff\n@@ -26,7 +26,9 @@ const entry = ['**/__tests__/**/*.?(c|m)[jt]s?(x)', '**/?(*.)+(spec|test).?(c|m)\n \n const rootDirRe = /<rootDir>/;\n \n-const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelConfigObj] =>\n+type BabelJestOptions = BabelConfigObj & { configFile?: string | boolean; root?: string; cwd?: string };\n+\n+const isBabelJest = (transformer: [string, unknown]): transformer is [string, BabelJestOptions] =>\n   transformer[0] === 'babel-jest';\n \n const resolveDependencies = async (\n```\n\nHunk packages/knip/src/plugins/jest/index.ts#3: packages/knip/src/plugins/jest/index.ts, lines 89–103 (+9 −1)\n```diff\n@@ -87,7 +89,15 @@ const resolveDependencies = async (\n       transform.push(transformer);\n     } else {\n       transform.push(transformer[0]);\n-      if (isBabelJest(transformer)) transform.push(...getDependenciesFromConfig(transformer[1]));\n+      if (isBabelJest(transformer)) {\n+        const babelOptions = transformer[1];\n+        transform.push(...getDependenciesFromConfig(babelOptions));\n+        if (typeof babelOptions?.configFile === 'string') {\n+          const base = (babelOptions.root ?? babelOptions.cwd ?? rootDir).replace(rootDirRe, rootDir);\n+          const configFile = toAbsolute(babelOptions.configFile.replace(rootDirRe, rootDir), toAbsolute(base, rootDir));\n+          transform.push(toConfig('babel', configFile, { containingFilePath: options.configFilePath }));\n+        }\n+      }\n     }\n   }\n   const moduleNameMapper = (\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/jest/index.ts#1\": 96, \"packages/knip/src/plugins/jest/index.ts#2\": 88, \"packages/knip/src/plugins/jest/index.ts#3\": 76}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.09083469999999999,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/jest/index.ts#1": 96,
+    "packages/knip/src/plugins/jest/index.ts#2": 88,
+    "packages/knip/src/plugins/jest/index.ts#3": 76
+  },
+  "cost_usd": 0.09083469999999999,
+  "leak": "clean"
+}

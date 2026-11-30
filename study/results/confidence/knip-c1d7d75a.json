@@ -1,0 +1,44 @@
+{
+  "task": "knip-c1d7d75a",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd6f8f45effe8s7SAx3Uwcbq4s",
+  "fork_session": "ses_dd3ddd642ffewqVvmuguxsFXax",
+  "started": "2026-11-30T11:06:05.963Z",
+  "hunk_ids": [
+    "packages/docs/src/content/docs/reference/configuration.md#1",
+    "packages/knip/schema.json#1",
+    "packages/knip/src/DependencyDeputy.ts#1",
+    "packages/knip/src/DependencyDeputy.ts#2",
+    "packages/knip/src/DependencyDeputy.ts#3",
+    "packages/knip/src/DependencyDeputy.ts#4",
+    "packages/knip/src/schema/configuration.ts#1",
+    "packages/knip/src/util/create-options.ts#1"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/docs/src/content/docs/reference/configuration.md#1: packages/docs/src/content/docs/reference/configuration.md, lines 322–342 (+15 −0)\n````diff\n@@ -322,6 +322,21 @@ export default {\n \n Suffix an item with `!` to enable it only in production mode.\n \n+### `ignoreGlobalBinaries`\n+\n+By default, binaries that are expected to be globally available (like `git`,\n+`node`, `rm` or `docker`) are never reported. Set this option to `false` to\n+report them like any other binary that is not provided by a dependency. Use\n+`ignoreBinaries` to exclude specific ones. Default value is `true`.\n+\n+```json title=\"knip.json\"\n+{\n+  \"ignoreGlobalBinaries\": false\n+}\n+```\n+\n+This option can only be set at root level.\n+\n ### `ignoreDependencies`\n \n Array of package names to exclude from the report. Regular expressions allowed.\n````\n\nHunk packages/knip/schema.json#1: packages/knip/schema.json, lines 24–34 (+5 −0)\n```diff\n@@ -24,6 +24,11 @@\n     \"ignoreBinaries\": {\n       \"$ref\": \"#/definitions/ignoreBinaries\"\n     },\n+    \"ignoreGlobalBinaries\": {\n+      \"title\": \"Exclude globally available binaries (git, node, rm, docker, ...) from the report\",\n+      \"type\": \"boolean\",\n+      \"default\": true\n+    },\n     \"ignoreDependencies\": {\n       \"$ref\": \"#/definitions/ignoreDependencies\"\n     },\n```\n\nHunk packages/knip/src/DependencyDeputy.ts#1: packages/knip/src/DependencyDeputy.ts, lines 50–56 (+1 −0)\n```diff\n@@ -50,6 +50,7 @@ export class DependencyDeputy {\n   isProduction;\n   isStrict;\n   isReportDependencies;\n+  isIgnoreGlobalBinaries;\n   _manifests: WorkspaceManifests = new Map();\n   workspacePkgNames: Set<string> = new Set();\n   referencedDependencies: Map<string, Set<string>>;\n```\n\nHunk packages/knip/src/DependencyDeputy.ts#2: packages/knip/src/DependencyDeputy.ts, lines 58–68 (+2 −1)\n```diff\n@@ -57,10 +58,11 @@ export class DependencyDeputy {\n   installedBinaries: Map<string, InstalledBinaries>;\n   hasTypesIncluded: Map<string, Set<string>>;\n \n-  constructor({ isProduction, isStrict, isReportDependencies }: MainOptions) {\n+  constructor({ isProduction, isStrict, isReportDependencies, isIgnoreGlobalBinaries }: MainOptions) {\n     this.isProduction = isProduction;\n     this.isStrict = isStrict;\n     this.isReportDependencies = isReportDependencies;\n+    this.isIgnoreGlobalBinaries = isIgnoreGlobalBinaries;\n     this.referencedDependencies = new Map();\n     this.hostDependencies = new Map();\n     this.installedBinaries = new Map();\n```\n\nHunk packages/knip/src/DependencyDeputy.ts#3: packages/knip/src/DependencyDeputy.ts, lines 262–268 (+1 −1)\n```diff\n@@ -260,7 +262,7 @@ export class DependencyDeputy {\n       }\n     }\n \n-    if (IGNORED_GLOBAL_BINARIES.has(binaryName)) return new Set();\n+    if (this.isIgnoreGlobalBinaries && IGNORED_GLOBAL_BINARIES.has(binaryName)) return new Set();\n \n     return;\n   }\n```\n\nHunk packages/knip/src/DependencyDeputy.ts#4: packages/knip/src/DependencyDeputy.ts, lines removed after line 400 (+0 −5)\n```diff\n@@ -396,11 +398,6 @@ export class DependencyDeputy {\n       const issueSet = issues[type][key];\n       for (const issueKey in issueSet) {\n         const issue = issueSet[issueKey];\n-        if (IGNORED_GLOBAL_BINARIES.has(issue.symbol)) {\n-          delete issueSet[issueKey];\n-          counters[type]--;\n-          continue;\n-        }\n         const manifest = this.getWorkspaceManifest(issue.workspace);\n         if (manifest) {\n           const ignoreItem = findMatch(manifest.ignoreBinaries, issue.symbol);\n```\n\nHunk packages/knip/src/schema/configuration.ts#1: packages/knip/src/schema/configuration.ts, lines 180–201 (+16 −0)\n````diff\n@@ -180,6 +180,22 @@ const rootConfigurationSchema = z.object({\n    * ```\n    */\n   ignoreBinaries: z.optional(stringOrRegexSchema),\n+  /**\n+   * By default, binaries that are expected to be globally available (like `git`,\n+   * `node`, `rm` or `docker`) are never reported. Set this option to `false` to\n+   * report them like any other binary that is not provided by a dependency. Use\n+   * `ignoreBinaries` to exclude specific ones.\n+   *\n+   * @default true\n+   *\n+   * @example\n+   * ```json title=\"knip.json\"\n+   * {\n+   *   \"ignoreGlobalBinaries\": false\n+   * }\n+   * ```\n+   */\n+  ignoreGlobalBinaries: z.optional(z.boolean()),\n   /**\n    * Array of package names to exclude from the report. Regular expressions allowed.\n    *\n````\n\nHunk packages/knip/src/util/create-options.ts#1: packages/knip/src/util/create-options.ts, lines 166–172 (+1 −0)\n```diff\n@@ -166,6 +166,7 @@ export const createOptions = async (options: CreateOptions) => {\n     isFixUnusedExports: fixTypes.length === 0 || fixTypes.includes('exports'),\n     isFixUnusedTypes: fixTypes.length === 0 || fixTypes.includes('types'),\n     isFormat: args.format ?? options.isFormat ?? false,\n+    isIgnoreGlobalBinaries: parsedConfig.ignoreGlobalBinaries ?? true,\n     isIncludeEntryExports: args['include-entry-exports'] ?? options.isIncludeEntryExports ?? false,\n     isProduction,\n     isReportDependencies:\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/docs/src/content/docs/reference/configuration.md#1\": 88, \"packages/knip/schema.json#1\": 85, \"packages/knip/src/DependencyDeputy.ts#1\": 93, \"packages/knip/src/DependencyDeputy.ts#2\": 93, \"packages/knip/src/DependencyDeputy.ts#3\": 88, \"packages/knip/src/DependencyDeputy.ts#4\": 82, \"packages/knip/src/schema/configuration.ts#1\": 90, \"packages/knip/src/util/create-options.ts#1\": 90}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.15920720000000002,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/docs/src/content/docs/reference/configuration.md#1": 88,
+    "packages/knip/schema.json#1": 85,
+    "packages/knip/src/DependencyDeputy.ts#1": 93,
+    "packages/knip/src/DependencyDeputy.ts#2": 93,
+    "packages/knip/src/DependencyDeputy.ts#3": 88,
+    "packages/knip/src/DependencyDeputy.ts#4": 82,
+    "packages/knip/src/schema/configuration.ts#1": 90,
+    "packages/knip/src/util/create-options.ts#1": 90
+  },
+  "cost_usd": 0.15920720000000002,
+  "leak": "clean"
+}

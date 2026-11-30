@@ -79,7 +79,7 @@ describe("testsTheAgentRan: node and failed commands", () => {
     const result = testsTheAgentRan(
       [
         {
-          command: "git stash -q && (cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep pass); node --test packages/knip/test/index.test.ts",
+          command: "git status --short && (cd packages/knip && node --test test/plugins/jest.test.ts 2>&1 | grep pass); node --test packages/knip/test/index.test.ts",
           workdir: ROOT,
           status: "completed",
           output: "ℹ pass 1",
@@ -134,6 +134,75 @@ describe("testsTheAgentRan: node and failed commands", () => {
       },
     ]
     expect(shellCalls(sessions)).toEqual([{ command: "pnpm test", workdir: undefined, status: "completed", output: "zsh: command not found: pnpm" }])
+  })
+})
+
+describe("testsTheAgentRan: runs while the agent's change is stashed", () => {
+  const files = ["packages/knip/test/plugins/jest.test.ts", "packages/knip/test/plugins/vitest.test.ts"]
+  const workdir = `${ROOT}/packages/knip`
+  const summary = (calls: { command: string; status?: string; output?: string }[]) =>
+    testsTheAgentRan(
+      calls.map((call) => ({ workdir, status: "completed", ...call })),
+      files,
+      ROOT,
+    ).map((item) => ({ files: item.files.map((file) => file.replace("packages/knip/test/plugins/", "")), stashed: !!item.stashed }))
+
+  test("a run between stash and pop keeps no files; runs before the stash and after the pop count", () => {
+    expect(
+      summary([
+        { command: "bun test test/plugins/jest.test.ts; git stash push -q -- src && bun test test/plugins/jest.test.ts; git stash pop -q; bun test test/plugins/vitest.test.ts" },
+      ]),
+    ).toEqual([
+      { files: ["jest.test.ts"], stashed: false },
+      { files: [], stashed: true },
+      { files: ["vitest.test.ts"], stashed: false },
+    ])
+  })
+
+  test("every stash form counts, with or without paths; apply ends it like pop", () => {
+    for (const stash of ["git stash", "git stash -q", "git stash -u -q", "git stash push src/plugins/jest/index.ts -q", "git stash save wip"])
+      expect(summary([{ command: `${stash} && bun test test/plugins/jest.test.ts; git stash apply -q; bun test test/plugins/vitest.test.ts` }])).toEqual([
+        { files: [], stashed: true },
+        { files: ["vitest.test.ts"], stashed: false },
+      ])
+  })
+
+  test("the stash carries across calls, errored ones included, until a pop", () => {
+    expect(
+      summary([
+        { command: "git stash -q", status: "error" },
+        { command: "bun test test/plugins/jest.test.ts" },
+        { command: "git stash list; git stash show" },
+        { command: "bun test test/plugins/jest.test.ts" },
+        { command: "git stash pop" },
+        { command: "bun test test/plugins/jest.test.ts" },
+      ]),
+    ).toEqual([
+      { files: [], stashed: true },
+      { files: [], stashed: true },
+      { files: ["jest.test.ts"], stashed: false },
+    ])
+  })
+
+  test("a stash git refused stashed nothing", () => {
+    const refused = "error: pathspec ':(prefix:14)packages/knip/packages/knip/src' did not match any file(s) known to git"
+    expect(summary([{ command: "git stash -q -- packages/knip/src; bun test test/plugins/jest.test.ts", output: refused }])).toEqual([
+      { files: ["jest.test.ts"], stashed: false },
+    ])
+    expect(summary([{ command: "git stash; bun test test/plugins/jest.test.ts", output: "No local changes to save" }])).toEqual([
+      { files: ["jest.test.ts"], stashed: false },
+    ])
+  })
+
+  test("shellCalls orders the calls of all sessions by time.created", () => {
+    const call = (command: string, created: number) => ({
+      type: "tool",
+      name: "shell",
+      time: { created },
+      state: { status: "completed", input: { command }, content: "" },
+    })
+    const sessions = [{ messages: [{ content: [call("git stash pop", 3), call("git stash", 1)] }] }, { messages: [{ content: [call("bun test", 2)] }] }]
+    expect(shellCalls(sessions).map((item) => item.command)).toEqual(["git stash", "bun test", "git stash pop"])
   })
 })
 
