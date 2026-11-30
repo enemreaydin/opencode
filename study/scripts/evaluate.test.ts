@@ -103,6 +103,18 @@ describe("studyReport", () => {
     Object.values(report.ablation).forEach((result) => expect(typeof result.recall_at_20_per_hunk).toBe("number"))
   })
 
+  test("a learned system has no critical flag: E's flagged README stays with the non-code hunks", () => {
+    const learned = { critical: [], weights: { ungrounded_identifier: 2, not_executed: 0, only_agent_tests: 1, out_of_scope: 0 } }
+    const withLearned = studyReport([A, B, C, D, E], WEIGHTS, 50, undefined, learned)
+    const [a, e] = withLearned.learned!.lines_to_first_bug_per_task
+    // A: a.ts (only_agent_tests) first, 10 of 30 lines. E: the code hunk first, then the README: 20 of 20.
+    expect(a!.share).toBeCloseTo(10 / 30, 10)
+    expect(e!.share).toBe(1)
+    expect(withLearned.triage.lines_to_first_bug_per_task[1]!.share).toBeCloseTo(5 / 20, 10)
+    expect(withLearned.learned!.hunks_to_first_bug).toBeCloseTo((1 / 3 + 1) / 2, 10)
+    expect(report.learned).toBeUndefined()
+  })
+
   test("signal and critical-flag counts", () => {
     expect(report.signals.per_signal.only_agent_tests).toEqual({ fired: 1, on_buggy: 1, on_clean: 0 })
     expect(report.signals.per_signal.not_executed).toEqual({ fired: 1, on_buggy: 0, on_clean: 1 })

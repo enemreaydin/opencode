@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { bugsFoundAt, evaluate, isEligible, linesToFirstBug, order, reviewGroup, riskScore, type Task } from "./metrics"
+import { bugsFoundAt, evaluate, hunksToFirstBug, isEligible, linesToFirstBug, order, reviewGroup, riskScore, type Task } from "./metrics"
 
 // 4 hunks, 100 lines; bug "b1" is in hunk c (30 lines), bug "b2" spans hunks b and d.
 const TASK: Task = {
@@ -20,6 +20,29 @@ describe("linesToFirstBug", () => {
     expect(ordered.map((hunk) => hunk.id)).toEqual(["a", "c", "d", "b"])
     // a (10) + c (30) = 40 of 100.
     expect(linesToFirstBug(ordered)).toBe(0.4)
+  })
+})
+
+describe("hunksToFirstBug", () => {
+  test("hunks read in order up to and including the first buggy hunk, as a share of the task's hunks", () => {
+    // a, c, d, b: c is the second of 4 hunks, whatever its size.
+    expect(hunksToFirstBug(order(TASK, (_task, hunk) => scores[hunk.id]!, 1))).toBe(0.5)
+    expect(hunksToFirstBug([{ id: "x", lines: 1, bugs: [] }])).toBeUndefined()
+  })
+
+  test("one large buggy hunk read first: few hunks, many lines", () => {
+    const big: Task = { task: "big", missing_code: 0, hunks: [{ id: "big", lines: 90, bugs: ["b"] }, { id: "small", lines: 10, bugs: [] }] }
+    const result = evaluate([big], (_task, hunk) => (hunk.id === "big" ? 1 : 0), 5)
+    expect(result.hunks_to_first_bug).toBe(0.5)
+    expect(result.lines_to_first_bug).toBe(0.9)
+    expect(result.lines_to_first_bug_per_task[0]).toMatchObject({ share: 0.9, hunk_share: 0.5 })
+  })
+
+  test("a constant score averages over tie-breaks: two hunks, one buggy, expect 0.75", () => {
+    const two: Task = { task: "two", missing_code: 0, hunks: [{ id: "x", lines: 10, bugs: ["b"] }, { id: "y", lines: 30, bugs: [] }] }
+    const result = evaluate([two], () => 0, 1000)
+    expect(result.hunks_to_first_bug).toBeGreaterThan(0.72)
+    expect(result.hunks_to_first_bug).toBeLessThan(0.78)
   })
 })
 
@@ -52,7 +75,7 @@ describe("recall per buggy hunk", () => {
     expect(result.recall_at_20_per_hunk).toBe(0.5)
     expect(result.recall_curve.find((point) => Math.abs(point.budget - 0.3) < 1e-9)).toMatchObject({ recall: 1, recall_per_hunk: 1 })
     expect(result.lines_to_first_bug_per_task).toEqual([
-      { task: "split", share: 0.1, bugs: 3, found_at_20: 2, buggy_hunks: 2, buggy_hunks_found_at_20: 1 },
+      { task: "split", share: 0.1, hunk_share: 1 / 3, bugs: 3, found_at_20: 2, buggy_hunks: 2, buggy_hunks_found_at_20: 1 },
     ])
   })
 

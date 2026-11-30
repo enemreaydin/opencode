@@ -45,7 +45,9 @@ export function isAddPlugin(subject: string) {
   return /^(feat:\s*)?add\b.*\bplugins?\b/i.test(subject)
 }
 
-export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = TIE_BREAKS, seed = SEED) {
+// learned: the second system (weights-learned.json, Changes 2026-11-30), with its own weights and no critical flag;
+// reported next to the pre-registered one, overall and on the tasks with confidence ratings.
+export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = TIE_BREAKS, seed = SEED, learned?: Weights) {
   const complete = inputs.filter((input) => isComplete(input.end_reason))
   const tasks = complete.map((input) => metricTask(input))
   const eligible = new Set(tasks.filter((task) => task.hunks.length >= 2 && task.hunks.some((hunk) => hunk.bugs.length)).map((task) => task.task))
@@ -68,12 +70,14 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
   const rated = tasks.filter((task) => eligible.has(task.task) && hasRatings(task))
   const onRated = (score: Score, group?: Group) => evaluate(rated, score, tieBreaks, seed, group)
   const names = [...weights.critical, ...Object.keys(weights.weights)]
+  const second = learned ? triage(learned) : undefined
 
   return {
     runs: inputs.length,
     excluded_incomplete: inputs.filter((input) => !isComplete(input.end_reason)).map((input) => ({ task: input.task, reason: input.end_reason })),
     resolved: resolvedRates(complete),
     triage: run(full.score, full.group),
+    ...(second ? { learned: run(second.score, second.group) } : {}),
     random: run(() => 0),
     confidence: {
       missing: tasks.filter((task) => eligible.has(task.task) && !hasRatings(task)).map((task) => task.task),
@@ -81,6 +85,7 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
       ...(rated.length
         ? {
             triage: onRated(full.score, full.group),
+            ...(second ? { learned: onRated(second.score, second.group) } : {}),
             random: onRated(() => 0),
             confidence: onRated((task, hunk) => -confidence.get(task)![hunk.id]!),
           }
@@ -218,7 +223,10 @@ async function main() {
   if (args.signals !== "none") computeSignals(studyDir, names, args.signals as "eligible" | "all")
   const inputs = await Promise.all(names.map((task) => loadTask(studyDir, task)))
   const weights: Weights = await Bun.file(path.join(studyDir, "weights.json")).json()
-  const report = studyReport(inputs, weights)
+  const learnedFile = path.join(studyDir, "weights-learned.json")
+  const learned: Weights | undefined = fs.existsSync(learnedFile) ? await Bun.file(learnedFile).json() : undefined
+  // The learned weights come from the development tasks, so their development results are in-sample.
+  const report = { ...studyReport(inputs, weights, TIE_BREAKS, SEED, learned), learned_in_sample: learned ? args.split === "development" : undefined }
   const out = path.resolve(args.out ?? path.join(studyDir, "results", "evaluation", `${args.split}.json`))
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, JSON.stringify(report, null, 2) + "\n")
@@ -283,22 +291,24 @@ export function requireCommittedLabels(studyDir: string, task: string) {
   if (!tracked || changed) throw new Error(`${task}: labels/final/${task}.json must be committed before signals are computed`)
 }
 
-function printSummary(report: ReturnType<typeof studyReport>) {
+function printSummary(report: ReturnType<typeof studyReport> & { learned_in_sample?: boolean }) {
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`
   const line = (name: string, result: ReturnType<typeof evaluate>) =>
     console.log(
-      `${name.padEnd(36)} lines to first bug ${percent(result.lines_to_first_bug)}  recall@20 per bug ${percent(result.recall_at_20)}, per buggy hunk ${percent(result.recall_at_20_per_hunk)}  first hunk buggy ${percent(result.first_hunk_buggy)}`,
+      `${name.padEnd(36)} lines to first bug ${percent(result.lines_to_first_bug)}  hunks ${percent(result.hunks_to_first_bug)}  recall@20 per bug ${percent(result.recall_at_20)}, per buggy hunk ${percent(result.recall_at_20_per_hunk)}  first hunk buggy ${percent(result.first_hunk_buggy)}`,
     )
   console.log(`${report.runs} runs, ${report.excluded_incomplete.length} incomplete: ${report.excluded_incomplete.map((item) => `${item.task} (${item.reason})`).join(", ")}`)
   const rate = (item: { runs: number; resolved: number }) => `${item.resolved}/${item.runs}`
   console.log(`resolved: all ${rate(report.resolved.all)}, "Add X plugin" ${rate(report.resolved.add_plugin)}, other ${rate(report.resolved.other)}`)
   console.log(`eligible tasks ${report.triage.eligible}; excluded: ${JSON.stringify(report.triage.excluded)}; missing-code bugs ${report.triage.missing_code_bugs}`)
   line("/triage", report.triage)
+  if (report.learned) line(`/triage learned${report.learned_in_sample ? " (in-sample)" : ""}`, report.learned)
   line("random", report.random)
   const rated = report.confidence
   console.log(`confidence: ${rated.rated} eligible tasks rated; left out of the confidence baseline: ${rated.missing.join(", ") || "none"}`)
   if (rated.triage && rated.random && rated.confidence) {
     line("  /triage (rated tasks)", rated.triage)
+    if (rated.learned) line("  /triage learned (rated tasks)", rated.learned)
     line("  random (rated tasks)", rated.random)
     line("  confidence (rated tasks)", rated.confidence)
   }
