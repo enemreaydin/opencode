@@ -14,6 +14,7 @@
 //   (developer decision 2026-11-30); /triage and random keep it in the main result. The three methods are also
 //   compared on the subset of eligible tasks that have ratings.
 // - Ablation: /triage without each signal in turn, and without review groups (recomputed, no new runs).
+// - Recall is reported per bug (pre-registered) and per buggy hunk (Changes 2026-11-30), for every method.
 import fs from "fs"
 import path from "path"
 import { parseArgs } from "util"
@@ -277,7 +278,7 @@ function printSummary(report: ReturnType<typeof studyReport>) {
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`
   const line = (name: string, result: ReturnType<typeof evaluate>) =>
     console.log(
-      `${name.padEnd(36)} lines to first bug ${percent(result.lines_to_first_bug)}  recall@20 ${percent(result.recall_at_20)}  first hunk buggy ${percent(result.first_hunk_buggy)}`,
+      `${name.padEnd(36)} lines to first bug ${percent(result.lines_to_first_bug)}  recall@20 per bug ${percent(result.recall_at_20)}, per buggy hunk ${percent(result.recall_at_20_per_hunk)}  first hunk buggy ${percent(result.first_hunk_buggy)}`,
     )
   console.log(`${report.runs} runs, ${report.excluded_incomplete.length} incomplete: ${report.excluded_incomplete.map((item) => `${item.task} (${item.reason})`).join(", ")}`)
   const rate = (item: { runs: number; resolved: number }) => `${item.resolved}/${item.runs}`

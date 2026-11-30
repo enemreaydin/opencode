@@ -3,6 +3,7 @@ import fs from "fs"
 import os from "os"
 import path from "path"
 import { isAddPlugin, loadTask, requireCommittedLabels, studyReport, type Bug, type TaskInput } from "./evaluate"
+import type { evaluate } from "./metrics"
 
 // Synthetic inputs only: no run, label or signal of the study is read here.
 const WEIGHTS = { critical: ["ungrounded_identifier"], weights: { not_executed: 1, only_agent_tests: 1, out_of_scope: 1 } }
@@ -28,7 +29,7 @@ function input(task: string, subject: string, hunks: [string, number, Signals][]
     ...extra,
   }
 }
-type Share = { task: string; share: number }
+type Share = ReturnType<typeof evaluate>["lines_to_first_bug_per_task"][number]
 const bug = (id: string, hunks: string[], decision = "accept", missing_code = false): Bug => ({ id, hunks, decision, missing_code })
 
 // A: the bug sits in the only hunk with a signal. E: the bug sits in a Markdown hunk with the critical flag; a code
@@ -90,6 +91,18 @@ describe("studyReport", () => {
     ])
   })
 
+  test("recall per buggy hunk is reported for /triage, the baselines and every ablation", () => {
+    // At 35%: /triage reads A's a.ts (10 of 30 lines) and E's critical README (5 of 20) first. At 20% neither fits.
+    const at35 = (result: typeof report.triage) => result.recall_curve.find((point) => Math.abs(point.budget - 0.35) < 1e-9)!.recall_per_hunk
+    expect(report.triage.recall_at_20_per_hunk).toBe(0)
+    expect(at35(report.triage)).toBe(1)
+    expect(report.triage.lines_to_first_bug_per_task.map((item) => item.buggy_hunks)).toEqual([1, 1])
+    expect(at35(report.random)).toBeLessThan(1)
+    // Without the critical signal, E's README is read last: only A's buggy hunk is found.
+    expect(at35(report.ablation.without_ungrounded_identifier!)).toBe(0.5)
+    Object.values(report.ablation).forEach((result) => expect(typeof result.recall_at_20_per_hunk).toBe("number"))
+  })
+
   test("signal and critical-flag counts", () => {
     expect(report.signals.per_signal.only_agent_tests).toEqual({ fired: 1, on_buggy: 1, on_clean: 0 })
     expect(report.signals.per_signal.not_executed).toEqual({ fired: 1, on_buggy: 0, on_clean: 1 })
@@ -112,6 +125,7 @@ describe("studyReport", () => {
     expect(rated.confidence.missing).toEqual([])
     expect(rated.confidence.rated).toBe(2)
     expect(rated.confidence.confidence?.lines_to_first_bug).toBe(1)
+    expect(rated.confidence.confidence?.recall_at_20_per_hunk).toBe(0)
     expect(studyReport([{ ...A, confidence: { "src/a.ts#1": 90 } }], WEIGHTS, 10).confidence).toEqual({ missing: ["knip-a"], rated: 0 })
   })
 

@@ -26,9 +26,51 @@ describe("linesToFirstBug", () => {
 describe("bugsFoundAt", () => {
   test("hunks are read whole while within the budget; a bug spanning hunks counts once", () => {
     const ordered = order(TASK, (_task, hunk) => scores[hunk.id]!, 1)
-    expect(bugsFoundAt(ordered, 0.2)).toEqual({ found: 0, bugs: 2 })
-    expect(bugsFoundAt(ordered, 0.4)).toEqual({ found: 1, bugs: 2 })
-    expect(bugsFoundAt(ordered, 0.8)).toEqual({ found: 2, bugs: 2 })
+    expect(bugsFoundAt(ordered, 0.2)).toEqual({ found: 0, bugs: 2, buggy_hunks_found: 0, buggy_hunks: 3 })
+    expect(bugsFoundAt(ordered, 0.4)).toEqual({ found: 1, bugs: 2, buggy_hunks_found: 1, buggy_hunks: 3 })
+    // b2 is found through d; its other hunk b is still unread, so 2 of 3 buggy hunks.
+    expect(bugsFoundAt(ordered, 0.8)).toEqual({ found: 2, bugs: 2, buggy_hunks_found: 2, buggy_hunks: 3 })
+  })
+})
+
+describe("recall per buggy hunk", () => {
+  // x holds two root causes, y one; z is clean. Only x fits in 20%.
+  const SPLIT: Task = {
+    task: "split",
+    missing_code: 0,
+    hunks: [
+      { id: "x", lines: 10, bugs: ["b1", "b2"] },
+      { id: "y", lines: 20, bugs: ["b3"] },
+      { id: "z", lines: 70, bugs: [] },
+    ],
+  }
+  const rank: Record<string, number> = { x: 3, y: 2, z: 1 }
+
+  test("a hunk with several bugs counts once", () => {
+    const result = evaluate([SPLIT], (_task, hunk) => rank[hunk.id]!, 5)
+    expect(result.recall_at_20).toBeCloseTo(2 / 3)
+    expect(result.recall_at_20_per_hunk).toBe(0.5)
+    expect(result.recall_curve.find((point) => Math.abs(point.budget - 0.3) < 1e-9)).toMatchObject({ recall: 1, recall_per_hunk: 1 })
+    expect(result.lines_to_first_bug_per_task).toEqual([
+      { task: "split", share: 0.1, bugs: 3, found_at_20: 2, buggy_hunks: 2, buggy_hunks_found_at_20: 1 },
+    ])
+  })
+
+  test("splitting one hunk's cause into two bugs changes recall per bug, not per hunk", () => {
+    const merged: Task = { ...SPLIT, hunks: SPLIT.hunks.map((hunk) => (hunk.id === "x" ? { ...hunk, bugs: ["b1"] } : hunk)) }
+    const score = (_task: string, hunk: { id: string }) => rank[hunk.id]!
+    expect(evaluate([merged], score, 5).recall_at_20).toBe(0.5)
+    expect(evaluate([merged], score, 5).recall_at_20_per_hunk).toBe(evaluate([SPLIT], score, 5).recall_at_20_per_hunk)
+  })
+
+  test("summed over tasks and averaged over tie-breaks, like recall per bug", () => {
+    // Random order over two equal hunks, one buggy: the buggy hunk is read first half the time at a 50% budget.
+    const two: Task = { task: "two", missing_code: 0, hunks: [{ id: "p", lines: 10, bugs: ["b"] }, { id: "q", lines: 10, bugs: [] }] }
+    const result = evaluate([SPLIT, two], () => 0, 1000)
+    const half = result.recall_curve.find((point) => point.budget === 0.5)!
+    expect(result.lines_to_first_bug_per_task[1]!.buggy_hunks_found_at_20).toBe(0)
+    expect(half.recall_per_hunk).toBeGreaterThan(0)
+    expect(half.recall_per_hunk).toBeLessThan(1)
   })
 })
 

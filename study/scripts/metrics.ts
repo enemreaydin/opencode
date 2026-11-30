@@ -7,6 +7,8 @@
 // - Secondary: recall at 20% (bugs found / all bugs, summed over tasks; a bug spanning several hunks is found when any
 //   of them is read; hunks are read whole while the lines read stay within the budget), the share of tasks whose
 //   first hunk is buggy, and the full recall curve. Bugs with no hunk (missing code) are left out and counted.
+// - Recall per buggy hunk (Changes 2026-11-30): buggy hunks read within the budget / all buggy hunks, summed over
+//   tasks, at every budget of the curve. A hunk with several bugs counts once.
 // Review groups (Changes 2026-11-29, 2026-11-30): code hunks are read before non-code hunks (Markdown, .mdx included,
 // and .github/). The baselines (random = a constant score, confidence) group by file type only; /triage passes a group
 // that also reads a non-code hunk with the code hunks when its critical flag fires. `false` is the ablation without
@@ -19,6 +21,7 @@ export type Task = { task: string; hunks: TaskHunk[]; missing_code: number }
 export type Score = (task: string, hunk: TaskHunk) => number
 // 0 = code, 1 = non-code (reviewGroup).
 export type Group = (task: string, hunk: TaskHunk) => number
+type Count = keyof ReturnType<typeof bugsFoundAt>
 
 export const TIE_BREAKS = 1000
 export const SEED = 20261202
@@ -63,7 +66,12 @@ export function bugsFoundAt(ordered: TaskHunk[], budget: number) {
   ).hunks
   const all = new Set(ordered.flatMap((hunk) => hunk.bugs))
   const found = new Set(read.flatMap((hunk) => hunk.bugs))
-  return { found: found.size, bugs: all.size }
+  return {
+    found: found.size,
+    bugs: all.size,
+    buggy_hunks_found: read.filter((hunk) => hunk.bugs.length).length,
+    buggy_hunks: ordered.filter((hunk) => hunk.bugs.length).length,
+  }
 }
 
 // Every metric over the eligible tasks, averaged over the tie-breaks.
@@ -72,15 +80,16 @@ export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, se
   const runs = Array.from({ length: tieBreaks }, (_, index) => {
     const orders = eligible.map((task) => order(task, score, seed + index, group))
     const shares = orders.map((ordered) => linesToFirstBug(ordered)!)
-    const recall = (budget: number) => {
-      const counts = orders.map((ordered) => bugsFoundAt(ordered, budget))
-      return counts.reduce((sum, item) => sum + item.found, 0) / counts.reduce((sum, item) => sum + item.bugs, 0)
-    }
+    const counts = BUDGETS.map((budget) => orders.map((ordered) => bugsFoundAt(ordered, budget)))
+    const ratio = (list: ReturnType<typeof bugsFoundAt>[], found: Count, all: Count) =>
+      list.reduce((sum, item) => sum + item[found], 0) / list.reduce((sum, item) => sum + item[all], 0)
     return {
       lines_to_first_bug: mean(shares),
       per_task: shares,
+      per_task_at_20: counts[BUDGETS.indexOf(0.2)]!,
       first_hunk_buggy: orders.filter((ordered) => ordered[0]!.bugs.length > 0).length / orders.length,
-      curve: BUDGETS.map(recall),
+      curve: counts.map((list) => ratio(list, "found", "bugs")),
+      curve_per_hunk: counts.map((list) => ratio(list, "buggy_hunks_found", "buggy_hunks")),
     }
   })
   return {
@@ -92,10 +101,27 @@ export function evaluate(tasks: Task[], score: Score, tieBreaks = TIE_BREAKS, se
     },
     missing_code_bugs: tasks.reduce((sum, task) => sum + task.missing_code, 0),
     lines_to_first_bug: mean(runs.map((run) => run.lines_to_first_bug)),
-    lines_to_first_bug_per_task: eligible.map((task, index) => ({ task: task.task, share: mean(runs.map((run) => run.per_task[index]!)) })),
+    // Per eligible task: the share read to the first bug, and the bugs and buggy hunks found at 20%, all averaged
+    // over the tie-breaks.
+    lines_to_first_bug_per_task: eligible.map((task, index) => {
+      const at20 = (count: Count) => mean(runs.map((run) => run.per_task_at_20[index]![count]))
+      return {
+        task: task.task,
+        share: mean(runs.map((run) => run.per_task[index]!)),
+        bugs: at20("bugs"),
+        found_at_20: at20("found"),
+        buggy_hunks: at20("buggy_hunks"),
+        buggy_hunks_found_at_20: at20("buggy_hunks_found"),
+      }
+    }),
     recall_at_20: mean(runs.map((run) => run.curve[BUDGETS.indexOf(0.2)]!)),
+    recall_at_20_per_hunk: mean(runs.map((run) => run.curve_per_hunk[BUDGETS.indexOf(0.2)]!)),
     first_hunk_buggy: mean(runs.map((run) => run.first_hunk_buggy)),
-    recall_curve: BUDGETS.map((budget, index) => ({ budget, recall: mean(runs.map((run) => run.curve[index]!)) })),
+    recall_curve: BUDGETS.map((budget, index) => ({
+      budget,
+      recall: mean(runs.map((run) => run.curve[index]!)),
+      recall_per_hunk: mean(runs.map((run) => run.curve_per_hunk[index]!)),
+    })),
   }
 }
 
