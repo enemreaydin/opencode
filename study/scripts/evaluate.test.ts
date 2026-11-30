@@ -150,6 +150,26 @@ describe("studyReport", () => {
     expect(result.ablation.without_review_groups.lines_to_first_bug).toBe(1)
   })
 
+  test("reads the reviewed decision forms: accept with a note, move to, missing code; reject drops the bug", () => {
+    const G = input("knip-g", "Fix Z", [["src/g.ts#1", 10, {}], ["src/g.ts#2", 10, {}], ["src/h.ts#1", 10, {}]], {
+      labels: {
+        bugs: [
+          bug("b1", ["src/g.ts#1"], "accept (split)"),
+          bug("b2", ["src/g.ts#2", "src/h.ts#1"], "accept (hunks #2 and #3)"),
+          bug("b3", ["src/h.ts#1"], "move to src/h.ts#1"),
+          bug("b4", [], "missing code", true),
+          bug("b5", ["src/g.ts#2"], "reject"),
+        ],
+      },
+    })
+    const result = studyReport([G], WEIGHTS, 5)
+    expect(result.triage.missing_code_bugs).toBe(1)
+    expect(result.triage.lines_to_first_bug_per_task[0]).toMatchObject({ bugs: 3, buggy_hunks: 3 })
+    expect(() => studyReport([{ ...G, labels: { bugs: [bug("b1", ["src/g.ts#1"], "accepted?")] } }], WEIGHTS, 1)).toThrow("accept/reject")
+    expect(() => studyReport([{ ...G, labels: { bugs: [bug("b1", ["src/g.ts#1"], "missing code", true)] } }], WEIGHTS, 1)).toThrow("no hunks")
+    expect(() => studyReport([{ ...G, labels: { bugs: [bug("b1", [], "missing code", false)] } }], WEIGHTS, 1)).toThrow("missing_code")
+  })
+
   test("refuses missing labels, undecided bugs, unknown hunks and eligible tasks without signals", () => {
     expect(() => studyReport([{ ...A, labels: undefined }], WEIGHTS, 1)).toThrow("no labels")
     expect(() => studyReport([{ ...A, labels: { bugs: [{ ...bug("b1", ["src/a.ts#1"]), decision: undefined }] } }], WEIGHTS, 1)).toThrow("accept/reject")

@@ -7,7 +7,8 @@
 // Rules applied here:
 // - Incomplete runs (run-status.ts) are excluded and counted with their reason (Changes 2026-11-30).
 // - Resolved runs have no bug. A failed run with at least 2 source hunks needs a reviewed label file in
-//   study/labels/final/; only accepted bugs count. Failed runs with one source hunk are not labeled.
+//   study/labels/final/; only accepted bugs count (decision forms: counts() below). Failed runs with one source hunk
+//   are not labeled.
 // - /triage: riskScore over weights.json, ordered within review groups where a critical hunk joins the code group.
 //   Baselines: random (constant score) and the model's confidence (lowest first), grouped by file type only.
 // - Confidence: an eligible task without a valid rating for every hunk is left out of the confidence baseline only
@@ -110,9 +111,11 @@ function metricTask(input: TaskInput): Task {
     if (input.hunks.length >= 2) throw new Error(`${input.task}: failed with ${input.hunks.length} source hunks but has no labels in labels/final`)
     return { task: input.task, missing_code: 0, hunks: input.hunks.map((hunk) => ({ ...hunk, bugs: [] })) }
   }
-  const undecided = input.labels.bugs.filter((bug) => bug.decision !== "accept" && bug.decision !== "reject")
+  const undecided = input.labels.bugs.filter((bug) => !counts(bug) && bug.decision !== "reject")
   if (undecided.length) throw new Error(`${input.task}: bugs without an accept/reject decision: ${undecided.map((bug) => bug.id).join(", ")}`)
-  const accepted = input.labels.bugs.filter((bug) => bug.decision === "accept")
+  const unmarked = input.labels.bugs.filter((bug) => bug.decision === "missing code" && (!bug.missing_code || bug.hunks.length))
+  if (unmarked.length) throw new Error(`${input.task}: "missing code" bugs must have missing_code and no hunks: ${unmarked.map((bug) => bug.id).join(", ")}`)
+  const accepted = input.labels.bugs.filter(counts)
   const ids = new Set(input.hunks.map((hunk) => hunk.id))
   const unknown = accepted.flatMap((bug) => bug.hunks).filter((id) => !ids.has(id))
   if (unknown.length) throw new Error(`${input.task}: labels name hunks that are not source hunks: ${unknown.join(", ")}`)
@@ -121,6 +124,12 @@ function metricTask(input: TaskInput): Task {
     missing_code: accepted.filter((bug) => bug.missing_code || !bug.hunks.length).length,
     hunks: input.hunks.map((hunk) => ({ ...hunk, bugs: accepted.filter((bug) => bug.hunks.includes(hunk.id)).map((bug) => `${input.task}/${bug.id}`) })),
   }
+}
+
+// The reviewed decision forms in labels/final: "accept" with an optional note ("accept (split)"), "move to <hunk>"
+// (the bug's hunks already name the target), and "missing code". "reject" drops the bug.
+function counts(bug: Bug) {
+  return bug.decision === "missing code" || /^(accept|move to)\b/.test(bug.decision ?? "")
 }
 
 // 0 or 1 per signal and hunk. A hunk coverage-signals.ts does not list (no executable lines, e.g. docs) has 0: no data.
