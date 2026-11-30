@@ -20,6 +20,7 @@ import { analysisWorkspace, git, repoNamed } from "./repos"
 
 export type Coverage = Map<string, Map<number, number>>
 export type ShellCall = { command: string; workdir?: string; status?: string; output?: string }
+export type TestRun = { command: string; cwd: string; files: string[]; unclear?: string; stashed?: boolean }
 
 // Test runner invocations in the agent's shell commands, and the test files each one ran.
 // `bun test [filters]` runs the test files under its directory whose path contains a filter (all of them without one);
@@ -31,12 +32,12 @@ export type ShellCall = { command: string; workdir?: string; status?: string; ou
 // A run made while the agent's change was stashed tests parent code, not the agent's: it keeps no files and is marked
 // `stashed` (developer decision 2026-11-30). The change is stashed from `git stash [push|save] [paths]`, including a
 // stash of some paths only, until `git stash pop|apply`, across calls in time order; errored calls still move it.
-export function testsTheAgentRan(calls: ShellCall[], testFiles: string[], root: string) {
+export function testsTheAgentRan(calls: ShellCall[], testFiles: string[], root: string): TestRun[] {
   const stash = { active: false }
   return calls.flatMap((call) => {
     // A subshell `(cd dir && …)` changes the directory only until its `)`.
     const state = { cwd: call.workdir ?? root, outer: [] as string[] }
-    return call.command.split(/&&|\|\||;|\n|\|/).flatMap((segment) => {
+    return call.command.split(/&&|\|\||;|\n|\|/).flatMap((segment): TestRun[] => {
       const trimmed = segment.trim()
       if (trimmed.startsWith("(")) state.outer.push(state.cwd)
       const words = tokens(trimmed.replace(/^\(+/, "").replace(/\)+$/, "")).filter(
