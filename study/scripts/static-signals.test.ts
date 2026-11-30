@@ -42,6 +42,25 @@ describe("extractTargets", () => {
 })
 
 describe("definedNames", () => {
+  test("class methods, class fields and destructured parameters count; object-literal keys and methods do not", () => {
+    const text = [
+      "class Deputy {", //                                   1
+      "  isIgnoreGlobalBinaries;", //                        2
+      "  private scoped = new Map();", //                    3
+      "  constructor({ isStrict, isIgnoreGlobalBinaries }: Options) {}", // 4
+      "  private toWorkingFile(file) { return file }", //    5
+      "}", //                                                 6
+      "const options = { optionKey: 1, objectMethod() {} };", // 7
+      "const { destructuredVariable } = options;", //         8
+      "const run = ({ outer: { inner }, list: [first] }) => inner;", // 9
+      "class Old { untouched() {} }", //                       10
+    ].join("\n")
+    const names = definedNames(text, new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]))
+    expect([...names].toSorted()).toEqual(
+      ["Deputy", "file", "first", "inner", "isIgnoreGlobalBinaries", "isStrict", "options", "run", "scoped", "toWorkingFile"].toSorted(),
+    )
+  })
+
   test("type properties and declarations on added lines count as defined by the agent", () => {
     const types = "export type RailwayConfig = {\n  build?: { buildCommand?: string };\n};\nconst other = 1;\n"
     expect([...definedNames(types, new Set([1, 2]))]).toEqual(["RailwayConfig", "build", "buildCommand"])

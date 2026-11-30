@@ -76,7 +76,10 @@ export function definedNames(text: string, lines: Set<number>) {
       ts.isTypeAliasDeclaration(node) ||
       ts.isPropertySignature(node) ||
       ts.isEnumMember(node) ||
-      ts.isParameter(node)
+      ts.isParameter(node) ||
+      // Class methods and fields (Changes 2026-11-30); an object literal's methods and keys stay targets.
+      ((ts.isMethodDeclaration(node) || ts.isPropertyDeclaration(node)) && ts.isClassLike(node.parent)) ||
+      (ts.isBindingElement(node) && inParameter(node))
     const name = declared ? (node as ts.NamedDeclaration).name : undefined
     if (name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) && lines.has(source.getLineAndCharacterOfPosition(name.getStart(source)).line + 1))
       names.add(name.text)
@@ -84,6 +87,13 @@ export function definedNames(text: string, lines: Set<number>) {
   }
   visit(source)
   return names
+}
+
+// A destructured name of a parameter, `({ a, b: [c] }) => …`, at any depth of the pattern.
+function inParameter(node: ts.BindingElement): boolean {
+  const parent = node.parent.parent
+  if (ts.isParameter(parent)) return true
+  return ts.isBindingElement(parent) && inParameter(parent)
 }
 
 export type Session = {
