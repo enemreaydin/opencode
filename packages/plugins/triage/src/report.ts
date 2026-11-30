@@ -111,9 +111,16 @@ export const Report = Schema.Struct({
   warnings: Schema.Array(Schema.String),
   tests: Schema.NullOr(
     Schema.Struct({
-      // coverage-signals.ts testsTheAgentRan; `unclear` says why a run's test files cannot be told from its command.
+      // coverage-signals.ts testsTheAgentRan; `unclear` says why a run's test files cannot be told from its command, and
+      // `stashed` marks a run made while the agent's change was stashed (it tested the base code and counts no file).
       ran: Schema.Array(
-        Schema.Struct({ command: Schema.String, cwd: Schema.String, files: Schema.Array(Schema.String), unclear: Schema.optionalKey(Schema.String) }),
+        Schema.Struct({
+          command: Schema.String,
+          cwd: Schema.String,
+          files: Schema.Array(Schema.String),
+          unclear: Schema.optionalKey(Schema.String),
+          stashed: Schema.optionalKey(Schema.Boolean),
+        }),
       ),
       agent_files: Schema.Array(Schema.String),
       existing_files: Schema.Int,

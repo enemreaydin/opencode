@@ -66,6 +66,8 @@ const state = {
   budget: 20,
   selected: 0,
   open: new Set([0]),
+  // Opened by hand (click or o): stepping with j/k leaves these open; hunks opened by stepping close behind you.
+  pinned: new Set(),
   reviewed: new Set(JSON.parse(localStorage.getItem(storeKey) ?? "[]")),
   wide: false,
 }
@@ -89,7 +91,7 @@ function topbar() {
     <span class="brand">/triage</span>
     <span class="task-chip" title="${esc(report.session.id)}">${esc(report.session.title)}</span>
     <span class="prompt" title="${esc(report.task)}"><b>Task:</b> ${esc(first)}</span>
-    <span class="topmeta"><span class="keys"><kbd>j</kbd> <kbd>k</kbd> step · <kbd>m</kbd> reviewed · <kbd>?</kbd> keys</span>
+    <span class="topmeta"><span class="keys"><kbd>k</kbd> next · <kbd>j</kbd> previous · <kbd>m</kbd> reviewed · <kbd>?</kbd> keys</span>
       <button class="icon-btn" data-action="wide">Wide view</button></span>
   </div></header>`
 }
@@ -242,15 +244,15 @@ function inspector(index) {
       const value = hunk.signals[signal.key]
       return `<i class="${value === 1 ? "on" : value === null || !report.computed[signal.key] ? "na" : ""}" title="${signal.name}"></i>`
     }).join("")}</div>
-    <div class="insp-file">${esc(hunk.file)} · ${range(hunk)}<span class="stat">+${hunk.added} −${hunk.removed} · ${plural(sizes[index], "changed line")}${hunk.coverage ? ` · ${plural(hunk.coverage.executable_added_lines, "executable added line")}` : ""}</span></div>
+    <div class="insp-file"><span class="insp-path">${pathWrap(hunk.file)}</span> <span class="range">${range(hunk)}</span><span class="stat">+${hunk.added} −${hunk.removed} · ${plural(sizes[index], "changed line")}${hunk.coverage ? ` · ${plural(hunk.coverage.executable_added_lines, "executable added line")}` : ""}</span></div>
     <div class="insp-h">Signals<small>${computed} of ${SIGNALS.length} computed</small></div>
     ${SIGNALS.map((signal) => signalRow(hunk, signal, index)).join("")}
     ${testsBlock()}
     ${hunk.coverage ? `<div class="insp-h">Coverage gutter</div><div class="cov-legend"><span><span class="meter"><i class="on"></i><i></i><i></i></span>existing tests</span><span><span class="meter"><i></i><i class="on"></i><i></i></span>agent's tests</span><span><span class="meter"><i></i><i></i><i class="on"></i></span>tests the agent ran</span></div>` : ""}
     <div class="actions">
       <button class="btn primary${reviewed ? " done" : ""}" data-action="review">${reviewed ? "✓ Reviewed" : "Mark reviewed"} <kbd>m</kbd></button>
-      <button class="btn" data-action="prev" title="Previous (k)">↑</button>
-      <button class="btn" data-action="next" title="Next (j)">↓</button>
+      <button class="btn" data-action="prev" title="Previous (j)">↑</button>
+      <button class="btn" data-action="next" title="Next (k)">↓</button>
     </div>
   </div>`
 }
@@ -322,9 +324,21 @@ function namesTable(hunk) {
 function testsBlock() {
   if (!report.tests) return ""
   const ran = report.tests.ran
+  // Identical runs (same command, folder and files) are listed once with a count.
+  const key = (item) => JSON.stringify([item.command, item.cwd, item.files, item.unclear ?? "", item.stashed ?? false])
+  const distinct = ran.filter((item, index) => ran.findIndex((other) => key(other) === key(item)) === index)
+  const rows = distinct.map((item) => {
+    const times = ran.filter((other) => key(other) === key(item)).length
+    const files = item.stashed
+      ? "run with the change stashed: tested the base code, not counted"
+      : item.unclear
+        ? `test files unclear: ${esc(item.unclear)}`
+        : plural(item.files.length, "test file")
+    return `<div class="ran"><code>${esc(item.command)}</code><span class="muted">${times > 1 ? `${times}× · ` : ""}in ${esc(item.cwd)} · ${files}</span></div>`
+  })
   return `<div class="insp-h">Tests the agent ran<small>${plural(ran.length, "run")}</small></div>
-    <div class="ran-list">${ran.length ? ran.map((item) => `<div><code>${esc(item.command)}</code> <span class="muted">in ${esc(item.cwd)} · ${item.unclear ? `test files unclear: ${esc(item.unclear)}` : plural(item.files.length, "test file")}</span></div>`).join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
-      <div class="muted">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${esc(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`
+    <div class="ran-list">${rows.length ? rows.join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
+      <div class="muted ran-files">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${pathWrap(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`
 }
 
 function unranked() {
@@ -345,9 +359,23 @@ function unranked() {
   return `<section class="unranked"><div class="unranked-in">
     <div><h2>The agent's tests and fixtures</h2>
       <p>Not ranked. ${plural(files.length, "file")}, ${plural(lines, "changed line")}.</p>
+      ${coverageSummary()}
       ${report.tests ? `<p class="muted">Coverage runs took ${report.tests.duration_s} s.</p>` : ""}</div>
     <div>${group("test", "Test files")}${group("fixture", "Fixtures")}</div>
   </div></section>`
+}
+
+// How many executable added source lines each kind of test run reached, summed over the ranked hunks.
+function coverageSummary() {
+  const lines = hunks.flatMap((hunk) => hunk.coverage?.lines ?? [])
+  if (!report.tests || !lines.length) return ""
+  const bar = (count, label) =>
+    `<div class="cov-sum"><div>${count} of ${lines.length} ${label}</div><div class="progress"><i style="width:${(count / lines.length) * 100}%"></i></div></div>`
+  return [
+    bar(lines.filter((line) => line.agent_tests > 0).length, "executable added source lines ran in the agent's tests"),
+    bar(lines.filter((line) => line.existing > 0).length, "ran in tests that existed before"),
+    bar(lines.filter((line) => line.agent_ran > 0).length, "ran in the tests the agent ran"),
+  ].join("")
 }
 
 function footer() {
@@ -355,15 +383,15 @@ function footer() {
     <span>Generated ${esc(new Date(report.generated_at).toLocaleString())}</span>
     <span>Project <code>${esc(report.project.directory)}</code> · base <code>${esc(report.project.base.slice(0, 12))}</code></span>
     <span>Session <code>${esc(report.session.id)}</code></span>
-    <span>Order: <code>riskScore</code> (study/scripts/metrics.ts), weights study/weights.json</span>
+    <span>Order: <code>reviewGroup</code>, then <code>riskScore</code> (study/scripts/metrics.ts), weights study/weights.json</span>
   </div></footer>`
 }
 
 function help() {
   return `<div class="help" id="help"><div class="help-card"><h3>Keys</h3><dl>
-    <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next / previous hunk in review order</dd>
-    <dt><kbd>m</kbd></dt><dd>Mark the hunk reviewed</dd>
-    <dt><kbd>o</kbd></dt><dd>Open or close the hunk</dd>
+    <dt><kbd>k</kbd> <kbd>j</kbd></dt><dd>Next / previous hunk in review order. It opens; the one you leave closes unless you opened it yourself.</dd>
+    <dt><kbd>m</kbd></dt><dd>Mark the hunk reviewed and go to the next (again to unmark)</dd>
+    <dt><kbd>o</kbd></dt><dd>Open or close the hunk; a hunk you open stays open</dd>
     <dt><kbd>w</kbd></dt><dd>Wide view</dd>
     <dt><kbd>?</kbd></dt><dd>Show or hide keys</dd>
   </dl></div></div>`
@@ -383,7 +411,7 @@ function applyBudget() {
     const element = document.getElementById(`hunk-${index}`)
     element.classList.toggle("in", inBudget(index))
     element.classList.toggle("out", !inBudget(index))
-    element.querySelector(".state").textContent = inBudget(index) ? "In budget" : "Past budget"
+    element.querySelector(".state").textContent = inBudget(index) ? "In budget" : index === count ? "Would go past" : "Past budget"
   }
   document.querySelector(".budget-line")?.remove()
   if (hunks.length) {
@@ -425,17 +453,37 @@ function select(index, { open = true, scroll = true } = {}) {
   state.selected = index
   if (open) state.open.add(index)
   applySelection()
-  if (scroll) document.getElementById(`hunk-${index}`).scrollIntoView({ block: "nearest", behavior: "smooth" })
+  if (scroll) document.getElementById(`hunk-${index}`).scrollIntoView({ block: "start", behavior: "smooth" })
+}
+
+// j/k: open the next hunk in review order and close the one being left, unless it was opened by hand.
+function step(delta) {
+  const next = state.selected + delta
+  if (next < 0 || next >= hunks.length) return
+  if (!state.pinned.has(state.selected)) state.open.delete(state.selected)
+  select(next)
+}
+
+function toggleOpen(index) {
+  if (state.open.has(index)) {
+    state.open.delete(index)
+    state.pinned.delete(index)
+    return
+  }
+  state.open.add(index)
+  state.pinned.add(index)
 }
 
 function toggleReviewed() {
   const hunk = hunks[state.selected]
   if (!hunk) return
-  if (state.reviewed.has(hunk.id)) state.reviewed.delete(hunk.id)
-  else state.reviewed.add(hunk.id)
+  const marking = !state.reviewed.has(hunk.id)
+  if (marking) state.reviewed.add(hunk.id)
+  else state.reviewed.delete(hunk.id)
   localStorage.setItem(storeKey, JSON.stringify([...state.reviewed]))
   applyReviewed()
   document.getElementById("inspector").innerHTML = inspector(state.selected)
+  if (marking) step(1)
 }
 
 document.addEventListener("input", (event) => {
@@ -449,8 +497,8 @@ document.addEventListener("click", (event) => {
   if (!target) return
   if (target.dataset.toggle !== undefined) {
     const index = Number(target.dataset.toggle)
-    if (state.selected === index && state.open.has(index)) state.open.delete(index)
-    else state.open.add(index)
+    if (state.selected !== index && state.open.has(index)) return select(index, { open: false, scroll: false })
+    toggleOpen(index)
     return select(index, { open: false, scroll: false })
   }
   if (target.dataset.seg !== undefined) return select(Number(target.dataset.seg))
@@ -469,8 +517,8 @@ document.addEventListener("click", (event) => {
   }
   const action = target.dataset.action
   if (action === "review") return toggleReviewed()
-  if (action === "next") return select(state.selected + 1)
-  if (action === "prev") return select(state.selected - 1)
+  if (action === "next") return step(1)
+  if (action === "prev") return step(-1)
   if (action === "wide") {
     state.wide = !state.wide
     document.getElementById("bench").classList.toggle("wide", state.wide)
@@ -482,13 +530,13 @@ document.addEventListener("keydown", (event) => {
   const helpPanel = document.getElementById("help")
   if (event.key === "Escape") return helpPanel.classList.remove("show")
   if (event.key === "?") return helpPanel.classList.toggle("show")
-  if (event.key === "j") return select(state.selected + 1)
-  if (event.key === "k") return select(state.selected - 1)
+  // Developer decision 2026-11-30: k steps down the review order, j back up.
+  if (event.key === "k") return step(1)
+  if (event.key === "j") return step(-1)
   if (event.key === "m") return toggleReviewed()
   if (event.key === "w") return document.querySelector('[data-action="wide"]').click()
   if (event.key === "o") {
-    if (state.open.has(state.selected)) state.open.delete(state.selected)
-    else state.open.add(state.selected)
+    toggleOpen(state.selected)
     applySelection()
   }
 })
@@ -499,9 +547,16 @@ function range(hunk) {
   return last > hunk.new_start ? `L${hunk.new_start}–${last}` : `L${hunk.new_start}`
 }
 
+// The folder part shrinks first (ellipsis), the file name stays whole.
 function pathHtml(file) {
   const slash = file.lastIndexOf("/")
-  return `${esc(file.slice(0, slash + 1))}<b>${esc(file.slice(slash + 1))}</b>`
+  return `<span class="dir">${esc(file.slice(0, slash + 1))}</span><b>${esc(file.slice(slash + 1))}</b>`
+}
+
+// For narrow columns: may wrap after a slash, never inside a name.
+function pathWrap(file) {
+  const slash = file.lastIndexOf("/")
+  return `${esc(file.slice(0, slash + 1)).replaceAll("/", "/<wbr>")}<b>${esc(file.slice(slash + 1))}</b>`
 }
 
 function runs(lines) {
