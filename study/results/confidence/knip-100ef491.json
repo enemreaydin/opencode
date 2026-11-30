@@ -1,0 +1,32 @@
+{
+  "task": "knip-100ef491",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd825f06fffeTCRgxKDzVZkLeW",
+  "fork_session": "ses_dd3ded5e3ffeKeqnUbrsf1MbuD",
+  "started": "2026-11-30T11:05:00.520Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/expo/helpers.ts#1",
+    "packages/knip/src/plugins/expo/helpers.ts#2"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/expo/helpers.ts#1: packages/knip/src/plugins/expo/helpers.ts, lines 1–7 (+2 −2)\n```diff\n@@ -1,7 +1,7 @@\n import type { PluginOptions, ResolveConfig } from '../../types/config.ts';\n-import { type Input, toDependency, toProductionDependency } from '../../util/input.ts';\n+import { type Input, toDeferResolveEntry, toDependency, toProductionDependency } from '../../util/input.ts';\n import { getPackageNameFromModuleSpecifier } from '../../util/modules.ts';\n-import { join } from '../../util/path.ts';\n+import { isInternal, join, toAbsolute } from '../../util/path.ts';\n import type { ExpoConfig } from './types.ts';\n \n const getDummyConfigContext = (options: PluginOptions) => ({\n```\n\nHunk packages/knip/src/plugins/expo/helpers.ts#2: packages/knip/src/plugins/expo/helpers.ts, lines 26–42 (+10 −8)\n```diff\n@@ -26,15 +26,17 @@ export const getDependencies: ResolveConfig<ExpoConfig> = async (localConfig, op\n \n   const platforms = config.platforms ?? ['ios', 'android'];\n \n-  const pluginPackages =\n-    (config.plugins\n-      ?.map(plugin => {\n-        const pluginName = Array.isArray(plugin) ? plugin[0] : plugin;\n-        return getPackageNameFromModuleSpecifier(pluginName);\n-      })\n-      .filter(Boolean) as string[]) ?? [];\n+  const inputs = new Set<Input>();\n \n-  const inputs = new Set<Input>(pluginPackages.map(id => toDependency(id)));\n+  for (const plugin of config.plugins ?? []) {\n+    const pluginName = Array.isArray(plugin) ? plugin[0] : plugin;\n+    if (isInternal(pluginName)) {\n+      inputs.add(toDeferResolveEntry(toAbsolute(pluginName, options.cwd)));\n+    } else {\n+      const packageName = getPackageNameFromModuleSpecifier(pluginName);\n+      if (packageName) inputs.add(toDependency(packageName));\n+    }\n+  }\n \n   const allowedPackages = ['expo-atlas', 'expo-dev-client'];\n   const allowedProductionPackages = ['expo-insights'];\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/expo/helpers.ts#1\": 95, \"packages/knip/src/plugins/expo/helpers.ts#2\": 82}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.0668797,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/expo/helpers.ts#1": 95,
+    "packages/knip/src/plugins/expo/helpers.ts#2": 82
+  },
+  "cost_usd": 0.0668797,
+  "leak": "clean"
+}

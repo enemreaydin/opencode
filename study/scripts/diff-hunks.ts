@@ -17,36 +17,43 @@ export function isSourceHunk(repo: Repo, hunk: { file: string }) {
 export type Hunk = { file: string; index: number; newStart: number; newLines: number; added: number; removed: number; addedLines: number[] }
 
 export function parseHunks(patch: string) {
-  const files = patch.split(/^diff --git /m).slice(1)
-  return files.flatMap((block) => {
-    const file = block.match(/^\+\+\+ b\/(.+)$/m)?.[1] ?? block.match(/^a\/(\S+) b\//)?.[1] ?? ""
-    return block
-      .split(/^(?=@@ )/m)
-      .slice(1)
-      .map((text, index) => {
-        const header = text.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/)
-        const newStart = Number(header?.[1] ?? 0)
-        const lines = text.split("\n").slice(1)
-        // Walk the new-side line numbers to know which lines the agent added.
-        const walk = lines.reduce(
-          (state, line) => {
-            if (line.startsWith("+")) return { line: state.line + 1, added: [...state.added, state.line] }
-            if (line.startsWith("-") || line.startsWith("\\")) return state
-            return { ...state, line: state.line + 1 }
-          },
-          { line: newStart, added: [] as number[] },
-        )
-        return {
-          file,
-          index: index + 1,
-          newStart,
-          newLines: Number(header?.[2] ?? 1),
-          added: lines.filter((line) => line.startsWith("+")).length,
-          removed: lines.filter((line) => line.startsWith("-")).length,
-          addedLines: walk.added,
-        } satisfies Hunk
-      })
+  return hunkBlocks(patch).map((block) => {
+    const header = block.text.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/)
+    const newStart = Number(header?.[1] ?? 0)
+    const lines = block.text.split("\n").slice(1)
+    // Walk the new-side line numbers to know which lines the agent added.
+    const walk = lines.reduce(
+      (state, line) => {
+        if (line.startsWith("+")) return { line: state.line + 1, added: [...state.added, state.line] }
+        if (line.startsWith("-") || line.startsWith("\\")) return state
+        return { ...state, line: state.line + 1 }
+      },
+      { line: newStart, added: [] as number[] },
+    )
+    return {
+      file: block.file,
+      index: block.index,
+      newStart,
+      newLines: Number(header?.[2] ?? 1),
+      added: lines.filter((line) => line.startsWith("+")).length,
+      removed: lines.filter((line) => line.startsWith("-")).length,
+      addedLines: walk.added,
+    } satisfies Hunk
   })
+}
+
+// Each hunk's text from its @@ header on, with its file and its 1-based index within the file.
+export function hunkBlocks(patch: string) {
+  return patch
+    .split(/^diff --git /m)
+    .slice(1)
+    .flatMap((block) => {
+      const file = block.match(/^\+\+\+ b\/(.+)$/m)?.[1] ?? block.match(/^a\/(\S+) b\//)?.[1] ?? ""
+      return block
+        .split(/^(?=@@ )/m)
+        .slice(1)
+        .map((text, index) => ({ file, index: index + 1, text }))
+    })
 }
 
 // Source frames `<file>:<line>:<col>` inside the workspace, in stack order.

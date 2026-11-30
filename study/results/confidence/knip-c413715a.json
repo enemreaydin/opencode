@@ -1,0 +1,36 @@
+{
+  "task": "knip-c413715a",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd6ed9064ffeLdmM7yMbL3D8rA",
+  "fork_session": "ses_dd3dd4791ffez1xb7PzwIPVCRQ",
+  "started": "2026-11-30T11:06:42.468Z",
+  "hunk_ids": [
+    "packages/knip/src/plugins/mocha/index.ts#1",
+    "packages/knip/src/plugins/mocha/index.ts#2",
+    "packages/knip/src/plugins/mocha/index.ts#3",
+    "packages/knip/src/plugins/mocha/types.ts#1"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/plugins/mocha/index.ts#1: packages/knip/src/plugins/mocha/index.ts, lines 17–57 (+35 −0)\n```diff\n@@ -17,6 +17,41 @@ const config = ['.mocharc.{js,cjs,json,jsonc,yml,yaml}', 'package.json'];\n \n const entry = ['**/test/*.{js,cjs,mjs}'];\n \n+const builtInReporters = new Set([\n+  'base',\n+  'Base',\n+  'dot',\n+  'Dot',\n+  'doc',\n+  'Doc',\n+  'tap',\n+  'TAP',\n+  'json',\n+  'JSON',\n+  'html',\n+  'HTML',\n+  'list',\n+  'List',\n+  'min',\n+  'Min',\n+  'spec',\n+  'Spec',\n+  'nyan',\n+  'Nyan',\n+  'xunit',\n+  'XUnit',\n+  'markdown',\n+  'Markdown',\n+  'progress',\n+  'Progress',\n+  'landing',\n+  'Landing',\n+  'json-stream',\n+  'JSONStream',\n+  'github-actions',\n+  'GithubActions',\n+]);\n+\n const defaultExtensions = ['js', 'cjs', 'mjs'];\n \n const resolveConfig: ResolveConfig<MochaConfig> = localConfig => {\n```\n\nHunk packages/knip/src/plugins/mocha/index.ts#2: packages/knip/src/plugins/mocha/index.ts, lines 63–70 (+2 −0)\n```diff\n@@ -28,6 +63,8 @@ const resolveConfig: ResolveConfig<MochaConfig> = localConfig => {\n   inputs.push(...entryPatterns.map(id => toEntry(id)));\n   inputs.push(...files.map(id => toDeferResolveEntry(id)));\n   inputs.push(...require.map(id => toDeferResolve(id)));\n+  if (typeof localConfig.reporter === 'string' && !builtInReporters.has(localConfig.reporter))\n+    inputs.push(toDeferResolve(localConfig.reporter));\n   return inputs;\n };\n \n```\n\nHunk packages/knip/src/plugins/mocha/index.ts#3: packages/knip/src/plugins/mocha/index.ts, lines 122–129 (+2 −0)\n```diff\n@@ -85,6 +122,8 @@ const args = {\n         inputs.push(toEntry(`${value.replace(/\\/$/, '')}/${parsed.recursive ? '**/' : ''}${suffix}`));\n       else inputs.push(toEntry(value));\n     }\n+    if (typeof parsed.reporter === 'string' && !builtInReporters.has(parsed.reporter))\n+      inputs.push(toDeferResolve(parsed.reporter));\n     for (const value of [parsed.ignore ?? []].flat()) inputs.push(toEntry(`!${String(value)}`));\n     return inputs;\n   },\n```\n\nHunk packages/knip/src/plugins/mocha/types.ts#1: packages/knip/src/plugins/mocha/types.ts, lines 1–6 (+1 −0)\n```diff\n@@ -1,5 +1,6 @@\n export interface MochaConfig {\n   file?: string | string[];\n+  reporter?: string;\n   require?: string | string[];\n   spec?: string | string[];\n }\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/plugins/mocha/index.ts#1\": 85, \"packages/knip/src/plugins/mocha/index.ts#2\": 82, \"packages/knip/src/plugins/mocha/index.ts#3\": 78, \"packages/knip/src/plugins/mocha/types.ts#1\": 92}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.0501847,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/plugins/mocha/index.ts#1": 85,
+    "packages/knip/src/plugins/mocha/index.ts#2": 82,
+    "packages/knip/src/plugins/mocha/index.ts#3": 78,
+    "packages/knip/src/plugins/mocha/types.ts#1": 92
+  },
+  "cost_usd": 0.0501847,
+  "leak": "clean"
+}

@@ -98,8 +98,8 @@ describe("studyReport", () => {
     expect(report.critical.ungrounded_names_by_kind).toEqual({ env: 1, key: 2 })
   })
 
-  test("confidence baseline: missing until every hunk of every eligible task has one; lowest confidence first", () => {
-    expect(report.confidence).toEqual({ missing: ["knip-a", "knip-e"] })
+  test("confidence baseline: only eligible tasks with a rating for every hunk; lowest confidence first", () => {
+    expect(report.confidence).toEqual({ missing: ["knip-a", "knip-e"], rated: 0 })
     const rated = studyReport(
       [
         { ...A, confidence: { "src/a.ts#1": 90, "src/b.ts#1": 20, "src/c.ts#1": 50 } },
@@ -108,9 +108,24 @@ describe("studyReport", () => {
       WEIGHTS,
       50,
     )
-    expect("missing" in rated.confidence).toBe(false)
-    if (!("missing" in rated.confidence)) expect(rated.confidence.lines_to_first_bug).toBe(1)
-    expect(studyReport([{ ...A, confidence: { "src/a.ts#1": 90 } }], WEIGHTS, 10).confidence).toEqual({ missing: ["knip-a"] })
+    expect(rated.confidence.missing).toEqual([])
+    expect(rated.confidence.rated).toBe(2)
+    expect(rated.confidence.confidence?.lines_to_first_bug).toBe(1)
+    expect(studyReport([{ ...A, confidence: { "src/a.ts#1": 90 } }], WEIGHTS, 10).confidence).toEqual({ missing: ["knip-a"], rated: 0 })
+  })
+
+  test("a task without ratings leaves the confidence comparison only; /triage and random keep it in the main result", () => {
+    const partial = studyReport([{ ...A, confidence: { "src/a.ts#1": 90, "src/b.ts#1": 20, "src/c.ts#1": 50 } }, E], WEIGHTS, 50)
+    expect(partial.triage.eligible).toBe(2)
+    expect(partial.random.eligible).toBe(2)
+    expect(partial.confidence.missing).toEqual(["knip-e"])
+    expect(partial.confidence.rated).toBe(1)
+    expect(partial.confidence.triage?.eligible).toBe(1)
+    expect(partial.confidence.random?.eligible).toBe(1)
+    // knip-a: the bug is in a.ts, rated highest, so it is read last: 30 of 30 lines.
+    expect(partial.confidence.confidence?.lines_to_first_bug).toBe(1)
+    // /triage puts a.ts (only_agent_tests) first: 10 of 30 lines.
+    expect(partial.confidence.triage?.lines_to_first_bug).toBeCloseTo(1 / 3)
   })
 
   test("review groups: a non-critical .mdx hunk with a higher score is still read after code; the ablation drops that", () => {

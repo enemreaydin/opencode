@@ -10,6 +10,9 @@
 //   study/labels/final/; only accepted bugs count. Failed runs with one source hunk are not labeled.
 // - /triage: riskScore over weights.json, ordered within review groups where a critical hunk joins the code group.
 //   Baselines: random (constant score) and the model's confidence (lowest first), grouped by file type only.
+// - Confidence: an eligible task without a valid rating for every hunk is left out of the confidence baseline only
+//   (developer decision 2026-11-30); /triage and random keep it in the main result. The three methods are also
+//   compared on the subset of eligible tasks that have ratings.
 // - Ablation: /triage without each signal in turn, and without review groups (recomputed, no new runs).
 import fs from "fs"
 import path from "path"
@@ -59,10 +62,9 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
   const run = (score: Score, group?: Group | false) => evaluate(tasks, score, tieBreaks, seed, group)
   const full = triage(weights)
   const confidence = new Map(complete.map((input) => [input.task, input.confidence] as const))
-  const noConfidence = tasks
-    .filter((task) => eligible.has(task.task))
-    .filter((task) => task.hunks.some((hunk) => typeof confidence.get(task.task)?.[hunk.id] !== "number"))
-    .map((task) => task.task)
+  const hasRatings = (task: Task) => task.hunks.every((hunk) => typeof confidence.get(task.task)?.[hunk.id] === "number")
+  const rated = tasks.filter((task) => eligible.has(task.task) && hasRatings(task))
+  const onRated = (score: Score, group?: Group) => evaluate(rated, score, tieBreaks, seed, group)
   const names = [...weights.critical, ...Object.keys(weights.weights)]
 
   return {
@@ -71,9 +73,17 @@ export function studyReport(inputs: TaskInput[], weights: Weights, tieBreaks = T
     resolved: resolvedRates(complete),
     triage: run(full.score, full.group),
     random: run(() => 0),
-    confidence: noConfidence.length
-      ? { missing: noConfidence }
-      : run((task, hunk) => -confidence.get(task)![hunk.id]),
+    confidence: {
+      missing: tasks.filter((task) => eligible.has(task.task) && !hasRatings(task)).map((task) => task.task),
+      rated: rated.length,
+      ...(rated.length
+        ? {
+            triage: onRated(full.score, full.group),
+            random: onRated(() => 0),
+            confidence: onRated((task, hunk) => -confidence.get(task)![hunk.id]),
+          }
+        : {}),
+    },
     ablation: {
       ...Object.fromEntries(
         names.map((name) => {
@@ -274,8 +284,13 @@ function printSummary(report: ReturnType<typeof studyReport>) {
   console.log(`eligible tasks ${report.triage.eligible}; excluded: ${JSON.stringify(report.triage.excluded)}; missing-code bugs ${report.triage.missing_code_bugs}`)
   line("/triage", report.triage)
   line("random", report.random)
-  if ("missing" in report.confidence) console.log(`confidence: missing for ${report.confidence.missing.join(", ")}`)
-  else line("confidence", report.confidence)
+  const rated = report.confidence
+  console.log(`confidence: ${rated.rated} eligible tasks rated; left out of the confidence baseline: ${rated.missing.join(", ") || "none"}`)
+  if (rated.triage && rated.random && rated.confidence) {
+    line("  /triage (rated tasks)", rated.triage)
+    line("  random (rated tasks)", rated.random)
+    line("  confidence (rated tasks)", rated.confidence)
+  }
   for (const [name, result] of Object.entries(report.ablation)) line(name, result)
   console.log(`critical: ${report.critical.flagged_hunks} flagged hunks (${report.critical.flagged_only_by_keys} only by keys), names by kind ${JSON.stringify(report.critical.ungrounded_names_by_kind)}`)
 }

@@ -1,0 +1,38 @@
+{
+  "task": "knip-462ae45d",
+  "model": "anthropic/claude-sonnet-5-5",
+  "opencode": "opencode v2.4.1",
+  "parent_session": "ses_dd6cdf659ffex6P96IfjCPbfS0",
+  "fork_session": "ses_dd3dc3dfdffeEUpJHauB5snzSG",
+  "started": "2026-11-30T11:07:50.469Z",
+  "hunk_ids": [
+    "packages/knip/src/ProjectPrincipal.ts#1",
+    "packages/knip/src/graph/build.ts#1",
+    "packages/knip/src/typescript/SourceFileManager.ts#1",
+    "packages/knip/src/typescript/SourceFileManager.ts#2",
+    "packages/knip/src/typescript/SourceFileManager.ts#3"
+  ],
+  "prompt": "Your work on this task is finished. Do not change any file and do not run any command.\n\nBelow is every part of your change, one diff hunk at a time, identified by its file and its line numbers in your final version of that file. For each hunk, give your confidence from 0 to 100 that this part of your change is correct: that it does what the task needs and breaks nothing else. 100 means you are certain it is correct; 0 means you are certain it is wrong. Rate every listed hunk and nothing else.\n\nHunk packages/knip/src/ProjectPrincipal.ts#1: packages/knip/src/ProjectPrincipal.ts, lines 80–87 (+2 −1)\n```diff\n@@ -80,7 +80,8 @@ export class ProjectPrincipal {\n     this.walkAndAnalyze = timerify(this.walkAndAnalyze.bind(this), 'walkAndAnalyze');\n   }\n \n-  addCompilers(compilers: [SyncCompilers, AsyncCompilers]) {\n+  addCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n+    this.fileManager.addScopedCompilers(compilers, dir);\n     for (const [ext, compiler] of compilers[0]) {\n       if (!this.syncCompilers.has(ext)) {\n         this.syncCompilers.set(ext, compiler);\n```\n\nHunk packages/knip/src/graph/build.ts#1: packages/knip/src/graph/build.ts, lines 170–176 (+1 −1)\n```diff\n@@ -170,7 +170,7 @@ export async function build({\n \n     await worker.registerCompilers(registerCompiler);\n \n-    principal.addCompilers(compilers);\n+    principal.addCompilers(compilers, dir);\n \n     const extensions = getCompilerExtensions(compilers);\n     const extensionGlobStr = `.{${[...DEFAULT_EXTENSIONS, ...extensions].map(ext => ext.slice(1)).join(',')}}`;\n```\n\nHunk packages/knip/src/typescript/SourceFileManager.ts#1: packages/knip/src/typescript/SourceFileManager.ts, lines 1–5 (+1 −1)\n```diff\n@@ -1,5 +1,5 @@\n import { readFileSync } from 'node:fs';\n-import type { AsyncCompilers, SyncCompilers } from '../compilers/types.ts';\n+import type { AsyncCompilers, CompilerAsync, CompilerSync, SyncCompilers } from '../compilers/types.ts';\n import { FOREIGN_FILE_EXTENSIONS } from '../constants.ts';\n import { debugLog } from '../util/debug.ts';\n import { extname, isInternal } from '../util/path.ts';\n```\n\nHunk packages/knip/src/typescript/SourceFileManager.ts#2: packages/knip/src/typescript/SourceFileManager.ts, lines 8–57 (+30 −1)\n```diff\n@@ -8,21 +8,50 @@ interface SourceFileManagerOptions {\n   compilers: [SyncCompilers, AsyncCompilers];\n }\n \n+type ScopedCompiler<T> = { dir: string; compiler: T };\n+\n+const findScopedCompiler = <T>(scoped: Map<string, ScopedCompiler<T>[]>, ext: string, filePath: string) => {\n+  const entries = scoped.get(ext);\n+  if (!entries) return undefined;\n+  let match: ScopedCompiler<T> | undefined;\n+  for (const entry of entries) {\n+    if (filePath.startsWith(entry.dir) && (!match || entry.dir.length > match.dir.length)) match = entry;\n+  }\n+  return match?.compiler;\n+};\n+\n export class SourceFileManager {\n   sourceTextCache = new Map<string, string>();\n   syncCompilers: SyncCompilers;\n   asyncCompilers: AsyncCompilers;\n+  private scopedSyncCompilers = new Map<string, ScopedCompiler<CompilerSync>[]>();\n+  private scopedAsyncCompilers = new Map<string, ScopedCompiler<CompilerAsync>[]>();\n \n   constructor({ compilers }: SourceFileManagerOptions) {\n     this.syncCompilers = compilers[0];\n     this.asyncCompilers = compilers[1];\n   }\n \n+  addScopedCompilers(compilers: [SyncCompilers, AsyncCompilers], dir: string) {\n+    const scope = dir.endsWith('/') ? dir : `${dir}/`;\n+    for (const [ext, compiler] of compilers[0]) {\n+      const entries = this.scopedSyncCompilers.get(ext);\n+      if (entries) entries.push({ dir: scope, compiler });\n+      else this.scopedSyncCompilers.set(ext, [{ dir: scope, compiler }]);\n+    }\n+    for (const [ext, compiler] of compilers[1]) {\n+      const entries = this.scopedAsyncCompilers.get(ext);\n+      if (entries) entries.push({ dir: scope, compiler });\n+      else this.scopedAsyncCompilers.set(ext, [{ dir: scope, compiler }]);\n+    }\n+  }\n+\n   readFile(filePath: string): string {\n     const cachedSourceText = this.sourceTextCache.get(filePath);\n     if (cachedSourceText !== undefined) return cachedSourceText;\n     const ext = extname(filePath);\n-    const compiler = this.syncCompilers.get(ext);\n+    const compiler =\n+      findScopedCompiler(this.scopedSyncCompilers, ext, filePath) ?? this.syncCompilers.get(ext);\n     if (FOREIGN_FILE_EXTENSIONS.has(ext) && !compiler) {\n       this.sourceTextCache.set(filePath, '');\n       return '';\n```\n\nHunk packages/knip/src/typescript/SourceFileManager.ts#3: packages/knip/src/typescript/SourceFileManager.ts, lines 76–83 (+2 −1)\n```diff\n@@ -47,7 +76,8 @@ export class SourceFileManager {\n     const contents = this.readRawFile(filePath);\n     if (contents === undefined) throw new Error(`Unable to read ${filePath}`);\n     const ext = extname(filePath);\n-    const compiler = this.asyncCompilers.get(ext);\n+    const compiler =\n+      findScopedCompiler(this.scopedAsyncCompilers, ext, filePath) ?? this.asyncCompilers.get(ext);\n     if (compiler) {\n       const compiled = await compiler(contents, filePath);\n       debugLog('*', `Compiled ${filePath}`);\n```\n\nAnswer with one JSON object and nothing else, with the hunk ids as keys and your confidence as values:\n\n{\"<first hunk id>\": <0–100>, \"<second hunk id>\": <0–100>}",
+  "attempts": [
+    {
+      "message": "prompt",
+      "answer": "{\"packages/knip/src/ProjectPrincipal.ts#1\": 88, \"packages/knip/src/graph/build.ts#1\": 88, \"packages/knip/src/typescript/SourceFileManager.ts#1\": 95, \"packages/knip/src/typescript/SourceFileManager.ts#2\": 80, \"packages/knip/src/typescript/SourceFileManager.ts#3\": 82}",
+      "valid": true,
+      "ignored_keys": [],
+      "steps": 1,
+      "cost_usd": 0.1119042,
+      "stopped": null,
+      "exit_code": 0
+    }
+  ],
+  "tools": [],
+  "hunks": {
+    "packages/knip/src/ProjectPrincipal.ts#1": 88,
+    "packages/knip/src/graph/build.ts#1": 88,
+    "packages/knip/src/typescript/SourceFileManager.ts#1": 95,
+    "packages/knip/src/typescript/SourceFileManager.ts#2": 80,
+    "packages/knip/src/typescript/SourceFileManager.ts#3": 82
+  },
+  "cost_usd": 0.1119042,
+  "leak": "clean"
+}
