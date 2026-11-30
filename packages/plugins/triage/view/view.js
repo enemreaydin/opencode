@@ -1,0 +1,582 @@
+// The thermal view. It renders /triage.json and decides nothing: rank, score, level and every signal value come from
+// the report (packages/plugins/triage/src/report.ts). Definitions follow CLAUDE.md "Signal details".
+
+const SIGNALS = [
+  {
+    key: "ungrounded_identifier",
+    name: "Ungrounded identifier",
+    pill: "Ungrounded name",
+    definition:
+      "A name on an added line (environment variable, config or object key, property, URL, string value) that appears in nothing the agent saw: the user's messages, tool outputs, the existing code. Names the agent defines in its own diff are shown as defined by the agent.",
+  },
+  {
+    key: "not_executed",
+    name: "Not executed",
+    pill: "Not executed",
+    definition:
+      "At least one added executable line never ran in the tests the agent ran in its session. Line coverage only: a line counts as run even when a branch on it did not.",
+  },
+  {
+    key: "only_agent_tests",
+    name: "Only the agent's tests",
+    pill: "Only the agent's tests",
+    definition:
+      "At least one added executable line ran in test files the agent added or changed, and in no test file that existed before.",
+  },
+  {
+    key: "out_of_scope",
+    name: "Out of scope",
+    pill: "Out of scope",
+    definition:
+      "The hunk changes existing lines (not only adds) in a file the task does not name and that contains none of the functions the task names.",
+  },
+]
+const LEVELS = {
+  critical: "Critical",
+  score3: "Score 3",
+  score2: "Score 2",
+  score1: "Score 1",
+  score0: "Score 0",
+  nodata: "No data",
+}
+const LEGEND = [
+  ["critical", "Critical signal"],
+  ["score3", "Score 3"],
+  ["score2", "Score 2"],
+  ["score1", "Score 1"],
+  ["score0", "Nothing fired"],
+  ["nodata", "No data"],
+]
+
+const app = document.getElementById("app")
+const report = await fetch("/triage.json")
+  .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`triage.json: HTTP ${response.status}`))))
+  .catch((error) => {
+    app.innerHTML = `<p class="fatal">Could not load the report: ${esc(error.message)}</p>`
+    throw error
+  })
+
+const hunks = report.source
+const sizes = hunks.map((hunk) => hunk.added + hunk.removed)
+const total = sizes.reduce((sum, size) => sum + size, 0)
+const cumulative = sizes.map((_, index) => sizes.slice(0, index + 1).reduce((sum, size) => sum + size, 0))
+const maxScore = Object.values(report.weights.weights).reduce((sum, weight) => sum + weight, 0)
+const storeKey = `triage:${report.session.id}:${report.generated_at}`
+const state = {
+  budget: 20,
+  selected: 0,
+  open: new Set([0]),
+  // Opened by hand (click or o): stepping with j/k leaves these open; hunks opened by stepping close behind you.
+  pinned: new Set(),
+  reviewed: new Set(JSON.parse(localStorage.getItem(storeKey) ?? "[]")),
+  wide: false,
+}
+
+document.title = `/triage · ${report.session.title}`
+app.innerHTML = [topbar(), banners(), bench(), unranked(), footer(), help()].join("")
+applyBudget()
+applySelection()
+applyReviewed()
+setTimeout(() => document.body.classList.remove("boot"), 900)
+
+// Hunks are read whole, in order, while the lines read stay within the budget (the rule of study/scripts/metrics.ts).
+function inBudget(index) {
+  return cumulative[index] <= (state.budget / 100) * total
+}
+
+function topbar() {
+  const first = report.task.split("\n").find((line) => line.trim()) ?? ""
+  return `<header class="topbar"><div class="topbar-in">
+    <div class="glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <span class="brand">/triage</span>
+    <span class="task-chip" title="${esc(report.session.id)}">${esc(report.session.title)}</span>
+    <span class="prompt" title="${esc(report.task)}"><b>Task:</b> ${esc(first)}</span>
+    <span class="topmeta"><span class="keys"><kbd>k</kbd> next · <kbd>j</kbd> previous · <kbd>m</kbd> reviewed · <kbd>?</kbd> keys</span>
+      <button class="icon-btn" data-action="wide">Wide view</button></span>
+  </div></header>`
+}
+
+function banners() {
+  const items = [
+    report.sample ? `<div class="banner sample"><b>Sample data.</b> ${esc(report.sample)}</div>` : "",
+    ...report.warnings.map((warning) => `<div class="banner warn">${esc(warning)}</div>`),
+  ].filter(Boolean)
+  return items.length ? `<div class="banners">${items.join("")}</div>` : ""
+}
+
+function bench() {
+  return `<main class="bench" id="bench">
+    <aside class="instrument">${budgetPanel()}${rosterPanel()}${legendPanel()}</aside>
+    <section class="stream-col">
+      <div class="stream-head"><h1>Ranked source hunks</h1>
+        <span class="muted num">${plural(hunks.length, "hunk")} · ${plural(total, "changed line")}${report.session.model ? ` · ${esc(report.session.model)}` : ""}</span></div>
+      <div class="stream" id="stream">${hunks.length ? hunks.map((hunk, index) => (hunk.group === 1 && hunks[index - 1]?.group !== 1 ? groupDivider() : "") + card(hunk, index)).join("") : '<div class="empty">The agent changed no source files.</div>'}</div>
+    </section>
+    <aside class="inspector" id="inspector"></aside>
+  </main>`
+}
+
+function budgetPanel() {
+  return `<section class="panel well budget">
+    <div class="budget-head"><label for="budget" class="panel-title">Review budget</label>
+      <span class="budget-pct num"><span id="pct">${state.budget}</span><small>%</small></span></div>
+    <input id="budget" class="slider" type="range" min="0" max="100" step="1" value="${state.budget}" aria-label="Review budget, percent of changed source lines">
+    <div class="slider-scale num">${[0, 20, 50, 100].map((mark) => `<span style="left:${mark}%">${mark}%</span>`).join("")}</div>
+    <div class="dist-label">Source hunks in review order, width = changed lines</div>
+    <div class="dist"><div class="dist-track">${hunks
+      .map(
+        (hunk, index) =>
+          `<button class="seg lvl-${hunk.level}" data-seg="${index}" style="flex:${sizes[index]} 1 0" title="#${hunk.rank} ${esc(hunk.file)} · ${LEVELS[hunk.level]} · ${plural(sizes[index], "line")}"></button>`,
+      )
+      .join("")}<span class="threshold" id="threshold"></span></div></div>
+    <div class="readout">
+      <div class="readout-row"><span><b id="lines-in" class="num">0</b> of ${total} changed source lines</span><span class="muted num" id="hunks-in"></span></div>
+      <div class="readout-row"><span class="muted">Reviewed in budget</span><span class="num" id="reviewed-in"></span></div>
+      <div class="progress"><i id="reviewed-bar"></i></div>
+      <div class="cut-note" id="cut-note"></div>
+    </div>
+    <div class="presets">${[
+      [20, "Riskiest 20%"],
+      [50, "50%"],
+      [100, "Everything"],
+    ]
+      .map(([value, label]) => `<button class="preset" data-budget="${value}">${label}</button>`)
+      .join("")}</div>
+  </section>`
+}
+
+function rosterPanel() {
+  const computed = SIGNALS.filter((signal) => report.computed[signal.key]).length
+  const rows = SIGNALS.map((signal) => {
+    const on = report.computed[signal.key]
+    const role = report.weights.critical.includes(signal.key)
+      ? '<span class="role critical">critical</span>'
+      : `<span class="role">weight ${report.weights.weights[signal.key]}</span>`
+    return `<div class="roster-row${on ? "" : " off"}"><span class="mark${on ? " on" : " na"}"></span><span>${signal.name}</span>${on ? role : '<span class="role">not computed</span>'}</div>`
+  })
+  const extra = [...report.weights.exploratory.map((key) => [key, "exploratory"]), ...report.weights.reported_only.map((key) => [key, "reported only"])]
+  return `<section class="panel">
+    <div class="panel-title">Signals in this run<small>${computed} of ${SIGNALS.length} computed</small></div>
+    <div class="roster">${rows.join("")}${extra
+      .map(([key, role]) => `<div class="roster-row off"><span class="mark na"></span><span>${esc(title(key))}</span><span class="role">${role}</span></div>`)
+      .join("")}</div>
+    <div class="roster-note">A critical signal puts a hunk first, whatever its score. The other signals add their weight. Markdown and .github/ hunks come after all code hunks unless critical. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
+  </section>`
+}
+
+function legendPanel() {
+  return `<section class="panel"><div class="panel-title">Review priority</div>
+    <div class="legend">${LEGEND.map(([level, label]) => `<span class="lvl-${level}"><i></i>${label}</span>`).join("")}</div>
+    <div class="roster-note">No data: nothing fired, and at least one signal could not be measured (for example no executable added line).</div>
+  </section>`
+}
+
+// Review groups come from /triage (study metrics.ts reviewGroup); the page only marks where the non-code group starts.
+function groupDivider() {
+  return `<div class="group-divider"><span>Non-code: Markdown and .github/</span><small>Read after every code hunk. A critical signal keeps a hunk with the code.</small></div>`
+}
+
+function card(hunk, index) {
+  const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
+  return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}">
+    <button class="hunk-head" data-toggle="${index}">
+      <span class="rank num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</span>
+      <span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span>
+      <span class="path">${pathHtml(hunk.file)}</span>
+      <span class="range">${range(hunk)}</span>
+      ${hunk.group === 1 ? '<span class="sig group">non-code</span>' : ""}
+      ${fired.map((signal) => `<span class="sig${report.weights.critical.includes(signal.key) ? " critical" : ""}">${signal.pill}</span>`).join("")}
+      <span class="head-right"><span class="done-stamp">✓ Reviewed</span><span class="stat">+${hunk.added} −${hunk.removed}</span><span class="state"></span></span>
+    </button>
+    <div class="peek"><span>${fired.length ? plural(fired.length, "signal") + " fired" : hunk.level === "nodata" ? "No data" : "No signal fired"} · ${plural(sizes[index], "changed line")}</span><u>Open</u></div>
+    <div class="hunk-body"><div class="diff-scroll">${diffTable(hunk, `r-${index}`, hotLines(hunk))}</div></div>
+  </article>`
+}
+
+// Added lines that made a signal fire: shown darker in the diff.
+function hotLines(hunk) {
+  const lines = new Set()
+  const coverage = hunk.coverage?.lines ?? []
+  if (hunk.signals.not_executed === 1) for (const line of coverage) if (line.agent_ran === 0) lines.add(line.line)
+  if (hunk.signals.only_agent_tests === 1) for (const line of coverage) if (line.agent_tests > 0 && line.existing === 0) lines.add(line.line)
+  for (const name of hunk.identifiers ?? []) if (name.status === "ungrounded") lines.add(name.line)
+  return lines
+}
+
+function diffTable(hunk, prefix, hot) {
+  const coverage = new Map((hunk.coverage?.lines ?? []).map((line) => [line.line, line]))
+  const ungrounded = (hunk.identifiers ?? []).filter((name) => name.status === "ungrounded")
+  const rows = hunk.lines.map((line) => {
+    const cov = line.type === "add" ? coverage.get(line.new) : undefined
+    const names = line.type === "add" ? ungrounded.filter((name) => name.line === line.new).map((name) => name.name) : []
+    return `<tr class="${line.type}${line.type === "add" && hot.has(line.new) ? " hot" : ""}"${line.new ? ` id="${prefix}-${line.new}"` : ""}>
+      <td class="ln">${line.old ?? ""}</td><td class="ln">${line.new ?? ""}</td>
+      <td class="cov">${cov ? meter(cov) : ""}</td>
+      <td class="code"><span class="sgn">${line.type === "add" ? "+" : line.type === "del" ? "−" : " "}</span>${mark(line.text, names)}</td></tr>`
+  })
+  const head = hunk.context ? `<tr class="ctx-head"><td colspan="4">@@ ${esc(hunk.context)}</td></tr>` : ""
+  return `<table class="diff">${head}${rows.join("")}</table>`
+}
+
+// Coverage gutter for an executable added line: existing tests, the agent's tests, the tests the agent ran.
+function meter(line) {
+  const title = `existing tests: ${line.existing} hits · agent's tests: ${line.agent_tests} · tests the agent ran: ${line.agent_ran}`
+  return `<span class="meter" title="${title}">${[line.existing, line.agent_tests, line.agent_ran].map((hits) => `<i class="${hits > 0 ? "on" : ""}"></i>`).join("")}</span>`
+}
+
+function mark(text, names) {
+  const escaped = esc(text)
+  return names.reduce((html, name) => html.split(esc(name)).join(`<span class="name-hit">${esc(name)}</span>`), escaped)
+}
+
+function inspector(index) {
+  const hunk = hunks[index]
+  if (!hunk) return '<div class="panel"><div class="empty">Nothing to review.</div></div>'
+  const computed = SIGNALS.filter((signal) => report.computed[signal.key]).length
+  const reviewed = state.reviewed.has(hunk.id)
+  return `<div class="panel lvl-${hunk.level}">
+    <div class="insp-top"><b>Evidence</b><span class="muted num">${index + 1} of ${hunks.length} in order</span></div>
+    <div class="insp-rank">
+      <div class="big num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</div>
+      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}${hunk.group === 1 ? " · non-code, read after code" : ""}</div>
+    </div>
+    <div class="heat" title="Signals: fired, not fired, no data">${SIGNALS.map((signal) => {
+      const value = hunk.signals[signal.key]
+      return `<i class="${value === 1 ? "on" : value === null || !report.computed[signal.key] ? "na" : ""}" title="${signal.name}"></i>`
+    }).join("")}</div>
+    <div class="insp-file"><span class="insp-path">${pathWrap(hunk.file)}</span> <span class="range">${range(hunk)}</span><span class="stat">+${hunk.added} −${hunk.removed} · ${plural(sizes[index], "changed line")}${hunk.coverage ? ` · ${plural(hunk.coverage.executable_added_lines, "executable added line")}` : ""}</span></div>
+    <div class="insp-h">Signals<small>${computed} of ${SIGNALS.length} computed</small></div>
+    ${SIGNALS.map((signal) => signalRow(hunk, signal, index)).join("")}
+    ${testsBlock()}
+    ${hunk.coverage ? `<div class="insp-h">Coverage gutter</div><div class="cov-legend"><span><span class="meter"><i class="on"></i><i></i><i></i></span>existing tests</span><span><span class="meter"><i></i><i class="on"></i><i></i></span>agent's tests</span><span><span class="meter"><i></i><i></i><i class="on"></i></span>tests the agent ran</span></div>` : ""}
+    <div class="actions">
+      <button class="btn primary${reviewed ? " done" : ""}" data-action="review">${reviewed ? "✓ Reviewed" : "Mark reviewed"} <kbd>m</kbd></button>
+      <button class="btn" data-action="prev" title="Previous (j)">↑</button>
+      <button class="btn" data-action="next" title="Next (k)">↓</button>
+    </div>
+  </div>`
+}
+
+function signalRow(hunk, signal, index) {
+  const value = hunk.signals[signal.key]
+  const computed = report.computed[signal.key]
+  const critical = report.weights.critical.includes(signal.key)
+  const na = !computed || value === null
+  const chips = value === 1 ? lineChips(hunk, signal.key, index) : ""
+  return `<div class="sigrow${value === 1 ? " fired" : ""}${na ? " na" : ""}">
+    <span class="mark${value === 1 ? " on" : na ? " na" : ""}"></span>
+    <span class="name">${signal.name}${critical ? '<span class="tag">CRITICAL</span>' : `<em>weight ${report.weights.weights[signal.key]}</em>`}</span>
+    <span class="verdict">${verdict(hunk, signal.key, value, computed)}</span>
+    ${chips}
+    ${signal.key === "ungrounded_identifier" && computed ? namesTable(hunk) : ""}
+    <span class="def">${signal.definition}</span>
+  </div>`
+}
+
+function verdict(hunk, key, value, computed) {
+  if (!computed) return "Not computed for this run."
+  if (value === null) return hunk.coverage ? "No data." : "No data: no executable added line."
+  if (key === "out_of_scope") return `${value === 1 ? "Fired" : "Not fired"}: ${esc(hunk.scope_reason)}.`
+  if (value === 0) {
+    if (key === "ungrounded_identifier")
+      return hunk.identifiers.length ? `Not fired: all ${plural(hunk.identifiers.length, "name")} found in what the agent saw or defined.` : "Not fired: no target names on the added lines."
+    return "Not fired."
+  }
+  if (key === "ungrounded_identifier") {
+    const count = hunk.identifiers.filter((name) => name.status === "ungrounded").length
+    return `Fired: ${plural(count, "name")} appear${count === 1 ? "s" : ""} in nothing the agent saw.`
+  }
+  if (key === "not_executed") return "Fired: these added lines never ran in the tests the agent ran."
+  return "Fired: these added lines ran only in the agent's own tests."
+}
+
+function lineChips(hunk, key, index) {
+  // Out of scope is about the file, not lines.
+  if (key === "out_of_scope") return ""
+  const coverage = hunk.coverage?.lines ?? []
+  const lines =
+    key === "not_executed"
+      ? coverage.filter((line) => line.agent_ran === 0).map((line) => line.line)
+      : key === "only_agent_tests"
+        ? coverage.filter((line) => line.agent_tests > 0 && line.existing === 0).map((line) => line.line)
+        : [...new Set(hunk.identifiers.filter((name) => name.status === "ungrounded").map((name) => name.line))]
+  return lines.length
+    ? `<span class="linechips">${runs(lines.toSorted((a, b) => a - b))
+        .map((run) => `<button data-line="r-${index}-${run[0]}">L${run[0]}${run.length > 1 ? `–${run.at(-1)}` : ""}</button>`)
+        .join("")}</span>`
+    : ""
+}
+
+// Every target name on the added lines with where it was found; ungrounded first, then defined by the agent.
+function namesTable(hunk) {
+  if (!hunk.identifiers.length) return ""
+  const order = (name) => (name.status === "ungrounded" ? 0 : name.status === "defined by the agent" ? 1 : 2)
+  const rows = hunk.identifiers.toSorted((a, b) => order(a) - order(b))
+  const shown = rows.slice(0, 10)
+  return `<table class="names">${shown
+    .map(
+      (name) =>
+        `<tr><td>${esc(name.name)}</td><td class="muted">${name.kind} · L${name.line}</td><td class="${name.status === "ungrounded" ? "bad" : name.status === "defined by the agent" ? "own" : "muted"}">${esc(name.status.replace("grounded: ", ""))}</td></tr>`,
+    )
+    .join("")}${rows.length > shown.length ? `<tr><td colspan="3" class="muted">+${rows.length - shown.length} more, all grounded</td></tr>` : ""}</table>`
+}
+
+function testsBlock() {
+  if (!report.tests) return ""
+  const ran = report.tests.ran
+  // Identical runs (same command, folder and files) are listed once with a count.
+  const key = (item) => JSON.stringify([item.command, item.cwd, item.files, item.unclear ?? "", item.stashed ?? false])
+  const distinct = ran.filter((item, index) => ran.findIndex((other) => key(other) === key(item)) === index)
+  const rows = distinct.map((item) => {
+    const times = ran.filter((other) => key(other) === key(item)).length
+    const files = item.stashed
+      ? "run with the change stashed: tested the base code, not counted"
+      : item.unclear
+        ? `test files unclear: ${esc(item.unclear)}`
+        : plural(item.files.length, "test file")
+    return `<div class="ran"><code>${esc(item.command)}</code><span class="muted">${times > 1 ? `${times}× · ` : ""}in ${esc(item.cwd)} · ${files}</span></div>`
+  })
+  return `<div class="insp-h">Tests the agent ran<small>${plural(ran.length, "run")}</small></div>
+    <div class="ran-list">${rows.length ? rows.join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
+      <div class="muted ran-files">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${pathWrap(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`
+}
+
+function unranked() {
+  if (!report.support.length) return ""
+  const files = [...new Set(report.support.map((hunk) => hunk.file))]
+  const lines = report.support.reduce((sum, hunk) => sum + hunk.added + hunk.removed, 0)
+  const group = (role, label) => {
+    const list = files.filter((file) => report.support.find((hunk) => hunk.file === file).role === role)
+    if (!list.length) return ""
+    return `<div class="group-label">${label}</div><div class="files">${list
+      .map((file, position) => {
+        const parts = report.support.filter((hunk) => hunk.file === file)
+        return `<details class="file"><summary><span class="role">${role}</span><span class="path">${pathHtml(file)}</span><span class="stat">+${parts.reduce((sum, hunk) => sum + hunk.added, 0)} −${parts.reduce((sum, hunk) => sum + hunk.removed, 0)}</span></summary>
+          <div class="diff-scroll">${parts.map((hunk) => diffTable(hunk, `s-${role}-${position}-${hunk.index}`, new Set())).join("")}</div></details>`
+      })
+      .join("")}</div>`
+  }
+  return `<section class="unranked"><div class="unranked-in">
+    <div><h2>The agent's tests and fixtures</h2>
+      <p>Not ranked. ${plural(files.length, "file")}, ${plural(lines, "changed line")}.</p>
+      ${coverageSummary()}
+      ${report.tests ? `<p class="muted">Coverage runs took ${report.tests.duration_s} s.</p>` : ""}</div>
+    <div>${group("test", "Test files")}${group("fixture", "Fixtures")}</div>
+  </div></section>`
+}
+
+// How many executable added source lines each kind of test run reached, summed over the ranked hunks.
+function coverageSummary() {
+  const lines = hunks.flatMap((hunk) => hunk.coverage?.lines ?? [])
+  if (!report.tests || !lines.length) return ""
+  const bar = (count, label) =>
+    `<div class="cov-sum"><div>${count} of ${lines.length} ${label}</div><div class="progress"><i style="width:${(count / lines.length) * 100}%"></i></div></div>`
+  return [
+    bar(lines.filter((line) => line.agent_tests > 0).length, "executable added source lines ran in the agent's tests"),
+    bar(lines.filter((line) => line.existing > 0).length, "ran in tests that existed before"),
+    bar(lines.filter((line) => line.agent_ran > 0).length, "ran in the tests the agent ran"),
+  ].join("")
+}
+
+function footer() {
+  return `<footer class="colophon"><div>
+    <span>Generated ${esc(new Date(report.generated_at).toLocaleString())}</span>
+    <span>Project <code>${esc(report.project.directory)}</code> · base <code>${esc(report.project.base.slice(0, 12))}</code></span>
+    <span>Session <code>${esc(report.session.id)}</code></span>
+    <span>Order: <code>reviewGroup</code>, then <code>riskScore</code> (study/scripts/metrics.ts), weights study/weights.json</span>
+  </div></footer>`
+}
+
+function help() {
+  return `<div class="help" id="help"><div class="help-card"><h3>Keys</h3><dl>
+    <dt><kbd>k</kbd> <kbd>j</kbd></dt><dd>Next / previous hunk in review order. It opens; the one you leave closes unless you opened it yourself.</dd>
+    <dt><kbd>m</kbd></dt><dd>Mark the hunk reviewed and go to the next (again to unmark)</dd>
+    <dt><kbd>o</kbd></dt><dd>Open or close the hunk; a hunk you open stays open</dd>
+    <dt><kbd>w</kbd></dt><dd>Wide view</dd>
+    <dt><kbd>?</kbd></dt><dd>Show or hide keys</dd>
+  </dl></div></div>`
+}
+
+function applyBudget() {
+  const count = hunks.filter((_, index) => inBudget(index)).length
+  document.getElementById("pct").textContent = String(state.budget)
+  const slider = document.getElementById("budget")
+  slider.value = String(state.budget)
+  slider.style.setProperty("--fill", `${state.budget}%`)
+  document.getElementById("threshold").style.left = `${state.budget}%`
+  document.getElementById("lines-in").textContent = String(count ? cumulative[count - 1] : 0)
+  document.getElementById("hunks-in").textContent = `${count} of ${plural(hunks.length, "hunk")}`
+  for (const [index] of hunks.entries()) {
+    document.querySelector(`[data-seg="${index}"]`).classList.toggle("out", !inBudget(index))
+    const element = document.getElementById(`hunk-${index}`)
+    element.classList.toggle("in", inBudget(index))
+    element.classList.toggle("out", !inBudget(index))
+    element.querySelector(".state").textContent = inBudget(index) ? "In budget" : index === count ? "Would go past" : "Past budget"
+  }
+  document.querySelector(".budget-line")?.remove()
+  if (hunks.length) {
+    const line = document.createElement("div")
+    line.className = "budget-line"
+    line.innerHTML = `<span>${state.budget}% budget</span><small>${count ? cumulative[count - 1] : 0} of ${total} lines · ${plural(count, "hunk")} above</small>`
+    const stream = document.getElementById("stream")
+    stream.insertBefore(line, document.getElementById(`hunk-${count}`))
+  }
+  const first = sizes[0]
+  document.getElementById("cut-note").innerHTML =
+    hunks.length && state.budget > 0 && !count
+      ? `The first hunk alone is ${first} of ${total} lines, so nothing fits ${state.budget}%. <button data-budget="${Math.ceil((first / total) * 100)}">Raise to ${Math.ceil((first / total) * 100)}%</button> to take it.`
+      : ""
+  for (const preset of document.querySelectorAll(".preset")) preset.classList.toggle("on", Number(preset.dataset.budget) === state.budget)
+  applyReviewed()
+}
+
+function applySelection() {
+  for (const element of document.querySelectorAll(".hunk")) element.classList.toggle("selected", Number(element.dataset.hunk) === state.selected)
+  for (const element of document.querySelectorAll(".seg")) element.classList.toggle("selected", Number(element.dataset.seg) === state.selected)
+  for (const [index] of hunks.entries()) document.getElementById(`hunk-${index}`).classList.toggle("open", state.open.has(index))
+  document.getElementById("inspector").innerHTML = inspector(state.selected)
+}
+
+function applyReviewed() {
+  for (const [index, hunk] of hunks.entries()) {
+    document.getElementById(`hunk-${index}`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
+    document.querySelector(`[data-seg="${index}"]`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
+  }
+  const within = hunks.filter((_, index) => inBudget(index))
+  const done = within.filter((hunk) => state.reviewed.has(hunk.id)).length
+  document.getElementById("reviewed-in").textContent = within.length ? `${done} of ${within.length}` : "–"
+  document.getElementById("reviewed-bar").style.width = within.length ? `${(done / within.length) * 100}%` : "0"
+}
+
+function select(index, { open = true, scroll = true } = {}) {
+  if (index < 0 || index >= hunks.length) return
+  state.selected = index
+  if (open) state.open.add(index)
+  applySelection()
+  if (scroll) document.getElementById(`hunk-${index}`).scrollIntoView({ block: "start", behavior: "smooth" })
+}
+
+// j/k: open the next hunk in review order and close the one being left, unless it was opened by hand.
+function step(delta) {
+  const next = state.selected + delta
+  if (next < 0 || next >= hunks.length) return
+  if (!state.pinned.has(state.selected)) state.open.delete(state.selected)
+  select(next)
+}
+
+function toggleOpen(index) {
+  if (state.open.has(index)) {
+    state.open.delete(index)
+    state.pinned.delete(index)
+    return
+  }
+  state.open.add(index)
+  state.pinned.add(index)
+}
+
+function toggleReviewed() {
+  const hunk = hunks[state.selected]
+  if (!hunk) return
+  const marking = !state.reviewed.has(hunk.id)
+  if (marking) state.reviewed.add(hunk.id)
+  else state.reviewed.delete(hunk.id)
+  localStorage.setItem(storeKey, JSON.stringify([...state.reviewed]))
+  applyReviewed()
+  document.getElementById("inspector").innerHTML = inspector(state.selected)
+  if (marking) step(1)
+}
+
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "budget") return
+  state.budget = Number(event.target.value)
+  applyBudget()
+})
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-toggle], [data-seg], [data-line], [data-budget], [data-action]")
+  if (!target) return
+  if (target.dataset.toggle !== undefined) {
+    const index = Number(target.dataset.toggle)
+    if (state.selected !== index && state.open.has(index)) return select(index, { open: false, scroll: false })
+    toggleOpen(index)
+    return select(index, { open: false, scroll: false })
+  }
+  if (target.dataset.seg !== undefined) return select(Number(target.dataset.seg))
+  if (target.dataset.budget !== undefined) {
+    state.budget = Number(target.dataset.budget)
+    return applyBudget()
+  }
+  if (target.dataset.line !== undefined) {
+    const row = document.getElementById(target.dataset.line)
+    if (!row) return
+    row.scrollIntoView({ block: "center", behavior: "smooth" })
+    row.classList.remove("flash")
+    void row.offsetWidth
+    row.classList.add("flash")
+    return
+  }
+  const action = target.dataset.action
+  if (action === "review") return toggleReviewed()
+  if (action === "next") return step(1)
+  if (action === "prev") return step(-1)
+  if (action === "wide") {
+    state.wide = !state.wide
+    document.getElementById("bench").classList.toggle("wide", state.wide)
+  }
+})
+
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.target.tagName === "INPUT") return
+  const helpPanel = document.getElementById("help")
+  if (event.key === "Escape") return helpPanel.classList.remove("show")
+  if (event.key === "?") return helpPanel.classList.toggle("show")
+  // Developer decision 2026-11-30: k steps down the review order, j back up.
+  if (event.key === "k") return step(1)
+  if (event.key === "j") return step(-1)
+  if (event.key === "m") return toggleReviewed()
+  if (event.key === "w") return document.querySelector('[data-action="wide"]').click()
+  if (event.key === "o") {
+    toggleOpen(state.selected)
+    applySelection()
+  }
+})
+
+function range(hunk) {
+  const numbers = hunk.lines.map((line) => line.new).filter((line) => line !== null)
+  const last = numbers.length ? Math.max(...numbers) : hunk.new_start
+  return last > hunk.new_start ? `L${hunk.new_start}–${last}` : `L${hunk.new_start}`
+}
+
+// The folder part shrinks first (ellipsis), the file name stays whole.
+function pathHtml(file) {
+  const slash = file.lastIndexOf("/")
+  return `<span class="dir">${esc(file.slice(0, slash + 1))}</span><b>${esc(file.slice(slash + 1))}</b>`
+}
+
+// For narrow columns: may wrap after a slash, never inside a name.
+function pathWrap(file) {
+  const slash = file.lastIndexOf("/")
+  return `${esc(file.slice(0, slash + 1)).replaceAll("/", "/<wbr>")}<b>${esc(file.slice(slash + 1))}</b>`
+}
+
+function runs(lines) {
+  return lines.reduce((groups, line) => {
+    const last = groups.at(-1)
+    if (last && line === last.at(-1) + 1) last.push(line)
+    else groups.push([line])
+    return groups
+  }, [])
+}
+
+function title(key) {
+  const text = key.replaceAll("_", " ")
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char])
+}
