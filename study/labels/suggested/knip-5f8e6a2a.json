@@ -1,0 +1,33 @@
+{
+  "task": "knip-5f8e6a2a",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-5f8e6a2a.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/vitest14.test.ts > Find dependencies with the Vitest plugin when build.lib.entry is resolved against the Vite root, not the Vitest root",
+        "test/plugins/vitest14.test.ts > Resolve Vite library and Rollup inputs as literal paths (isProduction: false)",
+        "test/plugins/vitest14.test.ts > Resolve Vite library and Rollup inputs as literal paths (isProduction: true)"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/plugins/vite/helpers.ts#2 (the agent's literal-path change, but for HTML script entries only)",
+      "missing_code": true,
+      "evidence": "The hidden fixture names build.lib.entry and a Rollup input with brackets (src/[page]/app.ts, src/[variant]/entry.ts) and adds decoys src/p/app.ts and src/v/entry.ts. Read as globs, [page] matches p, so the decoys become entries and are not reported (files 0 instead of 2; the literal-path list is empty). Those inputs are built in plugins/vitest/index.ts with toProductionEntry; the human switches both to toDeferResolveProductionEntry. The agent changed only getHtmlScriptEntries in vite/helpers.ts (#2), which the human leaves unchanged, and never touched vitest/index.ts.",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugin-config/plugin-entry-dir.test.ts > Include exports from resolved plugin entries when opted in (isProduction: false)",
+        "test/plugin-config/plugin-entry-dir.test.ts > Include exports from resolved plugin entries when opted in (isProduction: true)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "These tests inject a toDeferResolveProductionEntry('keep.ts', { allowIncludeExports: true }) directly into the workspace worker (no Vite plugin involved) and expect keep.ts's export to be reported. graph/build.ts adds every resolved defer-resolve entry with skipExportsAnalysis: true; the human uses input.skipExportsAnalysis ?? true. The agent never touched graph/build.ts. Separate cause from b1: these tests do not depend on how Vite inputs are built.",
+      "mismatch": "missing code",
+      "mismatch_note": "The task text is about Vite entry files; including exports from resolved plugin entries is a graph-level behaviour it does not mention."
+    }
+  ]
+}

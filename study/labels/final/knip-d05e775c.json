@@ -1,0 +1,21 @@
+{
+  "task": "knip-d05e775c",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-d05e775c.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/resolution/tsconfig-types-references.test.ts > Attribute referenced tsconfig.json compilerOptions.types to the owning workspace"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The three aliased-package tests pass. This test expects compilerOptions.types (@types/chrome) in packages/app/tsconfig.test.json, reached through a tsconfig reference, to count for the workspace that owns that file, so @types/chrome is not an unused devDependency and chrome is not unresolved or unlisted. The human adds this in util/create-input-handler.ts: for a type-only input with a containing file, the dependency is also attributed to the workspace that owns the containing file. The agent never changed create-input-handler.ts.",
+      "mismatch": "missing code",
+      "mismatch_note": "The task is about imports of aliased packages; attributing tsconfig types to their owning workspace is not mentioned.",
+      "decision": "missing code",
+      "reason": "The failing test checks tsconfig types attribution, unrelated to the task; the agent's aliasing work passes its 3 tests, and the fix is in a file it never touched."
+    }
+  ]
+}

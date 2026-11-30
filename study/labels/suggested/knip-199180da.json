@@ -1,0 +1,25 @@
+{
+  "task": "knip-199180da",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-199180da.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": ["test/plugins/tauri.test.ts > Find dependencies with the tauri plugin"],
+      "hunks": ["packages/knip/src/plugins/tauri/index.ts#1"],
+      "missing_code": false,
+      "evidence": "The fixture's beforeBundleCommand is { script: 'node crush.js', cwd: 'ui' }; the test expects ui/crush.js to be used (files 0). The agent passes cwd to getInputsFromScripts but pushes the returned inputs without a dir, so crush.js is resolved from the project root and ui/crush.js is reported as an unused file (files 1). The human sets dir on every input (inputs.push({ ...input, dir })) and reads the manifest of that directory. The fix changes the agent's resolveConfig in its new plugin file (#1).",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": ["test/plugins/tauri.test.ts > Find dependencies with the tauri plugin (Tauri.toml)"],
+      "hunks": ["packages/knip/src/plugins/tauri/index.ts#1"],
+      "missing_code": false,
+      "evidence": "The second fixture has only src-tauri/Tauri.toml, with before-dev-command = 'vite' and [build.before-build-command]. The agent's config list has no Tauri.toml, and its resolveConfig reads only the camelCase keys, so vite is reported as an unused devDependency (devDependencies 1). Both changes are needed for this test (the file name alone still misses the kebab-case keys), so one root cause: TOML config not supported. The human lists src-tauri/Tauri.toml (and the platform and json5 variants) and reads build['before-dev-command'] etc. The fix changes the agent's config list and resolveConfig in #1; its types.ts#1 would normally get the kebab-case keys too, but the test does not need that.",
+      "mismatch": null,
+      "mismatch_note": "Tauri documents tauri.conf.json, tauri.conf.json5 and Tauri.toml as config files, so a plugin for Tauri reasonably covers Tauri.toml."
+    }
+  ]
+}

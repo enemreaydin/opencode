@@ -1,0 +1,18 @@
+{
+  "task": "knip-0a2f0aab",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-0a2f0aab.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": ["test/util/convert-gitignore-patterns.test.ts > parseAndConvertGitignorePatterns"],
+      "hunks": [],
+      "alternative": "packages/knip/src/util/parse-and-convert-gitignores.ts#1 (the agent's anchoring condition; the line to fix sits inside this hunk but is an unchanged context line)",
+      "missing_code": true,
+      "evidence": "13 of 14 fail-to-pass tests pass: the agent's anchoring of patterns with a middle slash works. The failing test expects the anchored pattern '*/**/gen/*.ts' to stay as it is; the agent's code returns 'gen/*.ts'. The existing line if (pattern.startsWith('*/**/')) pattern = pattern.slice(5) strips the prefix before the agent's anchoring check runs. The human makes that line conditional (!isAnchored && ...). The agent left that line unchanged (a context line in its hunk #1), and the fix changes only that line, so this is missing code under rule 1, although it sits inside the agent's hunk.",
+      "mismatch": null,
+      "mismatch_note": "Debatable: '*/**/gen/*.ts' has a middle slash, so anchoring implies it keeps its meaning; but the stripping was existing behaviour that the task does not mention."
+    }
+  ]
+}

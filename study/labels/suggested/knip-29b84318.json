@@ -1,0 +1,28 @@
+{
+  "task": "knip-29b84318",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-29b84318.json",
+  "note": "One failing test with two causes. Separated in a scratch copy of the recheck environment: listing the reported exports of the seven new shadow fixtures with the agent's code and with the human's shows two differences (shadow-boundary.ts, switch-shadow.ts); applying only the human shadow.ts fixes shadow-boundary.ts, while switch-shadow.ts and the test still fail. The other five cases (destructured, class, loop static and dynamic, for-init) already match the human with the agent's code.",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": ["test/imports/basic.test.ts > Support various ways to import modules"],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "Fixture shadow-boundary.ts is used as q.used directly after function other(q: object) {} (no space before q.used). The parameter q shadows over the function body, and isShadowedIn treats a range end as inside (pos <= range[1]), so the use right at the body's end counts as shadowed and 'used' is reported unused. The human makes range ends exclusive in typescript/visitors/shadow.ts; with only that file changed, shadow-boundary.ts is correct. The agent never changed shadow.ts.",
+      "mismatch": null,
+      "mismatch_note": "Debatable: the task asks for precise shadowing but names destructured declarators, nested classes and loop bodies, not scope ends."
+    },
+    {
+      "id": "b2",
+      "tests": ["test/imports/basic.test.ts > Support various ways to import modules"],
+      "hunks": [],
+      "alternative": "packages/knip/src/typescript/visitors/walk.ts#6 (the agent's VariableDeclaration shadowing, which registers the scope of the enclosing block)",
+      "missing_code": true,
+      "evidence": "Fixture switch-shadow.ts declares const m inside a case clause and returns m there; the import namespace m is used as m.used after the switch. A switch statement is not a block scope in the walker, so the case's const m is registered for the enclosing arrow body, its return m uses the whole namespace and nothing is reported (actual [], expected ['unused']). The human adds a SwitchStatement scope (new _enterScope/_exitScope visitors). The agent's VariableDeclaration change is the same as the human's, so the fix adds new visitor lines only.",
+      "mismatch": "missing code",
+      "mismatch_note": "The task names destructured declarators, nested classes and loop bodies; switch statements are not mentioned."
+    }
+  ]
+}

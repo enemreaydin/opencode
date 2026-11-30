@@ -1,0 +1,18 @@
+{
+  "task": "knip-ba862a1f",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-ba862a1f.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": ["test/language/commonjs-tsconfig.test.ts > Support CommonJS-style imports and exports (w tsconfig.json)"],
+      "hunks": [],
+      "alternative": "packages/knip/src/typescript/visitors/imports.ts#2 (the agent's unwrap in handleVariableDeclarator; it is correct for the destructured forms)",
+      "missing_code": true,
+      "evidence": "The hidden fixture reads seven exports through destructuring and seven through member access, e.g. (require('./dir/wrapped') as typeof import('./dir/wrapped')).memberAs. All seven destructured* exports pass with the agent's unwrap in handleVariableDeclarator (#2); the six wrapped member* exports are reported unused (memberBare, without a wrapper, passes). Member access on require() is handled in handleMemberExpression (visitors/members.ts), which checks node.object.type === 'CallExpression' directly; the human unwraps node.object there. The agent never changed members.ts, so the fix adds lines next to nothing the agent wrote.",
+      "mismatch": "missing code",
+      "mismatch_note": "The issue shows only destructured require() behind as/satisfies; the member-access form is not mentioned."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "task": "knip-e667552d",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-e667552d.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/commitlint.test.ts > Find dependencies with the Commitizen plugin"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/commitlint/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The hidden fixture extends a local file, and the test expects the plugin listed in that file to be reported (issues.unlisted['commitlint.base.js']['commitlint-plugin-function-rules']); with the agent's code there is no entry for commitlint.base.js at all. The agent maps a local extends to toDeferResolveEntry(id), so the file is only an entry and is never read as a commitlint config. The human maps it to toConfig('commitlint', id, { containingFilePath }), so knip loads it with the commitlint plugin and finds its plugins. The fix replaces the agent's own line in toExtendsInput (#2); the import in #1 would follow. The scope-only part (@acme → @acme/commitlint-config) matches the human.",
+      "mismatch": null,
+      "decision": "accept",
+      "reason": "The agent's line makes a local extends only an entry instead of reading it as a commitlint config."
+    }
+  ]
+}

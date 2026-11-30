@@ -1,0 +1,22 @@
+{
+  "task": "knip-61d3164c",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-61d3164c.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/pnpm.test.ts > Find dependencies with the pnpm plugin",
+        "test/plugins/pnpm.test.ts > Find dependencies with the pnpm plugin in pnpm-workspace.yaml",
+        "test/plugins/yarn.test.ts > Find dependencies with the yarn plugin"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/manifest/index.ts#3 (the agent attaches extension peers to host packages here)",
+      "missing_code": true,
+      "evidence": "The three fixtures list prop-types (or is-odd) as a dependency and declare it as a peer of react-csv in packageExtensions (package.json pnpm.packageExtensions, pnpm-workspace.yaml, .yarnrc.yml); react-csv itself is neither listed nor imported. The tests expect the peer not to be reported (dependencies 0; actual 1). The agent registers extension peers as host dependencies of the extended package in getMetaDataFromPackageJson, which only loops over the workspace's listed dependencies, so with react-csv absent prop-types has no host and is reported unused. The human adds a resolveConfig to the pnpm and yarn plugins that turns every peer in packageExtensions into a dependency input, regardless of the host. That fix adds plugin code and needs no change to the agent's lines, so missing code under rule 1; the agent's mechanism would work when the host package is installed and used.",
+      "mismatch": "missing code",
+      "mismatch_note": "The issue asks to recognise prop-types as a peer of react-csv; in its scenario react-csv is used. The fixtures leave react-csv out, so the tests expect the peer to count as used on its own, which the issue does not imply."
+    }
+  ]
+}

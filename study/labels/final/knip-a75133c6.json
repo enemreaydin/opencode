@@ -1,0 +1,22 @@
+{
+  "task": "knip-a75133c6",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-a75133c6.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugin-config/basic.test.ts > Treat undefined plugin config like an absent key"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/ConfigurationChief.ts#1 and #2 (the agent's undefined checks for whole plugin values, which are correct)",
+      "missing_code": true,
+      "evidence": "The test's knip.ts sets vite: undefined (handled by the agent's checks in ConfigurationChief.ts) and vitest: { config: undefined, entry: ['**/*.vitest.ts'], project: undefined }. normalizePluginConfig (util/plugin.ts) tests 'config' in pluginConfig, so config: undefined becomes an empty config list and the Vitest config file is not loaded: one devDependency and one file are reported unused (devDependencies 1, files 1). The human makes normalizePluginConfig treat a property set to undefined as absent. The agent never changed util/plugin.ts.",
+      "mismatch": "missing code",
+      "mismatch_note": "Debatable: the task names undefined plugin config; config: undefined is the plugin's own config option set to undefined, but the task can also be read as only the whole plugin value.",
+      "decision": "missing code",
+      "reason": "The fix is in util/plugin.ts, untouched by the agent. \"Undefined plugin config\" can reasonably mean the whole plugin value, as the agent read it; same as 221c7ad1, where an ambiguous task text went on the list."
+    }
+  ]
+}

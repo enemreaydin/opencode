@@ -1,0 +1,52 @@
+{
+  "task": "knip-cd1cc4ce",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-cd1cc4ce.json",
+  "note": "One failing test (exports 14 instead of 15): five fixture files differ from the expected result. Causes were separated in a scratch copy of the recheck environment by fixing one cause at a time on the agent's code (2026-12-01): b1 (var scope) fixes await-var-try.ts and var-nested-init.ts, b2a (parameter shadowing) fixes scope-top-level.ts and scope-nested.ts, b2b (callback range) fixes then-reject-arg.ts; no fix changes any other fixture file, and with all three the test passes. The human's files cannot be mixed with the agent's (different designs).",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/imports/basic.test.ts > Support various ways to import modules"
+      ],
+      "hunks": [
+        "packages/knip/src/typescript/visitors/imports.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Fixtures await-var-try.ts and var-nested-init.ts declare the namespace with var inside a try block (var v = await import(...)) and use it after the block (return v.used). var is function-scoped, but the agent's handleVariableDeclarator passes getBlockEnd(s) for every declaration (#2), so the binding is removed when the try block ends and v.used is not attributed: 'used' is reported unused. The fix has to give var declarations the function's scope in the agent's call in #2 (getBlockEnd is the agent's helper in #1). Probe (2026-12-01): treating var declarations as function-scoped in the agent's call in #2 fixes exactly these two files.",
+      "mismatch": null,
+      "decision": "accept",
+      "reason": "The agent's line gives var declarations a block end; var is function-scoped."
+    },
+    {
+      "id": "b2a",
+      "tests": [
+        "test/imports/basic.test.ts > Support various ways to import modules"
+      ],
+      "hunks": [
+        "packages/knip/src/typescript/visitors/shadow.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "scope-top-level.ts and scope-nested.ts: a parameter with the same name as the dynamic namespace (function unrelatedTopLevelParam(scopeTopLevel), the inner arrow (module) => wrap(module)) is counted as a use of the whole namespace, so no export is reported. The agent's line in shadow.ts#1 returns false for every dynamic import binding before any shadow range is checked. Probe: checking shadow ranges for dynamic bindings again in shadow.ts#1, skipping only the binding's own declaration or callback range, fixes exactly these two files.",
+      "mismatch": null,
+      "decision": "accept",
+      "reason": "The agent's line turns off shadow checks for every dynamic binding."
+    },
+    {
+      "id": "b2b",
+      "tests": [
+        "test/imports/basic.test.ts > Support various ways to import modules"
+      ],
+      "hunks": [
+        "packages/knip/src/typescript/visitors/imports.ts#6",
+        "packages/knip/src/typescript/visitors/shadow.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "then-reject-arg.ts: in .then(rh => rh.used, rh) the second rh is outside the callback, but call arguments are checked when the call is entered, while the agent's binding for the callback parameter is already live. The agent's binding has only an end (fn.end in imports.ts#6) and shadow.ts#1 skips every check for dynamic bindings. Probe: giving the binding its callback range [fn.start, fn.end] (#6) and treating a reference outside it as not the binding (shadow.ts#1) fixes exactly this file. The parent's code also failed this case, so it is not a regression.",
+      "mismatch": null,
+      "decision": "accept",
+      "reason": "The fix changes agent lines in both hunks."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "task": "knip-260dbb91",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-260dbb91.json",
+  "note": "Both tests stop at their first failing assertion, so causes were separated in a scratch copy of the recheck environment by listing every unused file for both fixtures with the agent's plugin and with the human's: agent-files fixture 10 vs 9 unused files, workspace fixture 6 vs 2. Every difference maps to exactly one of the four bugs below; both tests need all four fixed. The task text names no convention; all of them come from Eve's agent-files documentation, which the agent read.",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/eve-agent-files.test.ts > Find files with the current Eve agent conventions",
+        "test/plugins/eve-workspace.test.ts > Find files in nested and flat Eve workspace members"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/eve/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent makes everything under extensions/ (and memory/, instructions/, instrumentation/, also inside subagents) a production entry with {...,extensions,...}/**/*. The tests expect files inside an extension that its own entry points do not import to be reported: agent/extensions/support/lib/unused.ts, agent/extensions/support/subagents/reviewer/lib/unused.ts, agent/extensions/support/subagents/reviewer/channels/webhook.ts, agent/subagents/researcher/extensions/search/lib/unused.ts, agent/subagents/researcher/extensions/search/memory.ts, and extensions/search/lib/unused.ts in both workspace members. The human treats an extension as a mount with its own conventions (extension.ts, instructions, tools, subagents ...). The fix narrows the agent's own pattern lines in #2.",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/eve-agent-files.test.ts > Find files with the current Eve agent conventions",
+        "test/plugins/eve-workspace.test.ts > Find files in nested and flat Eve workspace members"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/eve/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "sandbox/workspace/bootstrap.ts is reported unused by the agent's plugin in three places (agent/, agent/subagents/researcher/, agents/support/agent/); the tests expect it used. The agent covers only sandbox/sandbox.*; the human adds sandbox/workspace/**/*. The agent rewrote the whole production list (#2), so the fix completes the agent's own list; as in the development labels 16d03f75 b2 and 8dd4fa20, a fix inside a construct the agent wrote counts as in the diff.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/eve-agent-files.test.ts > Find files with the current Eve agent conventions",
+        "test/plugins/eve-workspace.test.ts > Find files in nested and flat Eve workspace members"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/eve/index.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Flat subagent files (agent/subagents/remote.ts, agent/subagents/researcher/subagents/remote.ts, agents/support/agent/subagents/remote.ts) are reported unused by the agent's plugin; the tests expect them used. The agent covers only subagents/**/{agent,instructions,memory,sandbox}.*; the human adds subagents/*.{ext}. The agent rewrote the whole production list (#2), so the fix completes the agent's own list; as in the development labels 16d03f75 b2 and 8dd4fa20, a fix inside a construct the agent wrote counts as in the diff.",
+      "mismatch": null
+    },
+    {
+      "id": "b4",
+      "tests": [
+        "test/plugins/eve-agent-files.test.ts > Find files with the current Eve agent conventions",
+        "test/plugins/eve-workspace.test.ts > Find files in nested and flat Eve workspace members"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "evals/evals.config.ts and evals/*.eval.ts (root fixture and both workspace members, 6 files) are reported unused by the agent's plugin; the tests expect them used. The human adds a non-production entry list ({evals,agents/*/evals}/evals.config.ts and **/*.eval.ts) and an entry key to the plugin object; the agent's plugin has no entry at all. The fix adds new lines only.",
+      "mismatch": null
+    }
+  ]
+}

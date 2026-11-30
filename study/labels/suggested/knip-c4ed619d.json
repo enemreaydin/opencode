@@ -1,0 +1,46 @@
+{
+  "task": "knip-c4ed619d",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-c4ed619d.json",
+  "note": "One failing test can belong to several bugs (rule 2). Test 1 needs b1 and b2; test 2 needs b1 and b2; tests 3 and 4 need b1 and b3 (both environment configs in the fixture are callbacks).",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/rsbuild.test.ts > Propagate Rspack callback errors instead of returning partial inputs",
+        "test/plugins/rsbuild.test.ts > Read object and callback inputs from a tools.rspack array",
+        "test/plugins/rsbuild.test.ts > Find dependencies with the rsbuild plugin",
+        "test/plugins/rsbuild.test.ts > Find dependencies with the rsbuild plugin (production)"
+      ],
+      "hunks": ["packages/knip/src/plugins/rsbuild/index.ts#3"],
+      "missing_code": false,
+      "evidence": "The agent reads tools.rspack only when it is not a function (if (rspack && typeof rspack !== 'function')). The tests use callbacks: one must throw through resolveConfig (no rejection now), one sets config.entry to worker-entry.ts (not found), and the fixture's environment callbacks add missing-loader (issues.unresolved['rsbuild.config.ts'] is undefined) and return worker-entry.ts as an entry (files 1 in production). The human calls each callback with a base config and the utils object (isDev, isProd, target from output.target, isServer, isWebWorker) and resolves what it returns or mutates. The fix replaces the agent's condition and loop body in #3.",
+      "mismatch": null
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/rsbuild.test.ts > Propagate Rspack callback errors instead of returning partial inputs",
+        "test/plugins/rsbuild.test.ts > Read object and callback inputs from a tools.rspack array"
+      ],
+      "hunks": ["packages/knip/src/plugins/rsbuild/index.ts#3"],
+      "missing_code": false,
+      "evidence": "Both tests pass tools.rspack as an array ([{ ... }, callback]). The agent passes the array itself to findWebpackDependenciesFromConfig as if it were one config, so array-loader from the first element is not found. The human iterates [tools.rspack].flat(). The fix changes the agent's block in #3. Separate cause from b1: an array of plain objects also fails, without any callback.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/plugins/rsbuild.test.ts > Find dependencies with the rsbuild plugin",
+        "test/plugins/rsbuild.test.ts > Find dependencies with the rsbuild plugin (production)"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/plugins/rsbuild/index.ts#3 (the human moves this logic into a checkConfig used for every environment)",
+      "missing_code": true,
+      "evidence": "The fixture's environments.test and environments.aliases each have their own tools.rspack (the source of worker-entry.ts and missing-loader). The agent's block reads only the top-level config.tools.rspack; the environments loop calls checkSource(environment.source) only (unchanged lines). The human runs the same checkConfig for every environment. The fix can add the environment handling next to the unchanged loop without changing the agent's lines, so missing code (rule 1); the human chose to move the agent's logic into a shared function.",
+      "mismatch": null,
+      "mismatch_note": "Debatable: the task says 'tools.rspack inside rsbuild config'; environments are part of the rsbuild config, but the task does not name them."
+    }
+  ]
+}

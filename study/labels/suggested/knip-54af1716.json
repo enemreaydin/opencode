@@ -1,0 +1,180 @@
+{
+  "task": "knip-54af1716",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-54af1716.json",
+  "note": "18 of 19 fail-to-pass tests fail. Causes were separated in a scratch copy of the recheck environment. By file: the human parse-args.ts fixes 1 test, + command.ts 1, + npx.ts 3, + npm.ts 10, + pnpm.ts 3; the sets do not overlap and together fix all 18. The ten npm.ts tests were then split by cause (2026-12-01): each of 9 candidate causes was fixed separately on the agent's npm.ts behind a switch, and every assertion of the ten tests was checked on its own (node:test stops at a test's first failing assertion). With all 9 fixes the ten tests pass and the other 8 failures are unchanged; leaving out any one fix fails exactly the assertions given in that bug's evidence. Eight fixes change the agent's branch in #2 (b1a-b1h); one changes only a line the agent never touched (b1i).",
+  "bugs": [
+    {
+      "id": "b1a",
+      "tests": [
+        "test/plugin-config/npm-exec.test.ts > npm exec references installed providers and permits temporary packages",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (npm)",
+        "test/util/npm-exec.test.ts > npm exec finds custom binaries with optional installation",
+        "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments",
+        "test/util/npm-exec.test.ts > npm exec accepts explicit packages and versioned specifiers",
+        "test/util/npm-exec.test.ts > npm exec preserves explicit module, file and config references",
+        "test/util/npm-exec.test.ts > npm exec preserves commands returned by package-manager resolvers"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent's npm exec branch (#2) returns the executable without optional: true, but npm exec may install a missing package temporarily (optional unless --no or --yes=false), e.g. npm exec custom-build-cli gives toBinary('custom-build-cli') instead of an optional one, so temporary-build-cli is reported in the plugin-config test. Probe: marking the executable optional in #2 is needed for 22 assertions in 6 of these tests and for the plugin-config test.",
+      "mismatch": null
+    },
+    {
+      "id": "b1b",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (npm)",
+        "test/util/npm-exec.test.ts > npm exec finds custom binaries with optional installation",
+        "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments",
+        "test/util/npm-exec.test.ts > npm exec accepts explicit packages and versioned specifiers",
+        "test/util/npm-exec.test.ts > npm exec preserves explicit module, file and config references",
+        "test/util/npm-exec.test.ts > npm exec filters invalid binary names while retaining package version requests",
+        "test/util/npm-exec.test.ts > npm exec preserves commands returned by package-manager resolvers"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "With npm exec -- <cmd>, the agent's branch (#2) finds no positional and returns _childArgs, which resolves only known binaries, so npm exec -- custom-build-cli gives []. Probe: taking the executable after the -- separator in #2 is needed for 16 assertions in these 7 tests.",
+      "mismatch": null
+    },
+    {
+      "id": "b1c",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments",
+        "test/util/npm-exec.test.ts > npm exec accepts explicit packages and versioned specifiers",
+        "test/util/npm-exec.test.ts > npm exec records packages supplied to a call without guessing binary providers"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent parses --package in #2 but never uses it: npm exec custom-build-cli --package=custom-provider should also give custom-provider as an optional dependency, and a --call with --package should give only the packages. Probe: recording --package values in #2 is needed for 3 assertions.",
+      "mismatch": null
+    },
+    {
+      "id": "b1d",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "The agent's exec options in #2 alias -p to --package, so npm exec -p custom-build-cli takes custom-build-cli as a package value and returns []; in npm, -p is --parseable. Probe: treating -p as a boolean in #2 fixes the one assertion.",
+      "mismatch": null
+    },
+    {
+      "id": "b1e",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec accepts explicit packages and versioned specifiers",
+        "test/util/npm-exec.test.ts > npm exec preserves explicit module, file and config references",
+        "test/util/npm-exec.test.ts > npm exec filters invalid binary names while retaining package version requests",
+        "test/util/npm-exec.test.ts > npm exec preserves commands returned by package-manager resolvers"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "Versioned or scoped specifiers (custom-provider@1, @scope/custom-provider@1, tsx@4, pnpm@11, tool@*) should become dependencies with the version stripped; the agent's branch (#2) returns them as binaries or not at all. Probe: turning such specifiers into dependencies in #2 is needed for 7 assertions.",
+      "mismatch": null
+    },
+    {
+      "id": "b1f",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec uses the last call without dropping sibling commands"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "With --call given twice, the agent's line if (exec.call) return fromArgs([exec.call]) (#2) passes an array, and the whole script gives [] (also the sibling node ./script.js). Probe: using the last --call in #2 fixes both assertions.",
+      "mismatch": null
+    },
+    {
+      "id": "b1g",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec preserves commands returned by package-manager resolvers"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "When the executable has its own resolver (npm exec pnpm, npm exec -- pnpm exec custom-build-cli), the agent's branch (#2) returns only what that resolver returns and drops the executable itself. Probe: keeping the executable as a binary in #2 is needed for 2 assertions.",
+      "mismatch": null
+    },
+    {
+      "id": "b1h",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec preserves explicit module, file and config references"
+      ],
+      "hunks": [
+        "packages/knip/src/binaries/resolvers/npm.ts#2"
+      ],
+      "missing_code": false,
+      "evidence": "npm exec -- node ./script.js -- --import import-hook: the agent hands the words to fromArgs as a word list (#2), so the arguments after the second -- are still parsed as node options and import-hook is added. Probe: handing them over as one script string, as the human does, fixes the one assertion.",
+      "mismatch": null
+    },
+    {
+      "id": "b1i",
+      "tests": [
+        "test/util/npm-exec.test.ts > npm exec finds custom binaries with optional installation",
+        "test/util/npm-exec.test.ts > npm exec keeps npm options separate from executable arguments"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "npm's own options before the command (npm --yes exec custom-build-cli, npm -p exec custom-build-cli) are parsed by the top-level parseArgs call as taking a value, so exec is lost and the agent's branch is never reached. The fix declares yes and parseable in that call, a line the agent never changed. Probe: that change alone is needed for 2 assertions.",
+      "mismatch": null,
+      "alternative": "packages/knip/src/binaries/resolvers/npm.ts#2 (the agent branch that is never reached)"
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pnpm)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pnpm exec child options)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (pn/pnx aliases)"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/binaries/resolvers/pnpm.ts#1 (the agent's && command !== 'exec' on the filter check)",
+      "missing_code": true,
+      "evidence": "With the human pnpm.ts (plus parse-args.ts) all three pass. The human adds a position-aware exec branch before the filter check: --filter without --recursive counts only when it comes before exec, and the executable is the word after exec (or after --). It replaces the existing exec branch, which the agent did not change, and returns before the agent's line is reached. A probe that only reverts the agent's line still fails 'pnpm' and 'pnpm exec child options', so the agent's line is not the fix; the fix replaces code the agent never touched.",
+      "mismatch": null
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (npx)",
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (\"positionals\")",
+        "test/plugin-config/npm-scripts.test.ts > Unused dependencies in npm scripts"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "With the human npx.ts (plus parse-args.ts) all three pass. npx drops the executable and --package entries when --yes is given (&& !parsed.yes); the tests expect npx --yes pkg to keep pkg as an optional binary. The agent never changed npx.ts.",
+      "mismatch": null
+    },
+    {
+      "id": "b4",
+      "tests": [
+        "test/util/get-inputs-from-scripts.test.ts > getInputsFromScripts (.bin)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "With the human command.ts (plus parse-args.ts) it passes. With knownBinsOnly, getDependenciesFromCommand drops every command that does not start with '.', so node_modules/.bin/custom-build-cli is lost; the human also keeps commands starting with node_modules/.bin/. The agent never changed command.ts.",
+      "mismatch": null
+    },
+    {
+      "id": "b5",
+      "tests": [
+        "test/util/parse-args.test.ts > parseArgs (positional indices)"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The test calls parseArgs with isStorePositions and expects positionalIndices in the result; the human adds this option to util/parse-args.ts, which the agent never changed (it worked around positions with argsFrom).",
+      "mismatch": "missing code",
+      "mismatch_note": "A unit test of a new internal parseArgs option, which the task text does not imply."
+    }
+  ]
+}

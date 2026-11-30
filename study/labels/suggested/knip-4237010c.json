@@ -1,0 +1,28 @@
+{
+  "task": "knip-4237010c",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-4237010c.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/util/npx.test.ts > npx --yes=false requires its executable provider",
+        "test/util/npx.test.ts > npx --no-yes requires its executable provider"
+      ],
+      "hunks": ["packages/knip/src/binaries/resolvers/npx.ts#2"],
+      "missing_code": false,
+      "evidence": "Both tests expect the binary without optional: true. The agent's opts line (#2) treats the call as no-install only for parsed.no or parsed.install === false; --yes=false and --no-yes set yes to false, so the binary stays optional. The human replaces that line with a check against the set --no, --no-install, --yes=false, --no-yes. The fix changes the agent's own line in #2.",
+      "mismatch": null,
+      "mismatch_note": "Debatable: the task says 'no-install flags'; npx documents --no as --yes=false, so --yes=false is a no-install flag, while --no-yes is the generic negated form."
+    },
+    {
+      "id": "b2",
+      "tests": ["test/util/npx.test.ts > npx no-install flags after the executable belong to the executable"],
+      "hunks": ["packages/knip/src/binaries/resolvers/npx.ts#2"],
+      "missing_code": false,
+      "evidence": "The test expects optional: true when a no-install flag comes after the executable (it belongs to the executable's own arguments). parseArgs reads flags anywhere in the words, so the agent's parsed.install === false in #2 also fires for a flag after the command, and the binary loses optional. The human stores positions (isStorePositions, a new line next to the agent's alias change in #1) and only looks at words before the first positional. The fix replaces the agent's opts line in #2; #1 (removing the no-install alias) matches the human and is not changed. Separate cause from b1: b1's flags come before the executable and are not recognised at all; here a recognised flag is read in the wrong place.",
+      "mismatch": null
+    }
+  ]
+}

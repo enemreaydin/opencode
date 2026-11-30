@@ -1,0 +1,81 @@
+{
+  "task": "knip-52511b59",
+  "status": "suggested by Claude Opus on 2026-11-30, pending the developer's review (accept / reject each bug)",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-52511b59.json",
+  "note": "Separated in a scratch copy of the recheck environment. The human's timer wrappers in load-config.ts, parse-configuration.ts, create-options.ts, plugins.ts and build.ts (without analyze.ts) fix both CLI tests on top of the agent's code (b1). The four performance.test.ts tests were split by cause on the agent's Performance.ts (2026-12-01): five fixes, each inserting new lines or changing lines the agent did not write except where stated: b2 getSnapshot, b3 memory samples recorded directly, b4a startRun and getProcessDurationInMs, b4b finalize stops the run clock, b5 µs format. All five together make the four tests pass; leaving out any one fails exactly the tests listed for it; alone, b3 fixes the memory test and b2 the clock-restart test.",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/cli/cli-performance.test.ts > Select plugin timings without enabling every performance timer",
+        "test/cli/cli-performance.test.ts > Measure configuration and analysis phases independently"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/graph/analyze.ts#1-#7 (the agent's analysis-phase timers; not needed for these tests)",
+      "missing_code": true,
+      "evidence": "The CLI tests expect timings for configuration loading (loadResolvedConfigFile and other config phases) and for plugin resolvers (resolve (Node.js)) when selected; the agent's output has only 'Total running time'. The human wraps those functions with timerify in util/load-config.ts, util/parse-configuration.ts, util/create-options.ts, plugins.ts and graph/build.ts; with those files alone (without analyze.ts) both tests pass on top of the agent's code. The agent never changed those files.",
+      "mismatch": "missing code",
+      "mismatch_note": "The task asks to cover analysis phases; configuration-loading timers and per-plugin timer selection are not mentioned."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/util/performance.test.ts > Restart the run clock when resetting measurements",
+        "test/util/performance.test.ts > Expose precise statistics without tying snapshots to mutable measurements"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "Both tests call perfObserver.getSnapshot() (TypeError: not a function), which returns processMs, durationMs, functions with count, meanMs and p95Ms, and a copy of the memory samples. The agent's reset() already restarts the run clock; the test fails only on the missing method. The fix adds a new method; no line the agent wrote needs to change. Probe (2026-12-01): adding getSnapshot alone fixes 'Restart the run clock'; 'Expose precise statistics' also needs b3 and b5.",
+      "mismatch": "missing code",
+      "mismatch_note": "'Make performance measurements reusable' does not name a snapshot API."
+    },
+    {
+      "id": "b3",
+      "tests": [
+        "test/util/performance.test.ts > Make Knip memory samples available immediately and ignore unrelated marks",
+        "test/util/performance.test.ts > Expose precise statistics without tying snapshots to mutable measurements"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/util/Performance.ts#3 (the agent's collectMemoryEntries, which only runs in finalize)",
+      "missing_code": true,
+      "evidence": "Memory samples reach the table only through the PerformanceObserver (asynchronously), so a sample read right after addMemoryMark is missing ('checkpoint' in the memory test, snapshot.memory[0] in the statistics test). The fix records the sample directly in addMemoryMark and stops the observer from collecting marks; both are existing code the agent did not change. Probe (2026-12-01): that change alone fixes the memory test; without it the statistics test fails even with every other fix.",
+      "mismatch": "missing code"
+    },
+    {
+      "id": "b4a",
+      "tests": [
+        "test/util/performance.test.ts > Separate process time from run time and stop timing before statistics are printed"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The test calls startRun() and getProcessDurationInMs(), which do not exist (TypeError on startRun). The fix adds the two methods; no line the agent wrote needs to change. Probe (2026-12-01): with every other fix in place, the test fails without them.",
+      "mismatch": "missing code",
+      "mismatch_note": "startRun and getProcessDurationInMs are names the task does not imply."
+    },
+    {
+      "id": "b4b",
+      "tests": [
+        "test/util/performance.test.ts > Separate process time from run time and stop timing before statistics are printed"
+      ],
+      "hunks": [
+        "packages/knip/src/util/Performance.ts#3"
+      ],
+      "missing_code": false,
+      "evidence": "After finalize() the run time must stay fixed (getCurrentDurationInMs equal before and after an await), and reset() must restart it. The agent's rewritten finalize() and reset() (#3) do not stop or restart the clock. Probe (2026-12-01): with every other fix in place, the test fails without this one; the fix inserts one line into finalize() and one into reset() and changes getCurrentDurationInMs, which the agent never touched. Borderline under rule 1: in the diff because finalize() and reset() are methods the agent rewrote (like 16d03f75 b2, a line added inside the agent's own block); missing code if an inserted line inside an existing method does not count as changing the agent's lines.",
+      "mismatch": "in-diff",
+      "mismatch_note": "The task text does not say that finalize stops the run clock."
+    },
+    {
+      "id": "b5",
+      "tests": [
+        "test/util/performance.test.ts > Expose precise statistics without tying snapshots to mutable measurements"
+      ],
+      "hunks": [],
+      "missing_code": true,
+      "evidence": "The functions table prints a 0.0008 ms mean as 0.00; the test expects 0.80µs. getTimerifiedFunctionsTable formats every column with twoFixed, existing code the agent did not change. Probe (2026-12-01): with every other fix in place, the statistics test fails without a sub-millisecond format in that table.",
+      "mismatch": "missing code",
+      "mismatch_note": "The task text does not mention a µs format."
+    }
+  ]
+}

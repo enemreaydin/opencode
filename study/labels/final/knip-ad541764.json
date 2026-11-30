@@ -1,0 +1,49 @@
+{
+  "task": "knip-ad541764",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-ad541764.json",
+  "note": "Separated in a scratch copy of the recheck environment: changing only the agent's metro-runtime condition to the human's fixes expo6 and nothing else; adding app.config.json to the agent's Expo Router config list fixes expo-router and nothing else; neither fixes the expo3 regression.",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/expo-router.test.ts > Find route entries with the Expo Router plugin"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/expo-router/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The fixture's config is app.config.json with the expo-router plugin root ./src/screens; the test expects src/app/unused.ts to be reported. The agent's new Expo Router plugin copies the Expo config list ['app.json', 'app.config.{ts,js}'], so app.config.json is not loaded, the root option is never read and the default src/app/** pattern makes src/app/unused.ts an entry. The human widens the Expo config list to app.config.{json,ts,js,mts,cts,mjs,cjs} and reuses it (expo.config) in the router plugin. Adding json to the agent's own list in #1 alone fixes the test.",
+      "mismatch": "in-diff",
+      "mismatch_note": "The parent's Expo plugin did not load app.config.json either; supporting it is not implied by separating the plugin.",
+      "decision": "accept",
+      "reason": "Adding json to the agent's own config list fixes it; the parent never loaded app.config.json and the task doesn't ask for it."
+    },
+    {
+      "id": "b2",
+      "tests": [
+        "test/plugins/expo6.test.ts > Find dependencies with the Expo plugin (6)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/expo/helpers.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The test expects @expo/metro-runtime to be reported as an unused dependency in a project that uses expo-router. The agent's helpers.ts#1 adds metro-runtime as a used dependency unless package.json main is 'expo-router/entry'; the human skips it also when the expo-router plugin is enabled (!options.enabledPlugins.includes('expo-router')). Changing only the agent's condition fixes expo6.",
+      "mismatch": "in-diff",
+      "mismatch_note": "The agent kept the parent's main-field condition; tying it to the enabled Expo Router plugin is a behaviour change the task does not name.",
+      "decision": "accept",
+      "reason": "The agent rewrote this line, so it is an agent line; tying metro-runtime to the router plugin is a change the task doesn't name. The expo3 regression stays in the separate list."
+    }
+  ],
+  "regressions": [
+    {
+      "test": "test/plugins/expo3.test.ts > Find dependencies with the Expo plugin (3)",
+      "note": "Not fail-to-pass (passes at the parent and with the human solution), so not a bug under rule (4). Its first assertion expects expo-router as an unlisted dependency of app.json. Likely cause (not probed): the agent moved the expo-router dependency input from the Expo plugin's config handling (reported under app.json) to the new plugin's resolve (reported under package.json). Neither b1's nor b2's fix changes it.",
+      "hunks": [
+        "packages/knip/src/plugins/expo/helpers.ts#1",
+        "packages/knip/src/plugins/expo-router/index.ts#1"
+      ]
+    }
+  ]
+}

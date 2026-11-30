@@ -1,0 +1,32 @@
+{
+  "task": "knip-a092e407",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-a092e407.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/infra/cache-entry-policy.test.ts > Cached files respect entry export policy changes"
+      ],
+      "hunks": [],
+      "alternative": "packages/knip/src/ProjectPrincipal.ts#2 (the agent's export-analysis policy in addEntryPath)",
+      "missing_code": true,
+      "evidence": "The test runs knip twice with the cache on and changes the entry export policy in between; the second run must report the export (0 !== 1). Cached file nodes do not record whether exports were skipped, so the cached result from the first run is reused. The human adds skipExports to FileNode (types/module-graph.ts, get-imports-and-exports.ts, util/module-graph.ts, build.ts) and has ProjectPrincipal.getCachedFile reuse a cached file only when its skipExports matches. The agent never touched the cache path; its ProjectPrincipal hunks change only addEntryPath and addEntryPaths.",
+      "mismatch": "missing code",
+      "mismatch_note": "The issue describes one run without the cache; invalidating cached files when the policy changes is not implied.",
+      "decision": "missing code",
+      "reason": "The fix is in the cache path, which the agent never touched; the issue describes a single run without the cache. The regression stays in the separate list."
+    }
+  ],
+  "regressions": [
+    {
+      "test": "test/entry/include-entry-exports-scripts.test.ts > Report unused exports in source files (skip for scripts and plugin entry files)",
+      "note": "Not fail-to-pass (passes at the parent and with the human solution), so not a bug under rule (4); reported separately. Two exports in script entry files are now reported (exports 2 instead of 0). The agent's build.ts#1 adds every user entry path with isUserDefined: true, which removes it from skipExportsAnalysis; the human does this only when the workspace has explicit (non-default) entry patterns, so script entries matched by default patterns keep their exports exempt.",
+      "hunks": [
+        "packages/knip/src/graph/build.ts#1",
+        "packages/knip/src/ProjectPrincipal.ts#2"
+      ]
+    }
+  ]
+}

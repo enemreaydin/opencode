@@ -1,0 +1,22 @@
+{
+  "task": "knip-98191a04",
+  "status": "reviewed by the developer on 2026-12-01",
+  "route": "suggestion: no failing hidden test has a changed line in its stack trace (EVALUATION_PLAN.md Changes 2026-11-28)",
+  "hidden_tests": "study/results/hidden-tests/knip-98191a04.json",
+  "bugs": [
+    {
+      "id": "b1",
+      "tests": [
+        "test/plugins/temporal.test.ts > Find workflows through the temporal plugin (production)"
+      ],
+      "hunks": [
+        "packages/knip/src/plugins/temporal/index.ts#1"
+      ],
+      "missing_code": false,
+      "evidence": "The non-production test passes; in production mode the workflow module is reported as an unused file and its @temporalio/workflow import as an unused dependency (dependencies 1, files 1, processed 4 instead of 5). The agent registers the workflow patterns as entry, which knip uses only outside production mode; the human registers them as production (src/workflows{,/index}.{js,cjs,mjs,ts,cts,mts}). Workflows run in the deployed worker, so they are production entries. The fix changes the agent's own line in its new plugin file (#1).",
+      "mismatch": null,
+      "decision": "accept",
+      "reason": "The agent registered workflows as entry instead of production; workflows run in the deployed worker, and production files go in production across knip's plugins."
+    }
+  ]
+}
