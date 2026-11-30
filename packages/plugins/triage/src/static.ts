@@ -17,9 +17,10 @@ export function staticSignals(input: {
   task: string
   parts: { name: string; input: unknown; output: string }[]
 }) {
+  // Only regular files, as static-signals.ts finalFiles: a symlink the agent added is skipped like a deleted file.
   const files = new Map(
     [...new Set(input.hunks.map((hunk) => hunk.file))]
-      .filter((file) => fs.existsSync(path.join(input.root, file)))
+      .filter((file) => fs.lstatSync(path.join(input.root, file), { throwIfNoEntry: false })?.isFile())
       .map((file) => [file, fs.readFileSync(path.join(input.root, file), "utf8")]),
   )
   const seen = seenBySession(input.parts)

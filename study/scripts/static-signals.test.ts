@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { parseHunks, type Hunk } from "./diff-hunks"
-import { definedNames, expandBraces, extractTargets, grounding, outOfScope, seenBySession, taskFunctions, toolCalls } from "./static-signals"
+import fs from "fs"
+import os from "os"
+import path from "path"
+import { definedNames, expandBraces, extractTargets, finalFiles, grounding, outOfScope, seenBySession, taskFunctions, toolCalls } from "./static-signals"
 
 const RAILWAY = `import { hasDependency } from '../../util/plugin.ts';
 import type { RailwayConfig } from './types.ts';
@@ -117,5 +120,39 @@ describe("toolCalls", () => {
       { name: "grep", input: { name: "grep" }, output: "grep output" },
       { name: "edit", input: { name: "edit" }, output: "edit output" },
     ])
+  })
+})
+
+describe("finalFiles", () => {
+  test("reads regular files after the patch and skips a symlink to a folder and a deleted file", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-files-"))
+    const source = path.join(dir, "source")
+    const git = (cwd: string, ...args: string[]) =>
+      Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.symlinks=true", ...args], { cwd, stdout: "pipe", stderr: "pipe" })
+    fs.mkdirSync(source)
+    fs.writeFileSync(path.join(source, "a.ts"), "export const a = 1\n")
+    fs.writeFileSync(path.join(source, "gone.ts"), "export const gone = 1\n")
+    git(source, "init", "-q")
+    git(source, "add", ".")
+    git(source, "commit", "-q", "-m", "parent")
+    const parent = git(source, "rev-parse", "HEAD").stdout.toString().trim()
+    // The agent's change, as in knip-a75309ed: edit a.ts, delete gone.ts, add the pkg/base folder and link
+    // node_modules/@x/base to it.
+    fs.writeFileSync(path.join(source, "a.ts"), "export const a = 2\n")
+    fs.rmSync(path.join(source, "gone.ts"))
+    fs.mkdirSync(path.join(source, "pkg", "base"), { recursive: true })
+    fs.writeFileSync(path.join(source, "pkg", "base", "tsconfig.json"), "{}\n")
+    fs.mkdirSync(path.join(source, "node_modules", "@x"), { recursive: true })
+    fs.symlinkSync("../../pkg/base", path.join(source, "node_modules", "@x", "base"))
+    git(source, "add", "-A", "-f")
+    const patch = path.join(dir, "diff.patch")
+    fs.writeFileSync(patch, git(source, "diff", "--binary", "--cached", parent).stdout)
+    git(source, "reset", "-q", "--hard", parent)
+    const files = finalFiles(source, parent, patch, ["a.ts", "gone.ts", "node_modules/@x/base", "pkg/base/tsconfig.json"])
+    expect([...files.entries()]).toEqual([
+      ["a.ts", "export const a = 2\n"],
+      ["pkg/base/tsconfig.json", "{}\n"],
+    ])
+    fs.rmSync(dir, { recursive: true, force: true })
   })
 })

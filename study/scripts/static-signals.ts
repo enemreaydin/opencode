@@ -230,8 +230,9 @@ async function main() {
 }
 
 // The agent's final version of each changed file: the parent's version with diff.patch applied, in a scratch repo
-// (no install needed).
-function finalFiles(source: string, parent: string, patch: string, files: string[]) {
+// (no install needed). Only regular files are read: a symlink the agent added (knip-a75309ed links a fixture's
+// node_modules entry to a folder) is skipped, like a deleted file (Changes 2026-11-30).
+export function finalFiles(source: string, parent: string, patch: string, files: string[]) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "static-signals-"))
   git(dir, "init", "-q")
   for (const file of files) {
@@ -241,7 +242,9 @@ function finalFiles(source: string, parent: string, patch: string, files: string
     fs.writeFileSync(path.join(dir, file), content.stdout)
   }
   git(dir, "apply", "--binary", patch)
-  const result = new Map(files.filter((file) => fs.existsSync(path.join(dir, file))).map((file) => [file, fs.readFileSync(path.join(dir, file), "utf8")]))
+  const result = new Map(
+    files.filter((file) => fs.lstatSync(path.join(dir, file), { throwIfNoEntry: false })?.isFile()).map((file) => [file, fs.readFileSync(path.join(dir, file), "utf8")]),
+  )
   fs.rmSync(dir, { recursive: true, force: true })
   return result
 }
