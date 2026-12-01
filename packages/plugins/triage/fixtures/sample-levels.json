@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generated_at": "2026-11-29T19:19:23.765Z",
-  "sample": "Made-up data with one hunk per color level. Not a real session.",
+  "sample": "Made-up data spanning the color scale. Not a real session.",
   "session": {
     "id": "ses_sample_levels",
     "title": "Signed uploads",
@@ -14,13 +14,12 @@
   },
   "task": "Uploads should request a signed URL first when `signed` is set, and retries should back off.",
   "weights": {
-    "critical": [
-      "ungrounded_identifier"
-    ],
+    "critical": [],
     "weights": {
-      "not_executed": 1,
-      "only_agent_tests": 1,
-      "out_of_scope": 1
+      "ungrounded_identifier": 0.19110638634968735,
+      "not_executed": 1.2276832840983445,
+      "only_agent_tests": 2.1862067795957723,
+      "out_of_scope": 0.6337237600891445
     },
     "reported_only": [
       "churn"
@@ -61,6 +60,175 @@
     "duration_s": 9
   },
   "source": [
+    {
+      "id": "src/upload.ts#2",
+      "file": "src/upload.ts",
+      "index": 2,
+      "context": "export function retryDelay(attempt: number) {",
+      "old_start": 40,
+      "new_start": 44,
+      "added": 3,
+      "removed": 1,
+      "lines": [
+        {
+          "type": "del",
+          "old": 40,
+          "new": null,
+          "text": "  return 2 ** attempt * 100"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 44,
+          "text": "  if (attempt <= 0) return 0"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 45,
+          "text": "  const base = Math.min(2 ** attempt * 100, MAX_DELAY)"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 46,
+          "text": "  return base + Math.floor(Math.random() * 50)"
+        },
+        {
+          "type": "ctx",
+          "old": 41,
+          "new": 47,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 1,
+        "only_agent_tests": 1,
+        "out_of_scope": 1
+      },
+      "coverage": {
+        "executable_added_lines": 3,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 44,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 45,
+            "existing": 0,
+            "agent_tests": 2,
+            "agent_ran": 2
+          },
+          {
+            "line": 46,
+            "existing": 0,
+            "agent_tests": 0,
+            "agent_ran": 0
+          }
+        ]
+      },
+      "identifiers": [
+        {
+          "name": "MAX_DELAY",
+          "line": 45,
+          "kind": "property",
+          "status": "grounded: existing code"
+        }
+      ],
+      "scope_reason": "changes existing lines in a file the task does not name",
+      "group": 0,
+      "rank": 1,
+      "tied": 1,
+      "score": 4.047613823783261,
+      "critical": false,
+      "heat": 0.9549141304743742,
+      "level": "fired"
+    },
+    {
+      "id": "src/limits.ts#1",
+      "file": "src/limits.ts",
+      "index": 1,
+      "context": "export const MAX_FILES = 20",
+      "old_start": 3,
+      "new_start": 3,
+      "added": 2,
+      "removed": 2,
+      "lines": [
+        {
+          "type": "del",
+          "old": 3,
+          "new": null,
+          "text": "export const MAX_SIZE = 10 * 1024 * 1024"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 3,
+          "text": "export const MAX_SIZE = 25 * 1024 * 1024"
+        },
+        {
+          "type": "ctx",
+          "old": 4,
+          "new": 4,
+          "text": "export function fits(file: File) {"
+        },
+        {
+          "type": "del",
+          "old": 5,
+          "new": null,
+          "text": "  return file.size < MAX_SIZE"
+        },
+        {
+          "type": "add",
+          "old": null,
+          "new": 5,
+          "text": "  return file.size <= MAX_SIZE"
+        },
+        {
+          "type": "ctx",
+          "old": 6,
+          "new": 6,
+          "text": "}"
+        }
+      ],
+      "signals": {
+        "ungrounded_identifier": 0,
+        "not_executed": 0,
+        "only_agent_tests": 1,
+        "out_of_scope": 1
+      },
+      "coverage": {
+        "executable_added_lines": 2,
+        "file_loaded": true,
+        "lines": [
+          {
+            "line": 3,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          },
+          {
+            "line": 5,
+            "existing": 0,
+            "agent_tests": 1,
+            "agent_ran": 1
+          }
+        ]
+      },
+      "identifiers": [],
+      "scope_reason": "changes existing lines in a file the task does not name",
+      "group": 0,
+      "rank": 2,
+      "tied": 1,
+      "score": 2.8199305396849166,
+      "critical": false,
+      "heat": 0.6652787633738318,
+      "level": "fired"
+    },
     {
       "id": "src/upload.ts#1",
       "file": "src/upload.ts",
@@ -178,178 +346,12 @@
       ],
       "scope_reason": "only adds lines",
       "group": 0,
-      "rank": 1,
-      "tied": 1,
-      "score": 1,
-      "critical": true,
-      "level": "critical"
-    },
-    {
-      "id": "src/upload.ts#2",
-      "file": "src/upload.ts",
-      "index": 2,
-      "context": "export function retryDelay(attempt: number) {",
-      "old_start": 40,
-      "new_start": 44,
-      "added": 3,
-      "removed": 1,
-      "lines": [
-        {
-          "type": "del",
-          "old": 40,
-          "new": null,
-          "text": "  return 2 ** attempt * 100"
-        },
-        {
-          "type": "add",
-          "old": null,
-          "new": 44,
-          "text": "  if (attempt <= 0) return 0"
-        },
-        {
-          "type": "add",
-          "old": null,
-          "new": 45,
-          "text": "  const base = Math.min(2 ** attempt * 100, MAX_DELAY)"
-        },
-        {
-          "type": "add",
-          "old": null,
-          "new": 46,
-          "text": "  return base + Math.floor(Math.random() * 50)"
-        },
-        {
-          "type": "ctx",
-          "old": 41,
-          "new": 47,
-          "text": "}"
-        }
-      ],
-      "signals": {
-        "ungrounded_identifier": 0,
-        "not_executed": 1,
-        "only_agent_tests": 1,
-        "out_of_scope": 1
-      },
-      "coverage": {
-        "executable_added_lines": 3,
-        "file_loaded": true,
-        "lines": [
-          {
-            "line": 44,
-            "existing": 0,
-            "agent_tests": 2,
-            "agent_ran": 2
-          },
-          {
-            "line": 45,
-            "existing": 0,
-            "agent_tests": 2,
-            "agent_ran": 2
-          },
-          {
-            "line": 46,
-            "existing": 0,
-            "agent_tests": 0,
-            "agent_ran": 0
-          }
-        ]
-      },
-      "identifiers": [
-        {
-          "name": "MAX_DELAY",
-          "line": 45,
-          "kind": "property",
-          "status": "grounded: existing code"
-        }
-      ],
-      "scope_reason": "changes existing lines in a file the task does not name",
-      "group": 0,
-      "rank": 2,
-      "tied": 1,
-      "score": 3,
-      "critical": false,
-      "level": "score3"
-    },
-    {
-      "id": "src/limits.ts#1",
-      "file": "src/limits.ts",
-      "index": 1,
-      "context": "export const MAX_FILES = 20",
-      "old_start": 3,
-      "new_start": 3,
-      "added": 2,
-      "removed": 2,
-      "lines": [
-        {
-          "type": "del",
-          "old": 3,
-          "new": null,
-          "text": "export const MAX_SIZE = 10 * 1024 * 1024"
-        },
-        {
-          "type": "add",
-          "old": null,
-          "new": 3,
-          "text": "export const MAX_SIZE = 25 * 1024 * 1024"
-        },
-        {
-          "type": "ctx",
-          "old": 4,
-          "new": 4,
-          "text": "export function fits(file: File) {"
-        },
-        {
-          "type": "del",
-          "old": 5,
-          "new": null,
-          "text": "  return file.size < MAX_SIZE"
-        },
-        {
-          "type": "add",
-          "old": null,
-          "new": 5,
-          "text": "  return file.size <= MAX_SIZE"
-        },
-        {
-          "type": "ctx",
-          "old": 6,
-          "new": 6,
-          "text": "}"
-        }
-      ],
-      "signals": {
-        "ungrounded_identifier": 0,
-        "not_executed": 0,
-        "only_agent_tests": 1,
-        "out_of_scope": 1
-      },
-      "coverage": {
-        "executable_added_lines": 2,
-        "file_loaded": true,
-        "lines": [
-          {
-            "line": 3,
-            "existing": 0,
-            "agent_tests": 1,
-            "agent_ran": 1
-          },
-          {
-            "line": 5,
-            "existing": 0,
-            "agent_tests": 1,
-            "agent_ran": 1
-          }
-        ]
-      },
-      "identifiers": [],
-      "scope_reason": "changes existing lines in a file the task does not name",
-      "group": 0,
       "rank": 3,
       "tied": 1,
-      "score": 2,
+      "score": 1.4187896704480318,
       "critical": false,
-      "level": "score2"
+      "heat": 0.33472123662616815,
+      "level": "fired"
     },
     {
       "id": "src/progress.ts#1",
@@ -445,9 +447,10 @@
       "group": 0,
       "rank": 4,
       "tied": 1,
-      "score": 1,
+      "score": 1.2276832840983445,
       "critical": false,
-      "level": "score1"
+      "heat": 0.28963536710054233,
+      "level": "fired"
     },
     {
       "id": "src/types.ts#1",
@@ -505,6 +508,7 @@
       "tied": 1,
       "score": 0,
       "critical": false,
+      "heat": 0,
       "level": "nodata"
     },
     {
@@ -557,6 +561,7 @@
       "tied": 1,
       "score": 0,
       "critical": false,
+      "heat": 0,
       "level": "nodata"
     }
   ],

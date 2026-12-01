@@ -3,12 +3,17 @@ import fs from "fs"
 import path from "path"
 import { isSourceHunk, parseHunks } from "../../../../study/scripts/diff-hunks.ts"
 import { repoNamed, type Repo } from "../../../../study/scripts/repos.ts"
-import weights from "../../../../study/weights.json" with { type: "json" }
+import learned from "../../../../study/weights-learned.json" with { type: "json" }
+import preregistered from "../../../../study/weights.json" with { type: "json" }
 import { coverageSignals } from "./coverage.ts"
 import { agentDiff, displayHunks } from "./diff.ts"
 import { rank, type Report } from "./report.ts"
 import { sessionInputs, type SessionMessages } from "./session.ts"
 import { staticSignals } from "./static.ts"
+
+// The review order uses the learned weights (developer decision 2026-12-01, EVALUATION_PLAN.md Changes); which signals
+// are exploratory or reported only still comes from the pre-registered weights.json.
+const weights = { critical: learned.critical, weights: learned.weights, reported_only: preregistered.reported_only, exploratory: preregistered.exploratory }
 
 export type TestRule = {
   testRoot: string

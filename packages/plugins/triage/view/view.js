@@ -31,22 +31,37 @@ const SIGNALS = [
       "The hunk changes existing lines (not only adds) in a file the task does not name and that contains none of the functions the task names.",
   },
 ]
-const LEVELS = {
-  critical: "Critical",
-  score3: "Score 3",
-  score2: "Score 2",
-  score1: "Score 1",
-  score0: "Score 0",
-  nodata: "No data",
+// Color (developer decision 2026-12-01): a continuous scale over hunk.heat, the risk score over the highest possible
+// one (report.ts). 0 is gray; above 0 runs from light amber to deep red, interpolated in OKLCH so equal steps look
+// equal. Lightness only falls along the scale, so a higher score is never lighter. No data is striped gray (CSS).
+const AMBER = [0.8, 0.14, 78]
+const RED = [0.45, 0.17, 27]
+const GRAY = [138, 151, 168]
+
+function heatRgb(t) {
+  const [L, C, h] = AMBER.map((value, index) => value + (RED[index] - value) * t)
+  const a = C * Math.cos((h * Math.PI) / 180)
+  const b = C * Math.sin((h * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ]
+  return linear.map((x) => Math.round(255 * Math.min(1, Math.max(0, x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055))))
 }
-const LEGEND = [
-  ["critical", "Critical signal"],
-  ["score3", "Score 3"],
-  ["score2", "Score 2"],
-  ["score1", "Score 1"],
-  ["score0", "Nothing fired"],
-  ["nodata", "No data"],
-]
+
+// Sets the --lvl color the stylesheet uses for a hunk's strip segment, card edge, chip and diff tint.
+function tone(hunk) {
+  const rgb = hunk.level === "fired" ? heatRgb(hunk.heat) : GRAY
+  return `--lvl:rgb(${rgb});--lvl-rgb:${rgb}`
+}
+
+function scoreText(hunk) {
+  return hunk.level === "nodata" ? "No data" : hunk.score.toFixed(2)
+}
 
 const app = document.getElementById("app")
 const report = await fetch("/triage.json")
@@ -126,7 +141,7 @@ function budgetPanel() {
     <div class="dist"><div class="dist-track">${hunks
       .map(
         (hunk, index) =>
-          `<button class="seg lvl-${hunk.level}" data-seg="${index}" style="flex:${sizes[index]} 1 0" title="#${hunk.rank} ${esc(hunk.file)} · ${LEVELS[hunk.level]} · ${plural(sizes[index], "line")}"></button>`,
+          `<button class="seg lvl-${hunk.level}" data-seg="${index}" style="flex:${sizes[index]} 1 0;${tone(hunk)}" title="#${hunk.rank} ${esc(hunk.file)} · score ${scoreText(hunk)} · ${plural(sizes[index], "line")}"></button>`,
       )
       .join("")}<span class="threshold" id="threshold"></span></div></div>
     <div class="readout">
@@ -151,7 +166,7 @@ function rosterPanel() {
     const on = report.computed[signal.key]
     const role = report.weights.critical.includes(signal.key)
       ? '<span class="role critical">critical</span>'
-      : `<span class="role">weight ${report.weights.weights[signal.key]}</span>`
+      : `<span class="role">weight ${report.weights.weights[signal.key].toFixed(2)}</span>`
     return `<div class="roster-row${on ? "" : " off"}"><span class="mark${on ? " on" : " na"}"></span><span>${signal.name}</span>${on ? role : '<span class="role">not computed</span>'}</div>`
   })
   const extra = [...report.weights.exploratory.map((key) => [key, "exploratory"]), ...report.weights.reported_only.map((key) => [key, "reported only"])]
@@ -160,28 +175,31 @@ function rosterPanel() {
     <div class="roster">${rows.join("")}${extra
       .map(([key, role]) => `<div class="roster-row off"><span class="mark na"></span><span>${esc(title(key))}</span><span class="role">${role}</span></div>`)
       .join("")}</div>
-    <div class="roster-note">A critical signal puts a hunk first, whatever its score. The other signals add their weight. Markdown and .github/ hunks come after all code hunks unless critical. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
+    <div class="roster-note">${report.weights.critical.length ? "A critical signal puts a hunk first, whatever its score. The other signals add their weight." : "Each signal that fires adds its weight; the weights were learned on the study's development tasks."} Markdown and .github/ hunks come after all code hunks${report.weights.critical.length ? " unless critical" : ""}. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
   </section>`
 }
 
 function legendPanel() {
+  const stops = [0, 0.25, 0.5, 0.75, 1].map((t) => `rgb(${heatRgb(t)}) ${t * 100}%`).join(", ")
   return `<section class="panel"><div class="panel-title">Review priority</div>
-    <div class="legend">${LEGEND.map(([level, label]) => `<span class="lvl-${level}"><i></i>${label}</span>`).join("")}</div>
+    <div class="heat-bar" style="background:linear-gradient(90deg, ${stops})"></div>
+    <div class="heat-scale num"><span>score above 0</span><b>look here first</b></div>
+    <div class="legend"><span class="lvl-none" style="${tone({ level: "none" })}"><i></i>Nothing fired</span><span class="lvl-nodata"><i></i>No data</span></div>
     <div class="roster-note">No data: nothing fired, and at least one signal could not be measured (for example no executable added line).</div>
   </section>`
 }
 
 // Review groups come from /triage (study metrics.ts reviewGroup); the page only marks where the non-code group starts.
 function groupDivider() {
-  return `<div class="group-divider"><span>Non-code: Markdown and .github/</span><small>Read after every code hunk. A critical signal keeps a hunk with the code.</small></div>`
+  return `<div class="group-divider"><span>Non-code: Markdown and .github/</span><small>Read after every code hunk.${report.weights.critical.length ? " A critical signal keeps a hunk with the code." : ""}</small></div>`
 }
 
 function card(hunk, index) {
   const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
-  return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}">
+  return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}" style="${tone(hunk)}">
     <button class="hunk-head" data-toggle="${index}">
       <span class="rank num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</span>
-      <span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span>
+      <span class="chip-lvl lvl-${hunk.level}" title="Risk score">${scoreText(hunk)}</span>
       <span class="path">${pathHtml(hunk.file)}</span>
       <span class="range">${range(hunk)}</span>
       ${hunk.group === 1 ? '<span class="sig group">non-code</span>' : ""}
@@ -234,11 +252,11 @@ function inspector(index) {
   if (!hunk) return '<div class="panel"><div class="empty">Nothing to review.</div></div>'
   const computed = SIGNALS.filter((signal) => report.computed[signal.key]).length
   const reviewed = state.reviewed.has(hunk.id)
-  return `<div class="panel lvl-${hunk.level}">
+  return `<div class="panel lvl-${hunk.level}" style="${tone(hunk)}">
     <div class="insp-top"><b>Evidence</b><span class="muted num">${index + 1} of ${hunks.length} in order</span></div>
     <div class="insp-rank">
       <div class="big num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</div>
-      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}${hunk.group === 1 ? " · non-code, read after code" : ""}</div>
+      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${scoreText(hunk)}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score.toFixed(2)} of ${maxScore.toFixed(2)}${hunk.group === 1 ? " · non-code, read after code" : ""}</div>
     </div>
     <div class="heat" title="Signals: fired, not fired, no data">${SIGNALS.map((signal) => {
       const value = hunk.signals[signal.key]
@@ -265,7 +283,7 @@ function signalRow(hunk, signal, index) {
   const chips = value === 1 ? lineChips(hunk, signal.key, index) : ""
   return `<div class="sigrow${value === 1 ? " fired" : ""}${na ? " na" : ""}">
     <span class="mark${value === 1 ? " on" : na ? " na" : ""}"></span>
-    <span class="name">${signal.name}${critical ? '<span class="tag">CRITICAL</span>' : `<em>weight ${report.weights.weights[signal.key]}</em>`}</span>
+    <span class="name">${signal.name}${critical ? '<span class="tag">CRITICAL</span>' : `<em>weight ${report.weights.weights[signal.key].toFixed(2)}</em>`}</span>
     <span class="verdict">${verdict(hunk, signal.key, value, computed)}</span>
     ${chips}
     ${signal.key === "ungrounded_identifier" && computed ? namesTable(hunk) : ""}
