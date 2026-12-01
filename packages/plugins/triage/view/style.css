@@ -1,5 +1,5 @@
-/* Thermal view. Color carries the review priority only (developer decision 2026-11-29): red = a critical signal,
-   orange = score 2-3 (3 more reddish), amber = score 1, gray = score 0, striped gray = no data. */
+/* Thermal view. Color carries the review priority only (developer decision 2026-12-01): view.js sets --lvl per hunk on
+   a continuous scale from light amber to deep red by risk score; gray = nothing fired, striped gray = no data. */
 :root {
   --canvas: #f2f4f7;
   --well: #e8ecf1;
@@ -22,11 +22,6 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --stripes: repeating-linear-gradient(135deg, #b4bfcc 0 3px, #dfe5ec 3px 6px);
 }
-.lvl-critical { --lvl: var(--critical); --lvl-rgb: 200, 62, 43; }
-.lvl-score3 { --lvl: var(--score3); --lvl-rgb: 196, 86, 26; }
-.lvl-score2 { --lvl: var(--score2); --lvl-rgb: 217, 129, 42; }
-.lvl-score1 { --lvl: var(--score1); --lvl-rgb: 201, 160, 50; }
-.lvl-score0 { --lvl: var(--score0); --lvl-rgb: 138, 151, 168; }
 .lvl-nodata { --lvl: var(--score0); --lvl-rgb: 138, 151, 168; }
 
 * { box-sizing: border-box; }
@@ -143,6 +138,9 @@ input[type="range"].slider::-moz-range-thumb { width: 16px; height: 22px; border
 .legend span { display: flex; align-items: center; gap: 6px; }
 .legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--lvl); flex: none; }
 .legend .lvl-nodata i { background: var(--stripes); }
+.heat-bar { height: 10px; border-radius: 2px; margin-top: 10px; }
+.heat-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--ink-3); }
+.heat-scale b { color: var(--ink); font-weight: 600; }
 
 /* Stream of ranked hunks */
 .stream-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
@@ -162,7 +160,7 @@ input[type="range"].slider::-moz-range-thumb { width: 16px; height: 22px; border
 .hunk-head:hover { background: rgba(232, 236, 241, 0.85); }
 .rank { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; min-width: 28px; display: inline-flex; align-items: baseline; gap: 4px; }
 .rank small { font-weight: 500; font-size: 10.5px; color: var(--ink-3); letter-spacing: 0; }
-.chip-lvl { font-size: 11px; font-weight: 600; color: var(--lvl); background: rgba(var(--lvl-rgb), 0.11); border: 1px solid rgba(var(--lvl-rgb), 0.35); border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
+.chip-lvl { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); background: rgba(var(--lvl-rgb), 0.22); border: 1px solid var(--lvl); border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
 .chip-lvl.lvl-nodata { color: var(--ink-3); background: repeating-linear-gradient(135deg, rgba(138, 151, 168, 0.16) 0 3px, transparent 3px 6px); border-style: dashed; }
 .path { font-size: 12px; color: var(--ink-3); min-width: 0; display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .path .dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--ink-4); }

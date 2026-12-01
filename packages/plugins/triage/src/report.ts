@@ -9,9 +9,10 @@ export type SignalName = (typeof SIGNALS)[number]
 // 1 fired, 0 computed and not fired, null no data (for example a hunk with no executable added line).
 const Signal = Schema.NullOr(Schema.Literals([0, 1]))
 
-// Colors (developer decision 2026-11-29): red only for a critical signal, orange for score 2-3 (3 more reddish), amber
-// for 1, gray for 0, striped gray for "no data" (score 0 with at least one scored signal that has no data).
-export const Level = Schema.Literals(["critical", "score3", "score2", "score1", "score0", "nodata"])
+// Colors (developer decision 2026-12-01): a continuous scale from `heat` instead of levels. "fired": at least one
+// signal fired (amber to deep red by heat); "none": nothing fired (gray); "nodata": nothing fired and at least one
+// scored signal could not be measured (striped gray).
+export const Level = Schema.Literals(["fired", "none", "nodata"])
 export type Level = typeof Level.Type
 
 const DiffLine = Schema.Struct({
@@ -46,6 +47,8 @@ export const SourceHunk = Schema.Struct({
   // Weighted sum of the non-critical signals that fired; `critical` is kept separate (CLAUDE.md "Scoring").
   score: Schema.Number,
   critical: Schema.Boolean,
+  // 0 to 1: the risk score over the highest possible one; the view's color. It follows the review order within a group.
+  heat: Schema.Number,
   level: Level,
   signals: Schema.Struct({
     ungrounded_identifier: Signal,
@@ -137,7 +140,7 @@ export type Report = typeof Report.Type
 export const decodeReport = Schema.decodeUnknownSync(Report)
 
 type Weights = Report["weights"]
-type Unranked = Omit<SourceHunk, "group" | "rank" | "tied" | "score" | "critical" | "level">
+type Unranked = Omit<SourceHunk, "group" | "rank" | "tied" | "score" | "critical" | "heat" | "level">
 
 // Review order as study/scripts/metrics.ts order: the code group first (reviewGroup), then riskScore (critical first,
 // then the weighted sum), highest first. Ties keep file order and share a rank; the evaluation instead averages over
@@ -145,6 +148,8 @@ type Unranked = Omit<SourceHunk, "group" | "rank" | "tied" | "score" | "critical
 export function rank(hunks: Unranked[], weights: Weights): SourceHunk[] {
   // riskScore takes mutable arrays; the decoded report's are readonly.
   const scoring = { critical: [...weights.critical], weights: weights.weights }
+  // Every signal fired. Without a critical signal (weights-learned.json) this is the sum of the weights.
+  const highest = riskScore(Object.fromEntries(SIGNALS.map((name) => [name, 1])), scoring)
   const scored = hunks.map((hunk) => {
     const signals = Object.fromEntries(SIGNALS.map((name) => [name, hunk.signals[name] ?? 0]))
     const critical = weights.critical.some((name) => signals[name] === 1)
@@ -163,14 +168,12 @@ export function rank(hunks: Unranked[], weights: Weights): SourceHunk[] {
       tied: all.filter((other) => before(other, item) === 0).length,
       score: item.score,
       critical: item.critical,
-      level: level(item.critical, item.score, item.missing),
+      heat: item.risk / highest,
+      level: level(item.risk, item.missing),
     }))
 }
 
-function level(critical: boolean, score: number, missing: boolean): Level {
-  if (critical) return "critical"
-  if (score >= 3) return "score3"
-  if (score >= 2) return "score2"
-  if (score >= 1) return "score1"
-  return missing ? "nodata" : "score0"
+function level(risk: number, missing: boolean): Level {
+  if (risk > 0) return "fired"
+  return missing ? "nodata" : "none"
 }

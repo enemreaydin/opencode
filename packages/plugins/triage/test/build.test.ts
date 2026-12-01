@@ -56,9 +56,9 @@ test("the report ranks source hunks by static signals and shows tests unranked",
     }),
   )
   expect(report.source.map((hunk) => [hunk.id, hunk.level, hunk.signals.ungrounded_identifier, hunk.signals.out_of_scope])).toEqual([
-    ["src/config.ts#1", "critical", 1, 1],
+    ["src/config.ts#1", "fired", 1, 1],
     // An object key the agent wrote counts as a target; definedNames covers declarations (types, variables), not keys.
-    ["src/limits.ts#1", "critical", 1, 0],
+    ["src/limits.ts#1", "fired", 1, 0],
   ])
   expect(report.source[0].identifiers.find((name) => name.name === "APP_LISTEN_PORT")?.status).toBe("ungrounded")
   expect(report.source[1].identifiers.find((name) => name.name === "maxBody")?.status).toBe("ungrounded")
