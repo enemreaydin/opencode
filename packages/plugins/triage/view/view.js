@@ -131,7 +131,7 @@ function budgetPanel() {
       .join("")}<span class="threshold" id="threshold"></span></div></div>
     <div class="readout">
       <div class="readout-row"><span><b id="lines-in" class="num">0</b> of ${total} changed source lines</span><span class="muted num" id="hunks-in"></span></div>
-      <div class="readout-row"><span class="muted">Reviewed in budget</span><span class="num" id="reviewed-in"></span></div>
+      <div class="readout-row"><span class="muted">Reviewed</span><span class="num" id="reviewed-in"></span></div>
       <div class="progress"><i id="reviewed-bar"></i></div>
       <div class="cut-note" id="cut-note"></div>
     </div>
@@ -185,10 +185,13 @@ function card(hunk, index) {
       <span class="path">${pathHtml(hunk.file)}</span>
       <span class="range">${range(hunk)}</span>
       ${hunk.group === 1 ? '<span class="sig group">non-code</span>' : ""}
-      ${fired.map((signal) => `<span class="sig${report.weights.critical.includes(signal.key) ? " critical" : ""}">${signal.pill}</span>`).join("")}
       <span class="head-right"><span class="done-stamp">✓ Reviewed</span><span class="stat">+${hunk.added} −${hunk.removed}</span><span class="state"></span></span>
     </button>
-    <div class="peek"><span>${fired.length ? plural(fired.length, "signal") + " fired" : hunk.level === "nodata" ? "No data" : "No signal fired"} · ${plural(sizes[index], "changed line")}</span><u>Open</u></div>
+    <div class="peek"><ul class="why">${
+      fired.length
+        ? fired.map((signal) => `<li class="${report.weights.critical.includes(signal.key) ? "critical" : ""}">${why(hunk, signal.key)}</li>`).join("")
+        : `<li class="quiet">${hunk.level === "nodata" ? noData(hunk) : "No signal fired."}</li>`
+    }</ul><button class="peek-open" data-toggle="${index}">Open</button></div>
     <div class="hunk-body">${hunk.coverage ? gutterKey() : ""}<div class="diff-scroll">${diffTable(hunk, `r-${index}`, hotLines(hunk))}</div></div>
   </article>`
 }
@@ -283,18 +286,46 @@ function signalRow(hunk, signal, index) {
 function verdict(hunk, key, value, computed) {
   if (!computed) return "Not computed for this run."
   if (value === null) return hunk.coverage ? "No data." : "No data: no executable added line."
-  if (key === "out_of_scope") return `${value === 1 ? "Fired" : "Not fired"}: ${esc(hunk.scope_reason)}.`
-  if (value === 0) {
-    if (key === "ungrounded_identifier")
-      return hunk.identifiers.length ? `Not fired: all ${plural(hunk.identifiers.length, "name")} found in what the agent saw or defined.` : "Not fired: no target names on the added lines."
-    return "Not fired."
-  }
+  if (value === 1) return why(hunk, key)
+  if (key === "out_of_scope") return `Not fired: ${esc(hunk.scope_reason)}.`
+  if (key === "ungrounded_identifier")
+    return hunk.identifiers.length ? `Not fired: all ${plural(hunk.identifiers.length, "name")} found in what the agent saw or defined.` : "Not fired: no target names on the added lines."
+  return "Not fired."
+}
+
+// One plain sentence for a fired signal, naming the lines or names that made it fire.
+function why(hunk, key) {
+  const coverage = hunk.coverage?.lines ?? []
   if (key === "ungrounded_identifier") {
-    const count = hunk.identifiers.filter((name) => name.status === "ungrounded").length
-    return `Fired: ${plural(count, "name")} appear${count === 1 ? "s" : ""} in nothing the agent saw.`
+    const names = [...new Set(hunk.identifiers.filter((name) => name.status === "ungrounded").map((name) => name.name))]
+    const shown = names.slice(0, 3).map((name) => `<code>${esc(name)}</code>`).join(", ") + (names.length > 3 ? ` and ${names.length - 3} more` : "")
+    return `The agent wrote ${names.length === 1 ? "a name" : "names"} it never saw in your messages, its tool outputs or the existing code: ${shown}.`
   }
-  if (key === "not_executed") return "Fired: these added lines never ran in the tests the agent ran."
-  return "Fired: these added lines ran only in the agent's own tests."
+  if (key === "not_executed") {
+    const lines = coverage.filter((line) => line.agent_ran === 0).map((line) => line.line)
+    if (lines.length > 1 && lines.length === coverage.length)
+      return `None of its ${lines.length} executable added lines ran in any test the agent ran (${lineList(lines).replace(/^Lines /, "lines ")}).`
+    return `${lineList(lines)} never ran in any test the agent ran${coverage.length > 1 ? ` (${lines.length} of ${coverage.length} executable added lines)` : ""}.`
+  }
+  if (key === "only_agent_tests") {
+    const lines = coverage.filter((line) => line.agent_tests > 0 && line.existing === 0).map((line) => line.line)
+    return `${lineList(lines)} ran only in tests the agent wrote or changed itself; no test that existed before reaches ${lines.length === 1 ? "it" : "them"}.`
+  }
+  return "It changes existing lines in a file the task does not mention."
+}
+
+function noData(hunk) {
+  const missing = SIGNALS.filter((signal) => signal.key in report.weights.weights && (hunk.signals[signal.key] === null || !report.computed[signal.key]))
+  if (missing.some((signal) => !report.computed[signal.key])) return "No signal fired. The coverage signals were not computed for this run."
+  if (hunk.group === 1) return "No signal fired. Not code, so the coverage signals do not apply."
+  return `No signal fired. No executable added line, so ${missing.length === 1 ? `“${missing[0].name}” has` : "the coverage signals have"} no data.`
+}
+
+// "Line 135", "Lines 137–140", "Lines 12, 14–16 and 2 more ranges".
+function lineList(lines) {
+  const groups = runs(lines.toSorted((a, b) => a - b)).map((run) => (run.length > 1 ? `${run[0]}–${run.at(-1)}` : `${run[0]}`))
+  const text = groups.slice(0, 3).join(", ") + (groups.length > 3 ? ` and ${groups.length - 3} more ranges` : "")
+  return `${lines.length === 1 ? "Line" : "Lines"} ${text}`
 }
 
 function lineChips(hunk, key, index) {
@@ -451,10 +482,9 @@ function applyReviewed() {
     document.getElementById(`hunk-${index}`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
     document.querySelector(`[data-seg="${index}"]`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
   }
-  const within = hunks.filter((_, index) => inBudget(index))
-  const done = within.filter((hunk) => state.reviewed.has(hunk.id)).length
-  document.getElementById("reviewed-in").textContent = within.length ? `${done} of ${within.length}` : "–"
-  document.getElementById("reviewed-bar").style.width = within.length ? `${(done / within.length) * 100}%` : "0"
+  const done = hunks.filter((hunk) => state.reviewed.has(hunk.id)).length
+  document.getElementById("reviewed-in").textContent = hunks.length ? `${done} of ${plural(hunks.length, "hunk")}` : "–"
+  document.getElementById("reviewed-bar").style.width = hunks.length ? `${(done / hunks.length) * 100}%` : "0"
 }
 
 function select(index, { open = true, scroll = true } = {}) {
