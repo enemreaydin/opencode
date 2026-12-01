@@ -72,23 +72,34 @@ const report = await fetch("/triage.json")
   })
 
 const hunks = report.source
+// Every list of signals on the page runs heaviest first: critical signals, then by weight (report.weights).
+SIGNALS.sort(
+  (a, b) =>
+    report.weights.critical.includes(b.key) - report.weights.critical.includes(a.key) ||
+    (report.weights.weights[b.key] ?? 0) - (report.weights.weights[a.key] ?? 0),
+)
 const sizes = hunks.map((hunk) => hunk.added + hunk.removed)
 const total = sizes.reduce((sum, size) => sum + size, 0)
 const cumulative = sizes.map((_, index) => sizes.slice(0, index + 1).reduce((sum, size) => sum + size, 0))
+// Shown rank: report.ts ranks ties like 1, 2, 2, 4; the page numbers the distinct ranks in order (1, 2, 2, 3) so the
+// numbers run without gaps. Order and the report's rank are unchanged.
+const places = new Map([...new Set(hunks.map((hunk) => hunk.rank))].map((rank, position) => [rank, position + 1]))
 const maxScore = Object.values(report.weights.weights).reduce((sum, weight) => sum + weight, 0)
 const storeKey = `triage:${report.session.id}:${report.generated_at}`
 const state = {
   budget: 20,
   selected: 0,
   open: new Set([0]),
-  // Opened by hand (click or o): stepping with j/k leaves these open; hunks opened by stepping close behind you.
-  pinned: new Set(),
   reviewed: new Set(JSON.parse(localStorage.getItem(storeKey) ?? "[]")),
-  wide: false,
+  // Wide view (panels in a row above the hunks) is the default; columns puts them in a left column.
+  wide: true,
+  // Open folds (details[data-fold]); all start closed. Kept by key, so a fold stays open from hunk to hunk.
+  folds: new Set(),
 }
 
 document.title = `/triage · ${report.session.title}`
 app.innerHTML = [topbar(), banners(), bench(), unranked(), footer(), help()].join("")
+applyLayout()
 applyBudget()
 applySelection()
 applyReviewed()
@@ -107,7 +118,7 @@ function topbar() {
     <span class="task-chip" title="${esc(report.session.id)}">${esc(report.session.title)}</span>
     <span class="prompt" title="${esc(report.task)}"><b>Task:</b> ${esc(first)}</span>
     <span class="topmeta"><span class="keys"><kbd>k</kbd> next · <kbd>j</kbd> previous · <kbd>m</kbd> reviewed · <kbd>?</kbd> keys</span>
-      <button class="icon-btn" data-action="wide">Wide view</button></span>
+      <span class="view-switch" role="group" aria-label="Layout"><button data-action="layout" data-wide="1" title="Panels in a row above the hunks (w)">Wide</button><button data-action="layout" data-wide="0" title="Panels in a column left of the hunks (w)">Columns</button></span></span>
   </div></header>`
 }
 
@@ -120,7 +131,7 @@ function banners() {
 }
 
 function bench() {
-  return `<main class="bench" id="bench">
+  return `<main class="bench${state.wide ? " wide" : ""}" id="bench">
     <aside class="instrument">${budgetPanel()}${rosterPanel()}${legendPanel()}</aside>
     <section class="stream-col">
       <div class="stream-head"><h1>Ranked source hunks</h1>
@@ -141,22 +152,16 @@ function budgetPanel() {
     <div class="dist"><div class="dist-track">${hunks
       .map(
         (hunk, index) =>
-          `<button class="seg lvl-${hunk.level}" data-seg="${index}" style="flex:${sizes[index]} 1 0;${tone(hunk)}" title="#${hunk.rank} ${esc(hunk.file)} · score ${scoreText(hunk)} · ${plural(sizes[index], "line")}"></button>`,
+          `<button class="seg lvl-${hunk.level}" data-seg="${index}" style="flex:${sizes[index]} 1 0;${tone(hunk)}" title="#${places.get(hunk.rank)} ${esc(hunk.file)} · score ${scoreText(hunk)} · ${plural(sizes[index], "line")}"></button>`,
       )
       .join("")}<span class="threshold" id="threshold"></span></div></div>
     <div class="readout">
       <div class="readout-row"><span><b id="lines-in" class="num">0</b> of ${total} changed source lines</span><span class="muted num" id="hunks-in"></span></div>
-      <div class="readout-row"><span class="muted">Reviewed</span><span class="num" id="reviewed-in"></span></div>
+      <div class="readout-row"><span class="muted">Reviewed in budget</span><span class="num"><b id="reviewed-pct"></b> <span class="muted" id="reviewed-in"></span></span></div>
       <div class="progress"><i id="reviewed-bar"></i></div>
+      <div class="readout-row sub"><span></span><span class="muted num" id="reviewed-all"></span></div>
       <div class="cut-note" id="cut-note"></div>
     </div>
-    <div class="presets">${[
-      [20, "Riskiest 20%"],
-      [50, "50%"],
-      [100, "Everything"],
-    ]
-      .map(([value, label]) => `<button class="preset" data-budget="${value}">${label}</button>`)
-      .join("")}</div>
   </section>`
 }
 
@@ -169,23 +174,21 @@ function rosterPanel() {
       : `<span class="role">weight ${report.weights.weights[signal.key].toFixed(2)}</span>`
     return `<div class="roster-row${on ? "" : " off"}"><span class="mark${on ? " on" : " na"}"></span><span>${signal.name}</span>${on ? role : '<span class="role">not computed</span>'}</div>`
   })
-  const extra = [...report.weights.exploratory.map((key) => [key, "exploratory"]), ...report.weights.reported_only.map((key) => [key, "reported only"])]
-  return `<section class="panel">
-    <div class="panel-title">Signals in this run<small>${computed} of ${SIGNALS.length} computed</small></div>
-    <div class="roster">${rows.join("")}${extra
-      .map(([key, role]) => `<div class="roster-row off"><span class="mark na"></span><span>${esc(title(key))}</span><span class="role">${role}</span></div>`)
-      .join("")}</div>
-    <div class="roster-note">${report.weights.critical.length ? "A critical signal puts a hunk first, whatever its score. The other signals add their weight." : "Each signal that fires adds its weight; the weights were learned on the study's development tasks."} Markdown and .github/ hunks come after all code hunks${report.weights.critical.length ? " unless critical" : ""}. ${extra.length ? "Exploratory and reported-only signals are not part of the order and /triage does not compute them." : ""}</div>
-  </section>`
+  return `<section class="panel">${fold(
+    "roster",
+    `<span class="panel-title">Signals in this run<small>${computed} of ${SIGNALS.length} computed</small></span>`,
+    `<div class="roster">${rows.join("")}</div>
+    <div class="roster-note">${report.weights.critical.length ? "A critical signal puts a hunk first, whatever its score. The other signals add their weight." : "Each signal that fires adds its weight; the weights were learned on the study's development tasks."} Markdown and .github/ hunks come after all code hunks${report.weights.critical.length ? " unless critical" : ""}.</div>`,
+  )}</section>`
 }
 
 function legendPanel() {
   const stops = [0, 0.25, 0.5, 0.75, 1].map((t) => `rgb(${heatRgb(t)}) ${t * 100}%`).join(", ")
   return `<section class="panel"><div class="panel-title">Review priority</div>
     <div class="heat-bar" style="background:linear-gradient(90deg, ${stops})"></div>
-    <div class="heat-scale num"><span>score above 0</span><b>look here first</b></div>
+    <div class="heat-scale num"><span>score above 0</span><span><b>${report.weights.critical.length ? "highest" : maxScore.toFixed(2)}</b> · every signal fired</span></div>
     <div class="legend"><span class="lvl-none" style="${tone({ level: "none" })}"><i></i>Nothing fired</span><span class="lvl-nodata"><i></i>No data</span></div>
-    <div class="roster-note">No data: nothing fired, and at least one signal could not be measured (for example no executable added line).</div>
+    ${fold("legend-note", "What do gray and striped mean?", '<div class="roster-note">Gray: no signal fired. Striped: nothing fired, and at least one signal could not be measured (for example no executable added line).</div>')}
   </section>`
 }
 
@@ -198,7 +201,7 @@ function card(hunk, index) {
   const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
   return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}" style="${tone(hunk)}">
     <button class="hunk-head" data-toggle="${index}">
-      <span class="rank num">#${hunk.rank}</span>
+      <span class="rank num">#${places.get(hunk.rank)}</span>
       <span class="chip-lvl lvl-${hunk.level}" title="Risk score">${scoreText(hunk)}</span>
       <span class="path">${pathHtml(hunk.file)}</span>
       <span class="range">${range(hunk)}</span>
@@ -207,9 +210,9 @@ function card(hunk, index) {
     </button>
     <div class="peek"><ul class="why">${
       fired.length
-        ? fired.map((signal) => `<li class="${report.weights.critical.includes(signal.key) ? "critical" : ""}">${why(hunk, signal.key)}</li>`).join("")
+        ? fired.map((signal) => `<li>${why(hunk, signal.key)}</li>`).join("")
         : `<li class="quiet">${hunk.level === "nodata" ? noData(hunk) : "No signal fired."}</li>`
-    }</ul><button class="peek-open" data-toggle="${index}">Open</button></div>
+    }</ul></div>
     <div class="hunk-body">${hunk.coverage ? gutterKey() : ""}<div class="diff-scroll">${diffTable(hunk, `r-${index}`, hotLines(hunk))}</div></div>
   </article>`
 }
@@ -235,19 +238,25 @@ function diffTable(hunk, prefix, hot) {
       <td class="cov">${cov ? meter(cov) : ""}</td>
       <td class="code"><span class="sgn">${line.type === "add" ? "+" : line.type === "del" ? "−" : " "}</span>${mark(line.text, names)}</td></tr>`
   })
+  // The hunk's enclosing context (git's @@ text): the heading of the code block.
   const head = hunk.context ? `<tr class="ctx-head"><td colspan="4">@@ ${esc(hunk.context)}</td></tr>` : ""
   return `<table class="diff">${head}${rows.join("")}</table>`
 }
 
 // Above a diff with a coverage gutter: what each of its three boxes means.
 function gutterKey() {
-  return `<div class="cov-legend gutter-key"><b>Coverage gutter</b><span><span class="meter"><i class="on"></i><i></i><i></i></span>tests that existed before</span><span><span class="meter"><i></i><i class="on"></i><i></i></span>the agent's tests</span><span><span class="meter"><i></i><i></i><i class="on"></i></span>tests the agent ran</span><span class="muted">filled = the line ran</span></div>`
+  return `<div class="cov-legend gutter-key"><b>Coverage</b><span>${dot(true, false)}left half: tests from before the change</span><span>${dot(false, true)}right half: tests the agent wrote or edited</span><span>${dot(true, true)}both</span><span>${dot(false, false)}neither</span></div>`
 }
 
-// Coverage gutter for an executable added line: existing tests, the agent's tests, the tests the agent ran.
+// Coverage gutter for an executable added line: one circle, the left half filled when a test from before the change
+// ran it, the right half when a test the agent wrote or edited ran it. Every count is in the hover text.
 function meter(line) {
-  const title = `existing tests: ${line.existing} hits · agent's tests: ${line.agent_tests} · tests the agent ran: ${line.agent_ran}`
-  return `<span class="meter" title="${title}">${[line.existing, line.agent_tests, line.agent_ran].map((hits) => `<i class="${hits > 0 ? "on" : ""}"></i>`).join("")}</span>`
+  const title = `tests from before the change: ${line.existing} hits · tests the agent wrote or edited: ${line.agent_tests} · tests the agent actually ran: ${line.agent_ran}`
+  return `<span class="meter" title="${title}">${dot(line.existing > 0, line.agent_tests > 0)}</span>`
+}
+
+function dot(left, right) {
+  return `<svg class="dot" viewBox="0 0 12 12" aria-hidden="true">${left ? '<path d="M6 1.5 A4.5 4.5 0 0 0 6 10.5 Z" />' : ""}${right ? '<path d="M6 1.5 A4.5 4.5 0 0 1 6 10.5 Z" />' : ""}<circle cx="6" cy="6" r="4.5" /></svg>`
 }
 
 function mark(text, names) {
@@ -263,7 +272,7 @@ function inspector(index) {
   return `<div class="panel lvl-${hunk.level}" style="${tone(hunk)}">
     <div class="insp-top"><b>Evidence</b><span class="muted num">${index + 1} of ${hunks.length} in order</span></div>
     <div class="insp-rank">
-      <div class="big num">#${hunk.rank}</div>
+      <div class="big num">#${places.get(hunk.rank)}</div>
       <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${scoreText(hunk)}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score.toFixed(2)} of ${maxScore.toFixed(2)}${hunk.group === 1 ? " · non-code, read after code" : ""}${hunk.tied > 1 ? `<br>Same rank as ${plural(hunk.tied - 1, "other hunk")}, shown in file order` : ""}</div>
     </div>
     <div class="heat" title="Signals: fired, not fired, no data">${SIGNALS.map((signal) => {
@@ -272,9 +281,7 @@ function inspector(index) {
     }).join("")}</div>
     <div class="insp-file"><span class="insp-path">${pathWrap(hunk.file)}</span> <span class="range">${range(hunk)}</span><span class="stat">+${hunk.added} −${hunk.removed} · ${plural(sizes[index], "changed line")}${hunk.coverage ? ` · ${plural(hunk.coverage.executable_added_lines, "executable added line")}` : ""}</span></div>
     <div class="insp-h">Signals<small>${computed} of ${SIGNALS.length} computed</small></div>
-    ${SIGNALS.toSorted((a, b) => (hunk.signals[b.key] === 1) - (hunk.signals[a.key] === 1))
-      .map((signal) => signalRow(hunk, signal, index))
-      .join("")}
+    ${signalList(hunk, index)}
     ${testsBlock()}
     <div class="actions">
       <button class="btn primary${reviewed ? " done" : ""}" data-action="review">${reviewed ? "✓ Reviewed" : "Mark reviewed"} <kbd>m</kbd></button>
@@ -282,6 +289,16 @@ function inspector(index) {
       <button class="btn" data-action="next" title="Next (k)">↓</button>
     </div>
   </div>`
+}
+
+// Fired signals in full; the others folded under one line ("3 other signals did not fire").
+function signalList(hunk, index) {
+  const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
+  const quiet = SIGNALS.filter((signal) => hunk.signals[signal.key] !== 1)
+  const rows = (list) => list.map((signal) => signalRow(hunk, signal, index)).join("")
+  if (!quiet.length) return rows(fired)
+  const label = fired.length ? `${plural(quiet.length, "other signal")}: did not fire or no data` : `${plural(quiet.length, "signal")}: none fired`
+  return `${rows(fired)}${fold("quiet-signals", label, rows(quiet), "fold-quiet")}`
 }
 
 function signalRow(hunk, signal, index) {
@@ -297,7 +314,7 @@ function signalRow(hunk, signal, index) {
     <span class="verdict">${verdict(hunk, signal.key, value, computed)}</span>
     ${fired ? lineChips(hunk, signal.key, index) : ""}
     ${signal.key === "ungrounded_identifier" && computed ? namesTable(hunk, fired) : ""}
-    ${fired ? `<span class="def">${signal.definition}</span>` : ""}
+    ${fired ? fold(`def-${signal.key}`, "What this signal means", `<span class="def">${signal.definition}</span>`, "fold-def") : ""}
   </div>`
 }
 
@@ -369,14 +386,17 @@ function namesTable(hunk, fired) {
   if (!hunk.identifiers.length) return ""
   const order = (name) => (name.status === "ungrounded" ? 0 : name.status === "defined by the agent" ? 1 : 2)
   const rows = hunk.identifiers.toSorted((a, b) => order(a) - order(b))
-  const shown = rows.slice(0, 10)
-  const table = `<table class="names">${shown
-    .map(
-      (name) =>
-        `<tr><td>${esc(name.name)}</td><td class="muted">${name.kind} · L${name.line}</td><td class="${name.status === "ungrounded" ? "bad" : name.status === "defined by the agent" ? "own" : "muted"}">${esc(name.status.replace("grounded: ", ""))}</td></tr>`,
-    )
-    .join("")}${rows.length > shown.length ? `<tr><td colspan="3" class="muted">+${rows.length - shown.length} more, all grounded</td></tr>` : ""}</table>`
-  return fired ? table : `<details class="names-fold"><summary>Where each name was found</summary>${table}</details>`
+  const table = (list) =>
+    `<table class="names">${list
+      .map(
+        (name) =>
+          `<tr><td>${esc(name.name)}</td><td class="muted">${name.kind} · L${name.line}</td><td class="${name.status === "ungrounded" ? "bad" : name.status === "defined by the agent" ? "own" : "muted"}">${esc(name.status.replace("grounded: ", ""))}</td></tr>`,
+      )
+      .join("")}</table>`
+  const flagged = rows.filter((name) => order(name) < 2)
+  const grounded = rows.filter((name) => order(name) === 2)
+  const rest = grounded.length ? fold("names", `${fired ? plural(grounded.length, "other name") : plural(grounded.length, "name")}, found in what the agent saw`, table(grounded)) : ""
+  return `${flagged.length ? table(flagged) : ""}${rest}`
 }
 
 function testsBlock() {
@@ -394,9 +414,13 @@ function testsBlock() {
         : plural(item.files.length, "test file")
     return `<div class="ran"><code>${esc(item.command)}</code><span class="muted">${times > 1 ? `${times}× · ` : ""}in ${esc(item.cwd)} · ${files}</span></div>`
   })
-  return `<div class="insp-h">Tests the agent ran<small>${plural(ran.length, "run")}</small></div>
-    <div class="ran-list">${rows.length ? rows.join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
-      <div class="muted ran-files">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${pathWrap(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`
+  return fold(
+    "tests",
+    `<span class="insp-h">Tests the agent ran<small>${plural(ran.length, "run")}</small></span>`,
+    `<div class="ran-list">${rows.length ? rows.join("") : '<span class="muted">The agent ran no tests in this session.</span>'}
+      <div class="muted ran-files">Agent's test files: ${report.tests.agent_files.length ? report.tests.agent_files.map((file) => `<code>${pathWrap(file)}</code>`).join(", ") : "none"} · ${report.tests.existing_files} test files existed before</div></div>`,
+    "fold-tests",
+  )
 }
 
 function unranked() {
@@ -417,8 +441,7 @@ function unranked() {
   return `<section class="unranked"><div class="unranked-in">
     <div><h2>The agent's tests and fixtures</h2>
       <p>Not ranked. ${plural(files.length, "file")}, ${plural(lines, "changed line")}.</p>
-      ${coverageSummary()}
-      ${report.tests ? `<p class="muted">Coverage runs took ${report.tests.duration_s} s.</p>` : ""}</div>
+      ${report.tests && coverageSummary() ? fold("coverage-summary", "How much of the added source code the tests reached", `${coverageSummary()}<p class="muted">Coverage runs took ${report.tests.duration_s} s.</p>`) : ""}</div>
     <div>${group("test", "Test files")}${group("fixture", "Fixtures")}</div>
   </div></section>`
 }
@@ -430,9 +453,9 @@ function coverageSummary() {
   const bar = (count, label) =>
     `<div class="cov-sum"><div>${count} of ${lines.length} ${label}</div><div class="progress"><i style="width:${(count / lines.length) * 100}%"></i></div></div>`
   return [
-    bar(lines.filter((line) => line.agent_tests > 0).length, "executable added source lines ran in the agent's tests"),
-    bar(lines.filter((line) => line.existing > 0).length, "ran in tests that existed before"),
-    bar(lines.filter((line) => line.agent_ran > 0).length, "ran in the tests the agent ran"),
+    bar(lines.filter((line) => line.agent_tests > 0).length, "executable added source lines ran in tests the agent wrote or edited"),
+    bar(lines.filter((line) => line.existing > 0).length, "ran in tests from before the change"),
+    bar(lines.filter((line) => line.agent_ran > 0).length, "ran in tests the agent actually ran"),
   ].join("")
 }
 
@@ -447,10 +470,10 @@ function footer() {
 
 function help() {
   return `<div class="help" id="help"><div class="help-card"><h3>Keys</h3><dl>
-    <dt><kbd>k</kbd> <kbd>j</kbd></dt><dd>Next / previous hunk in review order. It opens; the one you leave closes unless you opened it yourself.</dd>
+    <dt><kbd>k</kbd> <kbd>j</kbd></dt><dd>Next / previous hunk in review order. It opens; the one you leave folds.</dd>
     <dt><kbd>m</kbd></dt><dd>Mark the hunk reviewed and go to the next (again to unmark)</dd>
-    <dt><kbd>o</kbd></dt><dd>Open or close the hunk; a hunk you open stays open</dd>
-    <dt><kbd>w</kbd></dt><dd>Wide view</dd>
+    <dt><kbd>o</kbd></dt><dd>Open or close the hunk</dd>
+    <dt><kbd>w</kbd></dt><dd>Switch between the wide and the column layout</dd>
     <dt><kbd>?</kbd></dt><dd>Show or hide keys</dd>
   </dl></div></div>`
 }
@@ -484,8 +507,12 @@ function applyBudget() {
     hunks.length && state.budget > 0 && !count
       ? `The first hunk alone is ${first} of ${total} lines, so nothing fits ${state.budget}%. <button data-budget="${Math.ceil((first / total) * 100)}">Raise to ${Math.ceil((first / total) * 100)}%</button> to take it.`
       : ""
-  for (const preset of document.querySelectorAll(".preset")) preset.classList.toggle("on", Number(preset.dataset.budget) === state.budget)
   applyReviewed()
+}
+
+function applyLayout() {
+  document.getElementById("bench").classList.toggle("wide", state.wide)
+  for (const button of document.querySelectorAll(".view-switch button")) button.classList.toggle("on", (button.dataset.wide === "1") === state.wide)
 }
 
 function applySelection() {
@@ -500,9 +527,15 @@ function applyReviewed() {
     document.getElementById(`hunk-${index}`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
     document.querySelector(`[data-seg="${index}"]`).classList.toggle("reviewed", state.reviewed.has(hunk.id))
   }
+  // Progress is measured against the budget (the hunks you decided to read); the overall count is shown below it.
+  const within = hunks.filter((_, index) => inBudget(index))
+  const doneIn = within.filter((hunk) => state.reviewed.has(hunk.id)).length
+  const share = within.length ? Math.round((doneIn / within.length) * 100) : 0
+  document.getElementById("reviewed-pct").textContent = within.length ? `${share}%` : "–"
+  document.getElementById("reviewed-in").textContent = within.length ? `${doneIn} of ${plural(within.length, "hunk")}` : "no hunk in budget"
+  document.getElementById("reviewed-bar").style.width = `${share}%`
   const done = hunks.filter((hunk) => state.reviewed.has(hunk.id)).length
-  document.getElementById("reviewed-in").textContent = hunks.length ? `${done} of ${plural(hunks.length, "hunk")}` : "–"
-  document.getElementById("reviewed-bar").style.width = hunks.length ? `${(done / hunks.length) * 100}%` : "0"
+  document.getElementById("reviewed-all").textContent = hunks.length ? `${done} of ${plural(hunks.length, "hunk")} reviewed overall` : ""
 }
 
 function select(index, { open = true, scroll = true } = {}) {
@@ -513,22 +546,17 @@ function select(index, { open = true, scroll = true } = {}) {
   if (scroll) document.getElementById(`hunk-${index}`).scrollIntoView({ block: "start", behavior: "smooth" })
 }
 
-// j/k: open the next hunk in review order and close the one being left, unless it was opened by hand.
+// j/k: open the next hunk in review order and fold the one being left.
 function step(delta) {
   const next = state.selected + delta
   if (next < 0 || next >= hunks.length) return
-  if (!state.pinned.has(state.selected)) state.open.delete(state.selected)
+  state.open.delete(state.selected)
   select(next)
 }
 
 function toggleOpen(index) {
-  if (state.open.has(index)) {
-    state.open.delete(index)
-    state.pinned.delete(index)
-    return
-  }
-  state.open.add(index)
-  state.pinned.add(index)
+  if (state.open.has(index)) state.open.delete(index)
+  else state.open.add(index)
 }
 
 function toggleReviewed() {
@@ -538,10 +566,24 @@ function toggleReviewed() {
   if (marking) state.reviewed.add(hunk.id)
   else state.reviewed.delete(hunk.id)
   localStorage.setItem(storeKey, JSON.stringify([...state.reviewed]))
+  // A hunk marked reviewed folds up; the next one opens.
+  if (marking) state.open.delete(state.selected)
   applyReviewed()
-  document.getElementById("inspector").innerHTML = inspector(state.selected)
+  applySelection()
   if (marking) step(1)
 }
+
+// toggle does not bubble: listen in the capture phase.
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const key = event.target.dataset?.fold
+    if (!key) return
+    if (event.target.open) state.folds.add(key)
+    else state.folds.delete(key)
+  },
+  true,
+)
 
 document.addEventListener("input", (event) => {
   if (event.target.id !== "budget") return
@@ -550,6 +592,9 @@ document.addEventListener("input", (event) => {
 })
 
 document.addEventListener("click", (event) => {
+  // A dropdown fold in the top panels closes when you click anywhere outside it.
+  for (const open of document.querySelectorAll(".instrument details.fold[open]"))
+    if (!open.contains(event.target) && getComputedStyle(open.querySelector(".fold-body")).position === "absolute") open.open = false
   const target = event.target.closest("[data-toggle], [data-seg], [data-line], [data-budget], [data-action]")
   if (!target) return
   if (target.dataset.toggle !== undefined) {
@@ -576,9 +621,9 @@ document.addEventListener("click", (event) => {
   if (action === "review") return toggleReviewed()
   if (action === "next") return step(1)
   if (action === "prev") return step(-1)
-  if (action === "wide") {
-    state.wide = !state.wide
-    document.getElementById("bench").classList.toggle("wide", state.wide)
+  if (action === "layout") {
+    state.wide = target.dataset.wide === "1"
+    applyLayout()
   }
 })
 
@@ -591,12 +636,20 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "k") return step(1)
   if (event.key === "j") return step(-1)
   if (event.key === "m") return toggleReviewed()
-  if (event.key === "w") return document.querySelector('[data-action="wide"]').click()
+  if (event.key === "w") {
+    state.wide = !state.wide
+    return applyLayout()
+  }
   if (event.key === "o") {
     toggleOpen(state.selected)
     applySelection()
   }
 })
+
+// A minimizable section, closed unless opened before (state.folds).
+function fold(key, summary, body, extra = "") {
+  return `<details class="fold ${extra}" data-fold="${key}"${state.folds.has(key) ? " open" : ""}><summary>${summary}</summary><div class="fold-body">${body}</div></details>`
+}
 
 function range(hunk) {
   const numbers = hunk.lines.map((line) => line.new).filter((line) => line !== null)
@@ -623,11 +676,6 @@ function runs(lines) {
     else groups.push([line])
     return groups
   }, [])
-}
-
-function title(key) {
-  const text = key.replaceAll("_", " ")
-  return text[0].toUpperCase() + text.slice(1)
 }
 
 function plural(count, word) {
