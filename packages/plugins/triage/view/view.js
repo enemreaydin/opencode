@@ -180,7 +180,7 @@ function card(hunk, index) {
   const fired = SIGNALS.filter((signal) => hunk.signals[signal.key] === 1)
   return `<article class="hunk lvl-${hunk.level}" id="hunk-${index}" data-hunk="${index}">
     <button class="hunk-head" data-toggle="${index}">
-      <span class="rank num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</span>
+      <span class="rank num">#${hunk.rank}</span>
       <span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span>
       <span class="path">${pathHtml(hunk.file)}</span>
       <span class="range">${range(hunk)}</span>
@@ -189,7 +189,7 @@ function card(hunk, index) {
       <span class="head-right"><span class="done-stamp">✓ Reviewed</span><span class="stat">+${hunk.added} −${hunk.removed}</span><span class="state"></span></span>
     </button>
     <div class="peek"><span>${fired.length ? plural(fired.length, "signal") + " fired" : hunk.level === "nodata" ? "No data" : "No signal fired"} · ${plural(sizes[index], "changed line")}</span><u>Open</u></div>
-    <div class="hunk-body"><div class="diff-scroll">${diffTable(hunk, `r-${index}`, hotLines(hunk))}</div></div>
+    <div class="hunk-body">${hunk.coverage ? gutterKey() : ""}<div class="diff-scroll">${diffTable(hunk, `r-${index}`, hotLines(hunk))}</div></div>
   </article>`
 }
 
@@ -218,6 +218,11 @@ function diffTable(hunk, prefix, hot) {
   return `<table class="diff">${head}${rows.join("")}</table>`
 }
 
+// Above a diff with a coverage gutter: what each of its three boxes means.
+function gutterKey() {
+  return `<div class="cov-legend gutter-key"><b>Coverage gutter</b><span><span class="meter"><i class="on"></i><i></i><i></i></span>tests that existed before</span><span><span class="meter"><i></i><i class="on"></i><i></i></span>the agent's tests</span><span><span class="meter"><i></i><i></i><i class="on"></i></span>tests the agent ran</span><span class="muted">filled = the line ran</span></div>`
+}
+
 // Coverage gutter for an executable added line: existing tests, the agent's tests, the tests the agent ran.
 function meter(line) {
   const title = `existing tests: ${line.existing} hits · agent's tests: ${line.agent_tests} · tests the agent ran: ${line.agent_ran}`
@@ -237,8 +242,8 @@ function inspector(index) {
   return `<div class="panel lvl-${hunk.level}">
     <div class="insp-top"><b>Evidence</b><span class="muted num">${index + 1} of ${hunks.length} in order</span></div>
     <div class="insp-rank">
-      <div class="big num">#${hunk.rank}${hunk.tied > 1 ? `<small>tie ×${hunk.tied}</small>` : ""}</div>
-      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}${hunk.group === 1 ? " · non-code, read after code" : ""}</div>
+      <div class="big num">#${hunk.rank}</div>
+      <div class="insp-lvl"><span class="chip-lvl lvl-${hunk.level}">${LEVELS[hunk.level]}</span><br>${hunk.critical ? "Critical signal · " : ""}score ${hunk.score} of ${maxScore}${hunk.group === 1 ? " · non-code, read after code" : ""}${hunk.tied > 1 ? `<br>Same rank as ${plural(hunk.tied - 1, "other hunk")}, shown in file order` : ""}</div>
     </div>
     <div class="heat" title="Signals: fired, not fired, no data">${SIGNALS.map((signal) => {
       const value = hunk.signals[signal.key]
@@ -246,9 +251,10 @@ function inspector(index) {
     }).join("")}</div>
     <div class="insp-file"><span class="insp-path">${pathWrap(hunk.file)}</span> <span class="range">${range(hunk)}</span><span class="stat">+${hunk.added} −${hunk.removed} · ${plural(sizes[index], "changed line")}${hunk.coverage ? ` · ${plural(hunk.coverage.executable_added_lines, "executable added line")}` : ""}</span></div>
     <div class="insp-h">Signals<small>${computed} of ${SIGNALS.length} computed</small></div>
-    ${SIGNALS.map((signal) => signalRow(hunk, signal, index)).join("")}
+    ${SIGNALS.toSorted((a, b) => (hunk.signals[b.key] === 1) - (hunk.signals[a.key] === 1))
+      .map((signal) => signalRow(hunk, signal, index))
+      .join("")}
     ${testsBlock()}
-    ${hunk.coverage ? `<div class="insp-h">Coverage gutter</div><div class="cov-legend"><span><span class="meter"><i class="on"></i><i></i><i></i></span>existing tests</span><span><span class="meter"><i></i><i class="on"></i><i></i></span>agent's tests</span><span><span class="meter"><i></i><i></i><i class="on"></i></span>tests the agent ran</span></div>` : ""}
     <div class="actions">
       <button class="btn primary${reviewed ? " done" : ""}" data-action="review">${reviewed ? "✓ Reviewed" : "Mark reviewed"} <kbd>m</kbd></button>
       <button class="btn" data-action="prev" title="Previous (j)">↑</button>
@@ -262,14 +268,15 @@ function signalRow(hunk, signal, index) {
   const computed = report.computed[signal.key]
   const critical = report.weights.critical.includes(signal.key)
   const na = !computed || value === null
-  const chips = value === 1 ? lineChips(hunk, signal.key, index) : ""
-  return `<div class="sigrow${value === 1 ? " fired" : ""}${na ? " na" : ""}">
-    <span class="mark${value === 1 ? " on" : na ? " na" : ""}"></span>
+  const fired = value === 1
+  // Fired signals carry their definition and line chips; the others are one line, the definition on hover.
+  return `<div class="sigrow${fired ? " fired" : " quiet"}${na ? " na" : ""}"${fired ? "" : ` title="${esc(signal.definition)}"`}>
+    <span class="mark${fired ? " on" : na ? " na" : ""}"></span>
     <span class="name">${signal.name}${critical ? '<span class="tag">CRITICAL</span>' : `<em>weight ${report.weights.weights[signal.key]}</em>`}</span>
     <span class="verdict">${verdict(hunk, signal.key, value, computed)}</span>
-    ${chips}
-    ${signal.key === "ungrounded_identifier" && computed ? namesTable(hunk) : ""}
-    <span class="def">${signal.definition}</span>
+    ${fired ? lineChips(hunk, signal.key, index) : ""}
+    ${signal.key === "ungrounded_identifier" && computed ? namesTable(hunk, fired) : ""}
+    ${fired ? `<span class="def">${signal.definition}</span>` : ""}
   </div>`
 }
 
@@ -308,17 +315,19 @@ function lineChips(hunk, key, index) {
 }
 
 // Every target name on the added lines with where it was found; ungrounded first, then defined by the agent.
-function namesTable(hunk) {
+// When nothing is ungrounded the table is folded away behind a one-line summary.
+function namesTable(hunk, fired) {
   if (!hunk.identifiers.length) return ""
   const order = (name) => (name.status === "ungrounded" ? 0 : name.status === "defined by the agent" ? 1 : 2)
   const rows = hunk.identifiers.toSorted((a, b) => order(a) - order(b))
   const shown = rows.slice(0, 10)
-  return `<table class="names">${shown
+  const table = `<table class="names">${shown
     .map(
       (name) =>
         `<tr><td>${esc(name.name)}</td><td class="muted">${name.kind} · L${name.line}</td><td class="${name.status === "ungrounded" ? "bad" : name.status === "defined by the agent" ? "own" : "muted"}">${esc(name.status.replace("grounded: ", ""))}</td></tr>`,
     )
     .join("")}${rows.length > shown.length ? `<tr><td colspan="3" class="muted">+${rows.length - shown.length} more, all grounded</td></tr>` : ""}</table>`
+  return fired ? table : `<details class="names-fold"><summary>Where each name was found</summary>${table}</details>`
 }
 
 function testsBlock() {
@@ -547,10 +556,10 @@ function range(hunk) {
   return last > hunk.new_start ? `L${hunk.new_start}–${last}` : `L${hunk.new_start}`
 }
 
-// The folder part shrinks first (ellipsis), the file name stays whole.
+// File name first, then its folder in gray; the folder is cut at its end when space runs out.
 function pathHtml(file) {
   const slash = file.lastIndexOf("/")
-  return `<span class="dir">${esc(file.slice(0, slash + 1))}</span><b>${esc(file.slice(slash + 1))}</b>`
+  return `<b>${esc(file.slice(slash + 1))}</b>${slash >= 0 ? `<span class="dir">${esc(file.slice(0, slash))}</span>` : ""}`
 }
 
 // For narrow columns: may wrap after a slash, never inside a name.

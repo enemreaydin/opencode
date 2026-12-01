@@ -164,14 +164,16 @@ input[type="range"].slider::-moz-range-thumb { width: 16px; height: 22px; border
 .rank small { font-weight: 500; font-size: 10.5px; color: var(--ink-3); letter-spacing: 0; }
 .chip-lvl { font-size: 11px; font-weight: 600; color: var(--lvl); background: rgba(var(--lvl-rgb), 0.11); border: 1px solid rgba(var(--lvl-rgb), 0.35); border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
 .chip-lvl.lvl-nodata { color: var(--ink-3); background: repeating-linear-gradient(135deg, rgba(138, 151, 168, 0.16) 0 3px, transparent 3px 6px); border-style: dashed; }
-.path { font-size: 12px; color: var(--ink-3); min-width: 0; display: inline-flex; white-space: nowrap; }
-.path .dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.path { font-size: 12px; color: var(--ink-3); min-width: 0; display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.path .dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--ink-4); }
 .path b { flex-shrink: 0; }
 .path b { color: var(--ink); font-weight: 600; }
 .range { font-size: 11px; color: var(--ink-3); }
 .head-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; white-space: nowrap; }
 .hunk-head > :not(.path) { flex-shrink: 0; }
-.hunk-head .path { flex: 0 1 auto; }
+/* The folder shrinks first; only when it is gone is the file name clipped, never drawn over the range. */
+.hunk-head .path { flex: 0 1 auto; overflow: hidden; }
+.hunk-head .path b { overflow: hidden; text-overflow: ellipsis; }
 .sig { font-size: 11px; font-weight: 500; border: 1px solid var(--ink-4); border-radius: 10px; padding: 0 7px; background: var(--sheet); white-space: nowrap; }
 .sig.critical { border-color: var(--critical); background: var(--critical); color: #fff; }
 .sig.group { border-style: dashed; color: var(--ink-3); }
@@ -247,6 +249,11 @@ tr.ctx-head td { background: var(--canvas); color: var(--ink-3); font-size: 11px
 .sigrow .name .tag { font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 2px; background: var(--ink); color: var(--sheet); }
 .sigrow .verdict { grid-column: 2; font-size: 11.5px; color: var(--ink-2); }
 .sigrow .def { grid-column: 2; font-size: 11px; color: var(--ink-3); line-height: 1.45; margin-top: 2px; }
+.sigrow.quiet { background: transparent; padding: 5px 10px; }
+.sigrow.quiet .name { font-weight: 500; color: var(--ink-2); }
+.sigrow.quiet .verdict { color: var(--ink-3); }
+.names-fold { grid-column: 2; font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+.names-fold summary { cursor: pointer; }
 .sigrow.na { background: transparent; border-style: dashed; }
 .sigrow.na .name { color: var(--ink-3); }
 .linechips { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
@@ -259,6 +266,8 @@ table.names .bad { color: var(--critical); font-weight: 600; }
 table.names .own { color: var(--ink-2); font-style: italic; }
 .cov-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--ink-3); margin-top: 6px; }
 .cov-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.gutter-key { margin: 0; padding: 5px 12px 5px 16px; border-bottom: 1px solid var(--rule-soft); background: var(--sheet); }
+.gutter-key b { font-weight: 600; color: var(--ink-2); }
 .ran-list { font-size: 11px; color: var(--ink-2); display: grid; gap: 3px; }
 .ran-list code { font-size: 10.5px; overflow-wrap: anywhere; }
 .ran { display: grid; gap: 1px; }
