@@ -19,6 +19,51 @@ test("the session's user messages are the task text, and its shell calls give th
   ])
 })
 
+test("calls made inside an execute program count as the agent's own calls: its test runs and its writes", () => {
+  const execute = (created: number, calls: { tool: string; status: "completed" | "error"; input: Record<string, unknown> }[], result: string) => ({
+    type: "tool",
+    name: "execute",
+    time: { created },
+    state: { status: "completed", input: { code: "…" }, content: [{ type: "text", text: result }], metadata: { toolCalls: calls } },
+  })
+  const inputs = sessionInputs([
+    {
+      id: "ses_main",
+      messages: [
+        { type: "user", text: "Convert invoices" },
+        {
+          type: "assistant",
+          content: [
+            { type: "tool", name: "read", time: { created: 1 }, state: { status: "completed", input: { filePath: "src/money.ts" }, content: "export const cents = 1" } },
+            // The program stopped at the failed edit, so it never reached its test run: the call list has no shell.
+            execute(2, [{ tool: "edit", status: "error", input: { path: "src/config.ts", oldString: "a", newString: "b" } }], "edit failed"),
+            execute(
+              3,
+              [
+                { tool: "write", status: "completed", input: { path: "tests/money.test.ts", content: "convertCents" } },
+                { tool: "shell", status: "completed", input: { command: "bun test 2>&1 | tail -25" } },
+              ],
+              " 40 pass\n 0 fail",
+            ),
+          ],
+        },
+      ],
+    },
+  ])
+  expect(inputs.parts.map((part) => [part.name, part.output])).toEqual([
+    ["read", "export const cents = 1"],
+    ["edit", ""],
+    ["execute", "edit failed"],
+    ["write", ""],
+    ["shell", ""],
+    ["execute", " 40 pass\n 0 fail"],
+  ])
+  expect(inputs.shellCalls).toEqual([{ command: "bun test 2>&1 | tail -25", workdir: undefined, status: "completed", output: " 40 pass\n 0 fail" }])
+  expect(testsTheAgentRan(inputs.shellCalls, ["tests/money.test.ts", "src/other.spec.ts"], "/repo")).toEqual([
+    { command: "bun test 2>&1", cwd: ".", files: ["tests/money.test.ts", "src/other.spec.ts"] },
+  ])
+})
+
 test("subagent sessions named in subagent tool results are read too, once each, and their calls interleave by time", async () => {
   const messages: Record<string, Message[]> = {
     ses_main: [
