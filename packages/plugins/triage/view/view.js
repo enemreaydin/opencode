@@ -464,7 +464,7 @@ function footer() {
     <span>Generated ${esc(new Date(report.generated_at).toLocaleString())}</span>
     <span>Project <code>${esc(report.project.directory)}</code> · base <code>${esc(report.project.base.slice(0, 12))}</code></span>
     <span>Session <code>${esc(report.session.id)}</code></span>
-    <span>Order: <code>reviewGroup</code>, then <code>riskScore</code> (study/scripts/metrics.ts), weights study/weights.json</span>
+    <span>Order: <code>reviewGroup</code>, then <code>riskScore</code> (study/scripts/metrics.ts), weights study/weights-learned.json</span>
   </div></footer>`
 }
 
