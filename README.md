@@ -1,3 +1,5 @@
+> **`/triage` fork (branch `triage`):** how to run `/triage` and reproduce the study is in [study/README.md](study/README.md).
+
 <p align="center">
   <a href="https://opencode.ai">
     <picture>
